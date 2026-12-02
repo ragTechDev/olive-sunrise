@@ -180,6 +180,20 @@ test("the hero walks right up to the front of the tent from behind, and up to th
     assert.ok(k.hero.y < 9 * 16, "and stands over the kettle's tile, not above it");
 });
 
+test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
+    const w = createWorld();
+    // The doorway is the tile at the foot of the tent's middle column, (5, 7). Walk down it from behind, from the row above the tent's front.
+    goTo(w, 5, 6);
+    walk(w, "down", 60);
+    // The lintel across the doorway starts at y = 112, so the feet stop above it.
+    assert.ok(w.hero.y + 16 <= 7 * 16, `stopped at the lintel, not out the door (y = ${w.hero.y})`);
+    // And from the left of the door, down through the front.
+    const v = createWorld();
+    goTo(v, 3, 6);
+    walk(v, "down", 60);
+    assert.ok(v.hero.y < 7 * 16, `stopped at the front, not through it (y = ${v.hero.y})`);
+});
+
 test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
     const w = createWorld();
     const size = mapTileSize(w.map());
