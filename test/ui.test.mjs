@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import { applyTheme, contrast, theme, themeVariables } from "../src/theme.ts";
+import { createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
+import { PARTS_GOAL } from "../src/story.ts";
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const cssFiles = readdirSync(new URL("../src/ui", import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => `src/ui/${f}`).concat("src/page.css");
+
+const light = (hex) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+test("one font for all the words: Macondo, served from this repository and not from Google", () => {
+    assert.match(theme.font, /^"Macondo",/);
+    assert.match(read("src/main.ts"), /@fontsource\/macondo\/latin-400\.css/);
+    for (const file of ["index.html", "src/main.ts", "src/page.css", ...cssFiles]) assert.doesNotMatch(read(file), /fonts\.(googleapis|gstatic)\.com/, `${file} does not call Google`);
+    assert.match(read("package.json"), /"@fontsource\/macondo"/);
+});
+
+test("the dialogue box is cream paper with a dark brown ink", () => {
+    const [pr, pg, pb] = light(theme.paper);
+    assert.ok(pr >= pg && pg >= pb, "warm: red over green over blue");
+    assert.ok(pr > 220 && pg > 210 && pb > 170, "light");
+    const [ir, ig, ib] = light(theme.ink);
+    assert.ok(ir > ib && ir < 90 && ig < 70 && ib < 50, "dark and brown");
+    const css = read("src/ui/DialogueBox.css");
+    assert.match(css, /background:\s*var\(--paper\)/);
+    assert.match(css, /color:\s*var\(--ink\)/);
+    assert.match(css, /font:[^;]*var\(--font\)/);
+});
+
+test("every pairing of text and background reads: 7 to 1 for body text, 4.5 to 1 for the accents", () => {
+    assert.ok(contrast(theme.ink, theme.paper) >= 7, "ink on paper");
+    assert.ok(contrast(theme.inkAccent, theme.paper) >= 4.5, "the speaker's name on paper");
+    assert.ok(contrast(theme.panelInk, theme.panel) >= 7, "panel text");
+    assert.ok(contrast(theme.panelAccent, theme.panel) >= 4.5, "a filled slot");
+    assert.ok(contrast(theme.pageInk, theme.page) >= 7, "the line under the game");
+    assert.equal(contrast("#000000", "#ffffff").toFixed(1), "21.0");
+});
+
+test("no component has a colour or a font of its own: they all read the theme", () => {
+    const names = new Set(Object.keys(themeVariables()));
+    for (const file of cssFiles) {
+        const css = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
+        assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, `${file} has a hex colour`);
+        assert.doesNotMatch(css, /\brgba?\(/, `${file} has an rgb colour`);
+        assert.doesNotMatch(css, /font-family|ui-monospace|system-ui|sans-serif/, `${file} names its own font`);
+        for (const [, name] of css.matchAll(/var\((--[a-z-]+)/g)) assert.ok(names.has(name) || name === "--scale", `${file} uses ${name}, which the theme does not set`);
+    }
+});
+
+test("applyTheme sets every variable on the page, and another theme restyles it", () => {
+    const set = new Map();
+    const root = { style: { setProperty: (name, value) => set.set(name, value) } };
+    applyTheme(root);
+    assert.deepEqual([...set.keys()].sort(), Object.keys(themeVariables()).sort());
+    assert.equal(set.get("--paper"), theme.paper);
+    applyTheme(root, { ...theme, paper: "#ffffff", font: "monospace" });
+    assert.equal(set.get("--paper"), "#ffffff");
+    assert.equal(set.get("--font"), "monospace");
+});
+
+const story = (over = {}) => ({
+    phase: "tea",
+    parts: [],
+    dialogue: { active: false, line: undefined, shown: "", complete: false, choice: 0 },
+    pages: [],
+    quest: "",
+    ...over
+});
+
+test("the dialogue box shows the speaker and the words typed so far, and the answers only when the line is done", () => {
+    assert.equal(dialogueView(story()).active, false);
+    const line = { speaker: "Salma", text: "I have a keyboard.", choices: [{ label: "Warm" }, { label: "Teach" }] };
+    const typing = dialogueView(story({ dialogue: { active: true, line, shown: "I have", complete: false, choice: 0 } }));
+    assert.deepEqual([typing.active, typing.speaker, typing.text, typing.choices.length], [true, "Salma", "I have", 0]);
+    const done = dialogueView(story({ dialogue: { active: true, line, shown: line.text, complete: true, choice: 1 } }));
+    assert.deepEqual(done.choices, [{ label: "Warm", on: false }, { label: "Teach", on: true }]);
+    const plain = dialogueView(story({ dialogue: { active: true, line: { speaker: "Nour", text: "Tea." }, shown: "Tea.", complete: true, choice: 0 } }));
+    assert.deepEqual(plain.choices, []);
+});
+
+test("the parts tracker has a slot for every part, shows only in the parts phase and fills in order", () => {
+    assert.equal(partsView(story()).visible, false);
+    const view = partsView(story({ phase: "parts", parts: ["keyboard", "battery"] }));
+    assert.equal(view.visible, true);
+    assert.equal(view.slots.length, PARTS_GOAL);
+    assert.deepEqual(view.slots.map((s) => s.have), [true, true, false, false, false]);
+    assert.equal(view.summary, `2 of ${PARTS_GOAL}`);
+});
+
+test("a notebook page shows for seven seconds after it is added, then waits for the next", () => {
+    const timer = createNoteTimer();
+    assert.equal(timer.visible(0, 0), false, "no page, nothing to show");
+    assert.equal(timer.visible(1, 1000), true);
+    assert.equal(timer.visible(1, 7900), true);
+    assert.equal(timer.visible(1, 8100), false, "gone after seven seconds");
+    assert.equal(timer.visible(2, 20000), true, "a new page shows again");
+    assert.equal(noteText("Chapter 4."), "Notebook. Chapter 4.");
+});
+
+test("the page's centring applies to the line under the game only, so the words in the boxes stay left-aligned", () => {
+    const page = read("src/page.css");
+    assert.match(page, /^main > p \{[^}]*text-align: center/m);
+    assert.doesNotMatch(page, /^p \{/m, "a bare p rule would reach every paragraph in the dialogue box");
+    assert.match(read("src/ui/DialogueBox.css"), /\.dialogue-box \{[^}]*text-align: left/);
+});

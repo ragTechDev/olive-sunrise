@@ -1,6 +1,12 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { createWorld, VIEW } from "./game.ts";
-import { mountUi } from "./ui.ts";
+import { applyTheme } from "./theme.ts";
+import { mountUi } from "./ui/index.ts";
+import "@fontsource/macondo/latin-400.css";
+import "./page.css";
+
+// One font and colour scheme for everything that is not pixel art (src/theme.ts).
+applyTheme(document.documentElement);
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
