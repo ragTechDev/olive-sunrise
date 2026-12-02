@@ -1,5 +1,6 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
-import { createWorld, VIEW } from "./game.ts";
+import { fitWindow } from "./fit.ts";
+import { createWorld } from "./game.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
 import "@fontsource/macondo/latin-400.css";
@@ -11,15 +12,34 @@ applyTheme(document.documentElement);
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
 
-const world = createWorld();
+const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight });
+let fit = size();
+const world = createWorld(fit.view);
+attachKeyboard(window, world.game.input);
 
-// A canvas takes keys only while it has focus, so the page's other controls keep theirs.
-canvas.tabIndex = 0;
-canvas.focus();
-attachKeyboard(canvas, world.game.input);
-
-// Zoom in whole numbers so every game pixel is the same size, as large as fits the window.
-const scale = Math.max(1, Math.min(4, Math.floor(window.innerWidth / VIEW.width)));
-document.documentElement.style.setProperty("--scale", String(scale));
-start(world.game, canvas, { width: VIEW.width, height: VIEW.height, scale });
+// The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
+let stop = () => {};
+const run = () => {
+    stop();
+    document.documentElement.style.setProperty("--scale", String(fit.scale));
+    stop = start(world.game, canvas, { width: fit.view.width, height: fit.view.height, scale: fit.scale });
+};
+run();
 mountUi(world.story);
+
+let pending = 0;
+window.addEventListener("resize", () => {
+    window.clearTimeout(pending);
+    pending = window.setTimeout(() => {
+        fit = size();
+        world.resize(fit.view);
+        run();
+    }, 120);
+});
+
+// F toggles full screen, as in most PC games. The browser only allows it from a key press.
+window.addEventListener("keydown", (event) => {
+    if (event.code !== "KeyF" || event.repeat) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.();
+});

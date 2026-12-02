@@ -1,0 +1,14 @@
+/* The paper behind a box's words. Every colour comes from the theme (src/theme.ts); the sizes follow --scale. */
+.paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(var(--scale, 4) * 0.8px) 0 var(--shadow));
+}
+.paper__sheet { fill: var(--paper); }
+.paper__crease { fill: none; stroke: var(--ink); stroke-opacity: 0.2; stroke-width: calc(var(--scale, 4) * 0.45px); stroke-linecap: round; stroke-linejoin: round; }
+.paper__crease--light { stroke: var(--paper-light); stroke-opacity: 0.7; }
+.paper__line { fill: none; stroke: var(--sketch); stroke-width: calc(var(--scale, 4) * 0.55px); stroke-linecap: round; stroke-linejoin: round; }
+.paper__line--second { stroke-opacity: 0.55; stroke-width: calc(var(--scale, 4) * 0.4px); }

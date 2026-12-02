@@ -13,6 +13,10 @@ export interface Theme {
     /** Paper: the dialogue box and the notebook page. A cream, with a darker edge, and a dark brown ink. */
     readonly paper: string;
     readonly paperEdge: string;
+    /** The lit side of a fold in the paper. */
+    readonly paperLight: string;
+    /** The pencil-and-ink line drawn round the paper by hand. */
+    readonly sketch: string;
     readonly ink: string;
     /** The name of a speaker and the marker at a choice, on paper. A warm brown that still reads on cream. */
     readonly inkAccent: string;
@@ -33,6 +37,8 @@ export const theme: Theme = {
     frame: "#5b4632",
     paper: "#f6ecd2",
     paperEdge: "#b79b6a",
+    paperLight: "#fffaf0",
+    sketch: "#4a3320",
     ink: "#3b2a1a",
     inkAccent: "#8a4f12",
     panel: "#2b2118",
@@ -51,6 +57,8 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
         "--frame": t.frame,
         "--paper": t.paper,
         "--paper-edge": t.paperEdge,
+        "--paper-light": t.paperLight,
+        "--sketch": t.sketch,
         "--ink": t.ink,
         "--ink-accent": t.inkAccent,
         "--panel": t.panel,

@@ -1,5 +1,7 @@
 import type { Story } from "../story.ts";
 import type { Component } from "./dom.ts";
+import { ControlsHint } from "./ControlsHint.ts";
+import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PartsTracker } from "./PartsTracker.ts";
@@ -12,7 +14,8 @@ import { QuestLine } from "./QuestLine.ts";
  */
 export function mountUi(story: Story, root = document.querySelector<HTMLElement>("#hud")): () => void {
     if (!root) throw new Error("index.html has no #hud");
-    const components: Component[] = [QuestLine(root), PartsTracker(root), DialogueBox(root), NotebookNote(root)];
+    mountPaperFilters();
+    const components: Component[] = [QuestLine(root), PartsTracker(root), DialogueBox(root), NotebookNote(root), ControlsHint(root)];
     let frame = 0;
     const draw = (now: number) => {
         for (const component of components) component.update(story, now);

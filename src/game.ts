@@ -4,8 +4,13 @@ import { createCamera, createGame, createMover, isOpen, legPoseOf, type Directio
 import { courtyard, HEAP, SALMA, START, THEME } from "./maps.ts";
 import { createStory, type Story } from "./story.ts";
 
-/** The picture is 10 by 9 tiles, the resolution of a classic handheld's screen. */
+/** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (`src/fit.ts`). */
 export const VIEW = { width: 160, height: 144 } as const;
+
+export interface View {
+    readonly width: number;
+    readonly height: number;
+}
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -16,6 +21,8 @@ export interface World {
     readonly map: () => TileMap;
     /** Whether the hero's feet fit on a tile right now. */
     readonly canEnter: (tx: number, ty: number) => boolean;
+    /** Gives the picture another size, for a window that changed: the game goes on where it was. */
+    readonly resize: (view: View) => void;
     /** Where the hero is, in pixels and in tiles (the tile their feet are on). */
     readonly hero: { readonly x: number; readonly y: number; readonly tx: number; readonly ty: number; readonly facing: Direction };
 }
@@ -38,11 +45,13 @@ const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
 const REACH = [4, 12] as const;
 /** The courtyard at sunrise. The hero walks freely; A speaks to, or clears, what is in front of them. */
-export function createWorld(): World {
+export function createWorld(initial: View = VIEW): World {
     const story = createStory();
     let map = courtyard();
     const hero = createMover({ x: START.x * TILE_SIZE, y: START.y * TILE_SIZE, facing: START.facing, assist: 3 });
-    const camera = createCamera(VIEW, (() => { const t = mapTileSize(map); return { width: t.width * TILE_SIZE, height: t.height * TILE_SIZE }; })());
+    let view = initial;
+    const makeCamera = (size: View) => createCamera(size, (() => { const t = mapTileSize(map); return { width: t.width * TILE_SIZE, height: t.height * TILE_SIZE }; })());
+    let camera = makeCamera(view);
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
 
@@ -102,7 +111,7 @@ export function createWorld(): World {
         },
         render(ctx) {
             ctx.fillStyle = "#1e1e2e";
-            ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+            ctx.fillRect(0, 0, view.width, view.height);
             const drawables = mapDrawables(map, THEME);
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
             if (pulse) {
@@ -125,7 +134,7 @@ export function createWorld(): World {
             const warmth = Math.max(0, 0.28 - (story.clock.hour - 6) * 0.12);
             if (warmth > 0) {
                 ctx.fillStyle = `rgba(255, 170, 90, ${warmth})`;
-                ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+                ctx.fillRect(0, 0, view.width, view.height);
             }
         }
     });
@@ -136,6 +145,11 @@ export function createWorld(): World {
         story,
         map: () => map,
         canEnter,
+        resize(next) {
+            view = next;
+            camera = makeCamera(next);
+            camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
+        },
         hero: {
             get x() {
                 return hero.x;

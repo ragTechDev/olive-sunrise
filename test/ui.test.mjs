@@ -27,7 +27,8 @@ test("the dialogue box is cream paper with a dark brown ink", () => {
     const [ir, ig, ib] = light(theme.ink);
     assert.ok(ir > ib && ir < 90 && ig < 70 && ib < 50, "dark and brown");
     const css = read("src/ui/DialogueBox.css");
-    assert.match(css, /background:\s*var\(--paper\)/);
+    assert.match(read("src/ui/paper.css"), /fill:\s*var\(--paper\)/, "the sheet is the theme's paper");
+    assert.match(read("src/ui/DialogueBox.ts"), /createPaper/);
     assert.match(css, /color:\s*var\(--ink\)/);
     assert.match(css, /font:[^;]*var\(--font\)/);
 });
@@ -102,9 +103,8 @@ test("a notebook page shows for seven seconds after it is added, then waits for 
     assert.equal(noteText("Chapter 4."), "Notebook. Chapter 4.");
 });
 
-test("the page's centring applies to the line under the game only, so the words in the boxes stay left-aligned", () => {
+test("the page sets no rule on bare paragraphs, so the words in the boxes stay left-aligned", () => {
     const page = read("src/page.css");
-    assert.match(page, /^main > p \{[^}]*text-align: center/m);
     assert.doesNotMatch(page, /^p \{/m, "a bare p rule would reach every paragraph in the dialogue box");
     assert.match(read("src/ui/DialogueBox.css"), /\.dialogue-box \{[^}]*text-align: left/);
 });
