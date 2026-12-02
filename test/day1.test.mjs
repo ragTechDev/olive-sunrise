@@ -144,40 +144,40 @@ test("walking is smooth: the hero moves a pixel at a time and stops the moment t
     assert.deepEqual([w.hero.x, w.hero.y], [x, y], "no overshoot after letting go");
 });
 
-test("nothing that is there can be walked through: the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
+test("nothing that is there can be walked through: the front of the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
     const w = createWorld();
-    for (const [x, y, what] of [[4, 6, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 10, "rubble"], [16, 6, "rubble"]]) {
+    for (const [x, y, what] of [[4, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 10, "rubble"], [16, 6, "rubble"]]) {
         assert.equal(w.canEnter(x, y), false, what);
     }
     // And for real: walking right into the kettle stops against it.
     goTo(w, 8, 9);
     walk(w, "right", 60);
-    assert.ok(w.hero.x <= 9 * 16 - 13, "stopped flush against the kettle, not on it");
+    // The kettle blocks the 10 pixels it is drawn across (x = 147 to 157), so the feet stop at 147.
+    assert.ok(w.hero.x + 13 <= 147 && w.hero.x + 13 >= 143, `stopped flush against the kettle, not on it (x = ${w.hero.x})`);
 });
 
-test("the hero can go behind the tent: its peak is open and its body is not", () => {
+test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
     assert.equal(w.canEnter(4, 5), true, "the peak row is open");
-    assert.equal(w.canEnter(4, 6), false, "the body is solid");
-    goTo(w, 4, 5);
-    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 5], "walked there, behind the tent");
+    assert.equal(w.canEnter(4, 6), true, "so is the body: it has depth");
+    assert.equal(w.canEnter(4, 7), false, "the front is solid");
+    assert.equal(w.canEnter(5, 7), true, "the doorway is open");
+    goTo(w, 4, 6);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 6], "walked there, behind the tent");
 });
 
-test("the hero can walk right up to the tent's slanting side, not stop short of an invisible box", () => {
+test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
     const w = createWorld();
-    advance(w, 0);
-    walk(w, "up", 200);
-    walk(w, "left", 40);
-    walk(w, "down", 120);
-    walk(w, "left", 300);
-    walk(w, "down", 12);
-    assert.deepEqual([w.hero.x, w.hero.y], [-3, 92], "on the open ground beside the tent");
-    w.game.input.press("right");
-    advance(w, 44);
-    w.game.input.release("right");
-    // The ridge's side there is drawn from x = 56, and the feet are 3 to 13 pixels into the hero's width.
-    assert.equal(w.hero.y, 92, "still on the ground, flush against the side");
-    assert.ok(w.hero.x >= 40 && w.hero.x <= 48, `flush against the outline, at x = ${w.hero.x}`);
+    goTo(w, 4, 6);
+    walk(w, "down", 40);
+    // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
+    assert.equal(w.hero.y + 16, 120, "stopped with the feet against the front of the tent");
+    const k = createWorld();
+    goTo(k, 9, 8);
+    walk(k, "down", 40);
+    // The kettle blocks its lowest 4 pixels only.
+    assert.ok(k.hero.y + 16 > 9 * 16 + 8 && k.hero.y + 16 <= 9 * 16 + 12, `stopped just behind the kettle, feet at ${k.hero.y + 16}`);
+    assert.ok(k.hero.y < 9 * 16, "and stands over the kettle's tile, not above it");
 });
 
 test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {

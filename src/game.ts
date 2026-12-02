@@ -37,15 +37,11 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
 const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
 const REACH = [4, 12] as const;
-/** Things lying on the ground that the map lets you walk over, but a person would walk round. */
-const LITTLE = new Set(["kettle", "laptop_off"]);
-
-/** What stands in the hero's way besides the map's own walls: rubble that is not cleared, and the little things on the ground. */
+/** What stands in the hero's way besides the map's own walls: rubble that is not cleared. */
 function extraBoxes(map: TileMap): Box[] {
     const block = map.tileset.blockSize * TILE_SIZE;
     const boxes: Box[] = [];
     map.rows.forEach((row, by) => [...row].forEach((ch, bx) => RUBBLE[ch] && boxes.push({ x: bx * block, y: by * block, width: block, height: block })));
-    for (const o of map.objects) if (LITTLE.has(o.id)) boxes.push({ x: o.x * TILE_SIZE, y: o.y * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE });
     return boxes;
 }
 
