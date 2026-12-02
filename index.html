@@ -10,12 +10,30 @@
       canvas { display: block; image-rendering: pixelated; border: 2px solid #3b3b4f; }
       canvas:focus-visible { outline: 3px solid #c9bfe0; outline-offset: 3px; }
       p { margin: 0; text-align: center; }
+      /* The words sit over the canvas. --scale is the zoom main.ts picked, so the type grows with the picture. */
+      .stage { position: relative; line-height: 0; }
+      #hud { position: absolute; inset: 0; pointer-events: none; font: calc(var(--scale, 4) * 4.5px) / 1.3 ui-monospace, "SF Mono", Menlo, monospace; color: #fdf6e3; }
+      #hud [hidden] { display: none; }
+      .quest { position: absolute; top: calc(var(--scale, 4) * 2px); left: calc(var(--scale, 4) * 2px); right: calc(var(--scale, 4) * 2px); text-align: left; padding: calc(var(--scale, 4) * 1px) calc(var(--scale, 4) * 2px); background: rgba(30, 30, 46, 0.78); }
+      .parts { position: absolute; top: calc(var(--scale, 4) * 14px); left: calc(var(--scale, 4) * 2px); display: flex; gap: calc(var(--scale, 4) * 1px); margin: 0; padding: 0; list-style: none; }
+      .slot { min-width: calc(var(--scale, 4) * 12px); min-height: calc(var(--scale, 4) * 6px); padding: 0 calc(var(--scale, 4) * 1px); text-align: center; background: rgba(30, 30, 46, 0.78); border: 1px dashed #8a8aa6; font-size: 0.8em; }
+      .slot.have { border-style: solid; border-color: #e8c557; color: #e8c557; }
+      .talk { position: absolute; left: calc(var(--scale, 4) * 3px); right: calc(var(--scale, 4) * 3px); bottom: calc(var(--scale, 4) * 3px); padding: calc(var(--scale, 4) * 2px) calc(var(--scale, 4) * 3px); background: #1e1e2e; border: calc(var(--scale, 4) * 1px) solid #fdf6e3; line-height: 1.3; }
+      .who { margin: 0 0 0.2em; text-align: left; color: #e8c557; }
+      .said { margin: 0; text-align: left; min-height: 2.6em; }
+      .choices { margin: 0.3em 0 0; padding: 0; list-style: none; text-align: left; }
+      .choices li { padding-left: 1.2em; position: relative; }
+      .choices li.on::before { content: "\25B6"; position: absolute; left: 0; color: #e8c557; }
+      .note { position: absolute; top: calc(var(--scale, 4) * 24px); right: calc(var(--scale, 4) * 2px); max-width: 60%; padding: calc(var(--scale, 4) * 2px); background: #f3ead2; color: #3a2e1e; text-align: left; transform: rotate(-1.5deg); }
     </style>
   </head>
   <body>
     <main>
-      <canvas id="game" role="img" aria-label="Olive Sunrise. Click it, then walk with the arrow keys or WASD."></canvas>
-      <p>Click the game, then walk with the arrow keys or WASD. Try the door, and the gap in the wall to come back out.</p>
+      <div class="stage">
+        <canvas id="game" role="img" aria-label="Olive Sunrise. Click it, then walk with the arrow keys or WASD. Z or Space speaks to or clears what is in front of you."></canvas>
+        <div id="hud"></div>
+      </div>
+      <p>Click the game, then walk with the arrow keys or WASD. Z or Space speaks to, or clears, what is in front of you.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

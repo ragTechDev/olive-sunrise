@@ -1,40 +1,46 @@
-import { defineMap, houseTileset, townTileset, type ObjectId, type PlacedObject } from "@ragtechdev/pixel-sprites";
+import { defineMap, townTileset, type ObjectId, type PlacedObject } from "@ragtechdev/pixel-sprites";
 
 const at = (id: ObjectId, ...spots: [number, number][]): PlacedObject[] => spots.map(([x, y]) => ({ id, x, y }));
 
-// Terrain is one character per 2x2-tile block. Objects go on top, in tile coordinates, and are shaded for you.
-// Change a letter or add an object and the map, and what blocks the hero, change with it.
-export const town = defineMap(townTileset, [
-    "gggggggggg",
-    "gg<==>gggg",
-    "gg[__]gggg",
-    "gggpggggtt",
-    "gggpgABCgt",
-    "gggpgDEFgt",
-    "gggpgGHIgt",
-    "gggpsssssg",
-    "gggpwwwwwg"
-], [
-    ...at("tree", [0, 0], [2, 0], [17, 0], [19, 0], [1, 8], [16, 10]),
-    ...at("window", [5, 4], [10, 4]),
-    ...at("door", [7, 5]),
-    ...at("fence", [10, 6], [11, 6], [12, 6], [13, 6]),
-    ...at("flower", [2, 7], [3, 10], [4, 13], [18, 2])
-]);
+/**
+ * The block characters of a piece of rubble, and what the ground is once it is cleared. A block is 2x2 tiles, so one piece of rubble
+ * is one block: `O` rubble on its own, `Q` rubble lying in scorched earth.
+ */
+export const RUBBLE: Readonly<Record<string, string>> = { O: "p", Q: "N" };
 
-// The inside of the house. The far wall is seen face on, the side walls from above and the near wall from above and a little in
-// front (l, r, L, F, R). The gap in the near wall (G, with E and S at its ends) is the way out: there is no door, so
-// stepping onto the gap goes back to the town.
-export const house = defineMap(houseTileset, [
-    "hhhhhhhh",
-    "lffffffr",
-    "lffffffr",
-    "lffffffr",
-    "lffffffr",
-    "LFEGSFFR"
-], [
-    ...at("window", [3, 1], [11, 1]),
-    ...at("bookshelf", [1, 2], [2, 2], [13, 2], [14, 2]),
-    ...at("counter", [5, 4], [7, 4], [9, 4]),
-    ...at("rug", [7, 7])
-]);
+// The courtyard at sunrise. Terrain is one character per 2x2-tile block, and objects go on top in tile coordinates.
+// Up the page is the neighbour's yard, behind a fence; the six `O` blocks are the rubble to clear.
+export const courtyardRows = [
+    "ttgggggggg",
+    "gggggggggt",
+    "gNpppppONg",
+    "gpppppppOg",
+    "gpppppppgg",
+    "ggpppOppOg",
+    "gNOpppppNg",
+    "ggppppOgtt"
+] as const;
+
+export const courtyard = (rows: readonly string[] = courtyardRows) =>
+    defineMap(
+        townTileset,
+        rows,
+        [
+            ...at("tree", [0, 0], [2, 0], [19, 0], [1, 14]),
+            // The fence between the courtyard and the neighbour's yard. Salma is on the far side.
+            ...at("fence", [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [16, 3], [17, 3], [18, 3], [19, 3]),
+            // A cracked solar panel leaning on a box, a dead laptop on the ground and the kettle by the tent.
+            { id: "solar_panel", x: 8, y: 6, damage: "half" },
+            ...at("box", [9, 6]),
+            ...at("laptop_off", [2, 7]),
+            ...at("kettle", [9, 9]),
+            ...at("flower", [2, 10], [12, 8], [15, 12])
+        ],
+        [],
+        [{ config: { style: "ridge", size: 4 }, x: 3, y: 5 }]
+    );
+
+/** Where Salma stands, in tiles: in the next yard, behind the fence. */
+export const SALMA = { x: 14, y: 2 } as const;
+/** Where the hero starts, and the way they face. */
+export const START = { x: 7, y: 9, facing: "up" } as const;

@@ -51,9 +51,12 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 
 ## Layout
 
-- `src/maps.ts`: the maps. Terrain is one character per 2x2-tile block, and objects are placed in tile coordinates on top.
-- `src/game.ts`: the world: places, doors, the hero, the camera, and what is drawn each frame.
-- `src/main.ts`: puts the game on the canvas in `index.html` and connects the keyboard.
+- `src/maps.ts`: the courtyard. Terrain is one character per 2x2-tile block, and objects are placed in tile coordinates on top. `RUBBLE` says what ground each rubble block becomes when cleared.
+- `src/story.ts`: Day 1's rules and words, with no drawing: the phases (tea, clearing, parts), the quest line, the dialogue scripts, the notebook pages and the parts. It uses the engine's `createDialogue` and `createClock`. Change the words and the order here.
+- `src/game.ts`: the world: the hero, the camera, A (speak to the kettle, clear rubble with `editMap`), and what is drawn each frame.
+- `src/ui.ts`: the words on screen (quest line, parts tracker, dialogue box, notebook page) as HTML over the canvas, so text stays sharp and screen readers can read it.
+- `src/main.ts`: puts the game on the canvas in `index.html`, connects the keyboard and mounts the words.
+- `test/day1.test.mjs`: plays Day 1 headlessly with real input (`pnpm test`).
 
 ## Where things go
 
@@ -94,6 +97,7 @@ pnpm dev         # run the game with live reload
 pnpm build       # type-check, then build into dist/ (a relative base, so it runs from any folder or address)
 pnpm preview     # serve the built game
 pnpm typecheck   # type-check only
+pnpm test        # play Day 1 headlessly (node runs the TypeScript directly)
 ```
 
 ## Working agreement
@@ -102,4 +106,4 @@ Start by proposing a short plan (steps and what changes) and wait for approval b
 
 ## Definition of done
 
-Typecheck passes, the game builds and runs, and the README matches how the game actually works.
+Typecheck and `pnpm test` pass, the game builds and runs, and the README matches how the game actually works.

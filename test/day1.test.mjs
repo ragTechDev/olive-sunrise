@@ -1,0 +1,237 @@
+// Plays Day 1 headlessly: the real world, driven with real input, one 1/60 s frame at a time. Node runs the TypeScript directly.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { queryCell, tileAt } from "@ragtechdev/pixel-sprites";
+import { createWorld } from "../src/game.ts";
+import { BOOK_AT, RUBBLE_GOAL } from "../src/story.ts";
+
+const FRAME = 1 / 60;
+const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+const advance = (w, frames = 1) => {
+    for (let i = 0; i < frames; i += 1) w.game.advance(FRAME);
+};
+const tap = (w, action) => {
+    w.game.input.press(action);
+    advance(w);
+    w.game.input.release(action);
+    advance(w);
+};
+
+/** The tiles that are rubble now, as [x, y] of each block's top-left tile. */
+const rubbleBlocks = (w) => {
+    const out = [];
+    const map = w.map();
+    for (let by = 0; by < map.height; by += 1) {
+        for (let bx = 0; bx < map.width; bx += 1) if (tileAt(map, bx * 2, by * 2) === "rubble") out.push([bx * 2, by * 2]);
+    }
+    return out;
+};
+
+const open = (w, x, y) => w.canEnter(x, y);
+
+/** Walks to a tile along the shortest open path, pressing the direction until it arrives. */
+const goTo = (w, x, y) => {
+    const key = (px, py) => `${px},${py}`;
+    const from = new Map([[key(w.hero.tx, w.hero.ty), null]]);
+    const queue = [[w.hero.tx, w.hero.ty]];
+    while (queue.length && !from.has(key(x, y))) {
+        const [cx, cy] = queue.shift();
+        for (const [dir, [dx, dy]] of Object.entries(STEP)) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (!from.has(key(nx, ny)) && open(w, nx, ny)) {
+                from.set(key(nx, ny), [cx, cy, dir]);
+                queue.push([nx, ny]);
+            }
+        }
+    }
+    assert.ok(from.has(key(x, y)), `a way to (${x}, ${y})`);
+    const path = [];
+    for (let at = from.get(key(x, y)); at; at = from.get(key(at[0], at[1]))) path.unshift(at[2]);
+    for (const dir of path) {
+        w.game.input.press(dir);
+        const before = [w.hero.tx, w.hero.ty];
+        for (let i = 0; i < 120; i += 1) {
+            advance(w);
+            if (w.hero.tx !== before[0] || w.hero.ty !== before[1]) break;
+        }
+        w.game.input.release(dir);
+        advance(w, 2);
+    }
+};
+
+/** Stands next to a tile and turns to face it. */
+const faceTile = (w, x, y) => {
+    for (const [dir, [dx, dy]] of Object.entries(STEP)) {
+        const sx = x - dx;
+        const sy = y - dy;
+        if (open(w, sx, sy)) {
+            goTo(w, sx, sy);
+            tap(w, dir); // the tile cannot be entered, so this only turns toward it
+            return;
+        }
+    }
+    throw new Error(`nowhere to stand to face (${x}, ${y})`);
+};
+
+/** Reads the dialogue to its end, choosing `pick` (an index) at a choice. */
+const talk = (w, pick = 0) => {
+    for (let i = 0; i < 2000 && w.story.busy; i += 1) {
+        const d = w.story.dialogue;
+        if (d.complete && d.line?.choices) {
+            for (let n = 0; n < pick; n += 1) tap(w, "down");
+        }
+        tap(w, "a");
+    }
+    advance(w, 3);
+    assert.equal(w.story.busy, false, "the talk ended");
+};
+
+const makeTea = (w) => {
+    faceTile(w, 9, 9);
+    tap(w, "a");
+    assert.equal(w.story.busy, true);
+    talk(w);
+};
+
+/** Clears one piece of rubble by facing it and pressing A. */
+const clearOne = (w) => {
+    const [x, y] = rubbleBlocks(w)[0];
+    faceTile(w, x, y);
+    tap(w, "a");
+};
+
+test("the courtyard has six pieces of rubble and the hero starts in it", () => {
+    const w = createWorld();
+    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [7, 9]);
+    assert.equal(w.story.quest, "Make tea at the kettle.");
+    assert.equal(w.story.busy, false);
+});
+
+test("walls of the world hold: the fence stops the hero and Salma is out of reach", () => {
+    const w = createWorld();
+    goTo(w, 12, 4);
+    for (let i = 0; i < 8; i += 1) {
+        w.game.input.press("up");
+        advance(w, 12);
+    }
+    w.game.input.release("up");
+    advance(w, 4);
+    assert.equal(w.hero.ty, 4, "the fence is in the way");
+    assert.equal(queryCell(w.map(), 12, 3)?.solid, true);
+});
+
+test("rubble is not cleared before the tea, and the hero is told why", () => {
+    const w = createWorld();
+    const [x, y] = rubbleBlocks(w)[0];
+    const before = rubbleBlocks(w).length;
+    faceTile(w, x, y);
+    tap(w, "a");
+    assert.equal(w.story.busy, true);
+    assert.equal(w.story.dialogue.line.text, "Tea first.");
+    talk(w);
+    assert.equal(rubbleBlocks(w).length, before);
+    assert.equal(w.story.cleared, 0);
+});
+
+test("making tea starts the quest to clear six pieces of rubble", () => {
+    const w = createWorld();
+    makeTea(w);
+    assert.equal(w.story.phase, "clearing");
+    assert.equal(w.story.quest, "Clear 6 pieces of rubble: 0 of 6.");
+});
+
+test("the hero cannot walk while talking", () => {
+    const w = createWorld();
+    faceTile(w, 9, 9);
+    tap(w, "a");
+    const at = [w.hero.tx, w.hero.ty];
+    w.game.input.press("left");
+    advance(w, 60);
+    w.game.input.release("left");
+    assert.deepEqual([w.hero.tx, w.hero.ty], at);
+});
+
+test("clearing rubble changes the map, and the first piece adds a page to the notebook", () => {
+    const w = createWorld();
+    makeTea(w);
+    const before = w.map();
+    clearOne(w);
+    assert.equal(w.story.cleared, 1);
+    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL - 1);
+    assert.notEqual(w.map(), before, "a new map");
+    assert.equal(rubbleBlocks({ map: () => before }).length, RUBBLE_GOAL, "the old map is untouched");
+    assert.deepEqual(w.story.pages.map((p) => p.id), ["A1"]);
+    assert.match(w.story.quest, /1 of 6/);
+});
+
+test("the book is under the fourth piece, then Salma calls over the wall, and the choice is kept", () => {
+    const w = createWorld();
+    makeTea(w);
+    for (let i = 0; i < BOOK_AT; i += 1) {
+        if (i === BOOK_AT - 1) assert.equal(w.story.busy, false);
+        clearOne(w);
+    }
+    assert.equal(w.story.busy, true, "the book");
+    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    talk(w, 1); // the second answer: only if she'll learn how it works
+    assert.equal(w.story.answer, "teach");
+    assert.equal(w.story.phase, "parts");
+    assert.deepEqual(w.story.parts, ["keyboard"]);
+    assert.equal(w.story.quest, "Find parts for a computer.");
+    assert.deepEqual(w.story.pages.map((p) => p.id), ["A1", "book"]);
+});
+
+test("the warm answer works too, and the rest of the rubble can still be cleared", () => {
+    const w = createWorld();
+    makeTea(w);
+    for (let i = 0; i < BOOK_AT; i += 1) clearOne(w);
+    talk(w, 0);
+    assert.equal(w.story.answer, "warm");
+    clearOne(w);
+    clearOne(w);
+    assert.equal(w.story.cleared, RUBBLE_GOAL);
+    assert.equal(rubbleBlocks(w).length, 0);
+    assert.equal(w.story.busy, false);
+    assert.deepEqual(w.story.parts, ["keyboard"], "clearing more does not undo anything");
+});
+
+test("no sequence of buttons breaks the story", () => {
+    const w = createWorld();
+    const actions = ["up", "down", "left", "right", "a", "a", "b", "start"];
+    let seed = 7;
+    const next = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff);
+    for (let i = 0; i < 6000; i += 1) {
+        const action = actions[next() % actions.length];
+        if (next() % 3 === 0) w.game.input.release(action);
+        else w.game.input.press(action);
+        advance(w, 1 + (next() % 4));
+        assert.ok(w.story.cleared <= RUBBLE_GOAL);
+        assert.ok(w.story.parts.length <= 1);
+    }
+});
+
+test("it draws without throwing, in every state", () => {
+    globalThis.OffscreenCanvas = class {
+        constructor(width, height) {
+            this.width = width;
+            this.height = height;
+        }
+        getContext() {
+            return { createImageData: (w, h) => ({ data: { set() {} }, width: w, height: h }), putImageData() {} };
+        }
+    };
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, name) => (name === "drawImage" ? () => calls.push("image") : () => {}), set: () => true });
+    const w = createWorld();
+    w.game.render(ctx);
+    makeTea(w);
+    for (let i = 0; i < BOOK_AT; i += 1) {
+        clearOne(w);
+        w.game.render(ctx);
+    }
+    w.game.render(ctx);
+    assert.ok(calls.length > 0);
+});

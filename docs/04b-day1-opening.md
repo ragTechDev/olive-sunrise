@@ -51,3 +51,10 @@ Control returns. The camera widens. A parts tracker (0 of 5) appears in the ques
 ## Definition of done
 - A new player moves, clears rubble, finds the book, makes a choice with Salma, and has one part within three minutes.
 - No player action can break the quest chain.
+
+## Built so far (Day 1 opening, first pass)
+- Beats 1 to 5 are playable: the courtyard, tea at the kettle, six pieces of rubble, the book under the fourth, Salma over the fence with the choice, the keyboard as part 1 of 5.
+- Controls: arrows or WASD to walk, Z or Space (A) to speak to or clear what is in front.
+- Rubble blocks the path until cleared; clearing it before the tea gets "Tea first." so the chain cannot break.
+- Differences from this doc: the kettle stands in for the stove; the dead laptop lies on the ground by the tent (no shelf yet); the "small chime" on the third rubble is not built (no audio yet); the camera does not widen at the release; the notebook shows each new page for a few seconds (there is no notebook screen yet); Nour's and Salma's looks are placeholders.
+- Almanac A1 is in the notebook with its source. It has not been re-checked or date-stamped: do that before this ships (docs/07-almanac.md).
