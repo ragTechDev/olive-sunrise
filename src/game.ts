@@ -1,7 +1,7 @@
-import { buildAvatar, mapDrawables, queryCell, tileAt, editMap, TILE_SIZE, mapTileSize, type Box, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { courtyard, RUBBLE, SALMA, START, THEME } from "./maps.ts";
+import { courtyard, HEAP, SALMA, START, THEME } from "./maps.ts";
 import { createStory, type Story } from "./story.ts";
 
 /** The picture is 10 by 9 tiles, the resolution of a classic handheld's screen. */
@@ -12,7 +12,7 @@ type Ctx = CanvasRenderingContext2D;
 export interface World {
     readonly game: Game<Ctx>;
     readonly story: Story;
-    /** The map as it is now: it changes as rubble is cleared. */
+    /** The map as it is now: it changes as rubble is cleared, and the heap by the wall grows. */
     readonly map: () => TileMap;
     /** Whether the hero's feet fit on a tile right now. */
     readonly canEnter: (tx: number, ty: number) => boolean;
@@ -33,53 +33,47 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     return raster;
 };
 
-/** Seconds a cleared piece of rubble pulses for. */
+/** Seconds a cleared pile of rubble pulses for. */
 const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
 const REACH = [4, 12] as const;
-/** What stands in the hero's way besides the map's own walls: rubble that is not cleared. */
-function extraBoxes(map: TileMap): Box[] {
-    const block = map.tileset.blockSize * TILE_SIZE;
-    const boxes: Box[] = [];
-    map.rows.forEach((row, by) => [...row].forEach((ch, bx) => RUBBLE[ch] && boxes.push({ x: bx * block, y: by * block, width: block, height: block })));
-    return boxes;
-}
-
 /** The courtyard at sunrise. The hero walks freely; A speaks to, or clears, what is in front of them. */
 export function createWorld(): World {
     const story = createStory();
     let map = courtyard();
-    let extras = extraBoxes(map);
     const hero = createMover({ x: START.x * TILE_SIZE, y: START.y * TILE_SIZE, facing: START.facing, assist: 3 });
     const camera = createCamera(VIEW, (() => { const t = mapTileSize(map); return { width: t.width * TILE_SIZE, height: t.height * TILE_SIZE }; })());
-    // The block that just cleared, pulsing for a moment so the player sees what changed.
+    // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
 
-    const open = (box: Box) => isOpen(map, box, extras);
+    const open = (box: Box) => isOpen(map, box);
     const canEnter = (tx: number, ty: number) => open({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
 
-    /** Clears the block of rubble that covers a tile, if there is any: the ground becomes path. */
+    /** The pile of rubble that covers a tile, if there is one. */
+    const pileAt = (tx: number, ty: number): PlacedObject | undefined =>
+        map.objects.find((o) => o.id === "rock_pile" && tx >= o.x && tx < o.x + 2 && ty >= o.y && ty < o.y + 2);
+
+    /** Clears the pile of rubble that covers a tile, if there is one: the pile goes, and one piece joins the sorted heap by the wall. */
     const clear = (tx: number, ty: number): boolean => {
-        if (tileAt(map, tx, ty) !== "rubble") return false;
-        const size = map.tileset.blockSize;
-        const bx = Math.floor(tx / size);
-        const by = Math.floor(ty / size);
-        const to = RUBBLE[map.rows[by][bx]];
-        if (!to) return false;
-        map = editMap(map, { blocks: [{ x: bx, y: by, block: to }] });
-        extras = extraBoxes(map);
-        pulse = { x: bx * size, y: by * size, left: PULSE };
+        const pile = pileAt(tx, ty);
+        if (!pile) return false;
+        const heap = map.objects.find((o) => o.id === "rock_heap" && o.x === HEAP.x && o.y === HEAP.y);
+        map = editMap(map, {
+            remove: [{ id: "rock_pile", x: pile.x, y: pile.y }, ...(heap ? [{ id: "rock_heap" as const, x: HEAP.x, y: HEAP.y }] : [])],
+            add: [{ id: "rock_heap", x: HEAP.x, y: HEAP.y, count: (heap?.count ?? 0) + 1 }]
+        });
+        pulse = { x: pile.x, y: pile.y, left: PULSE };
         return true;
     };
 
-    /** What A does: the kettle, or a piece of rubble, in front of the hero. */
+    /** What A does: the kettle, or a pile of rubble, in front of the hero. */
     const interact = () => {
         for (const reach of REACH) {
             const point = hero.ahead(reach);
             const tx = Math.floor(point.x / TILE_SIZE);
             const ty = Math.floor(point.y / TILE_SIZE);
             if (queryCell(map, tx, ty)?.object === "kettle") return void story.tea();
-            if (tileAt(map, tx, ty) === "rubble") {
+            if (pileAt(tx, ty)) {
                 if (story.phase === "tea") return void story.rubble();
                 if (clear(tx, ty)) story.rubble();
                 return;

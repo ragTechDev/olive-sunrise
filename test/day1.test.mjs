@@ -19,15 +19,11 @@ const tap = (w, action) => {
     advance(w);
 };
 
-/** The tiles that are rubble now, as [x, y] of each block's top-left tile. */
-const rubbleBlocks = (w) => {
-    const out = [];
-    const map = w.map();
-    for (let by = 0; by < map.height; by += 1) {
-        for (let bx = 0; bx < map.width; bx += 1) if (tileAt(map, bx * 2, by * 2) === "rubble") out.push([bx * 2, by * 2]);
-    }
-    return out;
-};
+/** The piles of rubble that are still there, as [x, y] of each one's top-left tile. */
+const rubbleBlocks = (w) => w.map().objects.filter((o) => o.id === "rock_pile").map((o) => [o.x, o.y]);
+
+/** How many pieces the heap by the wall shows (none until the first pile is cleared). */
+const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap")?.count ?? 0;
 
 const open = (w, x, y) => w.canEnter(x, y);
 
@@ -46,8 +42,8 @@ const walk = (w, dir, pixels) => {
     advance(w, 2);
 };
 
-/** Walks to a tile along the shortest open path, one tile at a time, with real input. */
-const goTo = (w, x, y) => {
+/** The first step of the shortest open path from the hero's tile to (x, y), or undefined when the hero is there. */
+const stepToward = (w, x, y) => {
     const key = (px, py) => `${px},${py}`;
     const from = new Map([[key(w.hero.tx, w.hero.ty), null]]);
     const queue = [[w.hero.tx, w.hero.ty]];
@@ -65,15 +61,24 @@ const goTo = (w, x, y) => {
     assert.ok(from.has(key(x, y)), `a way to (${x}, ${y})`);
     const path = [];
     for (let at = from.get(key(x, y)); at; at = from.get(key(at[0], at[1]))) path.unshift(at[2]);
-    for (const dir of path) walk(w, dir, TILE);
+    return path[0];
+};
+
+/** Walks to a tile along the shortest open path, one tile at a time, with real input. Each step plans again from where the hero really is,
+ *  because a step is a whole number of frames and a few pixels of it add up over a long way. */
+const goTo = (w, x, y) => {
+    for (let i = 0; i < 200 && !(w.hero.tx === x && w.hero.ty === y); i += 1) walk(w, stepToward(w, x, y), TILE);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [x, y], `got to (${x}, ${y})`);
 };
 
 /** Stands next to a tile, then walks up flush against it and faces it. */
-const faceTile = (w, x, y) => {
+const faceTile = (w, x, y, size = 1) => {
     for (const [dir, [dx, dy]] of Object.entries(STEP)) {
         const sx = x - dx;
         const sy = y - dy;
-        if (open(w, sx, sy)) {
+        // Not on the thing itself: the top of a pile is open (the hero can walk behind it), but this is about standing beside it.
+        const inside = sx >= x && sx < x + size && sy >= y && sy < y + size;
+        if (!inside && open(w, sx, sy)) {
             goTo(w, sx, sy);
             walk(w, dir, TILE); // up against it: it cannot be walked on, so this stops flush and faces it
             return;
@@ -105,11 +110,11 @@ const makeTea = (w) => {
 /** Clears one piece of rubble by facing it and pressing A. */
 const clearOne = (w) => {
     const [x, y] = rubbleBlocks(w)[0];
-    faceTile(w, x, y);
+    faceTile(w, x, y, 2);
     tap(w, "a");
 };
 
-test("the courtyard has six pieces of rubble and the hero starts in it", () => {
+test("the courtyard has six piles of rubble, and the hero starts in it", () => {
     const w = createWorld();
     assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL);
     assert.deepEqual([w.hero.tx, w.hero.ty], [7, 9]);
@@ -146,7 +151,7 @@ test("walking is smooth: the hero moves a pixel at a time and stops the moment t
 
 test("nothing that is there can be walked through: the front of the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
     const w = createWorld();
-    for (const [x, y, what] of [[4, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 10, "rubble"], [16, 6, "rubble"]]) {
+    for (const [x, y, what] of [[4, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 11, "rubble"], [16, 7, "rubble"]]) {
         assert.equal(w.canEnter(x, y), false, what);
     }
     // And for real: walking right into the kettle stops against it.
@@ -207,7 +212,7 @@ test("rubble is not cleared before the tea, and the hero is told why", () => {
     const w = createWorld();
     const [x, y] = rubbleBlocks(w)[0];
     const before = rubbleBlocks(w).length;
-    faceTile(w, x, y);
+    faceTile(w, x, y, 2);
     tap(w, "a");
     assert.equal(w.story.busy, true);
     assert.equal(w.story.dialogue.line.text, "Tea first.");
@@ -276,6 +281,26 @@ test("the warm answer works too, and the rest of the rubble can still be cleared
     assert.equal(rubbleBlocks(w).length, 0);
     assert.equal(w.story.busy, false);
     assert.deepEqual(w.story.parts, ["keyboard"], "clearing more does not undo anything");
+});
+
+test("each pile cleared adds a piece to the sorted heap by the wall, up to six", () => {
+    const w = createWorld();
+    assert.equal(heapCount(w), 0, "no heap before anything is cleared");
+    makeTea(w);
+    for (let i = 1; i <= RUBBLE_GOAL; i += 1) {
+        clearOne(w);
+        talk(w, 0);
+        assert.equal(heapCount(w), i, `${i} pile(s) cleared, ${i} piece(s) in the heap`);
+        assert.equal(w.map().objects.filter((o) => o.id === "rock_heap").length, 1, "one heap, not one per piece");
+    }
+    assert.equal(rubbleBlocks(w).length, 0);
+});
+
+test("the hero can walk behind a pile of rubble and is stopped by its front", () => {
+    const w = createWorld();
+    const [x, y] = rubbleBlocks(w)[0];
+    assert.equal(w.canEnter(x, y), true, "the top of the pile is open: it has depth");
+    assert.equal(w.canEnter(x, y + 1), false, "its front is solid");
 });
 
 test("no sequence of buttons breaks the story", () => {
