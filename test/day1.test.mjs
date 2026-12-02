@@ -163,6 +163,23 @@ test("the hero can go behind the tent: its peak is open and its body is not", ()
     assert.deepEqual([w.hero.tx, w.hero.ty], [4, 5], "walked there, behind the tent");
 });
 
+test("the hero can walk right up to the tent's slanting side, not stop short of an invisible box", () => {
+    const w = createWorld();
+    advance(w, 0);
+    walk(w, "up", 200);
+    walk(w, "left", 40);
+    walk(w, "down", 120);
+    walk(w, "left", 300);
+    walk(w, "down", 12);
+    assert.deepEqual([w.hero.x, w.hero.y], [-3, 92], "on the open ground beside the tent");
+    w.game.input.press("right");
+    advance(w, 44);
+    w.game.input.release("right");
+    // The ridge's side there is drawn from x = 56, and the feet are 3 to 13 pixels into the hero's width.
+    assert.equal(w.hero.y, 92, "still on the ground, flush against the side");
+    assert.ok(w.hero.x >= 40 && w.hero.x <= 48, `flush against the outline, at x = ${w.hero.x}`);
+});
+
 test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
     const w = createWorld();
     const size = mapTileSize(w.map());
