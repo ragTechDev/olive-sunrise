@@ -51,9 +51,9 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 
 ## Layout
 
-- `src/maps.ts`: the courtyard. Terrain is one character per 2x2-tile block, and objects are placed in tile coordinates on top. `RUBBLE` says what ground each rubble block becomes when cleared.
+- `src/maps.ts`: the courtyard, drawn in the kit's `ash` palette (a ruin: no grass and no trees until the game brings green back). Terrain is one character per 2x2-tile block, and objects are placed in tile coordinates on top. `RUBBLE` says what ground each rubble block becomes when cleared.
 - `src/story.ts`: Day 1's rules and words, with no drawing: the phases (tea, clearing, parts), the quest line, the dialogue scripts, the notebook pages and the parts. It uses the engine's `createDialogue` and `createClock`. Change the words and the order here.
-- `src/game.ts`: the world: the hero, the camera, A (speak to the kettle, clear rubble with `editMap`), and what is drawn each frame.
+- `src/game.ts`: the world: the hero (free pixel movement with `createMover`, like the kit's demo), the camera, A (speak to the kettle, clear rubble with `editMap`), what blocks the way (the map's walls plus uncleared rubble and the little things on the ground), and what is drawn each frame, back to front.
 - `src/ui.ts`: the words on screen (quest line, parts tracker, dialogue box, notebook page) as HTML over the canvas, so text stays sharp and screen readers can read it.
 - `src/main.ts`: puts the game on the canvas in `index.html`, connects the keyboard and mounts the words.
 - `test/day1.test.mjs`: plays Day 1 headlessly with real input (`pnpm test`).

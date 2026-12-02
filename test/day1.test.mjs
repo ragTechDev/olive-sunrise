@@ -1,11 +1,12 @@
 // Plays Day 1 headlessly: the real world, driven with real input, one 1/60 s frame at a time. Node runs the TypeScript directly.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { queryCell, tileAt } from "@ragtechdev/pixel-sprites";
+import { mapTileSize, queryCell, tileAt } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story.ts";
 
 const FRAME = 1 / 60;
+const TILE = 16;
 const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const advance = (w, frames = 1) => {
@@ -30,7 +31,22 @@ const rubbleBlocks = (w) => {
 
 const open = (w, x, y) => w.canEnter(x, y);
 
-/** Walks to a tile along the shortest open path, pressing the direction until it arrives. */
+/** Holds a direction until the hero has gone `pixels` that way, or can go no further. */
+const walk = (w, dir, pixels) => {
+    const axis = dir === "left" || dir === "right" ? "x" : "y";
+    const sign = dir === "left" || dir === "up" ? -1 : 1;
+    const from = w.hero[axis];
+    w.game.input.press(dir);
+    for (let i = 0; i < 600 && (w.hero[axis] - from) * sign < pixels; i += 1) {
+        const before = w.hero[axis];
+        advance(w);
+        if (w.hero[axis] === before && i > 2) break;
+    }
+    w.game.input.release(dir);
+    advance(w, 2);
+};
+
+/** Walks to a tile along the shortest open path, one tile at a time, with real input. */
 const goTo = (w, x, y) => {
     const key = (px, py) => `${px},${py}`;
     const from = new Map([[key(w.hero.tx, w.hero.ty), null]]);
@@ -49,26 +65,17 @@ const goTo = (w, x, y) => {
     assert.ok(from.has(key(x, y)), `a way to (${x}, ${y})`);
     const path = [];
     for (let at = from.get(key(x, y)); at; at = from.get(key(at[0], at[1]))) path.unshift(at[2]);
-    for (const dir of path) {
-        w.game.input.press(dir);
-        const before = [w.hero.tx, w.hero.ty];
-        for (let i = 0; i < 120; i += 1) {
-            advance(w);
-            if (w.hero.tx !== before[0] || w.hero.ty !== before[1]) break;
-        }
-        w.game.input.release(dir);
-        advance(w, 2);
-    }
+    for (const dir of path) walk(w, dir, TILE);
 };
 
-/** Stands next to a tile and turns to face it. */
+/** Stands next to a tile, then walks up flush against it and faces it. */
 const faceTile = (w, x, y) => {
     for (const [dir, [dx, dy]] of Object.entries(STEP)) {
         const sx = x - dx;
         const sy = y - dy;
         if (open(w, sx, sy)) {
             goTo(w, sx, sy);
-            tap(w, dir); // the tile cannot be entered, so this only turns toward it
+            walk(w, dir, TILE); // up against it: it cannot be walked on, so this stops flush and faces it
             return;
         }
     }
@@ -106,6 +113,7 @@ test("the courtyard has six pieces of rubble and the hero starts in it", () => {
     const w = createWorld();
     assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL);
     assert.deepEqual([w.hero.tx, w.hero.ty], [7, 9]);
+    assert.deepEqual([w.hero.x, w.hero.y], [7 * 16, 9 * 16]);
     assert.equal(w.story.quest, "Make tea at the kettle.");
     assert.equal(w.story.busy, false);
 });
@@ -121,6 +129,39 @@ test("walls of the world hold: the fence stops the hero and Salma is out of reac
     advance(w, 4);
     assert.equal(w.hero.ty, 4, "the fence is in the way");
     assert.equal(queryCell(w.map(), 12, 3)?.solid, true);
+});
+
+test("walking is smooth: the hero moves a pixel at a time and stops the moment the key is let go", () => {
+    const w = createWorld();
+    w.game.input.press("right");
+    advance(w, 20);
+    w.game.input.release("right");
+    advance(w, 1);
+    const [x, y] = [w.hero.x, w.hero.y];
+    assert.ok(x > 7 * 16 && x < 7 * 16 + 40, "it moved, by pixels and not by whole tiles");
+    assert.notEqual(x % 16, 0, "it did not snap to a tile");
+    advance(w, 60);
+    assert.deepEqual([w.hero.x, w.hero.y], [x, y], "no overshoot after letting go");
+});
+
+test("nothing that is there can be walked through: the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
+    const w = createWorld();
+    for (const [x, y, what] of [[4, 6, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 10, "rubble"], [16, 6, "rubble"]]) {
+        assert.equal(w.canEnter(x, y), false, what);
+    }
+    // And for real: walking right into the kettle stops against it.
+    goTo(w, 8, 9);
+    walk(w, "right", 60);
+    assert.ok(w.hero.x <= 9 * 16 - 13, "stopped flush against the kettle, not on it");
+});
+
+test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
+    const w = createWorld();
+    const size = mapTileSize(w.map());
+    const tiles = new Set();
+    for (let y = 0; y < size.height; y += 1) for (let x = 0; x < size.width; x += 1) tiles.add(tileAt(w.map(), x, y));
+    assert.ok(!tiles.has("grass") && !tiles.has("tall_grass"), [...tiles].join());
+    assert.ok(!w.map().objects.some((o) => o.id === "tree" || o.id === "fruit_tree" || o.id === "flower"));
 });
 
 test("rubble is not cleared before the tea, and the hero is told why", () => {

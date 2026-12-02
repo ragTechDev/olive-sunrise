@@ -8,33 +8,35 @@ const at = (id: ObjectId, ...spots: [number, number][]): PlacedObject[] => spots
  */
 export const RUBBLE: Readonly<Record<string, string>> = { O: "p", Q: "N" };
 
-// The courtyard at sunrise. Terrain is one character per 2x2-tile block, and objects go on top in tile coordinates.
-// Up the page is the neighbour's yard, behind a fence; the six `O` blocks are the rubble to clear.
+// The courtyard at sunrise, after the war: scorched earth (`N`) and bare path (`p`), with no grass and no trees. Terrain is one character per
+// 2x2-tile block, and objects go on top in tile coordinates. Up the page is the neighbour's yard, behind a fence; the six `O` blocks are the
+// rubble to clear. Green comes back later in the game.
 export const courtyardRows = [
-    "ttgggggggg",
-    "gggggggggt",
-    "gNpppppONg",
-    "gpppppppOg",
-    "gpppppppgg",
-    "ggpppOppOg",
-    "gNOpppppNg",
-    "ggppppOgtt"
+    "NNNNNNNNNN",
+    "NNNNNNNNNN",
+    "NNpppppONN",
+    "NpppppppON",
+    "NpppppppNN",
+    "NNpppOppON",
+    "NNOpppppNN",
+    "NNppppONNN"
 ] as const;
+
+/** The palette the whole game is drawn in: the kit's `ash` look for a city after a war, with no living green. */
+export const THEME = "ash";
 
 export const courtyard = (rows: readonly string[] = courtyardRows) =>
     defineMap(
         townTileset,
         rows,
         [
-            ...at("tree", [0, 0], [2, 0], [19, 0], [1, 14]),
             // The fence between the courtyard and the neighbour's yard. Salma is on the far side.
             ...at("fence", [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [16, 3], [17, 3], [18, 3], [19, 3]),
             // A cracked solar panel leaning on a box, a dead laptop on the ground and the kettle by the tent.
             { id: "solar_panel", x: 8, y: 6, damage: "half" },
             ...at("box", [9, 6]),
             ...at("laptop_off", [2, 7]),
-            ...at("kettle", [9, 9]),
-            ...at("flower", [2, 10], [12, 8], [15, 12])
+            ...at("kettle", [9, 9])
         ],
         [],
         [{ config: { style: "ridge", size: 4 }, x: 3, y: 5 }]
