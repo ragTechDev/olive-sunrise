@@ -155,6 +155,14 @@ test("nothing that is there can be walked through: the tent, the panel, the box,
     assert.ok(w.hero.x <= 9 * 16 - 13, "stopped flush against the kettle, not on it");
 });
 
+test("the hero can go behind the tent: its peak is open and its body is not", () => {
+    const w = createWorld();
+    assert.equal(w.canEnter(4, 5), true, "the peak row is open");
+    assert.equal(w.canEnter(4, 6), false, "the body is solid");
+    goTo(w, 4, 5);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 5], "walked there, behind the tent");
+});
+
 test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
     const w = createWorld();
     const size = mapTileSize(w.map());
