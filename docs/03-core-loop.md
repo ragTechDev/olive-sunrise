@@ -1,0 +1,24 @@
+# Core Loop
+
+## Daily loop
+1. Morning: gather and sort rubble, haul water, tend the grove.
+2. Midday: run the hub; set power and shifts; neighbours charge devices.
+3. Afternoon: take a remote gig (small debugging puzzle); earn coins.
+4. Evening: tea, conversation, a story beat; the Almanac may unlock an entry.
+5. Day ends: weather and growth advance.
+
+## How the systems feed each other
+- Rubble -> Bricks (brick maker) -> Hub panels, rain barrel, solar still.
+- Hub power -> gigs and charging -> coins and community trust.
+- Power is shared between the hub and the still (tradeoff).
+- Water -> watering saplings; saplings -> orchard -> harvest and income.
+- Neighbours -> new skills and tasks -> faster loops.
+
+## Seasonal tension (full game)
+- Winter: rain plentiful, sun low; ration power.
+- Summer: sun strong, water scarce; rely on the still.
+
+## Loop in one line
+Clear -> build -> power -> water -> plant -> people arrive -> repeat, with the street visibly greening.
+
+She knows these streets and people; the loop is her continuing life, with the neighbourhood's pace and habits shaping it, not a newcomer's task list.
