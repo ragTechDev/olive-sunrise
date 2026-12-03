@@ -14,7 +14,7 @@
 .map-sheet[hidden] { display: none; }
 .map-sheet > :not(.paper) { position: relative; }
 .map-sheet__title { margin: 0 0 0.3em; color: var(--ink-accent); }
-.map-sheet__world { position: relative; }
+.map-sheet__world { position: relative; overflow: hidden; }
 .map-sheet__image { display: block; width: calc(var(--scale, 4) * 210px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
 .map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; }
 /* A place that can be chosen: no outline, only a light when pointed at. Its name sits on a little piece of paper, like the dialogue box. */
@@ -33,11 +33,14 @@ button.map-sheet__area:focus-visible { background: color-mix(in srgb, var(--pape
 .map-sheet__name { position: relative; }
 /* A place that is still locked: sepia, under a fog that is thickest in the middle and thins to its edges. No name. */
 .map-sheet__area--locked {
-  cursor: not-allowed;
+  pointer-events: none;
   -webkit-backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);
   backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--paper) 78%, transparent) 0%, color-mix(in srgb, var(--paper) 55%, transparent) 65%, color-mix(in srgb, var(--paper) 20%, transparent) 100%);
-  -webkit-mask-image: radial-gradient(ellipse at center, var(--ink) 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, var(--ink) 55%, transparent 100%);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
+button.map-sheet__area { z-index: 2; }
 .map-sheet__hint { margin: 0.3em 0 0; }

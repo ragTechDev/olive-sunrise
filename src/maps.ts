@@ -121,11 +121,11 @@ export const FATHER_PATH: readonly { readonly x: number; readonly y: number }[] 
 export const overviewMap = defineMap(
     townTileset,
     [
-        "NNNNNNNNNNNppppppppppNNNNswwwwww",
-        "NNNNNNNNNNNppppppppppNNNNswwwwww",
-        "NNNNNNNNNNNppppppppppNNNNswwwwww",
-        "NNNNNNNNNNNppppppppppNNNNswwwwww",
-        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
         "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
         "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
         "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
