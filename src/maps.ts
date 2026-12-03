@@ -63,6 +63,8 @@ export const courtyard = (rows: readonly string[] = courtyardRows) =>
             // The rubble: six piles to clear.
             ...PILES.map(([x, y]) => ({ id: "rock_pile" as const, x, y }))
         ],
+        // A ruined house beside it, up in the corner: roof fallen in, walls cracked.
+        [{ config: { damage: "ruin", width: 6, storeys: 1 }, x: 1, y: 0 }]
     );
 
 /** The camp: its tents (with the doors Nour can go into) and nothing else, for the people to walk between. */
@@ -112,39 +114,44 @@ export const FATHER_STARTS: { x: number; y: number } = { x: 56, y: 6 * 16 };
 export const FATHER_PATH: readonly { readonly x: number; readonly y: number }[] = [{ x: 56, y: 4 * 16 + 4 }, { x: 48, y: 4 * 16 + 4 }, { x: 48, y: 3 * 16 + 2 }];
 
 /**
- * The map Huda gives: a big world built from the kit, 48 by 28 tiles. The old house is on the left, marked by a small ruined house, and the camp on
- * the right, marked by a small tent. Everything else is still locked, and the sheet fogs it over.
+ * The map Huda gives: a big world built from the kit, 64 by 36 tiles, drawn at 8 pixels a tile (`toMapVariant` with `size: 8`) so the buildings stay
+ * small. The old house is on the left, marked by a small ruined house, and the camp on the right, marked by a small tent. Everything else is
+ * still locked, and the sheet fogs it over.
  */
 export const overviewMap = defineMap(
     townTileset,
     [
-        "NNNNNNNNppppppppNNNswwww",
-        "NNNNNNNNppppppppNNNswwww",
-        "NNNNNNNNppppppppNNNswwww",
-        "NNNNNNNNNNNNpNNNNNNswwww",
-        "NNNNNNNNNNNNpNNNNNNswwww",
-        "NNNNNNNNNNNNpNNNNNNswwww",
-        "NNNppppppppppppppppswwww",
-        "NNNppppppppppppppppswwww",
-        "NNNppppppppppppppppswwww",
-        "NNNpNNNNNNNNNNNNNNNswwww",
-        "NNNpNNNNNNNNNNNNNNNswwww",
-        "NNNpNNNNNNNNNNNNNNNswwww",
-        "NNNNNNNNNNNNNNNNNNNswwww",
-        "NNNNNNNNNNNNNNNNNNNswwww"
+        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNppppppppppNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNpNNNNNNNNswwwwww",
+        "NNNNpppppppppppppppppppppswwwwww",
+        "NNNNpppppppppppppppppppppswwwwww",
+        "NNNNpppppppppppppppppppppswwwwww",
+        "NNNNpppppppppppppppppppppswwwwww",
+        "NNNNpNNNNNNNNNNNNNNNNNNNNswwwwww",
+        "NNNNpNNNNNNNNNNNNNNNNNNNNswwwwww",
+        "NNNNpNNNNNNNNNNNNNNNNNNNNswwwwww",
+        "NNNNpNNNNNNNNNNNNNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNNNNNNNNNNswwwwww",
+        "NNNNNNNNNNNNNNNNNNNNNNNNNswwwwww"
     ],
     [
-        ...at("rock_pile", [6, 22], [12, 25]),
-        ...at("rock", [14, 20], [9, 24], [20, 27], [31, 4]),
-        ...at("fence", [4, 13], [5, 13], [6, 13], [7, 13]),
-        ...at("box", [27, 20], [33, 14]),
-        ...at("market_table", [18, 2], [22, 2], [26, 2]),
-        ...at("water_trough", [8, 22])
+        ...at("rock_pile", [8, 29], [16, 33]),
+        ...at("rock", [18, 26], [12, 32], [26, 35], [41, 5]),
+        ...at("fence", [5, 17], [6, 17], [7, 17], [8, 17]),
+        ...at("box", [36, 26], [44, 19]),
+        ...at("market_table", [24, 3], [29, 3], [35, 3]),
+        ...at("water_trough", [11, 29])
     ],
-    [{ config: { damage: "ruin", width: 5, storeys: 1 }, x: 8, y: 13 }],
+    [{ config: { damage: "ruin", width: 8, storeys: 1 }, x: 10, y: 17 }],
     [
-        { config: { style: "ridge", size: 3 }, x: 26, y: 14 },
-        { config: { style: "dome", size: 3, color: "blue" }, x: 31, y: 17 }
+        { config: { style: "ridge", size: 3 }, x: 34, y: 19 },
+        { config: { style: "dome", size: 3, color: "blue" }, x: 41, y: 23 }
     ]
 );
 
@@ -159,10 +166,10 @@ export interface MapArea {
     readonly open: boolean;
 }
 export const MAP_AREAS: readonly MapArea[] = [
-    { id: "house", name: "Your house", x: 4, y: 11, width: 14, height: 8, open: true },
-    { id: "camp", name: "The camp", x: 22, y: 10, width: 14, height: 11, open: true },
-    { id: "school", name: "The school", x: 0, y: 0, width: 14, height: 9, open: false },
-    { id: "market", name: "The market", x: 16, y: 0, width: 16, height: 7, open: false },
-    { id: "orchard", name: "The orchard", x: 0, y: 20, width: 20, height: 8, open: false },
-    { id: "shore", name: "The shore", x: 38, y: 0, width: 10, height: 28, open: false }
+    { id: "house", name: "Your house", x: 5, y: 14, width: 19, height: 11, open: true },
+    { id: "camp", name: "The camp", x: 29, y: 13, width: 19, height: 14, open: true },
+    { id: "school", name: "The school", x: 0, y: 0, width: 18, height: 12, open: false },
+    { id: "market", name: "The market", x: 21, y: 0, width: 21, height: 9, open: false },
+    { id: "orchard", name: "The orchard", x: 0, y: 26, width: 27, height: 10, open: false },
+    { id: "shore", name: "The shore", x: 51, y: 0, width: 13, height: 36, open: false }
 ];
