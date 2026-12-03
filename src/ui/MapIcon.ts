@@ -15,7 +15,6 @@ export function MapIcon(parent: HTMLElement): Component {
     canvas.height = icon.height;
     const ctx = canvas.getContext("2d");
     if (ctx) drawRaster(ctx, icon, 0, 0);
-    el("span", "map-icon__key", root).textContent = "M";
     let story: import("../story.ts").Story | undefined;
     root.addEventListener("click", () => {
         story?.toggleMap();
