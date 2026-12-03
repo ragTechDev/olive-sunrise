@@ -7,8 +7,8 @@ export const PORTRAIT_ROWS = 18;
 
 const cache = new Map<string, Raster | undefined>();
 
-/** How many rows of a speaker show: a child, who is small, shows her head and the top of her body, the first 60% of the picture. */
-export const portraitRows = (speaker: string, raster: Raster): number => (LOOK_OF[speaker]?.growthStage === "child" ? Math.round(raster.height * 0.6) : PORTRAIT_ROWS);
+/** How many rows of a speaker show: a child, who is small, shows her head and the top of her body, the first 80% of the picture, down to the waist. */
+export const portraitRows = (speaker: string, raster: Raster): number => (LOOK_OF[speaker]?.growthStage === "child" ? Math.round(raster.height * 0.8) : PORTRAIT_ROWS);
 
 /** The speaker, facing us, or undefined for a voice with no look (nothing is shown). */
 export const portraitOf = (speaker: string): Raster | undefined => {
