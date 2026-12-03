@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { applyTheme, contrast, theme, themeVariables } from "../src/theme.ts";
 import { createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
-import { PARTS_GOAL } from "../src/story.ts";
+import { PARTS_GOAL } from "../src/story/index.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const cssFiles = readdirSync(new URL("../src/ui", import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => `src/ui/${f}`).concat("src/page.css");

@@ -1,5 +1,5 @@
 import type { Input } from "@ragtechdev/pixel-engine";
-import type { Story } from "../story.ts";
+import type { Story } from "../story/index.ts";
 import type { Component } from "./dom.ts";
 import "./HudColumn.css";
 import { el } from "./dom.ts";

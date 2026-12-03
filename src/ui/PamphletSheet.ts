@@ -1,4 +1,4 @@
-import { PAMPHLET } from "../story.ts";
+import { PAMPHLET } from "../../content/ch1/day-1/tent.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { handshakePicture } from "./Handshake.ts";
@@ -31,7 +31,7 @@ export function PamphletSheet(parent: HTMLElement): Component {
     for (const text of PAMPHLET.paragraphs) el("p", "pamphlet-sheet__text", page).textContent = text;
     el("p", "pamphlet-sheet__footer", page).textContent = PAMPHLET.footer;
     const hint = el("p", "pamphlet-sheet__hint", page);
-    let story: import("../story.ts").Story | undefined;
+    let story: import("../story/index.ts").Story | undefined;
     // Reading a long page: the arrow keys (or W and S) and Page Up and Page Down scroll it, and so does the wheel; dragging it with the mouse or a finger does too.
     const LINE = 40;
     window.addEventListener("keydown", (event) => {

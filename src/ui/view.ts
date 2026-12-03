@@ -1,4 +1,4 @@
-import { PARTS_GOAL, type Story } from "../story.ts";
+import { PARTS_GOAL, type Story } from "../story/index.ts";
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;

@@ -1,4 +1,4 @@
-import { PARTS_GOAL } from "../story.ts";
+import { PARTS_GOAL } from "../story/index.ts";
 import { el, type Component } from "./dom.ts";
 import { partsView } from "./view.ts";
 import { createPaper, fitPaper } from "./paper.ts";

@@ -6,7 +6,7 @@ import { NOUR_LOOK, SALMA_LOOK } from "./characters/index.ts";
 import { PEOPLE, type PersonDef } from "./characters/index.ts";
 import type { PlaceId } from "./places/index.ts";
 
-import { createStory, type Story } from "./story.ts";
+import { createStory, type Story } from "./story/index.ts";
 
 /** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (the engine's `fitWindow`). */
 export const VIEW = { width: 160, height: 144 } as const;

@@ -115,7 +115,7 @@ export function MapSheet(parent: HTMLElement): Component {
     place(sea, SEA.x, SEA.y, SEA.width, SEA.height);
     mask(sea, blobMask(SEA.width, SEA.height, { inset: 6 * MAP_TILE, spread: 0.3, soft: 0.03, seed: 5 }));
     world.append(sea);
-    let story: import("../story.ts").Story | undefined;
+    let story: import("../story/index.ts").Story | undefined;
     for (const [index, area] of MAP_AREAS.entries()) {
         if (area.open) {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
