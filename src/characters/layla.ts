@@ -13,9 +13,5 @@ export const LAYLA: PersonDef = {
     x: 1,
     y: 9,
     facing: "down",
-    roam: { x: 0, y: 8, width: 4, height: 3 },
-    lines: [
-        "The safe paths? Huda has the real one. Colours, Nour: blue, yellow, red. Find the blue tent and you are there.",
-        "I hung my washing on the yellow tent's rope. It does not mind."
-    ]
+    roam: { x: 0, y: 8, width: 4, height: 3 }
 };

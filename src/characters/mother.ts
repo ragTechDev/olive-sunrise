@@ -22,9 +22,5 @@ export const MOTHER: PersonDef = {
     x: 3,
     y: 2,
     facing: "down",
-    idle: { frames: FOLDING, ms: 900 },
-    lines: [
-        "Ask the neighbours, Nour. Someone is keeping the committee's map.",
-        "Take water. And do not carry more than you can. We are so proud of you."
-    ]
+    idle: { frames: FOLDING, ms: 900 }
 };

@@ -32,6 +32,5 @@ export const LINA: PersonDef = {
     x: 2,
     y: 4,
     facing: "down",
-    idle: { frames: STRETCH, ms: 700 },
-    lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there? Tell me it is!"]
+    idle: { frames: STRETCH, ms: 700 }
 };

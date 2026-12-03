@@ -39,8 +39,9 @@ export interface Mob {
     moving: boolean;
     /** Seconds a wanderer stands before the first walk. */
     wait: number;
-    /** Which of their lines comes next. */
+    /** Which of their lines comes next, and which set of lines that count belongs to (it starts again when the set changes). */
     next: number;
+    talkKey: string;
     /** In the middle of a talk: they stand and look at Nour. */
     talking: boolean;
 }

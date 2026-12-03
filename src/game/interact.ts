@@ -2,6 +2,7 @@
 import { stepToward, createMover } from "@ragtechdev/pixel-engine";
 import { editMap, queryCell, TILE_SIZE, type PlacedObject } from "@ragtechdev/pixel-sprites";
 import { HEAP } from "../places/index.ts";
+import { linesFor } from "../story/index.ts";
 import { PULSE, REACH, turnedAway } from "./constants.ts";
 import { here, heroOpen, setMap } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
@@ -42,7 +43,12 @@ const speakTo = (rt: Runtime, m: Mob) => {
     // Her mother holds out the newspaper: it flies from her hands to Nour's.
     if (m.def.id === "mother" && story.takePamphlet())
         return void toss.start("newspaper", { x: m.x, y: m.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
-    const lines = m.def.lines;
+    const { key, lines } = linesFor(m.def.id, { chapter: story.chapter, day: story.day, phase: story.phase });
+    if (m.talkKey !== key) {
+        m.talkKey = key;
+        m.next = 0;
+    }
+    if (!lines.length) return;
     story.speak(m.def.name, lines[m.next % lines.length]!);
     m.next += 1;
 };

@@ -15,9 +15,5 @@ export const SAMI: PersonDef = {
     x: 14,
     y: 14,
     facing: "up",
-    idle: { frames: MUSING, ms: 1300 },
-    lines: [
-        "Safe paths? Huda has the map. East of here, then up, to the blue tent.",
-        "I fix radios. If you find a battery, I will find you a radio."
-    ]
+    idle: { frames: MUSING, ms: 1300 }
 };

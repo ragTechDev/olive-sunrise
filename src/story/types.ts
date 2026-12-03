@@ -33,10 +33,29 @@ export interface Pamphlet {
     readonly caption: string;
 }
 
+/** When a set of lines applies. Leave a key out and it applies to any value of it; a set with more keys is more specific and is heard first. */
+export interface When {
+    readonly chapter?: number;
+    readonly day?: number;
+    /** One phase of the day, or several. */
+    readonly phase?: Phase | readonly Phase[];
+}
+
+/** What one person says in turn when `when` holds, on top of what they say on any day (`content/characters/`). */
+export interface DialogueSet {
+    /** The person's id (`PersonDef.id`). */
+    readonly who: string;
+    readonly when?: When;
+    readonly lines: readonly string[];
+}
+
 /** What the game should draw or do after something happened. */
 export type Outcome = "nothing" | "cleared" | "locked";
 
 export interface Story {
+    /** Which chapter and which day of it the story is in. */
+    readonly chapter: number;
+    readonly day: number;
     readonly dialogue: Dialogue<Pick>;
     readonly clock: Clock;
     readonly phase: Phase;

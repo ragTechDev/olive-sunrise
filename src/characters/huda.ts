@@ -13,6 +13,5 @@ export const HUDA: PersonDef = {
     place: "blue",
     x: 3,
     y: 3,
-    facing: "down",
-    lines: ["Go on, the house is waiting."]
+    facing: "down"
 };

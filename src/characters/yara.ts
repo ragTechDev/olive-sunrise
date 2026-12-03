@@ -22,6 +22,5 @@ export const YARA: PersonDef = {
     y: 10,
     facing: "up",
     run: true,
-    roam: { x: 1, y: 9, width: 4, height: 6 },
-    lines: ["I am the wind! Whoosh!", "Mind the ropes. I jumped over every one this morning."]
+    roam: { x: 1, y: 9, width: 4, height: 6 }
 };

@@ -40,9 +40,5 @@ export const FATHER: PersonDef = {
     x: 3,
     y: 3,
     facing: "up",
-    idle: { frames: EXPLAINING, ms: 800 },
-    lines: [
-        "The committee will mark the safe paths. Stay on them, my dear, and come home with good news!",
-        "Come back before dark, and tell me what the wall looks like."
-    ]
+    idle: { frames: EXPLAINING, ms: 800 }
 };

@@ -1,4 +1,5 @@
 // The story, chapter by chapter (docs/story/chapters/). Chapter 1 is the only one so far.
 export * from "./types.ts";
 export { createStory } from "./ch1/index.ts";
+export { linesFor } from "./dialogue.ts";
 export { BOOK_AT, PARTS_GOAL, RUBBLE_GOAL } from "./ch1/day-1/ruin.ts";

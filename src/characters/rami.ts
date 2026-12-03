@@ -33,10 +33,5 @@ export const RAMI: PersonDef = {
     y: 4,
     facing: "down",
     idle: { frames: DELIGHTED, ms: 1200 },
-    roam: { x: 0, y: 3, width: 6, height: 3 },
-    lines: [
-        "I counted the tents. Eighteen. The blue one is my favourite.",
-        "Race you to the red tent! No? Fine.",
-        "I saw Maryam bent over a flour sack with a pen. She said it was serious."
-    ]
+    roam: { x: 0, y: 3, width: 6, height: 3 }
 };

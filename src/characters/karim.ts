@@ -21,6 +21,5 @@ export const KARIM: PersonDef = {
     y: 13,
     facing: "left",
     run: true,
-    roam: { x: 9, y: 13, width: 8, height: 3 },
-    lines: ["I am not racing them. I am just walking fast. For fun.", "If the house needs a strong back, I have two. Ask me."]
+    roam: { x: 9, y: 13, width: 8, height: 3 }
 };

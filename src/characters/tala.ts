@@ -22,6 +22,5 @@ export const TALA: PersonDef = {
     y: 7,
     facing: "left",
     run: true,
-    roam: { x: 1, y: 6, width: 16, height: 3 },
-    lines: ["Omar says he is the fastest. He is the second fastest.", "Going to the house? Can you look for my skipping rope? It was blue."]
+    roam: { x: 1, y: 6, width: 16, height: 3 }
 };

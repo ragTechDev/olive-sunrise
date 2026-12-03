@@ -17,9 +17,5 @@ export const DALIA: PersonDef = {
     y: 6,
     facing: "down",
     idle: { frames: WORRYING, ms: 1100 },
-    roam: { x: 8, y: 5, width: 3, height: 4 },
-    lines: [
-        "The committee's map? They gave it to someone to keep, but ask me who and I will only guess. Maryam copies everything: ask her.",
-        "Mind the ropes. Everyone has tripped on the ropes."
-    ]
+    roam: { x: 8, y: 5, width: 3, height: 4 }
 };

@@ -1,0 +1,2 @@
+// What Yousef says on any day, in turn. Day-specific talk is in `content/ch1/day-1/camp.ts` and the days after it.
+export const lines: readonly string[] = ["Your mother's tea is the best in the camp. Do not tell the others I said so."];

@@ -12,9 +12,5 @@ export const YOUSEF: PersonDef = {
     place: "camp",
     x: 9,
     y: 10,
-    facing: "down",
-    lines: [
-        "Sit, sit. Nobody is in a hurry in the morning. A map, is it? Maryam copied one, and it wobbles. Huda has the real one, they say.",
-        "Your mother's tea is the best in the camp. Do not tell the others I said so."
-    ]
+    facing: "down"
 };

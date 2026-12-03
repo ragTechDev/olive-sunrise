@@ -27,6 +27,8 @@ export function createStory(touch: () => boolean = () => false): Story {
                   : ruin.quest();
 
     return {
+        chapter: 1,
+        day: 1,
         dialogue,
         clock,
         get phase() {

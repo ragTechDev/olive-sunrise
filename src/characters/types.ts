@@ -11,7 +11,7 @@ export interface Roam {
 }
 
 /**
- * Someone Nour can talk to. `x` and `y` are tiles; they stand still unless they have an area to `roam`. They say their `lines` in turn,
+ * Someone Nour can talk to. `x` and `y` are tiles; they stand still unless they have an area to `roam`. What they say is in `content/` (see `src/story/dialogue.ts`),
  * one a press.
  */
 export interface PersonDef {
@@ -22,7 +22,6 @@ export interface PersonDef {
     readonly x: number;
     readonly y: number;
     readonly facing: Direction;
-    readonly lines: readonly string[];
     readonly roam?: Roam;
     /** They run, not stroll: quicker, and hardly pausing. For the children and teenagers of the camp. */
     readonly run?: true;

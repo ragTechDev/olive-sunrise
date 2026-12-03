@@ -15,6 +15,5 @@ export const OMAR: PersonDef = {
     y: 8,
     facing: "right",
     run: true,
-    roam: { x: 1, y: 6, width: 16, height: 3 },
-    lines: ["Tag! No, you are not it. Yes you are. No!", "I can run to the palm and back before you count to ten. One, two..."]
+    roam: { x: 1, y: 6, width: 16, height: 3 }
 };

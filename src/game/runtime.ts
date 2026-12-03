@@ -57,6 +57,7 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         moving: false,
         wait: 1 + chance() * 3,
         next: 0,
+        talkKey: "",
         talking: false
     }));
     return {

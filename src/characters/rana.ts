@@ -34,10 +34,5 @@ export const RANA: PersonDef = {
     x: 5,
     y: 3,
     facing: "down",
-    idle: { frames: SIPPING, ms: 600, cup: true },
-    lines: [
-        "This tea is mostly hot water. Mother says it still counts.",
-        "I am drawing the house from memory. The door is too small. It was bigger.",
-        "Mother says I have to wait until you are back. I am waiting very hard."
-    ]
+    idle: { frames: SIPPING, ms: 600, cup: true }
 };
