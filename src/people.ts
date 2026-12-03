@@ -28,22 +28,22 @@ export interface PersonDef {
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
 export const PEOPLE: readonly PersonDef[] = [
-    { id: "mother", name: "Mother", look: MOTHER_LOOK, place: "tent", x: 3, y: 2, facing: "down", lines: ["The blue tent, Nour. Go on.", "Take water. And do not carry more than you can."] },
+    { id: "mother", name: "Mother", look: MOTHER_LOOK, place: "tent", x: 3, y: 2, facing: "down", lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map.", "Take water. And do not carry more than you can."] },
     { id: "lina", name: "Lina", look: SISTER_LOOKS[0]!, place: "tent", x: 5, y: 3, facing: "down", lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there?"] },
     { id: "sister", name: "Rana", look: SISTER_LOOKS[1]!, place: "tent", x: 6, y: 2, facing: "down", lines: ["I am drawing the house from memory. The door is too small. It was bigger.", "Mother says I have to wait until you are back."] },
     { id: "father", name: "Father", look: FATHER_LOOK, place: "tent", x: 3, y: 3, facing: "up", lines: ["The committee will mark the safe paths. Stay on them.", "Come back before dark, and tell me what the wall looks like."] },
     { id: "huda", name: "Huda", look: HUDA_LOOK, place: "blue", x: 3, y: 3, facing: "down", lines: ["Go on, the house is waiting."] },
 
     { id: "dalia", name: "Dalia", look: DALIA_LOOK, place: "camp", x: 8, y: 6, facing: "down", roam: { x: 8, y: 5, width: 3, height: 4 },
-        lines: ["Looking for Huda? The blue tent, east side, near the end. She is always inside, folding something.", "Mind the ropes. Everyone has tripped on the ropes."] },
+        lines: ["The committee's map? Huda was given it, I think. The blue tent, east side, near the end. She is always inside, folding something.", "Mind the ropes. Everyone has tripped on the ropes."] },
     { id: "rami", name: "Rami", look: RAMI_LOOK, place: "camp", x: 2, y: 4, facing: "down", roam: { x: 0, y: 3, width: 6, height: 3 },
         lines: ["I counted the tents. Eighteen. The blue one is my favourite.", "Race you to the red tent! No? Fine."] },
     { id: "yousef", name: "Yousef", look: YOUSEF_LOOK, place: "camp", x: 9, y: 10, facing: "left",
         lines: ["Sit, sit. Nobody is in a hurry in the morning.", "Your mother's tea is the best in the camp. Do not tell the others I said so."] },
     { id: "layla", name: "Layla", look: LAYLA_LOOK, place: "camp", x: 1, y: 9, facing: "down", roam: { x: 0, y: 8, width: 4, height: 3 },
-        lines: ["Colours, Nour. Blue, yellow, red. Find the blue one and you are almost at Huda's.", "I hung my washing on the yellow tent's rope. It does not mind."] },
+        lines: ["A map of the safe paths? Ask Huda. Colours, Nour: blue, yellow, red. Find the blue one and you are there.", "I hung my washing on the yellow tent's rope. It does not mind."] },
     { id: "sami", name: "Sami", look: SAMI_LOOK, place: "camp", x: 14, y: 14, facing: "up",
-        lines: ["The path east of here is clear. Past the orange tent, then up.", "I fix radios. If you find a battery, I will find you a radio."] },
+        lines: ["Safe paths? Huda has the map. East of here, past the orange tent, then up.", "I fix radios. If you find a battery, I will find you a radio."] },
     { id: "maryam", name: "Maryam", look: MARYAM_LOOK, place: "camp", x: 12, y: 6, facing: "right", roam: { x: 11, y: 6, width: 4, height: 2 },
         lines: ["You are going to the house? Take a scarf for the dust.", "My window faced the sea. Tell me if the glass is still in it."] }
 ];

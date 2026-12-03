@@ -155,7 +155,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
     // The map passing from Huda to Nour.
-    let handoff: { left: number; from: { x: number; y: number } } | undefined;
+    let handoff: { left: number; from: { x: number; y: number }; what: "map" | "newspaper" } | undefined;
     let handedOver = false;
 
     const here = () => mobs.filter((m) => m.def.place === place && (m !== father || story.fatherIn));
@@ -209,6 +209,8 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         m.talking = true;
         m.facing = turnedAway[hero.facing];
         if (m.def.id === "huda" && story.phase === "errand") return void story.huda();
+        // Her mother holds out the newspaper: it flies from her hands to Nour's.
+        if (m.def.id === "mother" && story.takePamphlet()) return void (handoff = { left: HANDOFF, from: { x: m.x, y: m.y }, what: "newspaper" });
         const lines = m.def.lines;
         story.speak(m.def.name, lines[m.next % lines.length]!);
         m.next += 1;
@@ -314,7 +316,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             if (story.hasMap && !handedOver) {
                 handedOver = true;
                 const huda = mobs.find((m) => m.def.id === "huda")!;
-                handoff = { left: HANDOFF, from: { x: huda.x, y: huda.y } };
+                handoff = { left: HANDOFF, from: { x: huda.x, y: huda.y }, what: "map" };
             }
             // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk between.
             const trip = story.takeTrip();
@@ -325,7 +327,11 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 go("camp", CAMP_SPAWN.x * TILE_SIZE, CAMP_SPAWN.y * TILE_SIZE, CAMP_SPAWN.facing);
             }
             if (game.input.wasPressed("start")) story.toggleMap();
-            if (story.mapOpen) {
+            if (story.pamphletOpen) {
+                // The pamphlet is open: the hero waits, and A or B puts it down.
+                hero.step(dt, null, heroOpen);
+                if (game.input.wasPressed("a") || game.input.wasPressed("b")) story.closePamphlet();
+            } else if (story.mapOpen) {
                 // The map is open: the hero waits, A chooses the house, B shuts it again.
                 hero.step(dt, null, heroOpen);
                 if (game.input.wasPressed("a")) story.markHouse();
@@ -370,6 +376,8 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
                 ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(m.def.look, m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
+                // The newspaper in her mother's hands, until Nour takes it.
+                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => drawRaster(c, buildIcon("newspaper"), m.x - camera.x - 2, m.y - camera.y - 1) })) : []),
                 ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
                 { sortY: hero.y + TILE_SIZE, draw: character(NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
@@ -380,8 +388,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 const t = 1 - handoff.left / HANDOFF;
                 const x = handoff.from.x + (hero.x - handoff.from.x) * t;
                 const y = handoff.from.y + (hero.y - handoff.from.y) * t - Math.sin(t * Math.PI) * 10 - 8;
-                const icon = buildIcon("willage_map");
-                drawRaster(ctx, icon, x - camera.x, y - camera.y);
+                drawRaster(ctx, handoff.what === "map" ? buildIcon("willage_map") : buildIcon("newspaper"), x - camera.x, y - camera.y);
             }
         }
     });

@@ -91,7 +91,7 @@ const place = (node: HTMLElement, x: number, y: number, width: number, height: n
 };
 
 /**
- * The neighbour's map, on paper: the real world seen from above, all of it drawn from the game's own maps (tiles, things, tents) at 8 pixels a tile.
+ * The committee's map of the safe paths, on paper: the real world seen from above, all of it drawn from the game's own maps (tiles, things, tents) at 8 pixels a tile.
  * The camp and the old house are the camp and house maps themselves, blended into the ground round them with soft, uneven edges; the sea runs down
  * the east side; the other places are sepia, fogged over and locked, with no names. It opens from the icon in the corner (or with M). Clicking the
  * house or the camp, or pressing A for the house, takes Nour there. This is the one component that acts on the story, and only through `markHouse`
@@ -103,7 +103,7 @@ export function MapSheet(parent: HTMLElement): Component {
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-label", "Map");
     fitPaper(createPaper(root, 83), root);
-    el("p", "map-sheet__title", root).textContent = "The neighbour's map";
+    el("p", "map-sheet__title", root).textContent = "The committee's map";
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
     const ground = paintMap(baseMap);

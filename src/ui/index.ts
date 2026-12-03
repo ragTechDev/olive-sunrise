@@ -9,6 +9,7 @@ import { DialogueBox } from "./DialogueBox.ts";
 import { MapIcon } from "./MapIcon.ts";
 import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
+import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
 import { QuestLine } from "./QuestLine.ts";
 import { TitleCard } from "./TitleCard.ts";
@@ -23,7 +24,7 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
     const column = el("div", "hud-column", root);
-    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), MapSheet(root), MapIcon(root), ControlsHint(root), TitleCard(root)];
+    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), MapSheet(root), PamphletSheet(root), MapIcon(root), ControlsHint(root), TitleCard(root)];
     if (input) components.push(TouchPad(root, input));
     let frame = 0;
     const draw = (now: number) => {

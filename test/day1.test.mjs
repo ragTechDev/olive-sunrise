@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mapTileSize, queryCell, tileAt } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game.ts";
+import { PAMPHLET } from "../src/story.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story.ts";
 
 const FRAME = 1 / 60;
@@ -108,12 +109,28 @@ const talk = (w, pick = 0) => {
     assert.equal(w.story.busy, false, "the talk ended");
 };
 
+/** The father has given the newspaper to her mother: walks Nour to her and takes it (A, facing her). Reads what they say. */
+const takeNewspaper = (w) => {
+    assert.equal(w.story.newspaperWith, "mother", "her mother is holding it out");
+    assert.equal(w.story.quest, "Take the newspaper from Mother.");
+    faceTile(w, 3, 2, 1);
+    tap(w, "a");
+    assert.equal(w.story.newspaperWith, "nour", "Nour has it");
+    talk(w);
+};
+
 /** Reads the tent scene to its end: the family, the father walking in (nobody speaks meanwhile), then the news. */
 const leaveTent = (w) => {
     talk(w);
     assert.equal(w.story.fatherEntering, true, "the father walks in");
     advance(w, 300);
     assert.equal(w.story.fatherEntering, false);
+    talk(w);
+    takeNewspaper(w);
+    assert.equal(w.story.pamphletOpen, true, "Nour takes the pamphlet and it opens");
+    assert.equal(w.story.phase, "tent", "nothing moves on until it is put down");
+    tap(w, "a");
+    assert.equal(w.story.pamphletOpen, false);
     talk(w);
     assert.equal(w.story.phase, "errand");
 };
@@ -180,9 +197,25 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
-    for (const who of ["Lina", "Mother", "Father", "Nour"]) assert.ok(speakers.has(who), who);
+    for (const who of ["Lina", "Mother", "Father"]) assert.ok(speakers.has(who), who);
+    assert.equal(w.story.newspaperWith, "mother", "the father gave it to her mother");
+    assert.equal(w.story.pamphletOpen, false, "it does not open until Nour has taken it");
+    takeNewspaper(w);
+    assert.equal(w.story.pamphletOpen, true, "the pamphlet opens after Nour takes it from her mother");
+    assert.equal(w.story.phase, "tent");
+    tap(w, "a");
+    for (let i = 0; i < 2000 && w.story.busy; i += 1) tap(w, "a");
     assert.equal(w.story.phase, "errand");
-    assert.match(w.story.quest, /blue/);
+    assert.match(w.story.quest, /ask around/i);
+    assert.doesNotMatch(w.story.quest, /blue/, "the quest does not name the tent: the player asks the neighbours");
+});
+
+test("the pamphlet is friendly to everyone: it names no one who returned the land", () => {
+    const text = [PAMPHLET.headline, PAMPHLET.subhead, ...PAMPHLET.paragraphs].join(" ");
+    assert.match(PAMPHLET.headline, /Oliveland Is Back to Oliveans/);
+    assert.match(text, /reconcil/i);
+    assert.doesNotMatch(text, /\b(return(ed|s)?|gave|give|handed|surrender|retreat|withdr[ae]w|occup|enemy|army|forces|invad)/i);
+    assert.equal(createWorld().story.pamphletOpen, false, "it is not open until Nour takes it");
 });
 
 test("after the news Nour can be walked about the tent and out through the gap into the camp", () => {
@@ -238,7 +271,7 @@ test("the camp is full of tents of every colour and people, some standing and so
     for (const p of later) assert.ok(w.canEnter(Math.round(p.x / 16) + 40, 0) !== undefined);
 });
 
-test("a neighbour answers with different words each time, and points the way to the blue tent", () => {
+test("a neighbour answers with different words each time, ", () => {
     const w = createWorld();
     outside(w);
     const yousef = w.people().find((p) => p.id === "yousef");

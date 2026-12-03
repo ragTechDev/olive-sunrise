@@ -24,25 +24,56 @@ const NOTE_A1: Page = {
 };
 const NOTE_BOOK: Page = { id: "book", text: "Chapter 4: Build it yourself. Underlined twice." };
 
-/** The opening, inside the family tent: first the family, then the father comes in with the news. */
+/** The committee's pamphlet, as printed. It is friendly to everyone and names no one who gave or took anything: the news is that Oliveland begins to rebuild. */
+export interface Pamphlet {
+    readonly masthead: string;
+    readonly headline: string;
+    readonly subhead: string;
+    readonly paragraphs: readonly string[];
+    readonly footer: string;
+}
+
+export const PAMPHLET: Pamphlet = {
+    masthead: "The Olive Leaf",
+    headline: "Oliveland Is Back to Oliveans!",
+    subhead: "Together, we begin to rebuild.",
+    paragraphs: [
+        "Good news for every family of Oliveland. After friendly talks and many cups of tea, a reconciliation has been made, and we can turn to the work we have all been waiting for: rebuilding our streets, our homes and our orchards.",
+        "The work begins this week, one wall and one garden at a time. The committee will mark the safe paths. Please keep to them, and bring a scarf, a kettle and a neighbour. Every pair of hands is welcome."
+    ],
+    footer: "Tea and news at the committee tent, every evening."
+};
+
+/** The opening, inside the family tent: first the family, then the father comes in with the pamphlet. */
 const TENT_BEFORE: Line<Pick>[] = [
     { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree." },
     { speaker: "Mother", text: "Shh. Let your sister drink her tea." },
     { speaker: "Mother", text: "Wait. That is your father's step outside." }
 ];
+/** The father gives the newspaper to the mother, who holds it out for Nour. The player then walks Nour to her mother to take it. */
+const TENT_PAMPHLET: Line<Pick>[] = [
+    { speaker: "Father", text: "Good news, all of you. The committee has printed it. Here, it is in black and white." },
+    { speaker: "Mother", text: "Let me see. ... My eyes are slow this early. Nour, come and take it. You read it." }
+];
+/** Nour takes the newspaper from her mother; when this is said it opens on screen (`pamphletOpen`). */
+const TENT_TAKE: Line<Pick>[] = [
+    { speaker: "Mother", text: "Here. Mind the corners." },
+    { speaker: "Nour", text: "Give it here." }
+];
+/** After the pamphlet is read. */
 const TENT_AFTER: Line<Pick>[] = [
-    { speaker: "Father", text: "Good news. I have just heard it from the committee: the land is ours again." },
-    { speaker: "Mother", text: "Ours. Truly?" },
+    { speaker: "Nour", text: "\"Every pair of hands is welcome.\" Someone had a very good pen." },
+    { speaker: "Mother", text: "Friendly words. Good. Now we rebuild." },
     { speaker: "Father", text: "Our street, our house. It is safe to go back." },
     { speaker: "Mother", text: "Nour, go to the old house. See what you can find." },
-    { speaker: "Nour", text: "Everything in the camp has moved since I last walked it. I will need a map." },
-    { speaker: "Mother", text: "Huda has one. Her tent is the blue one." },
-    { speaker: "Nour", text: "The blue one. I am going." }
+    { speaker: "Nour", text: "Everything in the camp has moved since I last walked it. I will need the committee's map, the one with the safe paths." },
+    { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
+    { speaker: "Nour", text: "Then I will ask around." }
 ];
 const HUDA: Line<Pick>[] = [
     { speaker: "Huda", text: "Nour! You look like someone with an errand." },
-    { speaker: "Nour", text: "Mother wants me at the old house. Is it true you have a map?" },
-    { speaker: "Huda", text: "Folded in my sleeve since the committee drew it. Take it. Bring it back one day with something growing on it." }
+    { speaker: "Nour", text: "Mother wants me at the old house. Do you have the committee's map of the safe paths?" },
+    { speaker: "Huda", text: "Folded in my sleeve since the committee drew the safe paths. Take it. Bring it back one day with something growing on it." }
 ];
 /** What Nour says on getting the map: on a touch screen the map is the Start button on the pad, otherwise the icon in the corner. */
 const mapGot = (touch: boolean): Line<Pick>[] => [
@@ -97,15 +128,23 @@ export interface Story {
     readonly fatherEntering: boolean;
     /** The father has come in: from then on he stays in the tent, whoever speaks. */
     readonly fatherIn: boolean;
-    /** The father has reached the group: the news. */
+    /** The father has reached the group: the pamphlet changes hands. */
     fatherArrived(): void;
+    /** Who is holding the newspaper: the mother, once the father has given it to her, until Nour takes it from her. */
+    readonly newspaperWith: "mother" | "nour" | undefined;
+    /** Nour takes the newspaper from her mother (A, facing her). False when there is nothing to take. */
+    takePamphlet(): boolean;
+    /** The pamphlet is open on screen: the hero waits until it is put down. */
+    readonly pamphletOpen: boolean;
+    /** The pamphlet is put down (A, B or a tap) and the talk goes on. */
+    closePamphlet(): void;
     /** Nour has the map, so it can be opened. */
     readonly hasMap: boolean;
     /** The map is open: the hero stands still and the sheet is shown. */
     readonly mapOpen: boolean;
     /** Where the player has marked the house, once they have. */
     readonly marked: boolean;
-    /** Talking to Huda in the blue tent's doorway. */
+    /** Talking to Huda, the neighbour who has the committee's map, in the blue tent's doorway. */
     huda(): void;
     /** The map opens or closes (only once Nour has it). */
     toggleMap(): void;
@@ -134,6 +173,8 @@ export function createStory(touch: () => boolean = () => false): Story {
     let mapOpen = false;
     let fatherEntering = false;
     let fatherIn = false;
+    let pamphletOpen = false;
+    let newspaperWith: "mother" | "nour" | undefined;
     let marked = false;
     let trip: "camp" | "house" | undefined;
     let cleared = 0;
@@ -159,9 +200,11 @@ export function createStory(touch: () => boolean = () => false): Story {
 
     const quest = () =>
         phase === "tent"
-            ? ""
+            ? newspaperWith === "mother"
+                ? "Take the newspaper from Mother."
+                : ""
             : phase === "errand"
-              ? "Walk out of the tent and find the blue one. Your neighbour is inside."
+              ? "Ask around the camp: which neighbour has the committee's map of the safe paths?"
               : phase === "map"
                 ? touch() ? "Press the Start button on the controls and choose your old house." : "Open the map in the corner (or press M) and choose your old house."
                 : phase === "walk"
@@ -203,6 +246,27 @@ export function createStory(touch: () => boolean = () => false): Story {
         fatherArrived() {
             if (!fatherEntering) return;
             fatherEntering = false;
+            say(TENT_PAMPHLET, () => {
+                newspaperWith = "mother";
+            });
+        },
+        get newspaperWith() {
+            return newspaperWith;
+        },
+        takePamphlet() {
+            if (newspaperWith !== "mother" || dialogue.active) return false;
+            newspaperWith = "nour";
+            say(TENT_TAKE, () => {
+                pamphletOpen = true;
+            });
+            return true;
+        },
+        get pamphletOpen() {
+            return pamphletOpen;
+        },
+        closePamphlet() {
+            if (!pamphletOpen) return;
+            pamphletOpen = false;
             say(TENT_AFTER, () => {
                 phase = "errand";
             });

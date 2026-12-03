@@ -58,7 +58,7 @@ export const courtyard = (rows: readonly string[] = courtyardRows) =>
             // What is left of the house: a cracked solar panel leaning on a box, a dead laptop on the ground and a kettle.
             { id: "solar_panel", x: 8, y: 6, damage: "half" },
             ...at("box", [9, 6]),
-            ...at("laptop_off", [2, 7]),
+            { id: "laptop", x: 2, y: 7, params: { state: "off" } },
             ...at("kettle", [9, 9]),
             // The rubble: six piles to clear.
             ...PILES.map(([x, y]) => ({ id: "rock_pile" as const, x, y }))

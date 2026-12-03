@@ -21,10 +21,10 @@ A 5 to 10 minute playable demo that shows the feeling, the loop, the community l
 Note: Day 1 opens in her own space with a short, quiet scene, so the player understands she belongs here before any task begins.
 
 ### Day 1 flow
-1. **In the tent.** Nour is in the tent with her mother and her two sisters. Her father walks in and announces the good news: their land is theirs again.
-2. **The errand.** Her mother asks Nour to go to her old house and see what she can find, now that it is safe to do so. Nour first needs a map, and her neighbour has one.
-3. **The camp.** The player walks Nour out of the tent into a camp of tents of different colours, with neighbours walking and standing about, each with different things to say. One tent is blue.
-4. **The blue tent.** Nour goes in and finds her neighbour inside. The neighbour passes her the map: an object that becomes an icon the player can click.
+1. **In the tent.** Nour is in the tent with her mother and her two sisters. Her father walks in with the committee's newspaper pamphlet and gives it to her mother, who holds it out. The player walks Nour to her mother and takes it (a newspaper object passes from hand to hand), and Nour reads it. It opens on screen: *Oliveland Is Back to Oliveans*, a friendly notice that a reconciliation has been made and that Oliveland now begins to rebuild, together. Rebuilding is the main news. It does not say who gave or took anything; it puts both sides in a good light.
+2. **The errand.** Her mother asks Nour to go to her old house and see what she can find, now that it is safe to do so. Nour first needs the committee's map of the safe paths. Someone in the camp is keeping it, but she has to ask around to find out who.
+3. **The camp.** The player walks Nour out of the tent into a camp of tents of different colours, with neighbours walking and standing about, each with different things to say. Some neighbours know who has the map and point the way. One tent is blue.
+4. **The blue tent.** Nour goes in and finds her neighbour inside. The neighbour passes her the committee's map of the safe paths: an object that becomes an icon the player can click.
 5. **The map.** Clicking the icon opens a tiny world built with the kit. The player clicks the house, and Nour is taken there at once (it is not near).
 6. **The ruin.** The house is a ruin under rubble. Arriving starts the rubble clearance (the first quest line, "Clear pieces of rubble"), and the day continues with the book, the dead laptop and the first parts from neighbours.
 
