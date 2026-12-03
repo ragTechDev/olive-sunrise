@@ -9,7 +9,7 @@ import "./PartsTracker.css";
 export function PartsTracker(parent: HTMLElement): Component {
     const root = el("ul", "parts-tracker", parent);
     root.setAttribute("aria-label", "Parts for the computer");
-    fitPaper(createPaper(root, 57, { translucent: true, olives: true }), root);
+    fitPaper(createPaper(root, 57, { translucent: true, olives: "corners" }), root);
     const slots = Array.from({ length: PARTS_GOAL }, () => el("li", "parts-tracker__slot", root));
     return {
         root,

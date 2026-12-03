@@ -7,7 +7,7 @@ import "./QuestLine.css";
 export function QuestLine(parent: HTMLElement): Component {
     const root = el("p", "quest-line", parent);
     root.setAttribute("role", "status");
-    fitPaper(createPaper(root, 41, { translucent: true, olives: true }), root);
+    fitPaper(createPaper(root, 41, { translucent: true, olives: "corners" }), root);
     const text = el("span", "quest-line__text", root);
     return {
         root,
