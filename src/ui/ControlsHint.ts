@@ -17,9 +17,9 @@ export function ControlsHint(parent: HTMLElement, target: Pick<Window, "addEvent
     target.addEventListener("keydown", () => { pressed = true; });
     return {
         root,
-        update(_story, now) {
+        update(story, now) {
             if (begun < 0) begun = now;
-            root.hidden = pressed || now - begun > HINT_SECONDS * 1000;
+            root.hidden = pressed || story.mapOpen || now - begun > HINT_SECONDS * 1000;
         }
     };
 }

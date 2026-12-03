@@ -111,20 +111,58 @@ export const blueInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
 export const FATHER_STARTS: { x: number; y: number } = { x: 56, y: 6 * 16 };
 export const FATHER_PATH: readonly { readonly x: number; readonly y: number }[] = [{ x: 56, y: 4 * 16 + 4 }, { x: 48, y: 4 * 16 + 4 }, { x: 48, y: 3 * 16 + 2 }];
 
-/** The map Huda gives: a tiny world built from the same kit. The ruined house is on the left and the camp on the right, with a path between. */
+/**
+ * The map Huda gives: a big world built from the kit, 48 by 28 tiles. The old house is on the left, marked by a small ruined house, and the camp on
+ * the right, marked by a small tent. Everything else is still locked, and the sheet fogs it over.
+ */
 export const overviewMap = defineMap(
     townTileset,
-    ["NNNNNNNNNNNN", "NNppNNNpppNN", "NNppppppppNN", "NNNNNNNNNNNN", "NNNNNNNNNNNN"],
     [
-        ...at("rock_pile", [2, 2], [5, 4], [3, 7]),
-        ...at("fence", [1, 1], [2, 1], [3, 1], [4, 1]),
-        ...at("rock", [7, 6], [8, 3])
+        "NNNNNNNNppppppppNNNswwww",
+        "NNNNNNNNppppppppNNNswwww",
+        "NNNNNNNNppppppppNNNswwww",
+        "NNNNNNNNNNNNpNNNNNNswwww",
+        "NNNNNNNNNNNNpNNNNNNswwww",
+        "NNNNNNNNNNNNpNNNNNNswwww",
+        "NNNppppppppppppppppswwww",
+        "NNNppppppppppppppppswwww",
+        "NNNppppppppppppppppswwww",
+        "NNNpNNNNNNNNNNNNNNNswwww",
+        "NNNpNNNNNNNNNNNNNNNswwww",
+        "NNNpNNNNNNNNNNNNNNNswwww",
+        "NNNNNNNNNNNNNNNNNNNswwww",
+        "NNNNNNNNNNNNNNNNNNNswwww"
     ],
-    [],
     [
-        { config: { style: "ridge", size: 4 }, x: 13, y: 2 },
-        { config: { style: "dome", size: 4, color: "blue" }, x: 18, y: 6 },
-        { config: { style: "lean", size: 4, color: "red" }, x: 17, y: 1 },
-        { config: { style: "dome", size: 4, color: "yellow" }, x: 12, y: 6 }
+        ...at("rock_pile", [6, 22], [12, 25]),
+        ...at("rock", [14, 20], [9, 24], [20, 27], [31, 4]),
+        ...at("fence", [4, 13], [5, 13], [6, 13], [7, 13]),
+        ...at("box", [27, 20], [33, 14]),
+        ...at("market_table", [18, 2], [22, 2], [26, 2]),
+        ...at("water_trough", [8, 22])
+    ],
+    [{ config: { damage: "ruin", width: 5, storeys: 1 }, x: 8, y: 13 }],
+    [
+        { config: { style: "ridge", size: 3 }, x: 26, y: 14 },
+        { config: { style: "dome", size: 3, color: "blue" }, x: 31, y: 17 }
     ]
 );
+
+/** A place on the big map, in tiles of `overviewMap`. Only the open ones can be chosen; the rest are locked until the story opens them. */
+export interface MapArea {
+    readonly id: "house" | "camp" | "school" | "market" | "orchard" | "shore";
+    readonly name: string;
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly open: boolean;
+}
+export const MAP_AREAS: readonly MapArea[] = [
+    { id: "house", name: "Your house", x: 4, y: 11, width: 14, height: 8, open: true },
+    { id: "camp", name: "The camp", x: 22, y: 10, width: 14, height: 11, open: true },
+    { id: "school", name: "The school", x: 0, y: 0, width: 14, height: 9, open: false },
+    { id: "market", name: "The market", x: 16, y: 0, width: 16, height: 7, open: false },
+    { id: "orchard", name: "The orchard", x: 0, y: 20, width: 20, height: 8, open: false },
+    { id: "shore", name: "The shore", x: 38, y: 0, width: 10, height: 28, open: false }
+];

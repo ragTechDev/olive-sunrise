@@ -1,15 +1,15 @@
-import { buildMap } from "@ragtechdev/pixel-sprites";
+import { buildMap, mapTileSize } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { THEME, overviewMap } from "../maps.ts";
+import { MAP_AREAS, THEME, overviewMap } from "../maps.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./MapSheet.css";
 
 /**
- * The neighbour's map, on paper: a tiny world built with the same kit, the ruined house on the left and the camp on the right. It opens from the
- * icon in the corner (or with M). Clicking the house, or pressing A, takes Nour there. This is the one component that acts on the story, and only
- * through `markHouse` and `markCamp`.
+ * The neighbour's map, on paper: a big world built with the same kit. The camp (a small tent) and the old house (a small ruin) are open; the other
+ * places are fogged over and locked. It opens from the icon in the corner (or with M). Clicking the house or the camp, or pressing A for the house,
+ * takes Nour there. This is the one component that acts on the story, and only through `markHouse` and `markCamp`.
  */
 export function MapSheet(parent: HTMLElement): Component {
     const root = el("aside", "map-sheet", parent);
@@ -25,18 +25,28 @@ export function MapSheet(parent: HTMLElement): Component {
     canvas.height = raster.height;
     const ctx = canvas.getContext("2d");
     if (ctx) drawRaster(ctx, raster, 0, 0);
-    const house = el("button", "map-sheet__house", world);
-    house.type = "button";
-    house.setAttribute("aria-label", "Your old house");
-    el("span", "map-sheet__label", house).textContent = "Your house";
-    const tents = el("button", "map-sheet__camp", world);
-    tents.type = "button";
-    tents.setAttribute("aria-label", "The camp");
-    el("span", "map-sheet__label", tents).textContent = "The camp";
-    el("p", "map-sheet__hint", root).textContent = "Click a place to go there. B or M closes the map.";
+    const size = mapTileSize(overviewMap);
     let story: import("../story.ts").Story | undefined;
-    house.addEventListener("click", () => story?.markHouse());
-    tents.addEventListener("click", () => story?.markCamp());
+    for (const area of MAP_AREAS) {
+        const box = area.open ? el("button", `map-sheet__area map-sheet__area--${area.id}`, world) : el("div", "map-sheet__area map-sheet__area--locked", world);
+        box.style.left = `${(area.x / size.width) * 100}%`;
+        box.style.top = `${(area.y / size.height) * 100}%`;
+        box.style.width = `${(area.width / size.width) * 100}%`;
+        box.style.height = `${(area.height / size.height) * 100}%`;
+        const label = el("span", "map-sheet__label", box);
+        if (area.open) {
+            (box as HTMLButtonElement).type = "button";
+            label.textContent = area.name;
+            box.setAttribute("aria-label", area.name);
+            box.addEventListener("click", () => (area.id === "house" ? story?.markHouse() : story?.markCamp()));
+        } else {
+            el("span", "map-sheet__lock", box);
+            label.textContent = area.name;
+            box.setAttribute("aria-label", `${area.name}, locked`);
+            box.title = "Not yet";
+        }
+    }
+    el("p", "map-sheet__hint", root).textContent = "Click the camp or your house to go there. The rest is still locked. B or M closes the map.";
     return {
         root,
         update(next) {

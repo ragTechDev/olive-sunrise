@@ -15,26 +15,46 @@
 .map-sheet > :not(.paper) { position: relative; }
 .map-sheet__title { margin: 0 0 0.3em; color: var(--ink-accent); }
 .map-sheet__world { position: relative; }
-.map-sheet__image { display: block; width: calc(var(--scale, 4) * 130px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
-.map-sheet__house,
-.map-sheet__camp {
-  position: absolute;
-  left: 2%;
-  top: 8%;
-  width: 40%;
-  height: 84%;
-  padding: 0;
+.map-sheet__image { display: block; width: calc(var(--scale, 4) * 210px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
+.map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; color: var(--ink); font: inherit; }
+.map-sheet__label { position: absolute; left: 0; right: 0; top: calc(var(--scale, 4) * 1px); text-align: center; }
+/* The places that can be chosen: ringed in dashed ink, lit when pointed at. */
+button.map-sheet__area {
   border: calc(var(--scale, 4) * 0.7px) dashed var(--ink-accent);
   border-radius: calc(var(--scale, 4) * 3px);
   background: transparent;
-  color: var(--ink);
-  font: inherit;
   cursor: pointer;
 }
-.map-sheet__camp { left: 46%; width: 52%; }
-.map-sheet__house:hover,
-.map-sheet__camp:hover,
-.map-sheet__house:focus-visible,
-.map-sheet__camp:focus-visible { background: var(--paper-light); background: color-mix(in srgb, var(--paper-light) 40%, transparent); outline: none; }
-.map-sheet__label { position: absolute; left: 0; right: 0; top: 4%; text-align: center; }
+button.map-sheet__area .map-sheet__label { top: auto; bottom: calc(var(--scale, 4) * 1px); padding: 0 calc(var(--scale, 4) * 1px); background: var(--paper); border-radius: calc(var(--scale, 4) * 1px); left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
+button.map-sheet__area:hover,
+button.map-sheet__area:focus-visible { background: color-mix(in srgb, var(--paper-light) 35%, transparent); outline: none; }
+/* The places that are still locked: fogged over with paper, and a padlock. */
+.map-sheet__area--locked {
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  border: calc(var(--scale, 4) * 0.5px) dashed var(--sketch);
+  cursor: not-allowed;
+}
+.map-sheet__area--locked .map-sheet__label { top: 50%; transform: translateY(calc(var(--scale, 4) * 2px)); }
+.map-sheet__lock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--scale, 4) * 5px);
+  height: calc(var(--scale, 4) * 4px);
+  margin: calc(var(--scale, 4) * -5px) 0 0 calc(var(--scale, 4) * -2.5px);
+  border-radius: calc(var(--scale, 4) * 0.6px);
+  background: var(--ink);
+}
+.map-sheet__lock::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: calc(var(--scale, 4) * 2.4px);
+  height: calc(var(--scale, 4) * 2.4px);
+  margin-left: calc(var(--scale, 4) * -1.7px);
+  border: calc(var(--scale, 4) * 0.7px) solid var(--ink);
+  border-bottom: 0;
+  border-radius: calc(var(--scale, 4) * 1.5px) calc(var(--scale, 4) * 1.5px) 0 0;
+}
 .map-sheet__hint { margin: 0.3em 0 0; }
