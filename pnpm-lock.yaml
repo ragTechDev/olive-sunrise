@@ -13,10 +13,10 @@ importers:
         version: 5.3.0
       '@ragtechdev/pixel-engine':
         specifier: ^0.4.0
-        version: 0.4.0(@ragtechdev/pixel-sprites@0.20.0)
+        version: 0.4.0(@ragtechdev/pixel-sprites@0.21.0)
       '@ragtechdev/pixel-sprites':
-        specifier: ^0.20.0
-        version: 0.20.0
+        specifier: ^0.21.0
+        version: 0.21.0
     devDependencies:
       typescript:
         specifier: ^6.0.3
@@ -43,8 +43,8 @@ packages:
       react:
         optional: true
 
-  '@ragtechdev/pixel-sprites@0.20.0':
-    resolution: {integrity: sha512-+pN08bzDbt4HJp/9w5sIT/dWWTDIUi9KY0urvr8gOuULGOmf5G4IlGeW50QyDt/9M3r+m//feICnbJU3qRoQLQ==}
+  '@ragtechdev/pixel-sprites@0.21.0':
+    resolution: {integrity: sha512-dDAzMQlLouISRHKqsk4uaBRMmj6kNTv+NlSctVsqhDq1mPSJcB5N2FJzZbtUmdWw1Lq5k+cai2iHSs16p4HYdA==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -337,11 +337,11 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@ragtechdev/pixel-engine@0.4.0(@ragtechdev/pixel-sprites@0.20.0)':
+  '@ragtechdev/pixel-engine@0.4.0(@ragtechdev/pixel-sprites@0.21.0)':
     dependencies:
-      '@ragtechdev/pixel-sprites': 0.20.0
+      '@ragtechdev/pixel-sprites': 0.21.0
 
-  '@ragtechdev/pixel-sprites@0.20.0': {}
+  '@ragtechdev/pixel-sprites@0.21.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
