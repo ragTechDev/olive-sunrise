@@ -16,6 +16,7 @@
 .map-sheet__title { margin: 0 0 0.3em; color: var(--ink-accent); }
 .map-sheet__world { position: relative; overflow: hidden; }
 .map-sheet__image { display: block; width: calc(var(--scale, 4) * 210px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
+.map-sheet__layer { position: absolute; display: block; image-rendering: pixelated; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; }
 /* A place that can be chosen: no outline, only a light when pointed at. Its name sits on a little piece of paper, like the dialogue box. */
 button.map-sheet__area { cursor: pointer; }
