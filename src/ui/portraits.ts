@@ -4,7 +4,10 @@ import { LOOK_OF } from "../characters/index.ts";
 
 const cache = new Map<string, Raster | undefined>();
 
-/** The speaker's head and the top of the body, facing us (the kit's `avatarPortrait`), or undefined for a voice with no look (nothing is shown). */
+/**
+ * The speaker's head and the top of the body, facing us (the kit's `avatarPortrait`), or undefined for a voice with no look (nothing is
+ * shown).
+ */
 export const portraitOf = (speaker: string): Raster | undefined => {
     if (!cache.has(speaker)) {
         const look = LOOK_OF[speaker];
@@ -19,7 +22,8 @@ export const paintPortrait = (canvas: HTMLCanvasElement, speaker: string): boole
     if (!raster) return false;
     canvas.width = raster.width;
     canvas.height = raster.height;
-    // Two screen pixels to every pixel of the picture, whatever the width of this avatar: a fixed width would stretch the wider or narrower ones.
+    // Two screen pixels to every pixel of the picture, whatever the width of this avatar: a fixed width would stretch the wider or
+    // narrower ones.
     canvas.style.width = `calc(var(--scale, 4) * ${raster.width * 2}px)`;
     canvas.style.height = `calc(var(--scale, 4) * ${raster.height * 2}px)`;
     const ctx = canvas.getContext("2d");

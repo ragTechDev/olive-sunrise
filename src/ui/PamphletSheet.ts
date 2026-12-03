@@ -7,8 +7,9 @@ import "./paper.css";
 import "./PamphletSheet.css";
 
 /**
- * The committee's pamphlet, opened over the picture when Nour takes it from her mother: a masthead, a headline, a short friendly piece and a line
- * at the foot. The words are `PAMPHLET` in the story. Clicking it (or A or B) puts it down; like the map sheet it acts on the story only to close.
+ * The committee's pamphlet, opened over the picture when Nour takes it from her mother: a masthead, a headline, a short friendly piece
+ * and a line at the foot. The words are `PAMPHLET` in the story. Clicking it (or A or B) puts it down; like the map sheet it acts on the
+ * story only to close.
  */
 export function PamphletSheet(parent: HTMLElement): Component {
     const root = el("aside", "pamphlet-sheet", parent);
@@ -32,11 +33,21 @@ export function PamphletSheet(parent: HTMLElement): Component {
     el("p", "pamphlet-sheet__footer", page).textContent = PAMPHLET.footer;
     const hint = el("p", "pamphlet-sheet__hint", page);
     let story: import("../story/index.ts").Story | undefined;
-    // Reading a long page: the arrow keys (or W and S) and Page Up and Page Down scroll it, and so does the wheel; dragging it with the mouse or a finger does too.
+    // Reading a long page: the arrow keys (or W and S) and Page Up and Page Down scroll it, and so does the wheel; dragging it with the
+    // mouse or a finger does too.
     const LINE = 40;
     window.addEventListener("keydown", (event) => {
         if (root.hidden) return;
-        const by = { ArrowDown: LINE, s: LINE, S: LINE, ArrowUp: -LINE, w: -LINE, W: -LINE, PageDown: page.clientHeight * 0.9, PageUp: -page.clientHeight * 0.9 }[event.key];
+        const by = {
+            ArrowDown: LINE,
+            s: LINE,
+            S: LINE,
+            ArrowUp: -LINE,
+            w: -LINE,
+            W: -LINE,
+            PageDown: page.clientHeight * 0.9,
+            PageUp: -page.clientHeight * 0.9
+        }[event.key];
         if (by === undefined) return;
         page.scrollBy({ top: by });
         event.preventDefault();
@@ -64,7 +75,9 @@ export function PamphletSheet(parent: HTMLElement): Component {
             const wasHidden = root.hidden;
             root.hidden = !next.pamphletOpen;
             if (wasHidden && !root.hidden) page.scrollTop = 0;
-            hint.textContent = isTouch() ? "Drag to read on. Tap or press A to put it down." : "Arrow keys, the wheel or a drag to read on. Click, or press A or B, to put it down.";
+            hint.textContent = isTouch()
+                ? "Drag to read on. Tap or press A to put it down."
+                : "Arrow keys, the wheel or a drag to read on. Click, or press A or B, to put it down.";
         }
     };
 }

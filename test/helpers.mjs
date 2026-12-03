@@ -21,7 +21,11 @@ export const tap = (w, action) => {
 };
 
 /** The piles of rubble that are still there, as [x, y] of each one's top-left tile. */
-export const rubbleBlocks = (w) => w.map().objects.filter((o) => o.id === "rock_pile").map((o) => [o.x, o.y]);
+export const rubbleBlocks = (w) =>
+    w
+        .map()
+        .objects.filter((o) => o.id === "rock_pile")
+        .map((o) => [o.x, o.y]);
 
 /** How many pieces the heap by the wall shows (none until the first pile is cleared). */
 export const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap")?.count ?? 0;
@@ -155,7 +159,10 @@ export const leaveBlue = (w) => {
     assert.equal(w.place(), "camp", "out of the blue tent");
 };
 
-/** Goes into the blue tent and asks Huda for the map: she asks for a favour first and gives Nour her kettle. Leaves the hero in the blue tent, carrying it. */
+/**
+ * Goes into the blue tent and asks Huda for the map: she asks for a favour first and gives Nour her kettle. Leaves the hero in the blue
+ * tent, carrying it.
+ */
 export const askHuda = (w) => {
     outside(w);
     goTo(w, 14, 12);
@@ -189,7 +196,10 @@ export const getMap = (w) => {
     assert.equal(w.story.hasMap, true);
 };
 
-/** Plays the opening for real: the tent, the camp, Huda's blue tent, the map, and the jump to the old house. Leaves the hero in the yard, ready to clear. */
+/**
+ * Plays the opening for real: the tent, the camp, Huda's blue tent, the map, and the jump to the old house. Leaves the hero in the yard,
+ * ready to clear.
+ */
 export const reachYard = (w) => {
     getMap(w);
     tap(w, "start"); // open the map

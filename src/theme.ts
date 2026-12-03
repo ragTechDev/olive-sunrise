@@ -1,9 +1,13 @@
 /**
  * The look of everything that is not pixel art: the font and the colours of the page, the words and the boxes over the game. Change them
- * here, in one place, and every component follows, because each one reads these as CSS variables (`applyTheme`) and has no colour of its own.
+ * here, in one place, and every component follows, because each one reads these as CSS variables (`applyTheme`) and has no colour of its
+ * own.
  */
 export interface Theme {
-    /** The one typeface of the game's words: Macondo (Google Fonts, SIL OFL), served from this repository by `@fontsource/macondo`. The fallbacks cover any character it lacks. */
+    /**
+     * The one typeface of the game's words: Macondo (Google Fonts, SIL OFL), served from this repository by `@fontsource/macondo`. The
+     * fallbacks cover any character it lacks.
+     */
     readonly font: string;
     /** The page behind the game, and the type on it. */
     readonly page: string;

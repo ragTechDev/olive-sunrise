@@ -15,12 +15,25 @@ export const inside = (p: PlaceId) => p === "tent" || p === "blue";
 const inRoom = (rt: Runtime, box: Box) => {
     if (!inside(rt.place)) return true;
     const gap = box.x >= ROOM.gapFrom && box.x + box.width <= ROOM.gapTo;
-    return box.x >= ROOM.side && box.x + box.width <= ROOM.width - ROOM.side && box.y >= ROOM.wall - 2 && box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9);
+    return (
+        box.x >= ROOM.side &&
+        box.x + box.width <= ROOM.width - ROOM.side &&
+        box.y >= ROOM.wall - 2 &&
+        box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9)
+    );
 };
-export const open = (rt: Runtime, box: Box, except?: Mob) => isOpen(rt.map, box, here(rt).filter((m) => m !== except).map(blocker)) && inRoom(rt, box);
+export const open = (rt: Runtime, box: Box, except?: Mob) =>
+    isOpen(
+        rt.map,
+        box,
+        here(rt)
+            .filter((m) => m !== except)
+            .map(blocker)
+    ) && inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
 export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
-export const canEnter = (rt: Runtime, tx: number, ty: number) => heroOpen(rt, { x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
+export const canEnter = (rt: Runtime, tx: number, ty: number) =>
+    heroOpen(rt, { x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
 
 export const follow = (rt: Runtime) => rt.camera.follow(rt.hero.x + TILE_SIZE / 2, rt.hero.y + TILE_SIZE / 2);
 

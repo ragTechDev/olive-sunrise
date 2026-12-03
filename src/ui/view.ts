@@ -40,7 +40,10 @@ export function partsView(story: Story): PartsView {
     };
 }
 
-/** When the notebook shows a page: for a few seconds after one is added, then not until the next. `visible(pages, now)` takes the number of pages and the time in milliseconds. */
+/**
+ * When the notebook shows a page: for a few seconds after one is added, then not until the next. `visible(pages, now)` takes the number
+ * of pages and the time in milliseconds.
+ */
 export function createNoteTimer(seconds = PAGE_SECONDS) {
     let seen = 0;
     let until = 0;

@@ -1,4 +1,5 @@
-// Every place in the game, one folder each, matching `docs/world/places/`: the camp, the old house's yard, the two tents and the map Huda gives.
+// Every place in the game, one folder each, matching `docs/world/places/`: the camp, the old house's yard, the two tents and the map Huda
+// gives.
 export type { PlaceId } from "./types.ts";
 export { THEME } from "./theme.ts";
 export { ROOM, ROOM_ENTRY, TENT_START } from "./tent-room.ts";

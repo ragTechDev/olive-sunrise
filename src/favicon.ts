@@ -3,12 +3,18 @@ import { buildIcon, buildLeaf, stampRasters, toSvgDataUrl, trimRaster, type Rast
 const SIZE = 16;
 
 /**
- * The tab icon: an olive (the library's `olive` icon) with three olive leaves (the kit's `buildLeaf`) fanning out from behind its upper left
- * shoulder, all on one 16 x 16 grid.
+ * The tab icon: an olive (the library's `olive` icon) with three olive leaves (the kit's `buildLeaf`) fanning out from behind its upper
+ * left shoulder, all on one 16 x 16 grid.
  */
 export const faviconRaster = (): Raster => {
     const shoulder = { x: 9, y: 7 };
-    const leaves = ([[200, 9, 2.4], [160, 10, 2.6], [120, 9, 2.4]] as const).map(([angle, length, half]) => ({
+    const leaves = (
+        [
+            [200, 9, 2.4],
+            [160, 10, 2.6],
+            [120, 9, 2.4]
+        ] as const
+    ).map(([angle, length, half]) => ({
         raster: buildLeaf({ width: SIZE, height: SIZE, x: shoulder.x, y: shoulder.y, angle, length, half }),
         x: 0,
         y: 0

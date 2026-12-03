@@ -41,7 +41,10 @@ export function mountPaperFilters(parent: HTMLElement = document.body): void {
 export interface PaperOptions {
     /** Let the picture show through a little. */
     readonly translucent?: boolean;
-    /** Decorate the border with olive sprigs: `true` along the top left and bottom right, `"corners"` a thick cluster in one corner and a thin wisp in the opposite one. */
+    /**
+     * Decorate the border with olive sprigs: `true` along the top left and bottom right, `"corners"` a thick cluster in one corner and a
+     * thin wisp in the opposite one.
+     */
     readonly olives?: boolean | "corners";
 }
 
@@ -61,8 +64,9 @@ const path = (parent: Element, className: string): SVGPathElement => {
 };
 
 /**
- * A sheet of crumpled paper, drawn behind a box's words: cut a little crooked, creased, speckled with fibres, and outlined twice in pen. The
- * `seed` gives each box its own wobble. It sits in the box's top-left corner and does not take the pointer. Colours come from the theme.
+ * A sheet of crumpled paper, drawn behind a box's words: cut a little crooked, creased, speckled with fibres, and outlined twice in pen.
+ * The `seed` gives each box its own wobble. It sits in the box's top-left corner and does not take the pointer. Colours come from the
+ * theme.
  */
 export function createPaper(parent: HTMLElement, seed: number, options: PaperOptions = {}): Paper {
     const svg = document.createElementNS(NS, "svg");
@@ -143,7 +147,13 @@ function drawOlives(parent: Element, width: number, height: number, scale: numbe
         for (const o of s.olives) {
             const at = `translate(${o.x} ${o.y}) rotate(${o.angle})`;
             shape(parent, "ellipse", "paper__olive", { rx: String(o.rx), ry: String(o.ry), transform: at });
-            shape(parent, "ellipse", "paper__shine", { cx: String(-o.rx * 0.35), cy: String(-o.ry * 0.4), rx: String(o.rx * 0.22), ry: String(o.ry * 0.3), transform: at });
+            shape(parent, "ellipse", "paper__shine", {
+                cx: String(-o.rx * 0.35),
+                cy: String(-o.ry * 0.4),
+                rx: String(o.rx * 0.22),
+                ry: String(o.ry * 0.3),
+                transform: at
+            });
         }
     }
 }

@@ -1,5 +1,16 @@
 // Day 1, the old house's yard: arriving, clearing rubble, the book, Salma and the keyboard. See docs/story/chapters/ch1/day-1-opening.md.
-import { ARRIVE, BOOK, KETTLE, NOT_YET, NOTE_A1, NOTE_BOOK, QUEST_PARTS, SALMA, SALMA_REPLY, questClearing } from "../../../../content/ch1/day-1/ruin.ts";
+import {
+    ARRIVE,
+    BOOK,
+    KETTLE,
+    NOT_YET,
+    NOTE_A1,
+    NOTE_BOOK,
+    QUEST_PARTS,
+    SALMA,
+    SALMA_REPLY,
+    questClearing
+} from "../../../../content/ch1/day-1/ruin.ts";
 import type { StoryContext } from "../../context.ts";
 import type { Outcome } from "../../types.ts";
 

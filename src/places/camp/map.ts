@@ -30,7 +30,8 @@ export const camp = () =>
             ...at("stool", [8, 10]),
             ...put("camp_table", { style: "folding" }, [10, 10]),
             ...at("cup", [11, 10]),
-            ...put("brick_stove", { fire: "dim" }, [7, 9]), // the game plays the fire over it (`fireCycle`), and "dim" is the smallest frame
+            // the game plays the fire over it (`fireCycle`), and "dim" is the smallest frame
+            ...put("brick_stove", { fire: "dim" }, [7, 9]),
             ...at("cooking_pot", [8, 9]),
             // Water and fuel by the tents: pails and jugs, a gas cylinder, a sack and a lantern.
             ...at("pail", [3, 7], [15, 13]),

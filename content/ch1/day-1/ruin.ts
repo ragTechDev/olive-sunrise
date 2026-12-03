@@ -5,7 +5,7 @@ import type { Page, Pick } from "../../../src/story/types.ts";
 /** The first notebook page, unlocked by the first rubble cleared: Almanac entry A1 (docs/almanac/A1-rubble-reuse.md). */
 export const NOTE_A1: Page = {
     id: "A1",
-    text: "Tens of millions of tonnes of rubble, and only part of it can be reused. Every piece has to be checked first.",
+    text: "Tens of millions of tonnes of rubble, and only part of it can be reused. Every piece has to be checked first."
 };
 
 export const NOTE_BOOK: Page = { id: "book", text: "Chapter 4: Build it yourself. Underlined twice." };
@@ -18,7 +18,9 @@ export const ARRIVE: Line<Pick>[] = [
 
 export const NOT_YET: Line<Pick>[] = [{ speaker: "Nour", text: "Not yet. Mother asked me to find our house first." }];
 
-export const KETTLE: Line<Pick>[] = [{ speaker: "Nour", text: "Still here. A little dented, like the rest of us, and still good for tea." }];
+export const KETTLE: Line<Pick>[] = [
+    { speaker: "Nour", text: "Still here. A little dented, like the rest of us, and still good for tea." }
+];
 
 export const BOOK: Line<Pick>[] = [
     { speaker: "Nour", text: "Chapter 4: Build it yourself. I underlined that twice." },
@@ -44,7 +46,8 @@ export const SALMA_REPLY: Record<Pick, Line<Pick>[]> = {
 };
 
 /** What the quest line says while Nour clears the rubble. */
-export const questClearing = (cleared: number, goal: number): string => `Clear ${goal} pieces of rubble: ${Math.min(cleared, goal)} of ${goal}.`;
+export const questClearing = (cleared: number, goal: number): string =>
+    `Clear ${goal} pieces of rubble: ${Math.min(cleared, goal)} of ${goal}.`;
 
 /** What the quest line says once the book and the first part are found. */
 export const QUEST_PARTS = "Find parts for a computer.";

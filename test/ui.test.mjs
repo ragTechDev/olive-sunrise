@@ -6,7 +6,10 @@ import { createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/vi
 import { PARTS_GOAL } from "../src/story/index.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const cssFiles = readdirSync(new URL("../src/ui", import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => `src/ui/${f}`).concat("src/page.css");
+const cssFiles = readdirSync(new URL("../src/ui", import.meta.url))
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => `src/ui/${f}`)
+    .concat("src/page.css");
 
 const light = (hex) => {
     const n = Number.parseInt(hex.slice(1), 16);
@@ -16,7 +19,8 @@ const light = (hex) => {
 test("one font for all the words: Macondo, served from this repository and not from Google", () => {
     assert.match(theme.font, /^"Macondo",/);
     assert.match(read("src/main.ts"), /@fontsource\/macondo\/latin-400\.css/);
-    for (const file of ["index.html", "src/main.ts", "src/page.css", ...cssFiles]) assert.doesNotMatch(read(file), /fonts\.(googleapis|gstatic)\.com/, `${file} does not call Google`);
+    for (const file of ["index.html", "src/main.ts", "src/page.css", ...cssFiles])
+        assert.doesNotMatch(read(file), /fonts\.(googleapis|gstatic)\.com/, `${file} does not call Google`);
     assert.match(read("package.json"), /"@fontsource\/macondo"/);
 });
 
@@ -36,7 +40,15 @@ test("the dialogue box is cream paper with a dark brown ink", () => {
 test("every pairing of text and background reads: 7 to 1 for body text, 4.5 to 1 for the accents", () => {
     assert.ok(contrast(theme.ink, theme.paper) >= 7, "ink on paper");
     assert.ok(contrast(theme.inkAccent, theme.paper) >= 4.5, "the speaker's name on paper");
-    const over = (dark) => "#" + [1, 3, 5].map((i) => Math.round(0.86 * parseInt(theme.paper.slice(i, i + 2), 16) + 0.14 * parseInt(dark.slice(i, i + 2), 16)).toString(16).padStart(2, "0")).join("");
+    const over = (dark) =>
+        "#" +
+        [1, 3, 5]
+            .map((i) =>
+                Math.round(0.86 * parseInt(theme.paper.slice(i, i + 2), 16) + 0.14 * parseInt(dark.slice(i, i + 2), 16))
+                    .toString(16)
+                    .padStart(2, "0")
+            )
+            .join("");
     assert.ok(contrast(theme.ink, over("#000000")) >= 7, "ink on the translucent paper, over the darkest picture");
     assert.ok(contrast(theme.pageInk, theme.page) >= 7, "the line under the game");
     assert.equal(contrast("#000000", "#ffffff").toFixed(1), "21.0");
@@ -49,7 +61,8 @@ test("no component has a colour or a font of its own: they all read the theme", 
         assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, `${file} has a hex colour`);
         assert.doesNotMatch(css, /\brgba?\(/, `${file} has an rgb colour`);
         assert.doesNotMatch(css, /font-family|ui-monospace|system-ui|sans-serif/, `${file} names its own font`);
-        for (const [, name] of css.matchAll(/var\((--[a-z-]+)/g)) assert.ok(names.has(name) || name === "--scale", `${file} uses ${name}, which the theme does not set`);
+        for (const [, name] of css.matchAll(/var\((--[a-z-]+)/g))
+            assert.ok(names.has(name) || name === "--scale", `${file} uses ${name}, which the theme does not set`);
     }
 });
 
@@ -79,8 +92,13 @@ test("the dialogue box shows the speaker and the words typed so far, and the ans
     const typing = dialogueView(story({ dialogue: { active: true, line, shown: "I have", complete: false, choice: 0 } }));
     assert.deepEqual([typing.active, typing.speaker, typing.text, typing.choices.length], [true, "Salma", "I have", 0]);
     const done = dialogueView(story({ dialogue: { active: true, line, shown: line.text, complete: true, choice: 1 } }));
-    assert.deepEqual(done.choices, [{ label: "Warm", on: false }, { label: "Teach", on: true }]);
-    const plain = dialogueView(story({ dialogue: { active: true, line: { speaker: "Nour", text: "Tea." }, shown: "Tea.", complete: true, choice: 0 } }));
+    assert.deepEqual(done.choices, [
+        { label: "Warm", on: false },
+        { label: "Teach", on: true }
+    ]);
+    const plain = dialogueView(
+        story({ dialogue: { active: true, line: { speaker: "Nour", text: "Tea." }, shown: "Tea.", complete: true, choice: 0 } })
+    );
     assert.deepEqual(plain.choices, []);
 });
 
@@ -89,7 +107,10 @@ test("the parts tracker has a slot for every part, shows only in the parts phase
     const view = partsView(story({ phase: "parts", parts: ["keyboard", "battery"] }));
     assert.equal(view.visible, true);
     assert.equal(view.slots.length, PARTS_GOAL);
-    assert.deepEqual(view.slots.map((s) => s.have), [true, true, false, false, false]);
+    assert.deepEqual(
+        view.slots.map((s) => s.have),
+        [true, true, false, false, false]
+    );
     assert.equal(view.summary, `2 of ${PARTS_GOAL}`);
 });
 

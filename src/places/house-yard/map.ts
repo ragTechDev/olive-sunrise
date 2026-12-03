@@ -2,9 +2,10 @@ import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { at } from "../helpers.ts";
 import { PILES } from "./spots.ts";
 
-// The old house's yard, at sunrise, after the war: scorched earth (`N`) and bare path (`p`), with no grass and no trees. Terrain is one character per
-// 2x2-tile block, and objects go on top in tile coordinates. Up the page is the neighbour's yard, behind a fence; the six piles of rubble
-// are the thing to clear. Green comes back later in the game. The camp is another world (`campRows`): the way between them is the map.
+// The old house's yard, at sunrise, after the war: scorched earth (`N`) and bare path (`p`), with no grass and no trees. Terrain is one
+// character per 2x2-tile block, and objects go on top in tile coordinates. Up the page is the neighbour's yard, behind a fence; the six
+// piles of rubble are the thing to clear. Green comes back later in the game. The camp is another world (`campRows`): the way between
+// them is the map.
 export const courtyardRows = [
     "NNNNNNNNNN",
     "NNNNNNNNNN",

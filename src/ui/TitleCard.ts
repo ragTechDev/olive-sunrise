@@ -6,7 +6,10 @@ import "./TitleCard.css";
 /** How long the name stays up at the start, in seconds, before it fades. */
 export const TITLE_SECONDS = 5;
 
-/** The game's name with its olive, at the top of the picture when the game opens. It fades after a few seconds so the picture is the whole screen. */
+/**
+ * The game's name with its olive, at the top of the picture when the game opens. It fades after a few seconds so the picture is the whole
+ * screen.
+ */
 export function TitleCard(parent: HTMLElement): Component {
     const root = el("div", "title-card", parent);
     const canvas = el("canvas", "title-card__icon", root);

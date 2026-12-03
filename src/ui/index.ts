@@ -16,15 +16,26 @@ import { TitleCard } from "./TitleCard.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
- * The words on screen, as one component each over the canvas: the quest line, the parts tracker, the dialogue box and a notebook page. They are
- * HTML, not drawn on the canvas, so the text stays sharp at any zoom and a screen reader can read it. They only read the story, and take their
- * font and colours from the theme (src/theme.ts). Given the game's input, it also adds the touch buttons for phones and tablets. Returns a function that stops them.
+ * The words on screen, as one component each over the canvas: the quest line, the parts tracker, the dialogue box and a notebook page.
+ * They are HTML, not drawn on the canvas, so the text stays sharp at any zoom and a screen reader can read it. They only read the story,
+ * and take their font and colours from the theme (src/theme.ts). Given the game's input, it also adds the touch buttons for phones and
+ * tablets. Returns a function that stops them.
  */
 export function mountUi(story: Story, input?: Input, root = document.querySelector<HTMLElement>("#hud")): () => void {
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
     const column = el("div", "hud-column", root);
-    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), MapSheet(root), PamphletSheet(root), MapIcon(root), ControlsHint(root), TitleCard(root)];
+    const components: Component[] = [
+        QuestLine(column),
+        PartsTracker(column),
+        DialogueBox(root),
+        NotebookNote(root),
+        MapSheet(root),
+        PamphletSheet(root),
+        MapIcon(root),
+        ControlsHint(root),
+        TitleCard(root)
+    ];
     if (input) components.push(TouchPad(root, input));
     let frame = 0;
     const draw = (now: number) => {

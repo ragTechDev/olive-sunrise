@@ -5,7 +5,10 @@ import "./TouchPad.css";
 
 const GLYPH: Readonly<Record<Direction, string>> = { up: "▲", down: "▼", left: "◀", right: "▶" };
 
-/** One four-way pad. The engine reads the touch (a thumb can slide from arm to arm without lifting, as on a handheld); this lights the arm. */
+/**
+ * One four-way pad. The engine reads the touch (a thumb can slide from arm to arm without lifting, as on a handheld); this lights the
+ * arm.
+ */
 function Cross(parent: HTMLElement, input: Input): void {
     const cross = el("div", "touch-pad__cross", parent);
     cross.setAttribute("role", "group");
@@ -41,9 +44,9 @@ function Key(parent: HTMLElement, input: Input, action: Action, className: strin
 }
 
 /**
- * Game Boy controls over the picture, for phones and tablets with no keyboard: a cross pad under the left thumb, B and A (tilted) under the
- * right, and START in the middle, as in the pixel-kit studio demo. They hold and release the same actions the keys do (B runs, A speaks or
- * clears, START opens the map). The stylesheet shows them only on touch screens and small windows.
+ * Game Boy controls over the picture, for phones and tablets with no keyboard: a cross pad under the left thumb, B and A (tilted) under
+ * the right, and START in the middle, as in the pixel-kit studio demo. They hold and release the same actions the keys do (B runs, A
+ * speaks or clears, START opens the map). The stylesheet shows them only on touch screens and small windows.
  */
 export function TouchPad(parent: HTMLElement, input: Input): Component {
     const root = el("div", "touch-pad", parent);

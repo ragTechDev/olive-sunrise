@@ -2,7 +2,10 @@ import type { Box } from "@ragtechdev/pixel-sprites";
 import type { Direction } from "@ragtechdev/pixel-engine";
 import type { View } from "./types.ts";
 
-/** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (the engine's `fitWindow`). */
+/**
+ * The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real
+ * window gets a view that fits it (the engine's `fitWindow`).
+ */
 export const VIEW: View = { width: 160, height: 144 };
 
 /** How fast the father walks in, in pixels a second; and how fast a neighbour strolls and a child runs. */
@@ -14,7 +17,10 @@ export const HANDOFF = 0.9;
 export const ACTIONS = ["a", "b", "start", "up", "down", "left", "right"] as const;
 /** Seconds a cleared pile of rubble pulses for. */
 export const PULSE = 0.4;
-/** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
+/**
+ * How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush
+ * against it or a step away.
+ */
 export const REACH = [4, 12] as const;
 
 /** Whether a look is on its feet: anyone sitting or lying is held by the point they rest on, not by their feet. */

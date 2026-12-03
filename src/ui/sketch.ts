@@ -42,7 +42,12 @@ function along(a: Point, b: Point, step: number, amp: number, rand: () => number
 /** A closed, softly wobbling rectangle: the shape of a sheet of paper cut by hand. */
 export function wobblyRect(width: number, height: number, seed: number, amp: number, step: number): string {
     const rand = random(seed);
-    const corners: Point[] = [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }];
+    const corners: Point[] = [
+        { x: 0, y: 0 },
+        { x: width, y: 0 },
+        { x: width, y: height },
+        { x: 0, y: height }
+    ];
     const points = corners.flatMap((from, i) => along(from, corners[(i + 1) % 4], step, amp, rand, false));
     const last = points[points.length - 1];
     let d = `M ${at(mid(last, points[0]))}`;
@@ -53,17 +58,29 @@ export function wobblyRect(width: number, height: number, seed: number, amp: num
 }
 
 /**
- * The four sides drawn as separate pen strokes, each a little crooked, each running a little past its corner, the way a rectangle is drawn
- * by hand. Draw it twice with two seeds for a sketchy double line.
+ * The four sides drawn as separate pen strokes, each a little crooked, each running a little past its corner, the way a rectangle is
+ * drawn by hand. Draw it twice with two seeds for a sketchy double line.
  */
 export function sketchSides(width: number, height: number, seed: number, amp: number, step: number, overshoot: number): string {
     const rand = random(seed);
     const jitter = () => (rand() * 2 - 1) * overshoot * 0.5;
     const sides: [Point, Point][] = [
-        [{ x: -overshoot + jitter(), y: jitter() }, { x: width + overshoot + jitter(), y: jitter() }],
-        [{ x: width + jitter(), y: -overshoot + jitter() }, { x: width + jitter(), y: height + overshoot + jitter() }],
-        [{ x: width + overshoot + jitter(), y: height + jitter() }, { x: -overshoot + jitter(), y: height + jitter() }],
-        [{ x: jitter(), y: height + overshoot + jitter() }, { x: jitter(), y: -overshoot + jitter() }]
+        [
+            { x: -overshoot + jitter(), y: jitter() },
+            { x: width + overshoot + jitter(), y: jitter() }
+        ],
+        [
+            { x: width + jitter(), y: -overshoot + jitter() },
+            { x: width + jitter(), y: height + overshoot + jitter() }
+        ],
+        [
+            { x: width + overshoot + jitter(), y: height + jitter() },
+            { x: -overshoot + jitter(), y: height + jitter() }
+        ],
+        [
+            { x: jitter(), y: height + overshoot + jitter() },
+            { x: jitter(), y: -overshoot + jitter() }
+        ]
     ];
     return sides
         .map(([from, to]) => {
@@ -82,7 +99,12 @@ export function creases(width: number, height: number, seed: number, count: numb
     return Array.from({ length: count }, () => {
         const side = Math.floor(rand() * 4);
         const along = rand();
-        const start: Point = [{ x: along * width, y: 0 }, { x: width, y: along * height }, { x: along * width, y: height }, { x: 0, y: along * height }][side];
+        const start: Point = [
+            { x: along * width, y: 0 },
+            { x: width, y: along * height },
+            { x: along * width, y: height },
+            { x: 0, y: along * height }
+        ][side];
         // Inward, with a slant.
         let angle = [Math.PI / 2, Math.PI, -Math.PI / 2, 0][side] + (rand() - 0.5) * 1.2;
         let p = start;

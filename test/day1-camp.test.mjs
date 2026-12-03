@@ -102,7 +102,10 @@ test("the blue tent has Huda inside: she gives the map, and it becomes an icon t
     const w = createWorld();
     assert.equal(w.story.hasMap, false);
     getMap(w);
-    assert.deepEqual(w.people().map((p) => p.id), ["huda"]);
+    assert.deepEqual(
+        w.people().map((p) => p.id),
+        ["huda"]
+    );
     assert.equal(w.story.hasMap, true);
     assert.equal(w.story.quest, "Open the map in the corner (or press M) and choose your old house.");
     tap(w, "start");
@@ -141,7 +144,8 @@ test("the children and teenagers of the camp run about, and Yousef faces the pla
     const far = new Map(runners.map((id) => [id, 0]));
     for (let i = 0; i < 1800; i += 1) {
         advance(w);
-        for (const id of runners) far.set(id, Math.max(far.get(id), Math.abs(at(id).x - start.get(id).x) + Math.abs(at(id).y - start.get(id).y)));
+        for (const id of runners)
+            far.set(id, Math.max(far.get(id), Math.abs(at(id).x - start.get(id).x) + Math.abs(at(id).y - start.get(id).y)));
     }
     for (const id of runners) assert.ok(far.get(id) >= 24, `${id} ran about (${far.get(id)} px from the start)`);
 });

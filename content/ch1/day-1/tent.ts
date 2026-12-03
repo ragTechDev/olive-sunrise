@@ -41,14 +41,17 @@ export const TENT_TAKE: Line<Pick>[] = [
 
 /** After the pamphlet is read. */
 export const TENT_AFTER: Line<Pick>[] = [
-    { speaker: "Nour", text: "\"Bring a scarf, a kettle and a neighbour.\" That is us, all of us. We are ready." },
+    { speaker: "Nour", text: '"Bring a scarf, a kettle and a neighbour." That is us, all of us. We are ready.' },
     { speaker: "Mother", text: "Friendly words, and true ones. Now we rebuild!" },
     { speaker: "Father", text: "Our street, our house. It is safe to go back, Nour!" },
     { speaker: "Lina", text: "Bring me something from the house! Anything at all!" },
     { speaker: "Rana", text: "Can I come too?" },
     { speaker: "Mother", text: "Not yet, little one. The paths are only just marked, so one of us walks them first." },
     { speaker: "Mother", text: "Nour, go to the old house. See what is standing, and come back and tell us. Then we will all come." },
-    { speaker: "Nour", text: "Everything in the camp has moved since I last walked it. I will need the committee's map, the one with the safe paths." },
+    {
+        speaker: "Nour",
+        text: "Everything in the camp has moved since I last walked it. I will need the committee's map, the one with the safe paths."
+    },
     { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
     { speaker: "Nour", text: "Then I will ask around. I will be back soon, I promise." }
 ];

@@ -17,10 +17,13 @@ const clear = (rt: Runtime, tx: number, ty: number): boolean => {
     if (!pile) return false;
     const { map } = rt;
     const heap = map.objects.find((o) => o.id === "rock_heap" && o.x === HEAP.x && o.y === HEAP.y);
-    setMap(rt, editMap(map, {
-        remove: [{ id: "rock_pile", x: pile.x, y: pile.y }, ...(heap ? [{ id: "rock_heap" as const, x: HEAP.x, y: HEAP.y }] : [])],
-        add: [{ id: "rock_heap", x: HEAP.x, y: HEAP.y, count: (heap?.count ?? 0) + 1 }]
-    }));
+    setMap(
+        rt,
+        editMap(map, {
+            remove: [{ id: "rock_pile", x: pile.x, y: pile.y }, ...(heap ? [{ id: "rock_heap" as const, x: HEAP.x, y: HEAP.y }] : [])],
+            add: [{ id: "rock_heap", x: HEAP.x, y: HEAP.y, count: (heap?.count ?? 0) + 1 }]
+        })
+    );
     rt.pulse = { x: pile.x, y: pile.y, left: PULSE };
     return true;
 };
@@ -37,7 +40,8 @@ const speakTo = (rt: Runtime, m: Mob) => {
     // Yousef is handed Huda's kettle: it flies from Nour to him.
     if (m.def.id === "yousef" && story.yousef()) return void toss.start("kettle", { x: hero.x, y: hero.y }, { x: m.x, y: m.y });
     // Her mother holds out the newspaper: it flies from her hands to Nour's.
-    if (m.def.id === "mother" && story.takePamphlet()) return void toss.start("newspaper", { x: m.x, y: m.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
+    if (m.def.id === "mother" && story.takePamphlet())
+        return void toss.start("newspaper", { x: m.x, y: m.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
     const lines = m.def.lines;
     story.speak(m.def.name, lines[m.next % lines.length]!);
     m.next += 1;
@@ -61,7 +65,10 @@ export const interact = (rt: Runtime) => {
     }
 };
 
-/** Nour goes to her mother by herself, up beside her, and takes the newspaper. If something in the way holds her up for too long, she is put beside her. */
+/**
+ * Nour goes to her mother by herself, up beside her, and takes the newspaper. If something in the way holds her up for too long, she is
+ * put beside her.
+ */
 export const walkToMother = (rt: Runtime, dt: number) => {
     const mother = rt.mobs.find((m) => m.def.id === "mother")!;
     const stand = { x: mother.x + TILE_SIZE, y: mother.y };

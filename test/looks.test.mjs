@@ -13,10 +13,11 @@ test("every look builds in every direction and step of the walk, and keeps what 
         assert.equal(resolved.hairAccessory, "headscarf");
         assert.equal(resolved.sleeveLength, "long", "long sleeves");
         assert.notEqual(resolved.shoeStyle, "none");
-        for (const headOrientation of faces) for (const legPose of poses) {
-            const r = buildAvatar({ ...look, headOrientation, legPose });
-            assert.ok(r.width > 0 && r.height > 0);
-        }
+        for (const headOrientation of faces)
+            for (const legPose of poses) {
+                const r = buildAvatar({ ...look, headOrientation, legPose });
+                assert.ok(r.width > 0 && r.height > 0);
+            }
     }
 });
 

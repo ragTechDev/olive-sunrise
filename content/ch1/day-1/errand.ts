@@ -5,14 +5,22 @@ import type { Pick } from "../../../src/story/types.ts";
 /** Huda has the map, but her arms are full: she asks for one small favour first. */
 export const HUDA_ASK: Line<Pick>[] = [
     { speaker: "Huda", text: "Nour! You look like someone with an errand." },
-    { speaker: "Nour", text: "Good morning, Huda. Mother is sending me to our old house. They say you have the committee's map of the safe paths?" },
-    { speaker: "Huda", text: "I do, folded in my sleeve. But look at me, blankets up to my chin. Could you take this kettle to Yousef first? He has been sitting out there since dawn with no tea." },
+    {
+        speaker: "Nour",
+        text: "Good morning, Huda. Mother is sending me to our old house. They say you have the committee's map of the safe paths?"
+    },
+    {
+        speaker: "Huda",
+        text: "I do, folded in my sleeve. But look at me, blankets up to my chin. Could you take this kettle to Yousef first? He has been sitting out there since dawn with no tea."
+    },
     { speaker: "Nour", text: "Of course. I will be quick." },
     { speaker: "Huda", text: "Then come back, and the map is yours." }
 ];
 
 /** Huda, while Nour is still carrying the kettle. */
-export const HUDA_WAIT: Line<Pick>[] = [{ speaker: "Huda", text: "Yousef is out in the camp, sitting by his tent. He will be glad of it." }];
+export const HUDA_WAIT: Line<Pick>[] = [
+    { speaker: "Huda", text: "Yousef is out in the camp, sitting by his tent. He will be glad of it." }
+];
 
 /** Nour hands the kettle to Yousef. */
 export const YOUSEF_KETTLE: Line<Pick>[] = [
@@ -23,7 +31,10 @@ export const YOUSEF_KETTLE: Line<Pick>[] = [
 
 /** Huda, once the kettle has been delivered: the map. */
 export const HUDA_MAP: Line<Pick>[] = [
-    { speaker: "Huda", text: "Did he smile? He did not, he never does. Good. Here: folded in my sleeve since the committee drew the safe paths." },
+    {
+        speaker: "Huda",
+        text: "Did he smile? He did not, he never does. Good. Here: folded in my sleeve since the committee drew the safe paths."
+    },
     { speaker: "Huda", text: "Take it. Bring it back one day with something growing on it." }
 ];
 

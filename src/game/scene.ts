@@ -40,7 +40,8 @@ export function createScene(rt: Runtime) {
                 const huda = rt.mobs.find((m) => m.def.id === "huda")!;
                 toss.start("kettle", { x: huda.x, y: huda.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
             }
-            // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk between.
+            // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk
+            // between.
             const trip = story.takeTrip();
             if (trip === "house") {
                 travel(rt, () => {

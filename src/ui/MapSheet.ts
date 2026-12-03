@@ -21,8 +21,8 @@ interface Blob {
 }
 
 /**
- * An irregular, soft-edged blob as an image mask, for a box of `width` by `height` tiles: a rectangle pushed about by noise and blurred, so nothing
- * made with it has a straight edge. `seed` makes each one different but the same every time.
+ * An irregular, soft-edged blob as an image mask, for a box of `width` by `height` tiles: a rectangle pushed about by noise and blurred,
+ * so nothing made with it has a straight edge. `seed` makes each one different but the same every time.
  */
 export function blobMask(width: number, height: number, { inset, spread, soft, seed }: Blob): string {
     const w = width * MAP_TILE;
@@ -39,9 +39,9 @@ export function blobMask(width: number, height: number, { inset, spread, soft, s
 }
 
 /**
- * One mask for all the fog on the sheet: every locked place as a rounded patch, pushed about by noise and blurred together, so the fog has no
- * straight edge anywhere. It is made for the whole sheet, not for each place, so an edge is never cut off by a box. A patch that touches the
- * sheet's edge runs on past it, so the fog goes right up to the border.
+ * One mask for all the fog on the sheet: every locked place as a rounded patch, pushed about by noise and blurred together, so the fog
+ * has no straight edge anywhere. It is made for the whole sheet, not for each place, so an edge is never cut off by a box. A patch that
+ * touches the sheet's edge runs on past it, so the fog goes right up to the border.
  */
 export function fogMask(areas: readonly { x: number; y: number; width: number; height: number }[], pad: number, seed: number): string {
     const w = WORLD.width * MAP_TILE;
@@ -91,11 +91,11 @@ const place = (node: HTMLElement, x: number, y: number, width: number, height: n
 };
 
 /**
- * The committee's map of the safe paths, on paper: the real world seen from above, all of it drawn from the game's own maps (tiles, things, tents) at 8 pixels a tile.
- * The camp and the old house are the camp and house maps themselves, blended into the ground round them with soft, uneven edges; the sea runs down
- * the east side; the other places are sepia, fogged over and locked, with no names. It opens from the icon in the corner (or with M). Clicking the
- * house or the camp, or pressing A for the house, takes Nour there. This is the one component that acts on the story, and only through `markHouse`
- * and `markCamp`.
+ * The committee's map of the safe paths, on paper: the real world seen from above, all of it drawn from the game's own maps (tiles,
+ * things, tents) at 8 pixels a tile. The camp and the old house are the camp and house maps themselves, blended into the ground round
+ * them with soft, uneven edges; the sea runs down the east side; the other places are sepia, fogged over and locked, with no names. It
+ * opens from the icon in the corner (or with M). Clicking the house or the camp, or pressing A for the house, takes Nour there. This is
+ * the one component that acts on the story, and only through `markHouse` and `markCamp`.
  */
 export function MapSheet(parent: HTMLElement): Component {
     const root = el("aside", "map-sheet", parent);
@@ -138,14 +138,23 @@ export function MapSheet(parent: HTMLElement): Component {
     // The fog over every locked place, sepia, with one soft and uneven edge all round: no names, and nothing to click.
     const fog = el("div", "map-sheet__fog", world);
     fog.setAttribute("aria-hidden", "true");
-    mask(fog, fogMask(MAP_AREAS.filter((a) => !a.open), 1, 9));
+    mask(
+        fog,
+        fogMask(
+            MAP_AREAS.filter((a) => !a.open),
+            1,
+            9
+        )
+    );
     const hint = el("p", "map-sheet__hint", root);
     return {
         root,
         update(next) {
             story = next;
             root.hidden = !next.mapOpen;
-            hint.textContent = isTouch() ? "Tap the camp or your house to go there. B or Start closes the map." : "Click the camp or your house to go there. B or M closes the map.";
+            hint.textContent = isTouch()
+                ? "Tap the camp or your house to go there. B or Start closes the map."
+                : "Click the camp or your house to go there. B or M closes the map.";
         }
     };
 }

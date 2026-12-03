@@ -9,14 +9,20 @@ export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";
 /** The errand for the map, in order: asking around, carrying Huda's kettle to Yousef, going back to Huda. */
 export type Errand = "ask" | "kettle" | "return";
 
-/** A page in Nour's notebook. `source` is where the claim comes from, to be re-checked and date-stamped before the game ships (docs/almanac/README.md). */
+/**
+ * A page in Nour's notebook. `source` is where the claim comes from, to be re-checked and date-stamped before the game ships
+ * (docs/almanac/README.md).
+ */
 export interface Page {
     readonly id: string;
     readonly text: string;
     readonly source?: string;
 }
 
-/** The committee's pamphlet, as printed. It is friendly to everyone and names no one who gave or took anything: the news is that Oliveland begins to rebuild. */
+/**
+ * The committee's pamphlet, as printed. It is friendly to everyone and names no one who gave or took anything: the news is that Oliveland
+ * begins to rebuild.
+ */
 export interface Pamphlet {
     readonly masthead: string;
     readonly headline: string;

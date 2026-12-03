@@ -31,7 +31,10 @@ test("clearing rubble changes the map, and the first piece adds a page to the no
     assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL - 1);
     assert.notEqual(w.map(), before, "a new map");
     assert.equal(rubbleBlocks({ map: () => before }).length, RUBBLE_GOAL, "the old map is untouched");
-    assert.deepEqual(w.story.pages.map((p) => p.id), ["A1"]);
+    assert.deepEqual(
+        w.story.pages.map((p) => p.id),
+        ["A1"]
+    );
     assert.match(w.story.quest, /1 of 6/);
 });
 
@@ -49,7 +52,10 @@ test("the book is under the fourth piece, then Salma calls over the wall, and th
     assert.equal(w.story.phase, "parts");
     assert.deepEqual(w.story.parts, ["keyboard"]);
     assert.equal(w.story.quest, "Find parts for a computer.");
-    assert.deepEqual(w.story.pages.map((p) => p.id), ["A1", "book"]);
+    assert.deepEqual(
+        w.story.pages.map((p) => p.id),
+        ["A1", "book"]
+    );
 });
 
 test("the warm answer works too, and the rest of the rubble can still be cleared", () => {

@@ -16,7 +16,15 @@ export function createStory(touch: () => boolean = () => false): Story {
     const ruin = ruinStep(ctx);
 
     const quest = () =>
-        s.phase === "tent" ? tent.quest() : s.phase === "errand" ? errand.quest() : s.phase === "map" ? map.quest() : s.phase === "walk" ? "" : ruin.quest();
+        s.phase === "tent"
+            ? tent.quest()
+            : s.phase === "errand"
+              ? errand.quest()
+              : s.phase === "map"
+                ? map.quest()
+                : s.phase === "walk"
+                  ? ""
+                  : ruin.quest();
 
     return {
         dialogue,

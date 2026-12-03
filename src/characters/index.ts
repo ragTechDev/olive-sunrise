@@ -27,7 +27,24 @@ export { SALMA_LOOK } from "./salma.ts";
 export { STATESMEN } from "./statesmen.ts";
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
-export const PEOPLE: readonly PersonDef[] = [MOTHER, LINA, RANA, FATHER, HUDA, DALIA, RAMI, YOUSEF, LAYLA, SAMI, MARYAM, OMAR, TALA, YARA, KARIM, HANA];
+export const PEOPLE: readonly PersonDef[] = [
+    MOTHER,
+    LINA,
+    RANA,
+    FATHER,
+    HUDA,
+    DALIA,
+    RAMI,
+    YOUSEF,
+    LAYLA,
+    SAMI,
+    MARYAM,
+    OMAR,
+    TALA,
+    YARA,
+    KARIM,
+    HANA
+];
 
 export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter((p) => p.place === place);
 

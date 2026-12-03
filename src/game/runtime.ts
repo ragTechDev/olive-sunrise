@@ -1,4 +1,5 @@
-// What the world is made of while it runs, shared by the modules of this folder: where Nour is, the room, the people, the camera, the hand-overs and the fade.
+// What the world is made of while it runs, shared by the modules of this folder: where Nour is, the room, the people, the camera, the
+// hand-overs and the fade.
 import { createCamera, createMover, createToss, createTransition } from "@ragtechdev/pixel-engine";
 import { mapTileSize, TILE_SIZE, type TileMap } from "@ragtechdev/pixel-sprites";
 import { PEOPLE } from "../characters/index.ts";

@@ -1,6 +1,9 @@
 import type { Story } from "../story/index.ts";
 
-/** One element of the words on screen. It builds its own DOM and styles, and `update` shows the story as it is now. It never changes the story. */
+/**
+ * One element of the words on screen. It builds its own DOM and styles, and `update` shows the story as it is now. It never changes the
+ * story.
+ */
 export interface Component {
     readonly root: HTMLElement;
     update(story: Story, now: number): void;

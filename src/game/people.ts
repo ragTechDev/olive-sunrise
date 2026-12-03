@@ -1,4 +1,5 @@
-// The people of the world: how each looks right now, the father's walk into the tent, and the neighbours' strolling. Matches `docs/characters/`.
+// The people of the world: how each looks right now, the father's walk into the tent, and the neighbours' strolling. Matches
+// `docs/characters/`.
 import { createWanderer, stepToward, type Wanderer } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH } from "../places/index.ts";
@@ -47,10 +48,19 @@ export function createWanderers(rt: Runtime): Map<Mob, Wanderer> {
     for (const m of rt.mobs) {
         const { roam, run } = m.def;
         if (!roam) continue;
-        wanderers.set(m, createWanderer({
-            area: roam, cell: TILE_SIZE, speed: run ? RUN_SPEED : STROLL_SPEED, random: rt.chance, wait: m.wait, facing: m.facing,
-            rest: run ? [0.2, 1] : [1.5, 5.5], bump: run ? [0.2, 0.6] : [0.6, 1.6]
-        }));
+        wanderers.set(
+            m,
+            createWanderer({
+                area: roam,
+                cell: TILE_SIZE,
+                speed: run ? RUN_SPEED : STROLL_SPEED,
+                random: rt.chance,
+                wait: m.wait,
+                facing: m.facing,
+                rest: run ? [0.2, 1] : [1.5, 5.5],
+                bump: run ? [0.2, 0.6] : [0.6, 1.6]
+            })
+        );
     }
     return wanderers;
 }

@@ -1,5 +1,12 @@
 /** Where the six piles of rubble stand, as the tile of each one's top-left corner (a pile is 2x2 tiles). */
-export const PILES: readonly (readonly [number, number])[] = [[14, 4], [16, 6], [10, 10], [16, 10], [4, 12], [12, 14]];
+export const PILES: readonly (readonly [number, number])[] = [
+    [14, 4],
+    [16, 6],
+    [10, 10],
+    [16, 10],
+    [4, 12],
+    [12, 14]
+];
 /** Where the sorted heap of cleared rubble grows, by the courtyard's far wall: one piece for each pile cleared. */
 export const HEAP = { x: 18, y: 5 } as const;
 

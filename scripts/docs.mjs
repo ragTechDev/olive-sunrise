@@ -63,11 +63,23 @@ for (const it of items) {
     seen.set(it.id, it.rel);
 }
 for (const it of items) {
-    if (it.chapter && !items.some((o) => o.id === it.chapter && o.type === "chapter")) problems.push(`${it.rel}: chapter ${it.chapter} does not exist`);
+    if (it.chapter && !items.some((o) => o.id === it.chapter && o.type === "chapter"))
+        problems.push(`${it.rel}: chapter ${it.chapter} does not exist`);
 }
 
 const ORDER = ["chapter", "day", "scene", "quest", "character", "place", "system", "almanac", "asset-request", "idea"];
-const LABEL = { chapter: "Chapters", day: "Days", scene: "Scenes", quest: "Quests", character: "Characters", place: "Places", system: "Systems", almanac: "Almanac entries", "asset-request": "Asset requests", idea: "Ideas" };
+const LABEL = {
+    chapter: "Chapters",
+    day: "Days",
+    scene: "Scenes",
+    quest: "Quests",
+    character: "Characters",
+    place: "Places",
+    system: "Systems",
+    almanac: "Almanac entries",
+    "asset-request": "Asset requests",
+    idea: "Ideas"
+};
 const index = () => {
     const out = [];
     for (const type of ORDER) {

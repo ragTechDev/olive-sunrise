@@ -37,7 +37,15 @@ test("walking is smooth: the hero moves a pixel at a time and stops the moment t
 
 test("nothing that is there can be walked through: the front of the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
     const w = createWorld();
-    for (const [x, y, what] of [[5, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 11, "rubble"], [16, 7, "rubble"]]) {
+    for (const [x, y, what] of [
+        [5, 7, "tent"],
+        [8, 6, "panel"],
+        [9, 6, "box"],
+        [9, 9, "kettle"],
+        [2, 7, "laptop"],
+        [10, 11, "rubble"],
+        [16, 7, "rubble"]
+    ]) {
         assert.equal(w.canEnter(x, y), false, what);
     }
     // And for real: walking right into the kettle stops against it.
@@ -79,7 +87,8 @@ test("the hero walks right up to the front of the tent from behind, and up to th
 test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
     const w = createWorld();
     outside(w);
-    // The doorway is the two tiles at the foot of the tent's middle, (5, 7) and (6, 7). Walk down it from behind, from the row above the tent's front.
+    // The doorway is the two tiles at the foot of the tent's middle, (5, 7) and (6, 7). Walk down it from behind, from the row above the
+    // tent's front.
     goTo(w, 4, 6);
     walk(w, "right", 24);
     walk(w, "down", 60);

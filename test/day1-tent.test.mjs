@@ -73,7 +73,10 @@ test("after the news Nour can be walked about the tent and out through the gap i
 test("the family stays in the tent, and each person says more than one thing", () => {
     const w = createWorld();
     leaveTent(w);
-    const ids = w.people().map((p) => p.id).sort();
+    const ids = w
+        .people()
+        .map((p) => p.id)
+        .sort();
     assert.deepEqual(ids, ["father", "lina", "mother", "sister"]);
     const mother = w.people().find((p) => p.id === "mother");
     faceTile(w, Math.round(mother.x / 16), Math.round(mother.y / 16), 1);
