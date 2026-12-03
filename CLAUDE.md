@@ -2,7 +2,7 @@
 
 ## What this is
 
-A cozy rebuilding game set in Gaza. You play Nour (working name), a software engineer who has always lived on this street. When the war leaves it in ruins she stays and rebuilds with what she has: a laptop, a broken solar panel and neighbours who know her. Rubble becomes bricks, power becomes work, seawater becomes drinking water, and one surviving olive tree becomes an orchard. The tone is warm, hopeful and dignified: never grim, voyeuristic or a savior story.
+A cozy rebuilding game. You play Nour (working name), a software engineer who has always lived on this street. When the war leaves it in ruins she stays and rebuilds with what she has: a laptop, a broken solar panel and neighbours who know her. Rubble becomes bricks, power becomes work, seawater becomes drinking water, and one surviving olive tree becomes an orchard. The tone is warm, hopeful and dignified: never grim, voyeuristic or a savior story.
 
 **Current stage:** a vertical-slice demo, one street (~24x16 tiles), five in-game days, one playable path. The design lives in `docs/` (see below); read the relevant file before building a feature, and update the doc when the design changes.
 
@@ -20,7 +20,6 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 | `06-narrative-bible.md`, `06b-protagonist-backstory.md` | Writing dialogue, characters or notebook text. |
 | `07-almanac.md` | Adding or changing an Almanac entry. |
 | `08-asset-engine-checklist.md` | Deciding what is art, what is engine and what is game code. |
-| `09-sensitivity-notes.md`, `10-risks.md` | Anything touching depiction, facts, tone or scope. |
 
 ### Pillars (short form)
 
@@ -42,12 +41,6 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 - Nour is not a guide explaining the place to the player. She is practical, dry and wry, in short sentences; she jokes to cope, never to dismiss. The player learns through her routines, her notebook and what neighbours say to her.
 - Danger (such as unexploded ordnance) appears as cleared-zone markers and memories, never as gameplay horror. The ending is continuation, not "everything fixed".
 - Names in the docs are working names and placeholders; check before hard-coding them.
-
-### Almanac and sensitivity
-
-- Almanac entries are pages in Nour's notebook, in her voice: one claim each, plain words, sourced, checkable, no quotes over a few words. Every entry needs a source URL, and every fact is re-checked and date-stamped before release.
-- Do not depict real named people without permission, show graphic violence or children in danger, use real organizations' branding without permission, or present the game as a complete account of events.
-- Dialogue and art should be read by a reviewer from or connected to the place, and Palestinian developers, writers and artists are consulted and credited. Open questions (whether the title screen names Gaza, how the game credits real organizations) are for the maintainers: ask, do not decide.
 
 ## Layout
 

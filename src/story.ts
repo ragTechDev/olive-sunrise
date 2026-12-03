@@ -21,7 +21,6 @@ export interface Page {
 const NOTE_A1: Page = {
     id: "A1",
     text: "Tens of millions of tonnes of rubble, and only part of it can be reused. Every piece has to be checked first.",
-    source: "https://www.ungeneva.org/en/news-media/news/2026/05/118642/gaza-reconstruction-envisages-building-islands-out-rubble"
 };
 const NOTE_BOOK: Page = { id: "book", text: "Chapter 4: Build it yourself. Underlined twice." };
 
