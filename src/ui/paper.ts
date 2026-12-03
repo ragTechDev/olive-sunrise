@@ -41,7 +41,7 @@ export function mountPaperFilters(parent: HTMLElement = document.body): void {
 export interface PaperOptions {
     /** Let the picture show through a little. */
     readonly translucent?: boolean;
-    /** Decorate the border with olive sprigs: `true` along the top left and bottom right, `"corners"` gathered at all four corners. */
+    /** Decorate the border with olive sprigs: `true` along the top left and bottom right, `"corners"` a thick cluster in one corner and a thin wisp in the opposite one. */
     readonly olives?: boolean | "corners";
 }
 

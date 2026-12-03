@@ -44,11 +44,19 @@ export function leafPath(length: number, width: number): string {
     return `M0 0 Q${fmt(length * 0.5)} ${fmt(-width)} ${fmt(length)} 0 Q${fmt(length * 0.5)} ${fmt(width)} 0 0Z`;
 }
 
+export interface SprigOptions {
+    /** The most olives it may carry. */
+    readonly olives?: number;
+    /** Leaf pairs are this many zoomed pixels apart: smaller is lusher. */
+    readonly spacing?: number;
+}
+
 /**
  * A sprig along the line from `from` to `to`. `inward` is a unit vector pointing into the box: the olives hang that way, so they sit on the
  * paper, while the leaves reach both in and out over the edge. `scale` is the page zoom, so everything grows with the picture.
  */
-export function sprig(from: Point, to: Point, inward: Point, scale: number, seed: number): Sprig {
+export function sprig(from: Point, to: Point, inward: Point, scale: number, seed: number, options: SprigOptions = {}): Sprig {
+    const { olives: maxOlives = 3, spacing = 4.2 } = options;
     const rand = random(seed);
     const length = Math.hypot(to.x - from.x, to.y - from.y);
     const dx = (to.x - from.x) / length;
@@ -62,7 +70,7 @@ export function sprig(from: Point, to: Point, inward: Point, scale: number, seed
         return { x: u * u * from.x + 2 * u * t * control.x + t * t * to.x, y: u * u * from.y + 2 * u * t * control.y + t * t * to.y };
     };
     const side = inward.x * -dy + inward.y * dx > 0 ? 1 : -1;
-    const pairs = Math.max(2, Math.floor(length / (scale * 4.2)));
+    const pairs = Math.max(2, Math.floor(length / (scale * spacing)));
     const leaves: Leaf[] = [];
     const olives: Olive[] = [];
     const stems: string[] = [];
@@ -77,7 +85,7 @@ export function sprig(from: Point, to: Point, inward: Point, scale: number, seed
             const len = inside ? size * 0.55 : size;
             leaves.push({ x: base.x, y: base.y, angle: heading + s * spread, length: len, width: len * 0.3, light: (i + (s > 0 ? 1 : 0)) % 2 === 0 });
         }
-        if (i % 2 === 1 && olives.length < 3) {
+        if (i % 2 === 1 && olives.length < maxOlives) {
             const hang = scale * (0.9 + rand() * 0.4);
             const tip = { x: base.x + inward.x * hang, y: base.y + inward.y * hang };
             stems.push(`M${fmt(base.x)} ${fmt(base.y)} L${fmt(tip.x)} ${fmt(tip.y)}`);
@@ -102,21 +110,35 @@ export function boxSprigs(width: number, height: number, scale: number, seed: nu
     return out;
 }
 
-/** Sprigs gathered at all four corners, each running a short way along both edges it meets, and nothing in the middle of a side. */
+/**
+ * Sprigs gathered the way a branch is laid on a page: thick in one corner and a thin wisp in the opposite one, with the other two bare. Which
+ * corner is thick comes from the seed. The thick corner has a long sprig along each of its two edges, with a short one fanned in between, all
+ * lush and with several olives, each a different length; the thin one has a short sprig and one olive.
+ */
 export function cornerSprigs(width: number, height: number, scale: number, seed: number): Sprig[] {
-    const inset = scale * 2;
-    const across = Math.min(width * 0.22, scale * 22);
-    const down = Math.min(height * 0.4, scale * 12);
-    const tall = height >= scale * 16;
+    const rand = random(seed * 7 + 3);
+    const heavy = Math.floor(rand() * 4);
+    const light = 3 - heavy;
+    const inset = scale * 1.5;
+    const corner = (index: number) => ({ cx: index % 2, cy: Math.floor(index / 2) });
     const out: Sprig[] = [];
-    const corners: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
-    corners.forEach(([cx, cy], i) => {
+    const along = (index: number, horizontal: boolean, reach: number, id: number, options: SprigOptions) => {
+        const { cx, cy } = corner(index);
         const sx = cx ? -1 : 1;
         const sy = cy ? -1 : 1;
         const x = cx ? width : 0;
         const y = cy ? height : 0;
-        out.push(sprig({ x: x + sx * inset, y }, { x: x + sx * (inset + across), y }, { x: 0, y: sy }, scale, seed + i * 2));
-        if (tall) out.push(sprig({ x, y: y + sy * inset }, { x, y: y + sy * (inset + down) }, { x: sx, y: 0 }, scale, seed + i * 2 + 1));
-    });
+        out.push(horizontal
+            ? sprig({ x: x + sx * inset, y }, { x: x + sx * (inset + reach), y }, { x: 0, y: sy }, scale, seed + id, options)
+            : sprig({ x, y: y + sy * inset }, { x, y: y + sy * (inset + reach) }, { x: sx, y: 0 }, scale, seed + id, options));
+    };
+    const tall = height >= scale * 16;
+    const run = Math.min(width * 0.3, scale * (24 + rand() * 6));
+    const rise = Math.min(height * 0.4, scale * (11 + rand() * 4));
+    along(heavy, true, run, 1, { olives: 4, spacing: 3.3 });
+    if (tall) along(heavy, false, rise, 2, { olives: 3, spacing: 3.4 });
+    along(heavy, true, run * (0.35 + rand() * 0.15), 3, { olives: 2, spacing: 3.2 });
+    // The wisp: short, sparse and a little different each time.
+    along(light, rand() > 0.5 || !tall, Math.min(width * 0.1, scale * (8 + rand() * 3)), 4, { olives: 1, spacing: 5 });
     return out;
 }

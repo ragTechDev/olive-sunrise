@@ -68,14 +68,30 @@ test("the HUD is translucent paper with olives, not a dark panel", () => {
     for (const name of ["QuestLine", "PartsTracker", "ControlsHint"]) assert.match(readFileSync(new URL(`../src/ui/${name}.css`, import.meta.url), "utf8"), /width: max-content/, `${name} is as wide as its words`);
 });
 
-test("the dialogue box has olives gathered at its four corners", async () => {
+test("the dialogue box's olives are thick in one corner, a thin wisp in the opposite one and absent elsewhere", async () => {
     const { cornerSprigs } = await import("../src/ui/olives.ts");
-    const sprigs = cornerSprigs(300, 80, 4, 3);
-    assert.deepEqual(sprigs, cornerSprigs(300, 80, 4, 3));
-    assert.equal(sprigs.length, 8);
-    const starts = sprigs.map((s) => numbers(s.twig).slice(0, 2));
-    for (const [cx, cy] of [[0, 0], [300, 0], [0, 80], [300, 80]]) assert.ok(starts.some(([x, y]) => Math.abs(x - cx) <= 9 && Math.abs(y - cy) <= 9), `a sprig at (${cx}, ${cy})`);
-    assert.ok(sprigs.every((s) => numbers(s.twig).every(Number.isFinite) && s.leaves.length >= 2));
-    assert.ok(sprigs.every((s) => s.leaves.every((l) => l.x < 90 || l.x > 210)), "nothing grows mid-side");
+    const w = 300, h = 80;
+    const quadrant = (l) => (l.x < w / 2 ? 0 : 1) + (l.y < h / 2 ? 0 : 2);
+    const heavyCorners = new Set();
+    for (let seed = 1; seed <= 12; seed += 1) {
+        const sprigs = cornerSprigs(w, h, 4, seed);
+        assert.deepEqual(sprigs, cornerSprigs(w, h, 4, seed));
+        const leaves = [0, 0, 0, 0];
+        const olives = [0, 0, 0, 0];
+        for (const s of sprigs) {
+            assert.ok(numbers(s.twig).every(Number.isFinite));
+            for (const l of s.leaves) leaves[quadrant(l)] += 1;
+            for (const o of s.olives) olives[quadrant({ x: o.x, y: o.y })] += 1;
+            assert.ok(s.leaves.every((l) => l.x < 100 || l.x > 200), "nothing grows mid-side");
+        }
+        const order = [0, 1, 2, 3].sort((a, b) => leaves[b] - leaves[a]);
+        const [thick, thin, ...bare] = order;
+        heavyCorners.add(thick);
+        assert.equal(thick + thin, 3, "the wisp is in the opposite corner");
+        assert.ok(leaves[thick] >= 3 * leaves[thin] && leaves[thin] >= 2, `thick ${leaves[thick]} against thin ${leaves[thin]}`);
+        assert.ok(olives[thick] >= 3 && olives[thin] >= 1 && olives[thick] > olives[thin]);
+        assert.ok(bare.every((q) => leaves[q] === 0), "the other two corners are bare");
+    }
+    assert.ok(heavyCorners.size >= 2, "the thick corner is not always the same one");
     assert.match(readFileSync(new URL("../src/ui/DialogueBox.ts", import.meta.url), "utf8"), /olives: "corners"/);
 });
