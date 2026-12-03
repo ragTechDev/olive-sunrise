@@ -598,3 +598,16 @@ test("it draws without throwing, in every state", () => {
     w.game.render(ctx);
     assert.ok(calls.length > 0);
 });
+
+test("the father never walks through Nour while he comes in", () => {
+    const w = createWorld();
+    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
+    talk(w);
+    assert.equal(w.story.fatherEntering, true);
+    const apart = (a, b) => Math.abs(a.x - b.x) >= 10 || Math.abs(a.y - b.y) >= 4;
+    for (let i = 0; i < 600 && w.story.fatherEntering; i += 1) {
+        advance(w);
+        const father = w.people().find((p) => p.id === "father");
+        assert.ok(apart(father, w.hero), `frame ${i}: the father is apart from Nour`);
+    }
+});

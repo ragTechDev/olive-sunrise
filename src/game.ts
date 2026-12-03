@@ -317,16 +317,19 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         const dy = goal.y - father.y;
         const distance = Math.hypot(dx, dy);
         const move = FATHER_SPEED * dt;
-        father.moving = true;
         father.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "up";
-        if (distance <= move) {
-            father.x = goal.x;
-            father.y = goal.y;
-            fatherStep += 1;
-        } else {
-            father.x += (dx / distance) * move;
-            father.y += (dy / distance) * move;
+        const arrives = distance <= move;
+        const nx = arrives ? goal.x : father.x + (dx / distance) * move;
+        const ny = arrives ? goal.y : father.y + (dy / distance) * move;
+        // He does not walk through Nour: if she is in his way he waits where he is.
+        if (overlap(feetOf(nx, ny), hero.feet)) {
+            father.moving = false;
+            return;
         }
+        father.moving = true;
+        father.x = nx;
+        father.y = ny;
+        if (arrives) fatherStep += 1;
     };
 
     /** The people of the camp: a stroll for those with an area to keep to, standing still for the rest, and always facing Nour while she talks to them. */
