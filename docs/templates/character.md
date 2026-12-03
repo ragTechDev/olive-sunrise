@@ -16,7 +16,7 @@ status: idea
 - **Opinions:** one thing they disagree with Nour about.
 - **How they speak:** a few words and one sample line.
 - **What they carry or own:** objects that tell their story without saying it.
-- **Look:** clothes, colours, one detail (for `src/looks.ts`).
+- **Look:** clothes, colours, one detail (for the character's file in `src/characters/`).
 - **Where they are:** places (`P-` ids), standing or strolling.
 - **Relationships:** other characters (`C-` ids) and the history.
 - **Pillar check:** how they act, choose or teach so Nour does not fix everything (pillar 2).

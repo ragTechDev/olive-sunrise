@@ -4,4 +4,4 @@ Entries are pages in Nour's notebook: things she tracks, figures she checks, not
 
 Rules: one claim per entry, plain words, sourced, re-checked and date-stamped before release (`checked` in the header), no quotes over a few words.
 
-New entries start as ideas in `docs/ideas/`. When the story owner approves one, it moves here. Approved entries are built into `src/story.ts`. The entries and their status are listed in the index in `docs/README.md`.
+New entries start as ideas in `docs/ideas/`. When the story owner approves one, it moves here. Approved entries are built into `content/` (the words) and `src/story/` (when it unlocks). The entries and their status are listed in the index in `docs/README.md`.
