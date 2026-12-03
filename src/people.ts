@@ -25,11 +25,13 @@ export interface PersonDef {
     readonly lines: readonly string[];
     readonly roam?: Roam;
     /** What they do while they stand: poses of the avatar played in a loop, `ms` milliseconds each. `cup` puts a cup of tea in their hand. */
+    /** Where, in pixels from their tile's top-left corner, the point they rest on is, when they sit or lie (see `avatarSeat`). Left out, it is the middle of the tile, near its foot. */
+    readonly rest?: { readonly x: number; readonly y: number };
     readonly idle?: { readonly frames: readonly Pose[]; readonly ms: number; readonly cup?: true };
 }
 
 /** The choices of the avatar that change from one moment to the next: arms, face. */
-export type Pose = Pick<AvatarConfig, "armPose" | "armSide" | "expression" | "blush" | "eyePose" | "mouthPose" | "emote">;
+export type Pose = Pick<AvatarConfig, "armPose" | "armSide" | "expression" | "blush" | "eyePose" | "mouthPose" | "emote" | "bodyPose" | "legs" | "lieSide">;
 
 const STRETCH: readonly Pose[] = [
     { armPose: "work", eyePose: "closed", emote: "sleepy" }, { armPose: "work", eyePose: "closed", emote: "sleepy" }, { armPose: "raised", eyePose: "closed", mouthPose: "open", emote: "sleepy" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" },
@@ -48,9 +50,9 @@ const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, {
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
 export const PEOPLE: readonly PersonDef[] = [
-    { id: "mother", name: "Mother", look: MOTHER_LOOK, place: "tent", x: 3, y: 2, facing: "down", idle: { frames: FOLDING, ms: 900 }, lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map.", "Take water. And do not carry more than you can."] },
-    { id: "lina", name: "Lina", look: SISTER_LOOKS[0]!, place: "tent", x: 2, y: 4, facing: "right", idle: { frames: STRETCH, ms: 700 }, lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there?"] },
-    { id: "sister", name: "Rana", look: SISTER_LOOKS[1]!, place: "tent", x: 5, y: 3, facing: "down", idle: { frames: SIPPING, ms: 600, cup: true }, lines: ["This tea is mostly hot water. Mother says it still counts.", "I am drawing the house from memory. The door is too small. It was bigger.", "Mother says I have to wait until you are back."] },
+    { id: "mother", name: "Mother", look: { ...MOTHER_LOOK, bodyPose: "sitFloor", legs: "tucked" }, place: "tent", x: 3, y: 2, facing: "down", idle: { frames: FOLDING, ms: 900 }, lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map.", "Take water. And do not carry more than you can."] },
+    { id: "lina", name: "Lina", look: { ...SISTER_LOOKS[0]!, bodyPose: "lie", lieSide: "left" }, rest: { x: 0, y: 0 }, place: "tent", x: 2, y: 4, facing: "down", idle: { frames: STRETCH, ms: 700 }, lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there?"] },
+    { id: "sister", name: "Rana", look: { ...SISTER_LOOKS[1]!, bodyPose: "sitFloor", legs: "crossed" }, rest: { x: 16, y: 22 }, place: "tent", x: 5, y: 3, facing: "down", idle: { frames: SIPPING, ms: 600, cup: true }, lines: ["This tea is mostly hot water. Mother says it still counts.", "I am drawing the house from memory. The door is too small. It was bigger.", "Mother says I have to wait until you are back."] },
     { id: "father", name: "Father", look: FATHER_LOOK, place: "tent", x: 3, y: 3, facing: "up", idle: { frames: EXPLAINING, ms: 800 }, lines: ["The committee will mark the safe paths. Stay on them.", "Come back before dark, and tell me what the wall looks like."] },
     { id: "huda", name: "Huda", look: HUDA_LOOK, place: "blue", x: 3, y: 3, facing: "down", lines: ["Go on, the house is waiting."] },
 

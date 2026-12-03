@@ -1,4 +1,4 @@
-import { avatarHands, buildAvatar, buildIcon, buildObject, toVariant, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import { avatarHands, avatarSeat, buildAvatar, buildIcon, buildObject, toVariant, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
 import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
@@ -58,10 +58,23 @@ const emoteShift = (look: object, facing: Direction, legs: ReturnType<typeof leg
     return { x: left - baseLeft, y: sprite.height - base.height };
 };
 
+/** Whether a look is on its feet: anyone sitting or lying is set down by the point they rest on, not by their feet. */
+const standing = (look: object): boolean => ((look as { bodyPose?: string }).bodyPose ?? "stand") === "stand";
+
+/** The point a person who sits or lies rests on, in pixels from the corner of their tile: the middle of the tile, near its foot, unless the person says. */
+const RESTING = { x: 8, y: 14 };
+
+/** Where a picture's top-left corner is, as an offset from the corner of its person's tile: standing, the feet are at the foot of the tile; sitting or lying, the point they rest on is at `rest`. */
+const placed = (look: object, facing: Direction, sprite: Raster, rest = RESTING): { x: number; y: number } => {
+    if (standing(look)) return { x: Math.floor((TILE_SIZE - sprite.width) / 2), y: -8 };
+    const seat = avatarSeat({ ...look, headOrientation: orientation[facing] });
+    return { x: rest.x - Math.round(seat.x), y: rest.y - Math.round(seat.y) };
+};
+
 /** Where the hands of a person in a pose are, as screen offsets from their tile's corner: the middle of the hands (or the one hand in use). */
 const handsCache = new Map<string, { x: number; y: number }>();
-const handPoint = (look: object, facing: Direction): { x: number; y: number } => {
-    const key = `${JSON.stringify(look)}:${facing}`;
+const handPoint = (look: object, facing: Direction, rest?: { x: number; y: number }): { x: number; y: number } => {
+    const key = `${JSON.stringify(look)}:${facing}:${JSON.stringify(rest)}`;
     let at = handsCache.get(key);
     if (!at) {
         // An emote makes the picture taller, so the hands are found without it, in the picture the body is drawn from.
@@ -70,7 +83,8 @@ const handPoint = (look: object, facing: Direction): { x: number; y: number } =>
         const hands = Object.values(avatarHands(config));
         const x = hands.length ? hands.reduce((n, h) => n + h.x, 0) / hands.length : sprite.width / 2;
         const y = hands.length ? hands.reduce((n, h) => n + h.y, 0) / hands.length : sprite.height / 2;
-        at = { x: Math.floor((TILE_SIZE - sprite.width) / 2) + Math.round(x), y: Math.round(y) - 8 };
+        const origin = placed(look, facing, sprite, rest);
+        at = { x: origin.x + Math.round(x), y: origin.y + Math.round(y) };
         handsCache.set(key, at);
     }
     return at;
@@ -450,25 +464,31 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "back");
             // Everything that stands is drawn back to front by the line it stands on, so a wall covers a character behind it and a character in
             // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
-            const character = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
+            const character = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>, rest?: { x: number; y: number }) => (c: Ctx) => {
                 const sprite = frame(look, facing, legs);
+                if (!standing(look)) {
+                    // Sitting or lying: the picture is set down by the point it rests on, which already allows for an emote above the head.
+                    const at = placed(look, facing, sprite, rest);
+                    drawRaster(c, sprite, x - camera.x + at.x, y - camera.y + at.y);
+                    return;
+                }
                 // An emote makes the picture taller (and sometimes wider), so the body is lined up on its feet with the picture it has without one.
                 const shift = (look as { emote?: string }).emote && (look as { emote?: string }).emote !== "none" ? emoteShift(look, facing, legs, sprite) : { x: 0, y: 0 };
                 drawRaster(c, sprite, x - camera.x + Math.floor((TILE_SIZE - sprite.width) / 2) - shift.x, y - camera.y - 8 - shift.y);
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
-                ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(lookOf(m), m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
+                ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(lookOf(m), m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }), m.def.rest) })),
                 // A cup of tea in the hand, where the hand is in the pose.
                 ...here().filter((m) => m.def.idle?.cup).map((m) => ({
                     sortY: m.y + TILE_SIZE + 1,
                     draw: (c: Ctx) => {
-                        const hand = handPoint(lookOf(m), m.facing);
+                        const hand = handPoint(lookOf(m), m.facing, m.def.rest);
                         drawRaster(c, teaCup, m.x - camera.x + hand.x - Math.floor(teaCup.width / 2), m.y - camera.y + hand.y - Math.floor(teaCup.height / 2));
                     }
                 })),
                 // The newspaper in her mother's hands, until Nour takes it.
-                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = handPoint(lookOf(m), m.facing); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
+                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = handPoint(lookOf(m), m.facing, m.def.rest); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
                 ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
                 { sortY: hero.y + TILE_SIZE, draw: character(handoff?.what === "map" ? { ...NOUR_LOOK, emote: "idea" } : NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
