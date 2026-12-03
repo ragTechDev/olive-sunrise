@@ -33,7 +33,9 @@ button.map-sheet__area:focus-visible { background: color-mix(in srgb, var(--pape
 }
 .map-sheet__name { position: relative; }
 /* A place that is still locked: sepia, under a fog that is thickest in the middle and thins to its edges. No name. */
-.map-sheet__area--locked {
+.map-sheet__fog {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
   -webkit-backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);
   backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);

@@ -37,6 +37,34 @@ export function blobMask(width: number, height: number, { inset, spread, soft, s
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+/**
+ * One mask for all the fog on the sheet: every locked place as a rounded patch, pushed about by noise and blurred together, so the fog has no
+ * straight edge anywhere. It is made for the whole sheet, not for each place, so an edge is never cut off by a box. A patch that touches the
+ * sheet's edge runs on past it, so the fog goes right up to the border.
+ */
+export function fogMask(areas: readonly { x: number; y: number; width: number; height: number }[], pad: number, seed: number): string {
+    const w = WORLD.width * MAP_TILE;
+    const h = WORLD.height * MAP_TILE;
+    const run = 40;
+    const rects = areas
+        .map((a) => {
+            const left = a.x <= 0 ? -run : (a.x - pad) * MAP_TILE;
+            const top = a.y <= 0 ? -run : (a.y - pad) * MAP_TILE;
+            const right = a.x + a.width >= WORLD.width ? w + run : (a.x + a.width + pad) * MAP_TILE;
+            const bottom = a.y + a.height >= WORLD.height ? h + run : (a.y + a.height + pad) * MAP_TILE;
+            const round = Math.round(Math.min(right - left, bottom - top) * 0.22);
+            return `<rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${round}" fill="black"/>`;
+        })
+        .join("");
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none">` +
+        `<filter id="f" filterUnits="userSpaceOnUse" x="-100" y="-100" width="${w + 200}" height="${h + 200}">` +
+        `<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="${seed}" result="n"/>` +
+        `<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
+        `<feGaussianBlur in="d" stdDeviation="7"/></filter><g filter="url(#f)">${rects}</g></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 const mask = (node: HTMLElement, image: string) => {
     node.style.maskImage = image;
     node.style.setProperty("-webkit-mask-image", image);
@@ -84,7 +112,7 @@ export function MapSheet(parent: HTMLElement): Component {
     const sea = paintMap(seaMap);
     sea.className = "map-sheet__layer";
     place(sea, SEA.x, SEA.y, SEA.width, SEA.height);
-    mask(sea, blobMask(SEA.width, SEA.height, { inset: 6 * MAP_TILE, spread: 0.1, soft: 0.02, seed: 5 }));
+    mask(sea, blobMask(SEA.width, SEA.height, { inset: 6 * MAP_TILE, spread: 0.3, soft: 0.03, seed: 5 }));
     world.append(sea);
     let story: import("../story.ts").Story | undefined;
     for (const [index, area] of MAP_AREAS.entries()) {
@@ -104,15 +132,12 @@ export function MapSheet(parent: HTMLElement): Component {
             el("span", "map-sheet__name", label).textContent = area.name;
             button.setAttribute("aria-label", area.name);
             button.addEventListener("click", () => (area.id === "house" ? story?.markHouse() : story?.markCamp()));
-        } else {
-            // Locked: sepia and fog with an uneven edge that reaches a little past its area, and no name on it.
-            const pad = Math.round(Math.min(area.width, area.height) * 0.14);
-            const fog = el("div", "map-sheet__area map-sheet__area--locked", world);
-            place(fog, area.x - pad, area.y - pad, area.width + pad * 2, area.height + pad * 2);
-            fog.setAttribute("aria-label", "Locked");
-            mask(fog, blobMask(area.width + pad * 2, area.height + pad * 2, { inset: pad * MAP_TILE * 0.5, spread: 0.45, soft: 0.06, seed: 3 + index * 7 }));
         }
     }
+    // The fog over every locked place, sepia, with one soft and uneven edge all round: no names, and nothing to click.
+    const fog = el("div", "map-sheet__fog", world);
+    fog.setAttribute("aria-hidden", "true");
+    mask(fog, fogMask(MAP_AREAS.filter((a) => !a.open), 1, 9));
     el("p", "map-sheet__hint", root).textContent = "Click the camp or your house to go there. B or M closes the map.";
     return {
         root,
