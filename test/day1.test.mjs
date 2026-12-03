@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mapTileSize, queryCell, tileAt } from "@ragtechdev/pixel-sprites";
-import { createWorld } from "../src/game.ts";
+import { createWorld } from "../src/game/index.ts";
 import { PAMPHLET } from "../content/ch1/day-1/tent.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story/index.ts";
 

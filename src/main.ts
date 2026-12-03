@@ -1,7 +1,7 @@
 import { fitWindow } from "@ragtechdev/pixel-engine";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
-import { createWorld } from "./game.ts";
+import { createWorld } from "./game/index.ts";
 import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";

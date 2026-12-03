@@ -1,0 +1,86 @@
+// One frame of the game: the story, the people, the hand-overs, the map, the doors, and what the buttons do.
+import type { Game, Scene } from "@ragtechdev/pixel-engine";
+import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
+import { CAMP_SPAWN, YARD_SPAWN } from "../places/index.ts";
+import { ACTIONS } from "./constants.ts";
+import { render } from "./draw.ts";
+import { interact, walkToMother } from "./interact.ts";
+import { createWanderers, fatherWalks, wander } from "./people.ts";
+import { checkDoors, follow, go, here, heroOpen, travel } from "./rooms.ts";
+import type { Runtime } from "./runtime.ts";
+import type { Ctx } from "./types.ts";
+
+export function createScene(rt: Runtime) {
+    const { story, toss, transition } = rt;
+    const wanderers = createWanderers(rt);
+    const walkable = (box: Parameters<typeof heroOpen>[1]) => heroOpen(rt, box);
+
+    return (game: Game<Ctx>): Scene<Ctx> => ({
+        enter() {
+            follow(rt);
+        },
+        update(dt) {
+            story.update(dt);
+            rt.time += dt;
+            // Any button ends the quiet pause at the start of the day.
+            if (ACTIONS.some((a) => game.input.wasPressed(a))) story.skipOpening();
+            transition.update(dt);
+            if (story.fatherEntering) fatherWalks(rt, dt);
+            for (const m of here(rt)) wander(rt, wanderers, m, dt);
+            if (rt.pulse && (rt.pulse.left -= dt) <= 0) rt.pulse = undefined;
+            toss.update(dt);
+            // Huda has handed the map over: it flies from her to Nour.
+            if (story.hasMap && !rt.handedOver) {
+                rt.handedOver = true;
+                const huda = rt.mobs.find((m) => m.def.id === "huda")!;
+                toss.start("map", { x: huda.x, y: huda.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
+            }
+            // Huda has passed her kettle to Nour: it flies from her to Nour.
+            if (story.takeKettleHandoff() === "huda") {
+                const huda = rt.mobs.find((m) => m.def.id === "huda")!;
+                toss.start("kettle", { x: huda.x, y: huda.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
+            }
+            // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk between.
+            const trip = story.takeTrip();
+            if (trip === "house") {
+                travel(rt, () => {
+                    go(rt, "house", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
+                    story.arrive();
+                });
+            } else if (trip === "camp") {
+                travel(rt, () => go(rt, "camp", CAMP_SPAWN.x * TILE_SIZE, CAMP_SPAWN.y * TILE_SIZE, CAMP_SPAWN.facing));
+            }
+            if (game.input.wasPressed("start")) story.toggleMap();
+            if (transition.leaving) {
+                // The screen is darkening: she waits for the other side.
+                rt.hero.step(dt, null, walkable);
+            } else if (story.pamphletOpen) {
+                // The pamphlet is open: the hero waits, and A or B puts it down.
+                rt.hero.step(dt, null, walkable);
+                if (game.input.wasPressed("a") || game.input.wasPressed("b")) story.closePamphlet();
+            } else if (story.mapOpen) {
+                // The map is open: the hero waits, A chooses the house, B shuts it again.
+                rt.hero.step(dt, null, walkable);
+                if (game.input.wasPressed("a")) story.markHouse();
+                if (game.input.wasPressed("b")) story.toggleMap();
+            } else if (story.newspaperWith === "mother" && !story.busy) {
+                // Mother holds out the newspaper: Nour goes to her by herself, up beside her, and takes it.
+                walkToMother(rt, dt);
+            } else if (story.busy || story.fatherEntering) {
+                // Talking: A moves the text on, up and down choose, and the hero stands still.
+                rt.hero.step(dt, null, walkable);
+                if (game.input.wasPressed("up")) story.dialogue.move(-1);
+                if (game.input.wasPressed("down")) story.dialogue.move(1);
+                if (game.input.wasPressed("a")) story.dialogue.advance();
+            } else {
+                rt.hero.step(dt, game.input.heldDirection(), walkable, game.input.isDown("b") ? 2 : 1);
+                if (game.input.wasPressed("a")) interact(rt);
+            }
+            checkDoors(rt);
+            follow(rt);
+        },
+        render(ctx) {
+            render(rt, ctx);
+        }
+    });
+}

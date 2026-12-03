@@ -1,0 +1,46 @@
+import type { Direction, Game } from "@ragtechdev/pixel-engine";
+import type { TileMap } from "@ragtechdev/pixel-sprites";
+import type { PersonDef } from "../characters/index.ts";
+import type { PlaceId } from "../places/index.ts";
+import type { Story } from "../story/index.ts";
+
+export interface View {
+    readonly width: number;
+    readonly height: number;
+}
+
+export type Ctx = CanvasRenderingContext2D;
+
+export interface World {
+    readonly game: Game<Ctx>;
+    readonly story: Story;
+    /** The map as it is now: the room Nour is in. The camp's changes as rubble is cleared, and the heap by the wall grows. */
+    readonly map: () => TileMap;
+    /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
+    readonly place: () => PlaceId;
+    /** Whether the screen is fading between one place and another. */
+    readonly transitioning: () => boolean;
+    /** Whether the hero's feet fit on a tile right now. */
+    readonly canEnter: (tx: number, ty: number) => boolean;
+    /** Where the people in the room are, in pixels (their tile's top-left corner), by id. */
+    readonly people: () => readonly { readonly id: string; readonly x: number; readonly y: number; readonly facing: Direction }[];
+    /** Gives the picture another size, for a window that changed: the game goes on where it was. */
+    readonly resize: (view: View) => void;
+    /** Where the hero is, in pixels and in tiles (the tile their feet are on). */
+    readonly hero: { readonly x: number; readonly y: number; readonly tx: number; readonly ty: number; readonly facing: Direction };
+}
+
+/** A person in the world: where they stand now (pixels), and what they are doing. */
+export interface Mob {
+    readonly def: PersonDef;
+    x: number;
+    y: number;
+    facing: Direction;
+    moving: boolean;
+    /** Seconds a wanderer stands before the first walk. */
+    wait: number;
+    /** Which of their lines comes next. */
+    next: number;
+    /** In the middle of a talk: they stand and look at Nour. */
+    talking: boolean;
+}

@@ -1,0 +1,45 @@
+// Puts the pieces together: the world Day 1 is played in. The hero walks freely; A speaks to, or clears, what is in front of them.
+import { createCamera, createGame } from "@ragtechdev/pixel-engine";
+import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
+import { VIEW } from "./constants.ts";
+import { canEnter, follow, here } from "./rooms.ts";
+import { createRuntime, mapSize } from "./runtime.ts";
+import { createScene } from "./scene.ts";
+import type { Ctx, View, World } from "./types.ts";
+
+/** The day's world: the family tent, the camp, the blue tent and the old house's yard. */
+export function createWorld(initial: View = VIEW, touch?: () => boolean): World {
+    const rt = createRuntime(initial, touch);
+    const game = createGame<Ctx>({ scene: createScene(rt) });
+    return {
+        game,
+        story: rt.story,
+        map: () => rt.map,
+        place: () => rt.place,
+        canEnter: (tx, ty) => canEnter(rt, tx, ty),
+        transitioning: () => rt.transition.active,
+        people: () => here(rt).map((m) => ({ id: m.def.id, x: m.x, y: m.y, facing: m.facing })),
+        resize(next) {
+            rt.view = next;
+            rt.camera = createCamera(next, mapSize(rt.map));
+            follow(rt);
+        },
+        hero: {
+            get x() {
+                return rt.hero.x;
+            },
+            get y() {
+                return rt.hero.y;
+            },
+            get tx() {
+                return Math.floor((rt.hero.x + TILE_SIZE / 2) / TILE_SIZE);
+            },
+            get ty() {
+                return Math.floor((rt.hero.y + TILE_SIZE - 2) / TILE_SIZE);
+            },
+            get facing() {
+                return rt.hero.facing;
+            }
+        }
+    };
+}
