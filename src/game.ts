@@ -65,8 +65,10 @@ const standing = (look: object): boolean => ((look as { bodyPose?: string }).bod
 const RESTING = { x: 8, y: 14 };
 
 /** Where a picture's top-left corner is, as an offset from the corner of its person's tile: standing, the feet are at the foot of the tile; sitting or lying, the point they rest on is at `rest`. */
-const placed = (look: object, facing: Direction, sprite: Raster, rest = RESTING): { x: number; y: number } => {
-    if (standing(look)) return { x: Math.floor((TILE_SIZE - sprite.width) / 2), y: -8 };
+const placed = (look: object, facing: Direction, sprite: Raster, given?: { x: number; y: number }): { x: number; y: number } => {
+    // Standing, the feet are at the foot of the tile, and `rest` only nudges the picture (Lina lying in bed, seen from above, is drawn upright).
+    if (standing(look)) return { x: Math.floor((TILE_SIZE - sprite.width) / 2) + (given?.x ?? 0), y: -8 + (given?.y ?? 0) };
+    const rest = given ?? RESTING;
     const seat = avatarSeat({ ...look, headOrientation: orientation[facing] });
     return { x: rest.x - Math.round(seat.x), y: rest.y - Math.round(seat.y) };
 };
@@ -474,7 +476,8 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 }
                 // An emote makes the picture taller (and sometimes wider), so the body is lined up on its feet with the picture it has without one.
                 const shift = (look as { emote?: string }).emote && (look as { emote?: string }).emote !== "none" ? emoteShift(look, facing, legs, sprite) : { x: 0, y: 0 };
-                drawRaster(c, sprite, x - camera.x + Math.floor((TILE_SIZE - sprite.width) / 2) - shift.x, y - camera.y - 8 - shift.y);
+                const at = placed(look, facing, sprite, rest);
+                drawRaster(c, sprite, x - camera.x + at.x - shift.x, y - camera.y + at.y - shift.y);
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
