@@ -1,11 +1,18 @@
 # Day 1 Opening Scene (revised)
 
-Goal: show she belongs here, teach controls, trigger the story with the book, and set up the laptop build.
+Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.
 
-## Beat 1: Morning
-Setting: the courtyard at sunrise. A tent, a cracked panel leaning on a crate, a kettle, a small dead laptop (a different, damaged one) on a shelf.
-Player: moves Nour to the stove, then to the street. This teaches movement and the interact key.
-No client work today: her working machine isn't enough. A short line from Nour: "Nothing to run it on. Fine. Let's clear a path."
+## Beat 0: In the tent
+Setting: the family tent at sunrise. Nour, her mother and her two sisters are inside. Her father walks in with news from the committee: their land is theirs again, and it is safe to go back.
+Her mother asks Nour to go to the old house and see what she can find. Nour says everything in the camp has moved and she needs a map. Her mother: Huda has one, in the blue tent.
+Player: reads the scene (A to continue). No controls yet.
+
+## Beat 1: The blue tent and the map
+Setting: the camp. Nour's tent, three others, and Huda's blue one with Huda outside its door.
+Quest line: "Walk out of the tent, find the blue one and get a map from your neighbour."
+Player: walks to the blue tent and speaks to Huda. This teaches movement and the interact key.
+Huda gives her the map. The player gains a new function: M (or Enter) opens the map, and clicking the house (or A) marks it. Quest line: "Open the map (M) and choose your old house", then "Walk to your old house."
+Arriving: Nour walks into the old yard, a ruin. Three quiet lines ("The wall is still standing. Most of the rest is not." / "Right. One piece at a time.") and the rubble clearance begins.
 
 ## Beat 2: First rubble
 Quest line appears: "Clear 6 pieces of rubble."
@@ -42,20 +49,19 @@ Control returns. The camera widens. A parts tracker (0 of 5) appears in the ques
 - No fact dumps. The first Almanac page unlocks on the first rubble cleared, as a short note in her notebook.
 
 ## Assets
-- Tiles: courtyard, lane, damaged wall, rubble.
-- Objects: tent, cracked panel, kettle, crate, shelf, dead laptop, the book, keyboard, box.
-- Avatars: Nour, Salma (idle, walk).
+- Tiles: camp ground, lane, damaged wall, rubble.
+- Objects: tents (one blue), cracked panel, kettle, crate, shelf, dead laptop, the book, keyboard, box.
+- Avatars: Nour, her mother, father and two sisters, Huda, Salma (idle, walk).
 - Icons: book, part slot, quest marker, coin, battery.
-- UI: dialogue frame with choices, quest line, parts tracker, notebook page.
+- UI: dialogue frame with choices, the map sheet, quest line, parts tracker, notebook page.
 
 ## Definition of done
 - A new player moves, clears rubble, finds the book, makes a choice with Salma, and has one part within three minutes.
 - No player action can break the quest chain.
 
-## Built so far (Day 1 opening, first pass)
-- Beats 1 to 5 are playable: the courtyard, tea at the kettle, six pieces of rubble, the book under the fourth, Salma over the fence with the choice, the keyboard as part 1 of 5.
-- Look: the whole game is drawn in the kit's `ash` palette, with scorched earth and bare path and no grass or trees; green comes back later. The hero walks freely a pixel at a time, and the tent, panel, box, kettle, dead laptop and uncleared rubble all stand in the way.
-- Controls: arrows or WASD to walk, Z or Space (A) to speak to or clear what is in front.
-- Rubble blocks the path until cleared; clearing it before the tea gets "Tea first." so the chain cannot break.
-- Differences from this doc: the kettle stands in for the stove; the dead laptop lies on the ground by the tent (no shelf yet); the "small chime" on the third rubble is not built (no audio yet); the camera does not widen at the release; the notebook shows each new page for a few seconds (there is no notebook screen yet); Nour's and Salma's looks are placeholders.
-- Almanac A1 is in the notebook with its source. It has not been re-checked or date-stamped: do that before this ships (docs/07-almanac.md).
+## Built so far
+- Beats 0 to 5 are playable: the tent scene, Huda and the map, the walk to the ruin, six pieces of rubble, the book under the fourth, Salma over the fence with the choice, the keyboard as part 1 of 5. `test/day1.test.mjs` plays all of it with real input.
+- Look: the whole game is drawn in the kit's `ash` palette. The camp is on the right of one map and the old house's yard (the ruin) on the left, joined by a path. The hero walks freely a pixel at a time; tents, panel, box, kettle, dead laptop and uncleared rubble stand in the way.
+- Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, M or Enter for the map, F for full screen.
+- Rubble stays put until Nour has reached the house, so the quest chain cannot break.
+- Differences from this doc: the tent scene is a card with the family drawn in a row (Nour does not physically walk out; the scene cuts to the camp); the family's and Huda's looks and names are placeholders; the kettle and dead laptop lie in the ruin (no shelf yet, no stove); the "small chime" on the third rubble is not built (no audio); the camera does not widen at the release; the notebook shows each page for a few seconds (no notebook screen yet).
