@@ -1,5 +1,6 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { fitWindow } from "./fit.ts";
+import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./game.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
@@ -8,6 +9,7 @@ import "./page.css";
 
 // One font and colour scheme for everything that is not pixel art (src/theme.ts).
 applyTheme(document.documentElement);
+setFavicon();
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
