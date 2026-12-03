@@ -353,7 +353,7 @@ export function createWorld(initial: View = VIEW): World {
         render(ctx) {
             ctx.fillStyle = "#1e1e2e";
             ctx.fillRect(0, 0, view.width, view.height);
-            const drawables = mapDrawables(map, THEME);
+            const drawables = mapDrawables(map, THEME, undefined, { edges: "soft" });
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
             if (pulse) {
                 ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;

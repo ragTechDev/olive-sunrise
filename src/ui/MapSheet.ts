@@ -73,7 +73,7 @@ const mask = (node: HTMLElement, image: string) => {
 /** A map drawn at 8 pixels a tile onto its own canvas. */
 const paintMap = (map: TileMap): HTMLCanvasElement => {
     const canvas = document.createElement("canvas");
-    const raster = toMapVariant(buildMap(map, THEME), { size: MAP_TILE });
+    const raster = toMapVariant(buildMap(map, THEME, undefined, { edges: "soft" }), { size: MAP_TILE });
     canvas.width = raster.width;
     canvas.height = raster.height;
     const ctx = canvas.getContext("2d");
