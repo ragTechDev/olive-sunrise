@@ -1,0 +1,13 @@
+// Every place in the game, one folder each, matching `docs/world/places/`: the camp, the old house's yard, the two tents and the map Huda gives.
+export type { PlaceId } from "./types.ts";
+export { THEME } from "./theme.ts";
+export { ROOM, ROOM_ENTRY, TENT_START } from "./tent-room.ts";
+export { campRows, camp } from "./camp/map.ts";
+export { TENTS } from "./camp/tents.ts";
+export { CAMP_SPAWN, DOORS } from "./camp/doors.ts";
+export { courtyardRows, courtyard } from "./house-yard/map.ts";
+export { HEAP, PILES, SALMA, YARD_SPAWN } from "./house-yard/spots.ts";
+export { tentInterior } from "./family-tent/map.ts";
+export { BED, FATHER_PATH, FATHER_STARTS } from "./family-tent/spots.ts";
+export { blueInterior } from "./huda-tent/map.ts";
+export { MAP_AREAS, SEA, WORLD, baseMap, seaMap, type MapArea } from "./world-map/map.ts";

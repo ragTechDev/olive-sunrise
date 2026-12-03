@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mapTileSize } from "@ragtechdev/pixel-sprites";
-import { MAP_AREAS, SEA, WORLD, camp, courtyard, baseMap, seaMap } from "../src/maps.ts";
+import { MAP_AREAS, SEA, WORLD, camp, courtyard, baseMap, seaMap } from "../src/places/index.ts";
 
 test("the map is big, and only the camp and the house are open", () => {
     assert.ok(WORLD.width >= 40 && WORLD.height >= 24, `${WORLD.width} by ${WORLD.height} tiles`);

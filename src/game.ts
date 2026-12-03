@@ -1,10 +1,11 @@
 import { avatarHandPoint, buildHeldObject, buildIcon, buildTentWalls, burningObjects, flameAt, mapDrawables, placeAvatar, queryCell, editMap, TILE_SIZE, mapTileSize, type AvatarConfig, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, createToss, createTransition, createWanderer, isOpen, legPoseOf, stepToward, type Wanderer, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, BED, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
+import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, BED, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./places/index.ts";
 import { NOUR_LOOK, SALMA_LOOK } from "./characters/index.ts";
 import { PEOPLE, type PersonDef } from "./characters/index.ts";
-import type { PlaceId } from "./places/types.ts";
+import type { PlaceId } from "./places/index.ts";
+
 import { createStory, type Story } from "./story.ts";
 
 /** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (the engine's `fitWindow`). */

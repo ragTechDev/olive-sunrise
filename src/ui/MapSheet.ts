@@ -1,6 +1,6 @@
 import { buildMap, toMapVariant, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { MAP_AREAS, SEA, THEME, WORLD, baseMap, camp, courtyard, seaMap } from "../maps.ts";
+import { MAP_AREAS, SEA, THEME, WORLD, baseMap, camp, courtyard, seaMap } from "../places/index.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
