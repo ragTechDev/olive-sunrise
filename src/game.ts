@@ -128,8 +128,8 @@ const random = (seed: number) => () => {
 };
 
 /** The day's world: the family tent, the camp and the blue tent. The hero walks freely; A speaks to, or clears, what is in front of them. */
-export function createWorld(initial: View = VIEW): World {
-    const story = createStory();
+export function createWorld(initial: View = VIEW, touch?: () => boolean): World {
+    const story = createStory(touch);
     const chance = random(11);
     const maps: Record<PlaceId, TileMap> = { camp: camp(), house: courtyard(), tent: tentInterior, blue: blueInterior };
     let place: PlaceId = "tent";
@@ -382,12 +382,6 @@ export function createWorld(initial: View = VIEW): World {
                 const y = handoff.from.y + (hero.y - handoff.from.y) * t - Math.sin(t * Math.PI) * 10 - 8;
                 const icon = buildIcon("willage_map");
                 drawRaster(ctx, icon, x - camera.x, y - camera.y);
-            }
-            // The light of early morning, warm and fading as the day goes on.
-            const warmth = Math.max(0, 0.28 - (story.clock.hour - 6) * 0.12);
-            if (warmth > 0) {
-                ctx.fillStyle = `rgba(255, 170, 90, ${warmth})`;
-                ctx.fillRect(0, 0, view.width, view.height);
             }
         }
     });
