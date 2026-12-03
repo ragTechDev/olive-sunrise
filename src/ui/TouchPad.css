@@ -1,0 +1,61 @@
+/* Only for touch screens and small windows: a desktop with a keyboard and mouse never sees them. Colours come from the theme. */
+.touch-pad {
+  display: none;
+  position: absolute;
+  inset: auto 0 calc(var(--scale, 4) * 3px) 0;
+  padding: 0 calc(var(--scale, 4) * 4px);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  pointer-events: none;
+  opacity: 0.8;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse), (max-width: 1024px) {
+  .touch-pad { display: grid; }
+}
+.touch-pad > * { pointer-events: auto; }
+
+.touch-pad__cross { position: relative; justify-self: start; width: calc(var(--scale, 4) * 34px); height: calc(var(--scale, 4) * 34px); touch-action: none; }
+.touch-pad__cross::before,
+.touch-pad__cross::after { content: ""; position: absolute; background: var(--ink); border-radius: calc(var(--scale, 4) * 1.5px); }
+.touch-pad__cross::before { left: calc(calc(var(--scale, 4) * 34px) / 3); right: calc(calc(var(--scale, 4) * 34px) / 3); top: 0; bottom: 0; }
+.touch-pad__cross::after { top: calc(calc(var(--scale, 4) * 34px) / 3); bottom: calc(calc(var(--scale, 4) * 34px) / 3); left: 0; right: 0; }
+.touch-pad__arm {
+  position: absolute;
+  z-index: 1;
+  width: calc(calc(var(--scale, 4) * 34px) / 3);
+  height: calc(calc(var(--scale, 4) * 34px) / 3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--scale, 4) * 1.5px);
+  color: var(--paper);
+  font: calc(var(--scale, 4) * 4px) / 1 var(--font);
+  pointer-events: none;
+}
+.touch-pad__arm[data-lit] { background: var(--ink-accent); color: var(--paper-light); }
+.touch-pad__arm--up { left: calc(calc(var(--scale, 4) * 34px) / 3); top: 0; }
+.touch-pad__arm--down { left: calc(calc(var(--scale, 4) * 34px) / 3); bottom: 0; }
+.touch-pad__arm--left { left: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
+.touch-pad__arm--right { right: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
+
+.touch-pad__center { justify-self: center; }
+.touch-pad__buttons { justify-self: end; display: flex; gap: calc(var(--scale, 4) * 3.5px); align-items: flex-start; transform: rotate(-22deg); margin-bottom: calc(var(--scale, 4) * 3px); }
+.touch-pad__wrap { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 1px); }
+.touch-pad__key { padding: 0; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); cursor: pointer; touch-action: none; }
+.touch-pad__round { width: calc(var(--scale, 4) * 15px); height: calc(var(--scale, 4) * 15px); border-radius: 50%; background: var(--ink-accent); box-shadow: 0 calc(var(--scale, 4) * 1px) 0 var(--ink); }
+.touch-pad__pill { width: calc(var(--scale, 4) * 16px); height: calc(var(--scale, 4) * 5px); border-radius: calc(var(--scale, 4) * 2.5px); background: var(--ink); transform: rotate(-22deg); }
+.touch-pad__key[data-down] { transform: translateY(calc(var(--scale, 4) * 0.8px)); box-shadow: none; filter: brightness(0.85); }
+.touch-pad__pill[data-down] { transform: rotate(-22deg) translateY(calc(var(--scale, 4) * 0.5px)); }
+.touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
+.touch-pad__caption { color: var(--paper-light); font: calc(var(--scale, 4) * 3px) / 1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 calc(var(--scale, 4) * 1px) var(--ink); }
+
+/* With the pad up, lift the dialogue above it, move the map icon to the top, and drop the keyboard hint. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
+  .map-icon { bottom: auto; top: calc(var(--scale, 4) * 4px); }
+  .controls-hint { display: none; }
+}

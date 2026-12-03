@@ -27,7 +27,7 @@ const run = () => {
     stop = start(world.game, canvas, { width: fit.view.width, height: fit.view.height, scale: fit.scale });
 };
 run();
-mountUi(world.story);
+mountUi(world.story, world.game.input);
 
 let pending = 0;
 window.addEventListener("resize", () => {
