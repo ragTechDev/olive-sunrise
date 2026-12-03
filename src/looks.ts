@@ -72,10 +72,10 @@ export const FATHER_LOOK: AvatarConfig = {
     shoeColor: "grey"
 };
 
-/** Nour's two younger sisters: dresses to the floor, one with a scarf and one without. */
+/** Nour's two younger sisters: Lina is a teenager in a scarf and Rana a child with her hair loose, both in dresses to the floor. */
 export const SISTER_LOOKS: readonly AvatarConfig[] = [
-    { ...SALMA_LOOK, skinTone: "tan", hairAccessoryColor: "pink", topColor: "yellow" },
-    { ...SALMA_LOOK, skinTone: "tan", hairAccessory: undefined, headscarfStyle: undefined, hairAccessoryColor: undefined, topColor: "red" }
+    { ...SALMA_LOOK, growthStage: "teen", skinTone: "tan", hairAccessoryColor: "pink", topColor: "yellow" },
+    { ...SALMA_LOOK, growthStage: "child", skinTone: "tan", hairAccessory: undefined, headscarfStyle: undefined, hairAccessoryColor: undefined, topColor: "red" }
 ];
 
 /** Huda, the neighbour with the map, in a blue dress and a white scarf. */

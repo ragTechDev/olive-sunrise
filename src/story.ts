@@ -50,7 +50,7 @@ const TENT_BEFORE: Line<Pick>[] = [
     { speaker: "Mother", text: "Shh. Let your sister drink her tea." },
     { speaker: "Mother", text: "Wait. That is your father's step outside." }
 ];
-/** The father gives the newspaper to the mother, who holds it out for Nour. The player then walks Nour to her mother to take it. */
+/** The father gives the newspaper to the mother, who holds it out for Nour. Nour then walks to her mother by herself and takes it. */
 const TENT_PAMPHLET: Line<Pick>[] = [
     { speaker: "Father", text: "Good news, all of you. The committee has printed it. Here, it is in black and white." },
     { speaker: "Mother", text: "Let me see. ... My eyes are slow this early. Nour, come and take it. You read it." }
@@ -201,7 +201,7 @@ export function createStory(touch: () => boolean = () => false): Story {
     const quest = () =>
         phase === "tent"
             ? newspaperWith === "mother"
-                ? "Take the newspaper from Mother."
+                ? "Mother is holding out the newspaper."
                 : ""
             : phase === "errand"
               ? "Ask around the camp: which neighbour has the committee's map of the safe paths?"

@@ -24,14 +24,30 @@ export interface PersonDef {
     readonly facing: Direction;
     readonly lines: readonly string[];
     readonly roam?: Roam;
+    /** What they do while they stand: poses of the avatar played in a loop, `ms` milliseconds each. `cup` puts a cup of tea in their hand. */
+    readonly idle?: { readonly frames: readonly Pose[]; readonly ms: number; readonly cup?: true };
 }
+
+/** The choices of the avatar that change from one moment to the next: arms, face. */
+export type Pose = Pick<AvatarConfig, "armPose" | "armSide" | "expression" | "blush" | "eyePose" | "mouthPose">;
+
+const STRETCH: readonly Pose[] = [
+    { armPose: "work", eyePose: "closed" }, { armPose: "work", eyePose: "closed" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" },
+    { armPose: "work", expression: "smile", blush: "flushed" }, { armPose: "work", expression: "smile" }, { armPose: "work" }, { armPose: "work" }
+];
+const SIPPING: readonly Pose[] = [
+    { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right", expression: "smile" },
+    { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "carry", armSide: "right", expression: "smile" }, { armPose: "carry", armSide: "right" }
+];
+const FOLDING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work", expression: "smile" }, { armPose: "carry" }, { armPose: "work" }, { armPose: "work" }];
+const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "out", expression: "smile" }, { armPose: "work" }, { armPose: "work", expression: "smile" }, { armPose: "work" }];
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
 export const PEOPLE: readonly PersonDef[] = [
-    { id: "mother", name: "Mother", look: MOTHER_LOOK, place: "tent", x: 3, y: 2, facing: "down", lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map.", "Take water. And do not carry more than you can."] },
-    { id: "lina", name: "Lina", look: SISTER_LOOKS[0]!, place: "tent", x: 5, y: 3, facing: "down", lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there?"] },
-    { id: "sister", name: "Rana", look: SISTER_LOOKS[1]!, place: "tent", x: 6, y: 2, facing: "down", lines: ["I am drawing the house from memory. The door is too small. It was bigger.", "Mother says I have to wait until you are back."] },
-    { id: "father", name: "Father", look: FATHER_LOOK, place: "tent", x: 3, y: 3, facing: "up", lines: ["The committee will mark the safe paths. Stay on them.", "Come back before dark, and tell me what the wall looks like."] },
+    { id: "mother", name: "Mother", look: MOTHER_LOOK, place: "tent", x: 3, y: 2, facing: "down", idle: { frames: FOLDING, ms: 900 }, lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map.", "Take water. And do not carry more than you can."] },
+    { id: "lina", name: "Lina", look: SISTER_LOOKS[0]!, place: "tent", x: 2, y: 4, facing: "right", idle: { frames: STRETCH, ms: 700 }, lines: ["Will you bring me something from the house? Anything. Even a spoon.", "Is the olive tree still there?"] },
+    { id: "sister", name: "Rana", look: SISTER_LOOKS[1]!, place: "tent", x: 5, y: 3, facing: "down", idle: { frames: SIPPING, ms: 600, cup: true }, lines: ["This tea is mostly hot water. Mother says it still counts.", "I am drawing the house from memory. The door is too small. It was bigger.", "Mother says I have to wait until you are back."] },
+    { id: "father", name: "Father", look: FATHER_LOOK, place: "tent", x: 3, y: 3, facing: "up", idle: { frames: EXPLAINING, ms: 800 }, lines: ["The committee will mark the safe paths. Stay on them.", "Come back before dark, and tell me what the wall looks like."] },
     { id: "huda", name: "Huda", look: HUDA_LOOK, place: "blue", x: 3, y: 3, facing: "down", lines: ["Go on, the house is waiting."] },
 
     { id: "dalia", name: "Dalia", look: DALIA_LOOK, place: "camp", x: 8, y: 6, facing: "down", roam: { x: 8, y: 5, width: 3, height: 4 },

@@ -112,9 +112,9 @@ const talk = (w, pick = 0) => {
 /** The father has given the newspaper to her mother: walks Nour to her and takes it (A, facing her). Reads what they say. */
 const takeNewspaper = (w) => {
     assert.equal(w.story.newspaperWith, "mother", "her mother is holding it out");
-    assert.equal(w.story.quest, "Take the newspaper from Mother.");
-    faceTile(w, 3, 2, 1);
-    tap(w, "a");
+    assert.equal(w.story.quest, "Mother is holding out the newspaper.");
+    // Nour goes to her mother by herself: no key is pressed.
+    for (let i = 0; i < 600 && w.story.newspaperWith === "mother"; i += 1) advance(w);
     assert.equal(w.story.newspaperWith, "nour", "Nour has it");
     talk(w);
 };

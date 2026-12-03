@@ -1,4 +1,4 @@
-import { buildAvatar, buildIcon, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import { avatarHands, buildAvatar, buildIcon, buildObject, toVariant, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
 import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
@@ -42,6 +42,35 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     if (!raster) frames.set(key, (raster = buildAvatar({ ...look, headOrientation: orientation[facing], legPose })));
     return raster;
 };
+
+/** Where the hands of a person in a pose are, as screen offsets from their tile's corner: the middle of the hands (or the one hand in use). */
+const handsCache = new Map<string, { x: number; y: number }>();
+const handPoint = (look: object, facing: Direction): { x: number; y: number } => {
+    const key = `${JSON.stringify(look)}:${facing}`;
+    let at = handsCache.get(key);
+    if (!at) {
+        const config = { ...look, headOrientation: orientation[facing] };
+        const sprite = buildAvatar(config);
+        const hands = Object.values(avatarHands(config));
+        const x = hands.length ? hands.reduce((n, h) => n + h.x, 0) / hands.length : sprite.width / 2;
+        const y = hands.length ? hands.reduce((n, h) => n + h.y, 0) / hands.length : sprite.height / 2;
+        at = { x: Math.floor((TILE_SIZE - sprite.width) / 2) + Math.round(x), y: Math.round(y) - 8 };
+        handsCache.set(key, at);
+    }
+    return at;
+};
+
+/** A cup of tea at avatar scale, cut to its own size: the kit's cup at 8 pixels a tile, with its empty edge trimmed. */
+const teaCup = (() => {
+    const r = toVariant(buildObject("cup", THEME), { size: 8 });
+    let x0 = r.width, x1 = -1, y0 = r.height, y1 = -1;
+    for (let y = 0; y < r.height; y += 1) for (let x = 0; x < r.width; x += 1) if (r.px[y * r.width + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const width = x1 - x0 + 1;
+    const height = y1 - y0 + 1;
+    const px = new Uint8Array(width * height);
+    for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) px[y * width + x] = r.px[(y + y0) * r.width + x + x0]!;
+    return { ...r, width, height, px };
+})();
 
 /** The colours of a tent's tarp, seen from inside. The family's is plain canvas, like the tent outside; the blue tent's is blue. */
 const TARPS = {
@@ -157,6 +186,17 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
     // The map passing from Huda to Nour.
     let handoff: { left: number; from: { x: number; y: number }; what: "map" | "newspaper" } | undefined;
     let handedOver = false;
+
+    /** Seconds the world has been running, for the little things people do while they stand. */
+    let time = 0;
+    /** How a person looks right now: their own look, in the pose of their idle loop (Mother holds out the newspaper until Nour takes it). */
+    const lookOf = (m: Mob): object => {
+        if (m.def.id === "mother" && story.newspaperWith === "mother") return { ...m.def.look, armPose: "reach" };
+        const idle = m.def.idle;
+        if (!idle || m.moving) return m.def.look;
+        const at = Math.floor((time * 1000) / idle.ms + m.def.x * 3 + m.def.y) % idle.frames.length;
+        return { ...m.def.look, ...idle.frames[at] };
+    };
 
     const here = () => mobs.filter((m) => m.def.place === place && (m !== father || story.fatherIn));
     const inside = (p: PlaceId) => p === "tent" || p === "blue";
@@ -302,12 +342,34 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         }
     };
 
+    /** Seconds Nour has spent walking to her mother; if something in the way holds her up, she is put beside her. */
+    let toMother = 0;
+    const walkToMother = (dt: number) => {
+        const mother = mobs.find((m) => m.def.id === "mother")!;
+        const stand = { x: mother.x + TILE_SIZE, y: mother.y };
+        const dx = stand.x - hero.x;
+        const dy = stand.y - hero.y;
+        toMother += dt;
+        if (toMother > 4) {
+            hero = createMover({ x: stand.x, y: stand.y, facing: "left", assist: 3 });
+            return;
+        }
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            hero.step(dt, Math.abs(dx) > 1 ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down", heroOpen);
+            return;
+        }
+        // Beside her, on her right: turn to face her and take it.
+        hero.step(dt, "left", heroOpen);
+        interact();
+    };
+
     const scene = (game: Game<Ctx>): Scene<Ctx> => ({
         enter() {
             follow();
         },
         update(dt) {
             story.update(dt);
+            time += dt;
             if (story.fatherEntering) fatherWalks(dt);
             for (const m of here()) wander(m, dt);
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;
@@ -336,6 +398,9 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 hero.step(dt, null, heroOpen);
                 if (game.input.wasPressed("a")) story.markHouse();
                 if (game.input.wasPressed("b")) story.toggleMap();
+            } else if (story.newspaperWith === "mother" && !story.busy) {
+                // Mother holds out the newspaper: Nour goes to her by herself, up beside her, and takes it.
+                walkToMother(dt);
             } else if (story.busy || story.fatherEntering) {
                 // Talking: A moves the text on, up and down choose, and the hero stands still.
                 hero.step(dt, null, heroOpen);
@@ -375,9 +440,17 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
-                ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(m.def.look, m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
+                ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(lookOf(m), m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
+                // A cup of tea in the hand, where the hand is in the pose.
+                ...here().filter((m) => m.def.idle?.cup).map((m) => ({
+                    sortY: m.y + TILE_SIZE + 1,
+                    draw: (c: Ctx) => {
+                        const hand = handPoint(lookOf(m), m.facing);
+                        drawRaster(c, teaCup, m.x - camera.x + hand.x - Math.floor(teaCup.width / 2), m.y - camera.y + hand.y - Math.floor(teaCup.height / 2));
+                    }
+                })),
                 // The newspaper in her mother's hands, until Nour takes it.
-                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => drawRaster(c, buildIcon("newspaper"), m.x - camera.x - 2, m.y - camera.y - 1) })) : []),
+                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = handPoint(lookOf(m), m.facing); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
                 ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
                 { sortY: hero.y + TILE_SIZE, draw: character(NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
