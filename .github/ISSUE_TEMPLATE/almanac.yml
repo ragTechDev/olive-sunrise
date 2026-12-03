@@ -1,0 +1,20 @@
+name: Almanac entry
+description: A sourced page in Nour's notebook (copy docs/templates/almanac-entry.md).
+title: "almanac: "
+labels: ["area:narrative"]
+body:
+  - type: textarea
+    id: claim
+    attributes: { label: The one claim, in plain words }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source link }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Added to docs/almanac/ with an unlock trigger, a source and the date checked
+        - [ ] Written in Nour's voice; a neighbour or object leads into it

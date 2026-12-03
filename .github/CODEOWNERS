@@ -1,0 +1,14 @@
+# Who must approve changes to what. Enforced when branch protection requires
+# code-owner review; until then it routes review requests.
+
+# Story and world: the story owner has the final say.
+/docs/vision/           @Walaa-Volidis
+/docs/world/            @Walaa-Volidis
+/docs/characters/       @Walaa-Volidis
+/docs/story/            @Walaa-Volidis
+/docs/almanac/          @Walaa-Volidis
+/docs/decisions/        @Walaa-Volidis
+/docs/templates/        @Walaa-Volidis
+/content/               @Walaa-Volidis
+/src/maps.ts            @Walaa-Volidis
+/src/people.ts          @Walaa-Volidis

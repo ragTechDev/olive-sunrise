@@ -1,0 +1,21 @@
+name: Build a feature
+description: Game code or design for a feature (use docs/templates/system.md).
+title: "feat: "
+labels: ["area:code"]
+body:
+  - type: textarea
+    id: goal
+    attributes: { label: Player-facing goal, description: One sentence. }
+    validations: { required: true }
+  - type: textarea
+    id: spec
+    attributes: { label: Link or paste the spec, description: Rules, edge cases and out of scope. }
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Typecheck and pnpm test pass
+        - [ ] The action visibly changes the map or HUD
+        - [ ] Docs updated
+    validations: { required: true }

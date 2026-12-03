@@ -1,0 +1,20 @@
+name: Write a character
+description: A person in the street (copy docs/templates/character.md).
+title: "character: "
+labels: ["area:narrative"]
+body:
+  - type: input
+    id: name
+    attributes: { label: Name (working name) }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: What we know so far }
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] docs/characters/<name>.md filled in from the template
+        - [ ] Row added or updated in docs/characters/README.md
+        - [ ] Story owner approved

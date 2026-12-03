@@ -1,0 +1,12 @@
+name: Report a bug
+description: Something broken or breaking the quest chain.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes: { label: What you did, and what happened instead }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Day / place }
