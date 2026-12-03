@@ -22,6 +22,9 @@ export const paintPortrait = (canvas: HTMLCanvasElement, speaker: string): boole
     if (!raster) return false;
     canvas.width = raster.width;
     canvas.height = PORTRAIT_ROWS;
+    // Two screen pixels to every pixel of the picture, whatever the width of this avatar: a fixed width would stretch the wider or narrower ones.
+    canvas.style.width = `calc(var(--scale, 4) * ${raster.width * 2}px)`;
+    canvas.style.height = `calc(var(--scale, 4) * ${PORTRAIT_ROWS * 2}px)`;
     const ctx = canvas.getContext("2d");
     if (!ctx) return false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
