@@ -1,6 +1,6 @@
 import { buildHandshake } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { STATESMEN } from "../looks.ts";
+import { STATESMEN } from "../characters/index.ts";
 
 /**
  * The picture in the committee's newspaper: a statesman of each land shaking hands (the kit's `buildHandshake`), drawn at avatar scale on a small
