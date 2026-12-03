@@ -1,7 +1,7 @@
 import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { courtyard, FATHER_STARTS, FATHER_STOPS, HEAP, HUDA, SALMA, START, TENT_CAST, tentInterior, THEME, YARD_EDGE } from "./maps.ts";
+import { courtyard, FATHER_PATH, FATHER_STARTS, HEAP, HUDA, SALMA, START, TENT_CAST, tentInterior, THEME, YARD_EDGE } from "./maps.ts";
 import { FATHER_LOOK, HUDA_LOOK, MOTHER_LOOK, NOUR_LOOK, SALMA_LOOK, SISTER_LOOKS } from "./looks.ts";
 import { createStory, type Story } from "./story.ts";
 
@@ -51,7 +51,7 @@ const TARP = { base: "#8f8a62", dark: "#6f6b4a", light: "#aaa479", seam: "#5a573
  */
 const drawTarp = (ctx: Ctx, x: number, y: number, w: number, h: number, part: "back" | "front") => {
     const wall = 28;
-    const side = 10;
+    const side = 9;
     const fill = (colour: string, px: number, py: number, pw: number, ph: number) => {
         ctx.fillStyle = colour;
         ctx.fillRect(Math.round(px), Math.round(py), Math.round(pw), Math.round(ph));
@@ -63,11 +63,13 @@ const drawTarp = (ctx: Ctx, x: number, y: number, w: number, h: number, part: "b
         for (let cx = 15; cx < w; cx += 17) fill(TARP.light, x + cx, y + 2, 1, wall - 3);
         fill(TARP.dark, x, y, w, 3);
         fill(TARP.seam, x, y + wall - 1, w, 1);
-        // The sloping sides: a strip that leans in toward the top, one step at a time.
-        for (let row = 0; row < h; row += 1) {
-            const inset = Math.max(0, side - Math.floor(row / 3));
-            fill(row % 6 < 3 ? TARP.base : TARP.dark, x, y + row, inset, 1);
-            fill(row % 6 < 3 ? TARP.base : TARP.dark, x + w - inset, y + row, inset, 1);
+        // The side walls: full-height tarp down each side, creased and shaded darker toward the corner, and above them the slope of the roof.
+        for (const left of [true, false]) {
+            const edge = left ? x : x + w - side;
+            fill(TARP.dark, edge, y, side, h);
+            for (let row = 0; row < h; row += 7) fill(TARP.base, left ? edge : edge + 3, y + row, 7, 4);
+            fill(TARP.seam, left ? edge + side - 1 : edge, y, 1, h);
+            fill(TARP.light, left ? edge + side - 3 : edge + 1, y + wall, 1, h - wall);
         }
         // The ridge pole, and a rope tying the tarp to it.
         fill(TARP.rope, x, y, w, 1);
@@ -107,7 +109,7 @@ export function createWorld(initial: View = VIEW): World {
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
     // The father's walk into the tent, in pixels of the tent's own picture, and a clock for his steps.
-    const father = { x: FATHER_STARTS.x, y: FATHER_STARTS.y };
+    const father = { x: FATHER_STARTS.x, y: FATHER_STARTS.y, facing: "up" as Direction, step: 0 };
 
     const open = (box: Box) => isOpen(map, box);
     const canEnter = (tx: number, ty: number) => open({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
@@ -163,10 +165,9 @@ export function createWorld(initial: View = VIEW): World {
             drawRaster(c, sprite, ox + x + Math.floor((TILE_SIZE - sprite.width) / 2), oy + y - 8);
         };
         const tile = (p: { x: number; y: number }) => [p.x * TILE_SIZE, p.y * TILE_SIZE] as const;
-        const walking = story.fatherEntering || story.phase !== "tent" ? legPoseOf({ x: father.x, y: father.y, facing: "up", moving: story.fatherEntering }) : "neutral";
-        const fatherThere = story.fatherEntering || story.phase !== "tent" || story.dialogue.line?.speaker === "Father";
+        const walking = legPoseOf({ x: father.x, y: father.y, facing: father.facing, moving: story.fatherEntering });
         const cast = [
-            ...(fatherThere ? [{ sortY: father.y + TILE_SIZE, draw: at(FATHER_LOOK, "up", father.x, father.y, walking) }] : []),
+            ...(story.fatherIn ? [{ sortY: father.y + TILE_SIZE, draw: at(FATHER_LOOK, father.facing, father.x, father.y, walking) }] : []),
             { sortY: (TENT_CAST.mother.y + 1) * TILE_SIZE, draw: at(MOTHER_LOOK, "down", ...tile(TENT_CAST.mother), "neutral") },
             { sortY: (TENT_CAST.lina.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[0]!, "down", ...tile(TENT_CAST.lina), "neutral") },
             { sortY: (TENT_CAST.sister.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[1]!, "down", ...tile(TENT_CAST.sister), "neutral") },
@@ -184,8 +185,25 @@ export function createWorld(initial: View = VIEW): World {
         update(dt) {
             story.update(dt);
             if (story.fatherEntering) {
-                            father.y = Math.max(FATHER_STOPS.y, father.y - FATHER_SPEED * dt);
-                if (father.y === FATHER_STOPS.y) story.fatherArrived();
+                // Walk to the next point of the path; at the last one he stands facing the mother.
+                const goal = FATHER_PATH[father.step];
+                if (goal) {
+                    const dx = goal.x - father.x;
+                    const dy = goal.y - father.y;
+                    const move = FATHER_SPEED * dt;
+                    father.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "up";
+                    if (Math.hypot(dx, dy) <= move) {
+                        father.x = goal.x;
+                        father.y = goal.y;
+                        father.step += 1;
+                    } else {
+                        father.x += (dx / Math.hypot(dx, dy)) * move;
+                        father.y += (dy / Math.hypot(dx, dy)) * move;
+                    }
+                } else {
+                    father.facing = "up";
+                    story.fatherArrived();
+                }
             }
             if (story.phase === "walk" && hero.x < YARD_EDGE * TILE_SIZE) story.arrive();
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;

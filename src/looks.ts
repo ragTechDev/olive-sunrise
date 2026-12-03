@@ -51,11 +51,14 @@ export const SALMA_LOOK: AvatarConfig = {
 /** Nour's mother: a long dress to the floor, a loose grey headscarf, sandals. */
 export const MOTHER_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "tan", hairAccessoryColor: "grey", topColor: "purple", shoeColor: "grey" };
 
-/** Nour's father: a long-sleeved shirt over trousers, closed shoes, grey at the temples. */
+/** Nour's father: short black hair, a long-sleeved shirt over trousers and closed shoes. */
 export const FATHER_LOOK: AvatarConfig = {
     skinTone: "tan",
     eyeColor: "dark",
-    hairColor: "grey",
+    hairColor: "black",
+    frontHairStyle: "sideSwept",
+    hairLength: "ear",
+    hairAccessory: "none",
     topStyle: "top",
     topLength: "hip",
     sleeveLength: "long",
@@ -77,3 +80,13 @@ export const SISTER_LOOKS: readonly AvatarConfig[] = [
 
 /** Huda, the neighbour with the map, in a blue dress and a white scarf. */
 export const HUDA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "blue", hairAccessoryColor: "white" };
+
+/** Who looks like what, by the name a line of dialogue gives its speaker: the dialogue box shows them above it. */
+export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
+    Nour: NOUR_LOOK,
+    Salma: SALMA_LOOK,
+    Mother: MOTHER_LOOK,
+    Father: FATHER_LOOK,
+    Lina: SISTER_LOOKS[0]!,
+    Huda: HUDA_LOOK
+};

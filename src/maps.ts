@@ -79,6 +79,9 @@ export const TENT_CAST = {
     sister: { x: 6, y: 2 },
     nour: { x: 2, y: 3 }
 } as const;
-/** Pixel positions of the father's walk (the gap is the two tiles in the middle of the near wall). */
-export const FATHER_STARTS = { x: 56, y: 6 * 16 } as const;
-export const FATHER_STOPS = { x: 56, y: 4 * 16 } as const;
+/**
+ * The father's walk, in pixels of the tent's picture: in through the gap in the near wall, then across to Nour's mother and up to her, where he stops
+ * facing her. Each point is where he goes next.
+ */
+export const FATHER_STARTS: { x: number; y: number } = { x: 56, y: 6 * 16 };
+export const FATHER_PATH: readonly { readonly x: number; readonly y: number }[] = [{ x: 56, y: 4 * 16 + 4 }, { x: 48, y: 4 * 16 + 4 }, { x: 48, y: 3 * 16 + 2 }];

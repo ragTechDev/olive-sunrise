@@ -92,6 +92,8 @@ export interface Story {
     readonly busy: boolean;
     /** True while the father walks in through the gap in the tent wall: no one speaks until he arrives. */
     readonly fatherEntering: boolean;
+    /** The father has come in: from then on he stays in the tent, whoever speaks. */
+    readonly fatherIn: boolean;
     /** The father has reached the group: the news. */
     fatherArrived(): void;
     /** Nour has the map, so it can be opened. */
@@ -121,6 +123,7 @@ export function createStory(): Story {
     let phase: Phase = "tent";
     let mapOpen = false;
     let fatherEntering = false;
+    let fatherIn = false;
     let marked = false;
     let cleared = 0;
     let parts: string[] = [];
@@ -137,6 +140,7 @@ export function createStory(): Story {
     // The day opens inside the family tent.
     say(TENT_BEFORE, () => {
         fatherEntering = true;
+        fatherIn = true;
     });
     const note = (page: Page) => {
         if (!pages.some((p) => p.id === page.id)) pages = [...pages, page];
@@ -178,6 +182,9 @@ export function createStory(): Story {
         },
         get busy() {
             return dialogue.active;
+        },
+        get fatherIn() {
+            return fatherIn;
         },
         get fatherEntering() {
             return fatherEntering;

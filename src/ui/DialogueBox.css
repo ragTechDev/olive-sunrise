@@ -19,3 +19,12 @@
 .dialogue-box__choice { position: relative; padding-left: 1.2em; }
 .dialogue-box__choice--on::before { content: "\25B6"; position: absolute; left: 0; color: var(--ink-accent); }
 .dialogue-box > :not(.paper) { position: relative; }
+.dialogue-box > .dialogue-box__portrait {
+  position: absolute;
+  left: calc(var(--scale, 4) * 8px);
+  bottom: calc(100% - var(--scale, 4) * 6px);
+  width: calc(var(--scale, 4) * 36px);
+  height: calc(var(--scale, 4) * 36px);
+  image-rendering: pixelated;
+}
+.dialogue-box > .dialogue-box__portrait[hidden] { display: none; }

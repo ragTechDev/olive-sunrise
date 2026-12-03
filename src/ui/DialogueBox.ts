@@ -1,5 +1,6 @@
 import { el, type Component } from "./dom.ts";
 import { dialogueView } from "./view.ts";
+import { paintPortrait } from "./portraits.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./DialogueBox.css";
@@ -8,6 +9,10 @@ import "./DialogueBox.css";
 export function DialogueBox(parent: HTMLElement): Component {
     const root = el("div", "dialogue-box", parent);
     root.hidden = true;
+    // The speaker's portrait stands on the box, made before the paper so the paper covers its lower part: the head and shoulders show.
+    const portrait = el("canvas", "dialogue-box__portrait", root);
+    portrait.setAttribute("aria-hidden", "true");
+    let shown = "";
     fitPaper(createPaper(root, 11, { olives: "corners" }), root);
     const who = el("p", "dialogue-box__who", root);
     const said = el("p", "dialogue-box__said", root);
@@ -19,6 +24,10 @@ export function DialogueBox(parent: HTMLElement): Component {
             root.hidden = !view.active;
             if (!view.active) return;
             who.textContent = view.speaker;
+            if (view.speaker !== shown) {
+                shown = view.speaker;
+                portrait.hidden = !paintPortrait(portrait, view.speaker);
+            }
             said.textContent = view.text;
             choices.hidden = view.choices.length === 0;
             choices.replaceChildren(
