@@ -93,6 +93,13 @@ export const LAYLA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topC
 export const SAMI_LOOK: AvatarConfig = { ...FATHER_LOOK, skinTone: "medium", topColor: "green", frontHairStyle: "centerPart" };
 export const MARYAM_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "deep", topColor: "yellow", hairAccessoryColor: "white" };
 
+/** Children and teenagers of the camp, who run about: everyday clothes, each their own colour. */
+export const OMAR_LOOK: AvatarConfig = { ...RAMI_LOOK, growthStage: "child", skinTone: "brown", topColor: "green", bottomColor: "grey" };
+export const TALA_LOOK: AvatarConfig = { ...SALMA_LOOK, growthStage: "child", skinTone: "deep", topColor: "orange", hairAccessory: undefined, headscarfStyle: undefined, hairAccessoryColor: undefined };
+export const YARA_LOOK: AvatarConfig = { ...SALMA_LOOK, growthStage: "child", skinTone: "light", topColor: "purple", hairAccessory: undefined, headscarfStyle: undefined, hairAccessoryColor: undefined };
+export const KARIM_LOOK: AvatarConfig = { ...RAMI_LOOK, growthStage: "teen", skinTone: "tan", topColor: "blue", bottomColor: "grey", sleeveLength: "long" };
+export const HANA_LOOK: AvatarConfig = { ...SALMA_LOOK, growthStage: "teen", skinTone: "medium", topColor: "teal", hairAccessoryColor: "yellow" };
+
 /** Who looks like what, by the name a line of dialogue gives its speaker: the dialogue box shows them above it. */
 export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
     Nour: NOUR_LOOK,
@@ -107,7 +114,12 @@ export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
     Yousef: YOUSEF_LOOK,
     Layla: LAYLA_LOOK,
     Sami: SAMI_LOOK,
-    Maryam: MARYAM_LOOK
+    Maryam: MARYAM_LOOK,
+    Omar: OMAR_LOOK,
+    Tala: TALA_LOOK,
+    Yara: YARA_LOOK,
+    Karim: KARIM_LOOK,
+    Hana: HANA_LOOK
 };
 
 /**

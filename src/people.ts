@@ -1,6 +1,6 @@
 import type { Direction } from "@ragtechdev/pixel-engine";
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
-import { DALIA_LOOK, FATHER_LOOK, HUDA_LOOK, LAYLA_LOOK, LOOK_OF, MARYAM_LOOK, MOTHER_LOOK, RAMI_LOOK, SAMI_LOOK, SISTER_LOOKS, YOUSEF_LOOK } from "./looks.ts";
+import { DALIA_LOOK, FATHER_LOOK, HANA_LOOK, HUDA_LOOK, KARIM_LOOK, LAYLA_LOOK, OMAR_LOOK, TALA_LOOK, YARA_LOOK, LOOK_OF, MARYAM_LOOK, MOTHER_LOOK, RAMI_LOOK, SAMI_LOOK, SISTER_LOOKS, YOUSEF_LOOK } from "./looks.ts";
 
 /** Which room a person is in. */
 export type PlaceId = "camp" | "house" | "tent" | "blue";
@@ -24,6 +24,8 @@ export interface PersonDef {
     readonly facing: Direction;
     readonly lines: readonly string[];
     readonly roam?: Roam;
+    /** They run, not stroll: quicker, and hardly pausing. For the children and teenagers of the camp. */
+    readonly run?: true;
     /** What they do while they stand: poses of the avatar played in a loop, `ms` milliseconds each. `cup` puts a cup of tea in their hand. */
     /** Where, in pixels from their tile's top-left corner, the point they rest on is, when they sit or lie (see `avatarSeat`); left out, it is the middle of the tile, near its foot. For someone standing it nudges the picture. */
     readonly rest?: { readonly x: number; readonly y: number };
@@ -57,17 +59,29 @@ export const PEOPLE: readonly PersonDef[] = [
     { id: "huda", name: "Huda", look: HUDA_LOOK, place: "blue", x: 3, y: 3, facing: "down", lines: ["Go on, the house is waiting."] },
 
     { id: "dalia", name: "Dalia", look: DALIA_LOOK, place: "camp", x: 8, y: 6, facing: "down", idle: { frames: WORRYING, ms: 1100 }, roam: { x: 8, y: 5, width: 3, height: 4 },
-        lines: ["The committee's map? Huda was given it, I think. The blue tent, east side, near the end. She is always inside, folding something.", "Mind the ropes. Everyone has tripped on the ropes."] },
+        lines: ["The committee's map? They gave it to someone to keep, but ask me who and I will only guess. Maryam copies everything: ask her.", "Mind the ropes. Everyone has tripped on the ropes."] },
     { id: "rami", name: "Rami", look: RAMI_LOOK, place: "camp", x: 2, y: 4, facing: "down", idle: { frames: DELIGHTED, ms: 1200 }, roam: { x: 0, y: 3, width: 6, height: 3 },
-        lines: ["I counted the tents. Eighteen. The blue one is my favourite.", "Race you to the red tent! No? Fine."] },
-    { id: "yousef", name: "Yousef", look: YOUSEF_LOOK, place: "camp", x: 9, y: 10, facing: "left",
-        lines: ["Sit, sit. Nobody is in a hurry in the morning.", "Your mother's tea is the best in the camp. Do not tell the others I said so."] },
+        lines: ["I counted the tents. Eighteen. The blue one is my favourite.", "Race you to the red tent! No? Fine.", "I saw Maryam bent over a flour sack with a pen. She said it was serious."] },
+    { id: "yousef", name: "Yousef", look: YOUSEF_LOOK, place: "camp", x: 9, y: 10, facing: "down",
+        lines: ["Sit, sit. Nobody is in a hurry in the morning. A map, is it? Maryam copied one, and it wobbles. Huda has the real one, they say.", "Your mother's tea is the best in the camp. Do not tell the others I said so."] },
     { id: "layla", name: "Layla", look: LAYLA_LOOK, place: "camp", x: 1, y: 9, facing: "down", roam: { x: 0, y: 8, width: 4, height: 3 },
-        lines: ["A map of the safe paths? Ask Huda. Colours, Nour: blue, yellow, red. Find the blue one and you are there.", "I hung my washing on the yellow tent's rope. It does not mind."] },
+        lines: ["The safe paths? Huda has the real one. Colours, Nour: blue, yellow, red. Find the blue tent and you are there.", "I hung my washing on the yellow tent's rope. It does not mind."] },
     { id: "sami", name: "Sami", look: SAMI_LOOK, place: "camp", x: 14, y: 14, facing: "up",
-        idle: { frames: MUSING, ms: 1300 }, lines: ["Safe paths? Huda has the map. East of here, past the orange tent, then up.", "I fix radios. If you find a battery, I will find you a radio."] },
+        idle: { frames: MUSING, ms: 1300 }, lines: ["Safe paths? Huda has the map. East of here, then up, to the blue tent.", "I fix radios. If you find a battery, I will find you a radio."] },
     { id: "maryam", name: "Maryam", look: MARYAM_LOOK, place: "camp", x: 12, y: 6, facing: "right", roam: { x: 11, y: 6, width: 4, height: 2 },
-        lines: ["You are going to the house? Take a scarf for the dust.", "My window faced the sea. Tell me if the glass is still in it."] }
+        lines: ["A map? I copied it onto this flour sack, look, the lines wobble. The committee's own went to Huda, in the blue tent. Go and ask her.", "You are going to the house? Take a scarf for the dust.", "My window faced the sea. Tell me if the glass is still in it."] },
+
+    // The children and teenagers do not stand about: they run between the tents.
+    { id: "omar", name: "Omar", look: OMAR_LOOK, place: "camp", x: 3, y: 8, facing: "right", run: true, roam: { x: 1, y: 6, width: 16, height: 3 },
+        lines: ["Tag! No, you are not it. Yes you are. No!", "I can run to the palm and back before you count to ten. One, two..."] },
+    { id: "tala", name: "Tala", look: TALA_LOOK, place: "camp", x: 13, y: 7, facing: "left", run: true, roam: { x: 1, y: 6, width: 16, height: 3 },
+        lines: ["Omar says he is the fastest. He is the second fastest.", "Going to the house? Can you look for my skipping rope? It was blue."] },
+    { id: "yara", name: "Yara", look: YARA_LOOK, place: "camp", x: 3, y: 10, facing: "up", run: true, roam: { x: 1, y: 9, width: 4, height: 6 },
+        lines: ["I am the wind! Whoosh!", "Mind the ropes. I jumped over every one this morning."] },
+    { id: "karim", name: "Karim", look: KARIM_LOOK, place: "camp", x: 12, y: 13, facing: "left", run: true, roam: { x: 9, y: 13, width: 8, height: 3 },
+        lines: ["I am not racing them. I am just walking fast. For fun.", "If the house needs a strong back, I have two. Ask me."] },
+    { id: "hana", name: "Hana", look: HANA_LOOK, place: "camp", x: 13, y: 6, facing: "down", run: true, roam: { x: 4, y: 8, width: 12, height: 2 },
+        lines: ["Wait, are you really going to the old street? Take a photo in your head for me.", "Do not tell Karim I raced him. I won."] }
 ];
 
 export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter((p) => p.place === place);

@@ -5,6 +5,8 @@ export type Pick = "warm" | "teach";
 
 /** Where Day 1 has got to. Each step opens the next, and no action can skip or undo one. */
 export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";
+/** The errand for the map, in order: asking around, carrying Huda's kettle to Yousef, going back to Huda. */
+export type Errand = "ask" | "kettle" | "return";
 
 export const RUBBLE_GOAL = 6;
 /** The piece of rubble the book is under. */
@@ -82,10 +84,26 @@ const TENT_AFTER: Line<Pick>[] = [
     { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
     { speaker: "Nour", text: "Then I will ask around. I will be back soon, I promise." }
 ];
-const HUDA: Line<Pick>[] = [
+/** Huda has the map, but her arms are full: she asks for one small favour first. */
+const HUDA_ASK: Line<Pick>[] = [
     { speaker: "Huda", text: "Nour! You look like someone with an errand." },
-    { speaker: "Nour", text: "Good morning, Huda. Mother is sending me to our old house. Do you have the committee's map of the safe paths?" },
-    { speaker: "Huda", text: "Folded in my sleeve since the committee drew the safe paths. Take it. Bring it back one day with something growing on it." }
+    { speaker: "Nour", text: "Good morning, Huda. Mother is sending me to our old house. They say you have the committee's map of the safe paths?" },
+    { speaker: "Huda", text: "I do, folded in my sleeve. But look at me, blankets up to my chin. Could you take this kettle to Yousef first? He has been sitting out there since dawn with no tea." },
+    { speaker: "Nour", text: "Of course. I will be quick." },
+    { speaker: "Huda", text: "Then come back, and the map is yours." }
+];
+/** Huda, while Nour is still carrying the kettle. */
+const HUDA_WAIT: Line<Pick>[] = [{ speaker: "Huda", text: "Yousef is out in the camp, sitting by his tent. He will be glad of it." }];
+/** Nour hands the kettle to Yousef. */
+const YOUSEF_KETTLE: Line<Pick>[] = [
+    { speaker: "Nour", text: "Good morning, Yousef. Huda sent this, with her love." },
+    { speaker: "Yousef", text: "A kettle! An old man could cry. Tell her I owe her a cup, and that she is a wonder." },
+    { speaker: "Nour", text: "I will tell her." }
+];
+/** Huda, once the kettle has been delivered: the map. */
+const HUDA_MAP: Line<Pick>[] = [
+    { speaker: "Huda", text: "Did he smile? He did not, he never does. Good. Here: folded in my sleeve since the committee drew the safe paths." },
+    { speaker: "Huda", text: "Take it. Bring it back one day with something growing on it." }
 ];
 /** What Nour says on getting the map: on a touch screen the map is the Start button on the pad, otherwise the icon in the corner. */
 const mapGot = (touch: boolean): Line<Pick>[] => [
@@ -127,6 +145,14 @@ export interface Story {
     readonly dialogue: Dialogue<Pick>;
     readonly clock: Clock;
     readonly phase: Phase;
+    /** Where the errand for the map has got to. */
+    readonly errand: Errand;
+    /** Nour is carrying Huda's kettle. */
+    readonly carryingKettle: boolean;
+    /** The kettle just passed from one pair of hands to another: `huda` to Nour, or Nour to `yousef`. Read once. */
+    takeKettleHandoff(): "huda" | "yousef" | undefined;
+    /** Nour speaks to Yousef: true if it was the kettle he was given (the game then draws the hand-over). */
+    yousef(): boolean;
     /** What the quest line says, or "" when there is no task. */
     readonly quest: string;
     readonly cleared: number;
@@ -168,6 +194,8 @@ export interface Story {
     takeTrip(): "camp" | "house" | undefined;
     /** The hero walked into the old house's yard. */
     arrive(): void;
+    /** Ends the quiet pause at the start of the day at once, so the first words come now. Does nothing once they have begun. */
+    skipOpening(): void;
     /** Someone says a line: a neighbour, in the camp or a tent. */
     speak(speaker: string, text: string): void;
     /** The kettle in the ruin was spoken to. */
@@ -182,6 +210,8 @@ export function createStory(touch: () => boolean = () => false): Story {
     const dialogue = createDialogue<Pick>({ speed: 45 });
     const clock = createClock({ dayLength: 240, hour: 6 });
     let phase: Phase = "tent";
+    let errand: Errand = "ask";
+    let kettleHandoff: "huda" | "yousef" | undefined;
     let mapOpen = false;
     let fatherEntering = false;
     let fatherIn = false;
@@ -213,7 +243,11 @@ export function createStory(touch: () => boolean = () => false): Story {
                 ? "Mother is holding out the newspaper."
                 : ""
             : phase === "errand"
-              ? "Ask around the camp: which neighbour has the committee's map of the safe paths?"
+              ? errand === "ask"
+                ? "Ask around the camp: which neighbour has the committee's map of the safe paths?"
+                : errand === "kettle"
+                  ? "Take Huda's kettle to Yousef, out in the camp."
+                  : "Go back to Huda in the blue tent for the map."
               : phase === "map"
                 ? touch() ? "Press the Start button on the controls and choose your old house." : "Open the map in the corner (or press M) and choose your old house."
                 : phase === "walk"
@@ -227,6 +261,25 @@ export function createStory(touch: () => boolean = () => false): Story {
         clock,
         get phase() {
             return phase;
+        },
+        get errand() {
+            return errand;
+        },
+        get carryingKettle() {
+            return phase === "errand" && errand === "kettle";
+        },
+        takeKettleHandoff() {
+            const who = kettleHandoff;
+            kettleHandoff = undefined;
+            return who;
+        },
+        yousef() {
+            if (dialogue.active || phase !== "errand" || errand !== "kettle") return false;
+            kettleHandoff = "yousef";
+            say(YOUSEF_KETTLE, () => {
+                errand = "return";
+            });
+            return true;
         },
         get quest() {
             return quest();
@@ -295,7 +348,19 @@ export function createStory(touch: () => boolean = () => false): Story {
                 say([{ speaker: "Huda", text: "Go on, the map will show you the way." }]);
                 return;
             }
-            say(HUDA, () => {
+            if (errand === "ask") {
+                // The favour first: the kettle passes from her hands to Nour's as the talk ends.
+                say(HUDA_ASK, () => {
+                    errand = "kettle";
+                    kettleHandoff = "huda";
+                });
+                return;
+            }
+            if (errand === "kettle") {
+                say(HUDA_WAIT);
+                return;
+            }
+            say(HUDA_MAP, () => {
                 phase = "map";
                 say(mapGot(touch()));
             });
@@ -326,6 +391,9 @@ export function createStory(touch: () => boolean = () => false): Story {
             say(ARRIVE, () => {
                 phase = "clearing";
             });
+        },
+        skipOpening() {
+            if (openingIn !== undefined) openingIn = 0;
         },
         speak(speaker, text) {
             if (!dialogue.active) say([{ speaker, text }]);
