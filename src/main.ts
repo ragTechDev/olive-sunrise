@@ -1,5 +1,5 @@
+import { fitWindow } from "@ragtechdev/pixel-engine";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
-import { fitWindow } from "./fit.ts";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./game.ts";
 import { isTouch } from "./touch.ts";
@@ -39,6 +39,11 @@ window.addEventListener("resize", () => {
         run();
     }, 120);
 });
+
+// Any key or press of the mouse or a finger ends the quiet pause at the start of the day.
+const skip = () => world.story.skipOpening();
+window.addEventListener("keydown", skip);
+window.addEventListener("pointerdown", skip);
 
 // M opens and closes the map once Nour has it.
 window.addEventListener("keydown", (event) => {

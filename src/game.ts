@@ -1,12 +1,12 @@
-import { avatarHands, avatarSeat, buildAvatar, buildIcon, buildObject, toVariant, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import { avatarHandPoint, buildHeldObject, buildIcon, buildTentWalls, burningObjects, flameAt, mapDrawables, placeAvatar, queryCell, editMap, TILE_SIZE, mapTileSize, type AvatarConfig, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
+import { createCamera, createGame, createMover, createToss, createTransition, createWanderer, isOpen, legPoseOf, stepToward, type Wanderer, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
 import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, BED, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
 import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
 import { PEOPLE, type PersonDef, type PlaceId } from "./people.ts";
 import { createStory, type Story } from "./story.ts";
 
-/** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (`src/fit.ts`). */
+/** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (the engine's `fitWindow`). */
 export const VIEW = { width: 160, height: 144 } as const;
 
 export interface View {
@@ -23,6 +23,8 @@ export interface World {
     readonly map: () => TileMap;
     /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
     readonly place: () => PlaceId;
+    /** Whether the screen is fading between one place and another. */
+    readonly transitioning: () => boolean;
     /** Whether the hero's feet fit on a tile right now. */
     readonly canEnter: (tx: number, ty: number) => boolean;
     /** Where the people in the room are, in pixels (their tile's top-left corner), by id. */
@@ -33,128 +35,21 @@ export interface World {
     readonly hero: { readonly x: number; readonly y: number; readonly tx: number; readonly ty: number; readonly facing: Direction };
 }
 
-// One avatar per way of facing and frame of the walk, built the first time it is needed. Their looks are in looks.ts.
-const orientation = { up: "back", down: "front", left: "left", right: "right" } as const;
-const frames = new Map<string, Raster>();
-const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPoseOf>): Raster => {
-    const key = `${JSON.stringify(look)}:${facing}:${legPose}`;
-    let raster = frames.get(key);
-    if (!raster) frames.set(key, (raster = buildAvatar({ ...look, headOrientation: orientation[facing], legPose })));
-    return raster;
-};
-
-/** The first painted column of a picture's last row (its feet), to line two pictures of one body up. */
-const feetColumn = (r: Raster): number => {
-    const row = (r.height - 1) * r.width;
-    for (let x = 0; x < r.width; x += 1) if (r.px[row + x]) return x;
-    return 0;
-};
-
-/** How far a picture with an emote is moved so the body stands where it does in the same picture without one: up by the rows it adds above, across by the columns it adds to the left. */
-const emoteShift = (look: object, facing: Direction, legs: ReturnType<typeof legPoseOf>, sprite: Raster): { x: number; y: number } => {
-    const base = frame({ ...look, emote: "none" }, facing, legs);
-    const baseLeft = Math.floor((TILE_SIZE - base.width) / 2) + feetColumn(base);
-    const left = Math.floor((TILE_SIZE - sprite.width) / 2) + feetColumn(sprite);
-    return { x: left - baseLeft, y: sprite.height - base.height };
-};
-
-/** Whether a look is on its feet: anyone sitting or lying is set down by the point they rest on, not by their feet. */
+/** Whether a look is on its feet: anyone sitting or lying is held by the point they rest on, not by their feet. */
 const standing = (look: object): boolean => ((look as { bodyPose?: string }).bodyPose ?? "stand") === "stand";
 
-/** The point a person who sits or lies rests on, in pixels from the corner of their tile: the middle of the tile, near its foot, unless the person says. */
-const RESTING = { x: 8, y: 14 };
-
-/** Where a picture's top-left corner is, as an offset from the corner of its person's tile: standing, the feet are at the foot of the tile; sitting or lying, the point they rest on is at `rest`. */
-const placed = (look: object, facing: Direction, sprite: Raster, given?: { x: number; y: number }): { x: number; y: number } => {
-    // Standing, the feet are at the foot of the tile, and `rest` only nudges the picture (Lina lying in bed, seen from above, is drawn upright).
-    if (standing(look)) return { x: Math.floor((TILE_SIZE - sprite.width) / 2) + (given?.x ?? 0), y: -8 + (given?.y ?? 0) };
-    const rest = given ?? RESTING;
-    const seat = avatarSeat({ ...look, headOrientation: orientation[facing] });
-    return { x: rest.x - Math.round(seat.x), y: rest.y - Math.round(seat.y) };
-};
-
-/** Where the hands of a person in a pose are, as screen offsets from their tile's corner: the middle of the hands (or the one hand in use). */
-const handsCache = new Map<string, { x: number; y: number }>();
-const handPoint = (look: object, facing: Direction, rest?: { x: number; y: number }): { x: number; y: number } => {
-    const key = `${JSON.stringify(look)}:${facing}:${JSON.stringify(rest)}`;
-    let at = handsCache.get(key);
-    if (!at) {
-        // An emote makes the picture taller, so the hands are found without it, in the picture the body is drawn from.
-        const config = { ...look, emote: "none" as const, headOrientation: orientation[facing] };
-        const sprite = buildAvatar(config);
-        const hands = Object.values(avatarHands(config));
-        const x = hands.length ? hands.reduce((n, h) => n + h.x, 0) / hands.length : sprite.width / 2;
-        const y = hands.length ? hands.reduce((n, h) => n + h.y, 0) / hands.length : sprite.height / 2;
-        const origin = placed(look, facing, sprite, rest);
-        at = { x: origin.x + Math.round(x), y: origin.y + Math.round(y) };
-        handsCache.set(key, at);
-    }
-    return at;
-};
-
-/** A cup of tea at avatar scale, cut to its own size: the kit's cup at 8 pixels a tile, with its empty edge trimmed. */
-const teaCup = (() => {
-    const r = toVariant(buildObject("cup", THEME), { size: 8 });
-    let x0 = r.width, x1 = -1, y0 = r.height, y1 = -1;
-    for (let y = 0; y < r.height; y += 1) for (let x = 0; x < r.width; x += 1) if (r.px[y * r.width + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const width = x1 - x0 + 1;
-    const height = y1 - y0 + 1;
-    const px = new Uint8Array(width * height);
-    for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) px[y * width + x] = r.px[(y + y0) * r.width + x + x0]!;
-    return { ...r, width, height, px };
-})();
-
-/** The colours of a tent's tarp, seen from inside. The family's is plain canvas, like the tent outside; the blue tent's is blue. */
-const TARPS = {
-    tent: { base: "#8f8a62", dark: "#6f6b4a", light: "#aaa479", seam: "#5a573c", rope: "#4a3a28" },
-    blue: { base: "#5d7fa8", dark: "#46648a", light: "#7b9cc4", seam: "#35506f", rope: "#3a2f24" }
-} as const;
-
-/**
- * The tarp walls of a tent, round the room at (x, y). The "back" is the rear wall, the two side walls and the ridge pole overhead; the "front" is
- * the near wall, drawn over everyone, with a gap in the middle for the way out. Rectangles with creases, so it reads as cloth and not masonry.
- */
-const drawTarp = (ctx: Ctx, x: number, y: number, kind: keyof typeof TARPS, part: "back" | "front") => {
-    const { width: w, height: h, wall, side } = ROOM;
-    const colours = TARPS[kind];
-    const fill = (colour: string, px: number, py: number, pw: number, ph: number) => {
-        ctx.fillStyle = colour;
-        ctx.fillRect(Math.round(px), Math.round(py), Math.round(pw), Math.round(ph));
-    };
-    if (part === "back") {
-        fill(colours.base, x, y, w, wall);
-        for (let cx = 8; cx < w; cx += 17) fill(colours.dark, x + cx, y, 1, wall);
-        for (let cx = 15; cx < w; cx += 17) fill(colours.light, x + cx, y + 2, 1, wall - 3);
-        fill(colours.dark, x, y, w, 3);
-        fill(colours.seam, x, y + wall - 1, w, 1);
-        for (const left of [true, false]) {
-            const edge = left ? x : x + w - side;
-            fill(colours.dark, edge, y, side, h);
-            for (let row = 0; row < h; row += 7) fill(colours.base, left ? edge : edge + 3, y + row, 7, 4);
-            fill(colours.seam, left ? edge + side - 1 : edge, y, 1, h);
-            fill(colours.light, left ? edge + side - 3 : edge + 1, y + wall, 1, h - wall);
-        }
-        fill(colours.rope, x, y, w, 1);
-        for (const rx of [w * 0.25, w * 0.75]) fill(colours.rope, x + rx, y, 1, 6);
-    } else {
-        const top = h - 9;
-        for (const [from, to] of [[0, ROOM.gapFrom], [ROOM.gapTo, w]] as const) {
-            fill(colours.base, x + from, y + top, to - from, 9);
-            fill(colours.dark, x + from, y + top, to - from, 2);
-            fill(colours.seam, x + from, y + h - 1, to - from, 1);
-        }
-        for (const edge of [ROOM.gapFrom - 3, ROOM.gapTo]) {
-            fill(colours.light, x + edge, y + top, 3, 9);
-            fill(colours.dark, x + edge + (edge < w / 2 ? 2 : 0), y + top, 1, 9);
-        }
-    }
-};
+/** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
+const teaCup = buildHeldObject("cup", THEME);
+/** Huda's kettle at avatar scale, for Nour to carry to Yousef. */
+const carriedKettle = buildHeldObject("kettle", THEME);
 
 /** How fast the father walks in, in pixels a second; and how fast a neighbour strolls. */
 const FATHER_SPEED = 34;
 const STROLL_SPEED = 16;
+const RUN_SPEED = 44;
 /** Seconds the map takes to pass from Huda's hand to Nour's. */
 const HANDOFF = 0.9;
+const ACTIONS = ["a", "b", "start", "up", "down", "left", "right"] as const;
 /** Seconds a cleared pile of rubble pulses for. */
 const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
@@ -174,9 +69,8 @@ interface Mob {
     y: number;
     facing: Direction;
     moving: boolean;
-    /** Seconds left of standing still, for a wanderer. */
+    /** Seconds a wanderer stands before the first walk. */
     wait: number;
-    goal: { x: number; y: number } | undefined;
     /** Which of their lines comes next. */
     next: number;
     /** In the middle of a talk: they stand and look at Nour. */
@@ -206,7 +100,6 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         facing: def.facing,
         moving: false,
         wait: 1 + chance() * 3,
-        goal: undefined,
         next: 0,
         talking: false
     }));
@@ -219,8 +112,11 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
     // The map passing from Huda to Nour.
-    let handoff: { left: number; from: { x: number; y: number }; what: "map" | "newspaper" } | undefined;
+    const toss = createToss<"map" | "newspaper" | "kettle">({ duration: HANDOFF, arc: 10 });
     let handedOver = false;
+    // Going from one place to another fades the screen to a warm dark and back, so the cut is soft: Nour waits while it darkens, then the move is made.
+    const transition = createTransition();
+    const travel = (action: () => void) => void transition.start(action);
 
     /** Seconds the world has been running, for the little things people do while they stand. */
     let time = 0;
@@ -285,8 +181,10 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         m.talking = true;
         m.facing = turnedAway[hero.facing];
         if (m.def.id === "huda" && story.phase === "errand") return void story.huda();
+        // Yousef is handed Huda's kettle: it flies from Nour to him.
+        if (m.def.id === "yousef" && story.yousef()) return void toss.start("kettle", { x: hero.x, y: hero.y }, { x: m.x, y: m.y });
         // Her mother holds out the newspaper: it flies from her hands to Nour's.
-        if (m.def.id === "mother" && story.takePamphlet()) return void (handoff = { left: HANDOFF, from: { x: m.x, y: m.y }, what: "newspaper" });
+        if (m.def.id === "mother" && story.takePamphlet()) return void toss.start("newspaper", { x: m.x, y: m.y }, () => ({ x: hero.x, y: hero.y }));
         const lines = m.def.lines;
         story.speak(m.def.name, lines[m.next % lines.length]!);
         m.next += 1;
@@ -317,68 +215,50 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             father.moving = false;
             return void story.fatherArrived();
         }
-        const dx = goal.x - father.x;
-        const dy = goal.y - father.y;
-        const distance = Math.hypot(dx, dy);
-        const move = FATHER_SPEED * dt;
-        father.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "up";
-        const arrives = distance <= move;
-        const nx = arrives ? goal.x : father.x + (dx / distance) * move;
-        const ny = arrives ? goal.y : father.y + (dy / distance) * move;
+        const next = stepToward(father, goal, FATHER_SPEED * dt, father.facing, 0);
+        if (next.arrived) {
+            fatherStep += 1;
+            return;
+        }
+        father.facing = next.facing;
         // He does not walk through Nour: if she is in his way he waits where he is.
-        if (overlap(feetOf(nx, ny), hero.feet)) {
+        if (overlap(feetOf(next.x, next.y), hero.feet)) {
             father.moving = false;
             return;
         }
         father.moving = true;
-        father.x = nx;
-        father.y = ny;
-        if (arrives) fatherStep += 1;
+        father.x = next.x;
+        father.y = next.y;
     };
 
-    /** The people of the camp: a stroll for those with an area to keep to, standing still for the rest, and always facing Nour while she talks to them. */
+    /** The people of the camp: a stroll (or a run) for those with an area to keep to, standing still for the rest, and always facing Nour while she talks to them. */
+    const wanderers = new Map<Mob, Wanderer>();
+    for (const m of mobs) {
+        const { roam, run } = m.def;
+        if (!roam) continue;
+        wanderers.set(m, createWanderer({
+            area: roam, cell: TILE_SIZE, speed: run ? RUN_SPEED : STROLL_SPEED, random: chance, wait: m.wait, facing: m.facing,
+            rest: run ? [0.2, 1] : [1.5, 5.5], bump: run ? [0.2, 0.6] : [0.6, 1.6]
+        }));
+    }
     const wander = (m: Mob, dt: number) => {
-        const area = m.def.roam;
-        if (!area || place !== "camp") return;
+        const wanderer = wanderers.get(m);
+        if (!wanderer || place !== "camp") return;
         if (m.talking || story.busy) {
+            wanderer.stop();
             m.moving = false;
             if (!story.busy) m.talking = false;
             return;
         }
-        if (!m.goal) {
-            m.moving = false;
-            m.wait -= dt;
-            if (m.wait > 0) return;
-            m.goal = {
-                x: (area.x + Math.floor(chance() * area.width)) * TILE_SIZE,
-                y: (area.y + Math.floor(chance() * area.height)) * TILE_SIZE
-            };
-        }
-        const dx = m.goal.x - m.x;
-        const dy = m.goal.y - m.y;
-        const along = Math.abs(dx) > 1 ? "x" : "y";
-        const sign = Math.sign(along === "x" ? dx : dy);
-        if (sign === 0 || (Math.abs(dx) <= 1 && Math.abs(dy) <= 1)) {
-            m.goal = undefined;
-            m.wait = 1.5 + chance() * 4;
-            m.moving = false;
-            return;
-        }
-        const step = Math.min(STROLL_SPEED * dt, Math.abs(along === "x" ? dx : dy));
-        const nx = along === "x" ? m.x + sign * step : m.x;
-        const ny = along === "y" ? m.y + sign * step : m.y;
-        m.facing = along === "x" ? (sign < 0 ? "left" : "right") : sign < 0 ? "up" : "down";
-        const box = feetOf(nx, ny);
-        if (open(box, m) && !overlap(box, hero.feet)) {
-            m.x = nx;
-            m.y = ny;
-            m.moving = true;
-        } else {
-            // In the way: stop, and think again in a moment.
-            m.goal = undefined;
-            m.wait = 0.6 + chance();
-            m.moving = false;
-        }
+        wanderer.face(m.facing);
+        const at = wanderer.update(dt, { x: m.x, y: m.y }, (next) => {
+            const box = feetOf(next.x, next.y);
+            return open(box, m) && !overlap(box, hero.feet);
+        });
+        m.x = at.x;
+        m.y = at.y;
+        m.facing = wanderer.facing;
+        m.moving = wanderer.moving;
     };
 
     /** Seconds Nour has spent walking to her mother; if something in the way holds her up, she is put beside her. */
@@ -386,15 +266,14 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
     const walkToMother = (dt: number) => {
         const mother = mobs.find((m) => m.def.id === "mother")!;
         const stand = { x: mother.x + TILE_SIZE, y: mother.y };
-        const dx = stand.x - hero.x;
-        const dy = stand.y - hero.y;
         toMother += dt;
         if (toMother > 4) {
             hero = createMover({ x: stand.x, y: stand.y, facing: "left", assist: 3 });
             return;
         }
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-            hero.step(dt, Math.abs(dx) > 1 ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down", heroOpen);
+        const toward = stepToward(hero, stand, 1, hero.facing);
+        if (!toward.arrived) {
+            hero.step(dt, toward.facing, heroOpen);
             return;
         }
         // Beside her, on her right: turn to face her and take it.
@@ -409,26 +288,39 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         update(dt) {
             story.update(dt);
             time += dt;
+            // Any button ends the quiet pause at the start of the day.
+            if (ACTIONS.some((a) => game.input.wasPressed(a))) story.skipOpening();
+            transition.update(dt);
             if (story.fatherEntering) fatherWalks(dt);
             for (const m of here()) wander(m, dt);
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;
-            if (handoff && (handoff.left -= dt) <= 0) handoff = undefined;
+            toss.update(dt);
             // Huda has handed the map over: it flies from her to Nour.
             if (story.hasMap && !handedOver) {
                 handedOver = true;
                 const huda = mobs.find((m) => m.def.id === "huda")!;
-                handoff = { left: HANDOFF, from: { x: huda.x, y: huda.y }, what: "map" };
+                toss.start("map", { x: huda.x, y: huda.y }, () => ({ x: hero.x, y: hero.y }));
+            }
+            // Huda has passed her kettle to Nour: it flies from her to Nour.
+            if (story.takeKettleHandoff() === "huda") {
+                const huda = mobs.find((m) => m.def.id === "huda")!;
+                toss.start("kettle", { x: huda.x, y: huda.y }, () => ({ x: hero.x, y: hero.y }));
             }
             // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk between.
             const trip = story.takeTrip();
             if (trip === "house") {
-                go("house", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
-                story.arrive();
+                travel(() => {
+                    go("house", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
+                    story.arrive();
+                });
             } else if (trip === "camp") {
-                go("camp", CAMP_SPAWN.x * TILE_SIZE, CAMP_SPAWN.y * TILE_SIZE, CAMP_SPAWN.facing);
+                travel(() => go("camp", CAMP_SPAWN.x * TILE_SIZE, CAMP_SPAWN.y * TILE_SIZE, CAMP_SPAWN.facing));
             }
             if (game.input.wasPressed("start")) story.toggleMap();
-            if (story.pamphletOpen) {
+            if (transition.leaving) {
+                // The screen is darkening: she waits for the other side.
+                hero.step(dt, null, heroOpen);
+            } else if (story.pamphletOpen) {
                 // The pamphlet is open: the hero waits, and A or B puts it down.
                 hero.step(dt, null, heroOpen);
                 if (game.input.wasPressed("a") || game.input.wasPressed("b")) story.closePamphlet();
@@ -451,12 +343,16 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 if (game.input.wasPressed("a")) interact();
             }
             // Doors: into a tent from the camp, and out of it through the gap in its near wall.
-            if (place === "camp") {
-                const door = DOORS.find((d) => d.tile.x === Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE) && d.tile.y === Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE));
-                if (door) go(door.to, ROOM_ENTRY.x, ROOM_ENTRY.y, "up");
+            if (transition.leaving) {
+                // Already on her way.
+            } else if (place === "camp") {
+                // The foot of a tent's doorway (the kit's `door` cell) is the way in.
+                const cell = queryCell(map, Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE), Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE));
+                const door = cell?.door && cell.tent ? DOORS.find((d) => d.tent.x === cell.tent!.x && d.tent.y === cell.tent!.y) : undefined;
+                if (door) travel(() => go(door.to, ROOM_ENTRY.x, ROOM_ENTRY.y, "up"));
             } else if (inside(place) && hero.feet.y + hero.feet.height >= ROOM.height - 1) {
                 const door = DOORS.find((d) => d.to === place)!;
-                go("camp", door.tile.x * TILE_SIZE, (door.tile.y + 1) * TILE_SIZE, "down");
+                travel(() => go("camp", door.tile.x * TILE_SIZE, (door.tile.y + 1) * TILE_SIZE, "down"));
             }
             follow();
         },
@@ -469,22 +365,13 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
                 ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
             }
-            const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : "tent";
-            if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "back");
+            const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : "canvas";
+            if (tarp) drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).back, -camera.x, -camera.y);
             // Everything that stands is drawn back to front by the line it stands on, so a wall covers a character behind it and a character in
             // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
             const character = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>, rest?: { x: number; y: number }) => (c: Ctx) => {
-                const sprite = frame(look, facing, legs);
-                if (!standing(look)) {
-                    // Sitting or lying: the picture is set down by the point it rests on, which already allows for an emote above the head.
-                    const at = placed(look, facing, sprite, rest);
-                    drawRaster(c, sprite, x - camera.x + at.x, y - camera.y + at.y);
-                    return;
-                }
-                // An emote makes the picture taller (and sometimes wider), so the body is lined up on its feet with the picture it has without one.
-                const shift = (look as { emote?: string }).emote && (look as { emote?: string }).emote !== "none" ? emoteShift(look, facing, legs, sprite) : { x: 0, y: 0 };
-                const at = placed(look, facing, sprite, rest);
-                drawRaster(c, sprite, x - camera.x + at.x - shift.x, y - camera.y + at.y - shift.y);
+                const at = placeAvatar(look as AvatarConfig, facing, legs, rest);
+                drawRaster(c, at.raster, x - camera.x + at.x, y - camera.y + at.y);
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
@@ -493,23 +380,42 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 ...here().filter((m) => m.def.idle?.cup).map((m) => ({
                     sortY: m.y + TILE_SIZE + 1,
                     draw: (c: Ctx) => {
-                        const hand = handPoint(lookOf(m), m.facing, m.def.rest);
+                        const hand = avatarHandPoint(lookOf(m) as AvatarConfig, m.facing, m.def.rest);
                         drawRaster(c, teaCup, m.x - camera.x + hand.x - Math.floor(teaCup.width / 2), m.y - camera.y + hand.y - Math.floor(teaCup.height / 2));
                     }
                 })),
                 // The newspaper in her mother's hands, until Nour takes it.
-                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = handPoint(lookOf(m), m.facing, m.def.rest); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
+                ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = avatarHandPoint(lookOf(m) as AvatarConfig, m.facing, m.def.rest); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
+                // The fires, flickering: the frame of the cycle they are on drawn over the object, each out of step with its neighbour.
+                ...burningObjects(map).map((o) => {
+                    const flame = flameAt(o, time, THEME)!;
+                    return { sortY: flame.sortY, draw: (c: Ctx) => drawRaster(c, flame.raster, flame.x - camera.x, flame.y - camera.y) };
+                }),
                 ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
-                { sortY: hero.y + TILE_SIZE, draw: character(handoff?.what === "map" ? { ...NOUR_LOOK, emote: "idea" } : NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
+                { sortY: hero.y + TILE_SIZE, draw: (c: Ctx) => {
+                    const carrying = story.carryingKettle;
+                    const look = toss.flight?.item === "map" ? { ...NOUR_LOOK, emote: "idea" } : carrying ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" } : NOUR_LOOK;
+                    character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
+                    // Huda's kettle in her hand, once it has landed there.
+                    // From behind (she faces up) the kettle is held in front of her, out of sight, and so are her hands (the kit draws no hand from behind).
+                    if (carrying && toss.flight?.item !== "kettle" && hero.facing !== "up") {
+                        const hand = avatarHandPoint(look as AvatarConfig, hero.facing);
+                        drawRaster(c, carriedKettle, hero.x - camera.x + hand.x - Math.floor(carriedKettle.width / 2), hero.y - camera.y + hand.y - Math.floor(carriedKettle.height / 2));
+                    }
+                } }
             ].sort((a, b) => a.sortY - b.sortY);
             for (const thing of things) thing.draw(ctx);
-            if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "front");
+            if (tarp) drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).front, -camera.x, -camera.y);
             // The map, on its way from Huda's hand to Nour's.
-            if (handoff) {
-                const t = 1 - handoff.left / HANDOFF;
-                const x = handoff.from.x + (hero.x - handoff.from.x) * t;
-                const y = handoff.from.y + (hero.y - handoff.from.y) * t - Math.sin(t * Math.PI) * 10 - 8;
-                drawRaster(ctx, handoff.what === "map" ? buildIcon("willage_map") : buildIcon("newspaper"), x - camera.x, y - camera.y);
+            const flight = toss.flight;
+            if (flight) {
+                drawRaster(ctx, flight.item === "kettle" ? carriedKettle : flight.item === "map" ? buildIcon("willage_map") : buildIcon("newspaper"), flight.x - camera.x, flight.y - 8 - camera.y);
+            }
+            // Going from one place to another: the picture fades to a warm dark and back.
+            const dark = transition.alpha;
+            if (dark > 0) {
+                ctx.fillStyle = `rgba(43, 29, 18, ${Math.min(1, dark)})`;
+                ctx.fillRect(0, 0, view.width, view.height);
             }
         }
     });
@@ -521,6 +427,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         map: () => map,
         place: () => place,
         canEnter,
+        transitioning: () => transition.active,
         people: () => here().map((m) => ({ id: m.def.id, x: m.x, y: m.y, facing: m.facing })),
         resize(next) {
             view = next;

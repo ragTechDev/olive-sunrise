@@ -80,13 +80,13 @@ export const camp = () =>
             ...put("clothesline", { piece: "post_left" }, [16, 9]),
             ...put("clothesline", { piece: "line" }, [17, 9], [18, 9]),
             ...put("clothesline", { piece: "post_right" }, [19, 9]),
-            ...put("laundry", { garment: "shirt" }, [17, 8]),
-            ...put("laundry", { garment: "dress" }, [18, 8]),
+            ...put("laundry", { garment: "shirt" }, [17, 9]),
+            ...put("laundry", { garment: "dress" }, [18, 9]),
             // Yousef's morning: a stool and a low table with tea, and the brick stove with the pot on it.
             ...at("stool", [8, 10]),
             ...put("camp_table", { style: "folding" }, [10, 10]),
             ...at("cup", [11, 10]),
-            ...put("brick_stove", { fire: "lit" }, [7, 9]),
+            ...put("brick_stove", { fire: "dim" }, [7, 9]), // the game plays the fire over it (`fireCycle`), and "dim" is the smallest frame
             ...at("cooking_pot", [8, 9]),
             // Water and fuel by the tents: pails and jugs, a gas cylinder, a sack and a lantern.
             ...at("pail", [3, 7], [15, 13]),
@@ -94,7 +94,7 @@ export const camp = () =>
             ...at("jerrycan", [1, 7]),
             ...at("gas_cylinder", [6, 12]),
             ...at("sack", [2, 7]),
-            ...at("lantern", [11, 8]),
+            ...put("lantern", { fire: "dim" }, [11, 8]),
             ...at("rain_barrel", [7, 14]),
             // What grows in a camp: a date palm at the edge, a cactus and an oleander in a tin, a succulent by a tent.
             ...put("palm", { species: "date_palm" }, [18, 2]),
@@ -114,15 +114,18 @@ export const YARD_SPAWN = { x: 12, y: 9, facing: "right" } as const;
 /** Where Nour appears in the camp when the map takes her back: by her family's tent. */
 export const CAMP_SPAWN = { x: 6, y: 8, facing: "down" } as const;
 
-/** The tents Nour can go into: the tile at the foot of the tent's door (where she steps to enter) and the room it leads to. */
+/**
+ * The tents Nour can go into: the tent's own tile (`tent`, as it is placed in `TENTS`), the room it leads to, and the tile in front of the door where
+ * she comes out again. The kit makes the foot of a tent's doorway the way in (`queryCell(...).door`), so nothing else is needed to walk in.
+ */
 export const DOORS = [
-    { tile: { x: 6, y: 7 }, to: "tent" },
-    { tile: { x: 14, y: 11 }, to: "blue" }
+    { tent: { x: 4, y: 5 }, tile: { x: 6, y: 7 }, to: "tent" },
+    { tent: { x: 12, y: 9 }, tile: { x: 14, y: 11 }, to: "blue" }
 ] as const;
 
 /**
  * The inside of a tent, which is the same room for every tent: small, 8 by 6 tiles, because a tent is not big. Bare earth underfoot; the tarp of
- * the walls and roof is drawn over it (`drawTarp` in game.ts), with a gap in the near wall for the way out. Measurements in pixels.
+ * the walls and roof is drawn over it (the kit's `buildTentWalls`, drawn in game.ts), with a gap in the near wall for the way out. Measurements in pixels.
  */
 export const ROOM = { width: 128, height: 96, wall: 28, side: 9, gapFrom: 48, gapTo: 80 } as const;
 /** Where Nour appears just inside a tent door, and where she starts the day. */
@@ -148,7 +151,7 @@ export const tentInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
 /** Huda's tent: a table with a laptop under the shelf, boxes, and a mat folded away. */
 export const blueInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
     ...at("wall_shelf", [5, 1]),
-    ...at("lantern", [4, 1]),
+    ...put("lantern", { fire: "dim" }, [4, 1]),
     ...at("market_table", [1, 2]),
     ...put("laptop", { state: "on" }, [3, 2]),
     ...at("tools", [4, 2]),
