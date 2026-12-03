@@ -2,6 +2,9 @@ import { defineMap, townTileset, type ObjectId, type PlacedObject, type PlacedTe
 
 const at = (id: ObjectId, ...spots: [number, number][]): PlacedObject[] => spots.map(([x, y]) => ({ id, x, y }));
 
+/** One kind of thing, with its choices, on each of the given tiles. */
+const put = (id: ObjectId, params: Record<string, string>, ...spots: [number, number][]): PlacedObject[] => spots.map(([x, y]) => ({ id, x, y, params }));
+
 /** Where the six piles of rubble stand, as the tile of each one's top-left corner (a pile is 2x2 tiles). */
 export const PILES: readonly (readonly [number, number])[] = [[14, 4], [16, 6], [10, 10], [16, 10], [4, 12], [12, 14]];
 /** Where the sorted heap of cleared rubble grows, by the courtyard's far wall: one piece for each pile cleared. */
@@ -68,7 +71,40 @@ export const courtyard = (rows: readonly string[] = courtyardRows) =>
     );
 
 /** The camp: its tents (with the doors Nour can go into) and nothing else, for the people to walk between. */
-export const camp = () => defineMap(townTileset, campRows, [], [], TENTS);
+export const camp = () =>
+    defineMap(
+        townTileset,
+        campRows,
+        [
+            // Washing on a line by the yellow tent, which Layla says does not mind.
+            ...put("clothesline", { piece: "post_left" }, [16, 9]),
+            ...put("clothesline", { piece: "line" }, [17, 9], [18, 9]),
+            ...put("clothesline", { piece: "post_right" }, [19, 9]),
+            ...put("laundry", { garment: "shirt" }, [17, 8]),
+            ...put("laundry", { garment: "dress" }, [18, 8]),
+            // Yousef's morning: a stool and a low table with tea, and the brick stove with the pot on it.
+            ...at("stool", [8, 10]),
+            ...put("camp_table", { style: "folding" }, [10, 10]),
+            ...at("cup", [11, 10]),
+            ...put("brick_stove", { fire: "lit" }, [7, 9]),
+            ...at("cooking_pot", [8, 9]),
+            // Water and fuel by the tents: pails and jugs, a gas cylinder, a sack and a lantern.
+            ...at("pail", [3, 7], [15, 13]),
+            ...at("water_jug", [6, 11], [15, 14]),
+            ...at("jerrycan", [1, 7]),
+            ...at("gas_cylinder", [6, 12]),
+            ...at("sack", [2, 7]),
+            ...at("lantern", [11, 8]),
+            ...at("rain_barrel", [7, 14]),
+            // What grows in a camp: a date palm at the edge, a cactus and an oleander in a tin, a succulent by a tent.
+            ...put("palm", { species: "date_palm" }, [18, 2]),
+            ...put("cactus", { species: "prickly_pear" }, [0, 14]),
+            ...put("shrub", { species: "oleander" }, [12, 14]),
+            ...put("succulent", { species: "spanish_dagger" }, [6, 14])
+        ],
+        [],
+        TENTS
+    );
 
 /** Where Salma stands, in tiles: in the next yard, behind the fence. */
 export const SALMA = { x: 14, y: 2 } as const;
@@ -91,22 +127,32 @@ export const DOORS = [
 export const ROOM = { width: 128, height: 96, wall: 28, side: 9, gapFrom: 48, gapTo: 80 } as const;
 /** Where Nour appears just inside a tent door, and where she starts the day. */
 export const ROOM_ENTRY = { x: 56, y: 74 } as const;
-export const TENT_START = { x: 32, y: 48 } as const;
+export const TENT_START = { x: 48, y: 64 } as const;
 
 /** The family tent: a shelf, a box or two, a kettle and a sleeping mat. */
 export const tentInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
     ...at("wall_shelf", [2, 1]),
-    ...at("box", [6, 1], [1, 4]),
+    ...at("gas_cylinder", [5, 1]),
+    ...at("box", [6, 1]),
     ...at("kettle", [1, 2]),
-    ...at("rug", [5, 3])
+    ...put("mattress", { size: "single" }, [1, 3]),
+    ...at("teapot", [5, 2]),
+    ...at("pail", [1, 1]),
+    ...at("water_jug", [2, 2]),
+    ...put("rug", { pattern: "border", size: "medium" }, [5, 3])
 ]);
 
 /** Huda's tent: a table with a laptop under the shelf, boxes, and a mat folded away. */
 export const blueInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
     ...at("wall_shelf", [5, 1]),
+    ...at("lantern", [4, 1]),
     ...at("market_table", [1, 2]),
+    ...put("laptop", { state: "on" }, [3, 2]),
+    ...at("tools", [4, 2]),
+    ...at("stool", [1, 3]),
     ...at("box", [6, 3], [6, 4]),
-    ...at("rug", [3, 4])
+    ...at("sack", [5, 3]),
+    ...put("rug", { pattern: "stripe", size: "medium" }, [3, 4])
 ]);
 
 /** The father's walk, in pixels of the tent: in through the gap, across to Nour's mother and up to her, where he stops facing her. */
