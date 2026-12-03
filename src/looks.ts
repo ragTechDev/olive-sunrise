@@ -81,6 +81,18 @@ export const SISTER_LOOKS: readonly AvatarConfig[] = [
 /** Huda, the neighbour with the map, in a blue dress and a white scarf. */
 export const HUDA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "blue", hairAccessoryColor: "white" };
 
+/** Neighbours in the camp: different ages, builds and colours, all in everyday modest clothes. */
+export const DALIA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "tan", topColor: "teal", hairAccessoryColor: "grey", tuck: "onePiece" };
+export const RAMI_LOOK: AvatarConfig = {
+    skinTone: "medium", eyeColor: "brown", hairColor: "black", frontHairStyle: "bangs", hairLength: "ear", hairAccessory: "none",
+    topStyle: "top", topLength: "regular", sleeveLength: "short", collar: "round", tuck: "untucked", topColor: "red",
+    bottomStyle: "pants", bottomLength: "ankle", bottomColor: "grey", shoeStyle: "shoes", shoeColor: "grey"
+};
+export const YOUSEF_LOOK: AvatarConfig = { ...FATHER_LOOK, skinTone: "brown", hairColor: "grey", topColor: "white", bottomColor: "grey" };
+export const LAYLA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "pink", hairAccessoryColor: "purple" };
+export const SAMI_LOOK: AvatarConfig = { ...FATHER_LOOK, skinTone: "medium", topColor: "green", frontHairStyle: "centerPart" };
+export const MARYAM_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "deep", topColor: "yellow", hairAccessoryColor: "white" };
+
 /** Who looks like what, by the name a line of dialogue gives its speaker: the dialogue box shows them above it. */
 export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
     Nour: NOUR_LOOK,
@@ -88,5 +100,12 @@ export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
     Mother: MOTHER_LOOK,
     Father: FATHER_LOOK,
     Lina: SISTER_LOOKS[0]!,
-    Huda: HUDA_LOOK
+    Rana: SISTER_LOOKS[1]!,
+    Huda: HUDA_LOOK,
+    Dalia: DALIA_LOOK,
+    Rami: RAMI_LOOK,
+    Yousef: YOUSEF_LOOK,
+    Layla: LAYLA_LOOK,
+    Sami: SAMI_LOOK,
+    Maryam: MARYAM_LOOK
 };

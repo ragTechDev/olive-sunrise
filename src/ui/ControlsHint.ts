@@ -11,7 +11,7 @@ export function ControlsHint(parent: HTMLElement, target: Pick<Window, "addEvent
     const root = el("p", "controls-hint", parent);
     fitPaper(createPaper(root, 73, { translucent: true }), root);
     const text = el("span", "controls-hint__text", root);
-    text.textContent = "Arrow keys or WASD to walk · Z or Space to speak or clear · X to run · M for the map · F for full screen";
+    text.textContent = "Arrow keys or WASD to walk · Z or Space to speak or clear · X to run · click the map icon or press M for the map · F for full screen";
     let begun = -1;
     let pressed = false;
     target.addEventListener("keydown", () => { pressed = true; });

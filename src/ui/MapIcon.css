@@ -1,0 +1,28 @@
+.map-icon {
+  position: absolute;
+  right: calc(var(--scale, 4) * 4px);
+  bottom: calc(var(--scale, 4) * 4px);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--scale, 4) * 1px);
+  padding: calc(var(--scale, 4) * 2px);
+  border: calc(var(--scale, 4) * 0.5px) solid var(--sketch);
+  border-radius: calc(var(--scale, 4) * 2px);
+  background: var(--paper);
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 3px) / 1 var(--font);
+  cursor: pointer;
+  pointer-events: auto;
+  /* It arrives a moment after the map leaves Huda's hand. */
+  animation: map-icon-pop 0.5s 0.9s both cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.map-icon[hidden] { display: none; }
+.map-icon:hover,
+.map-icon:focus-visible { background: var(--paper-light); outline: none; }
+.map-icon__image { width: calc(var(--scale, 4) * 12px); height: auto; image-rendering: pixelated; }
+.map-icon__key { color: var(--ink-accent); }
+@keyframes map-icon-pop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .map-icon { animation: none; } }

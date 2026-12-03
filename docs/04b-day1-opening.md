@@ -3,16 +3,16 @@
 Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.
 
 ## Beat 0: In the tent
-Setting: the inside of the family tent at sunrise, drawn as a small room of tarp (a shelf on the back wall, a sleeping mat, boxes, a kettle) with a gap in the near wall for the door. Nour, her mother and her two sisters are inside. Her father walks in through the gap, and only then speaks, with news from the committee: their land is theirs again, and it is safe to go back.
+Setting: the inside of the family tent at sunrise, a small room of tarp (a shelf on the back wall, a sleeping mat, boxes, a kettle) with a gap in the near wall for the door. Nour, her mother and her two sisters are inside. Her father walks in through the gap, crosses to her mother and faces her, and only then speaks, with news from the committee: their land is theirs again, and it is safe to go back.
 Her mother asks Nour to go to the old house and see what she can find. Nour says everything in the camp has moved and she needs a map. Her mother: Huda has one, in the blue tent.
-Player: reads the scene (A to continue). No controls yet.
+Player: reads the scene (A to continue). When it ends the player controls Nour inside the tent. The family stays in the tent and has a few lines each (A to speak).
 
-## Beat 1: The blue tent and the map
-Setting: the camp. Nour's tent, three others, and Huda's blue one with Huda outside its door.
-Quest line: "Walk out of the tent, find the blue one and get a map from your neighbour."
-Player: walks to the blue tent and speaks to Huda. This teaches movement and the interact key.
-Huda gives her the map. The player gains a new function: M (or Enter) opens the map, and clicking the house (or A) marks it. Quest line: "Open the map (M) and choose your old house", then "Walk to your old house."
-Arriving: Nour walks into the old yard, a ruin. Three quiet lines ("The wall is still standing. Most of the rest is not." / "Right. One piece at a time.") and the rubble clearance begins.
+## Beat 1: The camp and the blue tent
+Quest line: "Walk out of the tent and find the blue one. Your neighbour is inside."
+Player: walks out through the gap into the camp: tents of every colour (red, yellow, green, orange, purple, teal and Nour's own plain canvas) with neighbours standing about or strolling between them. A neighbour has different words each time they are spoken to, and some point toward the blue tent. This teaches movement and the interact key.
+The blue tent has a door the player walks into. Inside, a blue tarp room with Huda. Speaking to her: she hands over the map. A map object flies from Huda to Nour and lands as an icon in the corner of the screen.
+The map is a tiny world built with the kit: the ruined house on the left, the camp on the right. The player opens it by clicking the icon (or pressing M or Enter) and clicks the house. Nour is taken straight to the old house: it is too far to walk. Quest line while the map is unused: "Open the map in the corner (or press M) and choose your old house."
+Arriving: Nour is in the old yard, a ruin. Three quiet lines ("The wall is still standing. Most of the rest is not." / "Right. One piece at a time.") and the rubble clearance begins.
 
 ## Beat 2: First rubble
 Quest line appears: "Clear 6 pieces of rubble."
@@ -50,10 +50,10 @@ Control returns. The camera widens. A parts tracker (0 of 5) appears in the ques
 
 ## Assets
 - Tiles: camp ground, lane, damaged wall, rubble.
-- Objects: tents (one blue), cracked panel, kettle, crate, shelf, dead laptop, the book, keyboard, box.
-- Avatars: Nour, her mother, father and two sisters, Huda, Salma (idle, walk).
+- Objects: tents in eight colours, the tarp interiors, cracked panel, kettle, crate, shelf, dead laptop, the book, keyboard, box.
+- Avatars: Nour, her mother, father and two sisters, Huda, six camp neighbours, Salma (idle, walk).
 - Icons: book, part slot, quest marker, coin, battery.
-- UI: dialogue frame with choices, the map sheet, quest line, parts tracker, notebook page.
+- UI: dialogue frame with choices and the speaker's portrait, the map icon and sheet, quest line, parts tracker, notebook page.
 
 ## Definition of done
 - A new player moves, clears rubble, finds the book, makes a choice with Salma, and has one part within three minutes.
@@ -62,6 +62,6 @@ Control returns. The camera widens. A parts tracker (0 of 5) appears in the ques
 ## Built so far
 - Beats 0 to 5 are playable: the tent scene, Huda and the map, the walk to the ruin, six pieces of rubble, the book under the fourth, Salma over the fence with the choice, the keyboard as part 1 of 5. `test/day1.test.mjs` plays all of it with real input.
 - Look: the whole game is drawn in the kit's `ash` palette. The camp is on the right of one map and the old house's yard (the ruin) on the left, joined by a path. The hero walks freely a pixel at a time; tents, panel, box, kettle, dead laptop and uncleared rubble stand in the way.
-- Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, M or Enter for the map, F for full screen.
+- Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, the map icon or M or Enter for the map, F for full screen.
 - Rubble stays put until Nour has reached the house, so the quest chain cannot break.
-- Differences from this doc: the tent interior is a drawn scene, not a walkable map (Nour does not physically walk out; the scene cuts to the camp); the family's and Huda's looks and names are placeholders; the kettle and dead laptop lie in the ruin (no shelf yet, no stove); the "small chime" on the third rubble is not built (no audio); the camera does not widen at the release; the notebook shows each page for a few seconds (no notebook screen yet).
+- Differences from this doc: the tent rooms are walkable but small (8 by 6 tiles); the neighbours', family's and Huda's looks, names and words are placeholders; the kettle and dead laptop lie in the ruin (no shelf yet, no stove); the "small chime" on the third rubble is not built (no audio); the camera does not widen at the release; the notebook shows each page for a few seconds (no notebook screen yet).

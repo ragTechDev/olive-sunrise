@@ -5,6 +5,7 @@ import { el } from "./dom.ts";
 import { ControlsHint } from "./ControlsHint.ts";
 import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
+import { MapIcon } from "./MapIcon.ts";
 import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PartsTracker } from "./PartsTracker.ts";
@@ -19,7 +20,7 @@ export function mountUi(story: Story, root = document.querySelector<HTMLElement>
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
     const column = el("div", "hud-column", root);
-    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), MapSheet(root), ControlsHint(root)];
+    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), MapSheet(root), MapIcon(root), ControlsHint(root)];
     let frame = 0;
     const draw = (now: number) => {
         for (const component of components) component.update(story, now);

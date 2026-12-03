@@ -1,8 +1,9 @@
-import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import { buildAvatar, buildIcon, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { courtyard, FATHER_PATH, FATHER_STARTS, HEAP, HUDA, SALMA, START, TENT_CAST, tentInterior, THEME, YARD_EDGE } from "./maps.ts";
-import { FATHER_LOOK, HUDA_LOOK, MOTHER_LOOK, NOUR_LOOK, SALMA_LOOK, SISTER_LOOKS } from "./looks.ts";
+import { blueInterior, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN } from "./maps.ts";
+import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
+import { PEOPLE, type PersonDef, type PlaceId } from "./people.ts";
 import { createStory, type Story } from "./story.ts";
 
 /** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (`src/fit.ts`). */
@@ -18,10 +19,14 @@ type Ctx = CanvasRenderingContext2D;
 export interface World {
     readonly game: Game<Ctx>;
     readonly story: Story;
-    /** The map as it is now: it changes as rubble is cleared, and the heap by the wall grows. */
+    /** The map as it is now: the room Nour is in. The camp's changes as rubble is cleared, and the heap by the wall grows. */
     readonly map: () => TileMap;
+    /** Which room Nour is in: the camp outside, the family tent, or the blue tent. */
+    readonly place: () => PlaceId;
     /** Whether the hero's feet fit on a tile right now. */
     readonly canEnter: (tx: number, ty: number) => boolean;
+    /** Where the people in the room are, in pixels (their tile's top-left corner), by id. */
+    readonly people: () => readonly { readonly id: string; readonly x: number; readonly y: number; readonly facing: Direction }[];
     /** Gives the picture another size, for a window that changed: the game goes on where it was. */
     readonly resize: (view: View) => void;
     /** Where the hero is, in pixels and in tiles (the tile their feet are on). */
@@ -30,8 +35,6 @@ export interface World {
 
 // One avatar per way of facing and frame of the walk, built the first time it is needed. Their looks are in looks.ts.
 const orientation = { up: "back", down: "front", left: "left", right: "right" } as const;
-const nour = NOUR_LOOK;
-const salma = SALMA_LOOK;
 const frames = new Map<string, Raster>();
 const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPoseOf>): Raster => {
     const key = `${JSON.stringify(look)}:${facing}:${legPose}`;
@@ -40,79 +43,146 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     return raster;
 };
 
-
-/** Colours of the tarp. It is the same canvas as the tent seen from outside, a little faded and creased. */
-const TARP = { base: "#8f8a62", dark: "#6f6b4a", light: "#aaa479", seam: "#5a573c", rope: "#4a3a28" } as const;
+/** The colours of a tent's tarp, seen from inside. The family's is plain canvas, like the tent outside; the blue tent's is blue. */
+const TARPS = {
+    tent: { base: "#8f8a62", dark: "#6f6b4a", light: "#aaa479", seam: "#5a573c", rope: "#4a3a28" },
+    blue: { base: "#5d7fa8", dark: "#46648a", light: "#7b9cc4", seam: "#35506f", rope: "#3a2f24" }
+} as const;
 
 /**
- * The tarp walls of the tent, round a room at (x, y) of size w by h. The "back" is the rear wall and the two sloping sides, with the ridge pole
- * overhead; the "front" is the near wall, drawn over everyone, with a gap in the middle for the door out. Made of rectangles and slanted strips
- * with creases, so it reads as cloth and not as masonry.
+ * The tarp walls of a tent, round the room at (x, y). The "back" is the rear wall, the two side walls and the ridge pole overhead; the "front" is
+ * the near wall, drawn over everyone, with a gap in the middle for the way out. Rectangles with creases, so it reads as cloth and not masonry.
  */
-const drawTarp = (ctx: Ctx, x: number, y: number, w: number, h: number, part: "back" | "front") => {
-    const wall = 28;
-    const side = 9;
+const drawTarp = (ctx: Ctx, x: number, y: number, kind: keyof typeof TARPS, part: "back" | "front") => {
+    const { width: w, height: h, wall, side } = ROOM;
+    const colours = TARPS[kind];
     const fill = (colour: string, px: number, py: number, pw: number, ph: number) => {
         ctx.fillStyle = colour;
         ctx.fillRect(Math.round(px), Math.round(py), Math.round(pw), Math.round(ph));
     };
     if (part === "back") {
-        // The rear wall, with vertical creases and a darker band under the roof.
-        fill(TARP.base, x, y, w, wall);
-        for (let cx = 8; cx < w; cx += 17) fill(TARP.dark, x + cx, y, 1, wall);
-        for (let cx = 15; cx < w; cx += 17) fill(TARP.light, x + cx, y + 2, 1, wall - 3);
-        fill(TARP.dark, x, y, w, 3);
-        fill(TARP.seam, x, y + wall - 1, w, 1);
-        // The side walls: full-height tarp down each side, creased and shaded darker toward the corner, and above them the slope of the roof.
+        fill(colours.base, x, y, w, wall);
+        for (let cx = 8; cx < w; cx += 17) fill(colours.dark, x + cx, y, 1, wall);
+        for (let cx = 15; cx < w; cx += 17) fill(colours.light, x + cx, y + 2, 1, wall - 3);
+        fill(colours.dark, x, y, w, 3);
+        fill(colours.seam, x, y + wall - 1, w, 1);
         for (const left of [true, false]) {
             const edge = left ? x : x + w - side;
-            fill(TARP.dark, edge, y, side, h);
-            for (let row = 0; row < h; row += 7) fill(TARP.base, left ? edge : edge + 3, y + row, 7, 4);
-            fill(TARP.seam, left ? edge + side - 1 : edge, y, 1, h);
-            fill(TARP.light, left ? edge + side - 3 : edge + 1, y + wall, 1, h - wall);
+            fill(colours.dark, edge, y, side, h);
+            for (let row = 0; row < h; row += 7) fill(colours.base, left ? edge : edge + 3, y + row, 7, 4);
+            fill(colours.seam, left ? edge + side - 1 : edge, y, 1, h);
+            fill(colours.light, left ? edge + side - 3 : edge + 1, y + wall, 1, h - wall);
         }
-        // The ridge pole, and a rope tying the tarp to it.
-        fill(TARP.rope, x, y, w, 1);
-        for (const rx of [w * 0.25, w * 0.75]) fill(TARP.rope, x + rx, y, 1, 6);
+        fill(colours.rope, x, y, w, 1);
+        for (const rx of [w * 0.25, w * 0.75]) fill(colours.rope, x + rx, y, 1, 6);
     } else {
-        // The near wall: two curtains of tarp either side of the gap, which is the two tiles in the middle, with a flap folded back at each edge.
-        const gap = 2 * TILE_SIZE;
-        const left = Math.floor((w - gap) / 2);
         const top = h - 9;
-        for (const [from, to] of [[0, left], [left + gap, w]] as const) {
-            fill(TARP.base, x + from, y + top, to - from, 9);
-            fill(TARP.dark, x + from, y + top, to - from, 2);
-            fill(TARP.seam, x + from, y + h - 1, to - from, 1);
+        for (const [from, to] of [[0, ROOM.gapFrom], [ROOM.gapTo, w]] as const) {
+            fill(colours.base, x + from, y + top, to - from, 9);
+            fill(colours.dark, x + from, y + top, to - from, 2);
+            fill(colours.seam, x + from, y + h - 1, to - from, 1);
         }
-        for (const edge of [left - 3, left + gap]) {
-            fill(TARP.light, x + edge, y + top, 3, 9);
-            fill(TARP.dark, x + edge + (edge < w / 2 ? 2 : 0), y + top, 1, 9);
+        for (const edge of [ROOM.gapFrom - 3, ROOM.gapTo]) {
+            fill(colours.light, x + edge, y + top, 3, 9);
+            fill(colours.dark, x + edge + (edge < w / 2 ? 2 : 0), y + top, 1, 9);
         }
     }
 };
 
-/** How fast the father walks in, in pixels a second. */
+/** How fast the father walks in, in pixels a second; and how fast a neighbour strolls. */
 const FATHER_SPEED = 34;
-
+const STROLL_SPEED = 16;
+/** Seconds the map takes to pass from Huda's hand to Nour's. */
+const HANDOFF = 0.9;
 /** Seconds a cleared pile of rubble pulses for. */
 const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
 const REACH = [4, 12] as const;
-/** The courtyard at sunrise. The hero walks freely; A speaks to, or clears, what is in front of them. */
+/** The feet of someone standing at a tile's corner (x, y): the same box as the hero's. */
+const feetOf = (x: number, y: number): Box => ({ x: x + 3, y: y + 12, width: 10, height: 4 });
+const overlap = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+const turnedAway: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
+
+/** A person in the world: where they stand now (pixels), and what they are doing. */
+interface Mob {
+    readonly def: PersonDef;
+    x: number;
+    y: number;
+    facing: Direction;
+    moving: boolean;
+    /** Seconds left of standing still, for a wanderer. */
+    wait: number;
+    goal: { x: number; y: number } | undefined;
+    /** Which of their lines comes next. */
+    next: number;
+    /** In the middle of a talk: they stand and look at Nour. */
+    talking: boolean;
+}
+
+/** A small repeatable random number generator, so the people of the camp wander the same way in every test. */
+const random = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/** The day's world: the family tent, the camp and the blue tent. The hero walks freely; A speaks to, or clears, what is in front of them. */
 export function createWorld(initial: View = VIEW): World {
     const story = createStory();
-    let map = courtyard();
-    const hero = createMover({ x: START.x * TILE_SIZE, y: START.y * TILE_SIZE, facing: START.facing, assist: 3 });
+    const chance = random(11);
+    const maps: Record<PlaceId, TileMap> = { camp: courtyard(), tent: tentInterior, blue: blueInterior };
+    let place: PlaceId = "tent";
+    let map = maps[place];
+    let hero = createMover({ x: TENT_START.x, y: TENT_START.y, facing: "right", assist: 3 });
+    const mobs = PEOPLE.map((def): Mob => ({
+        def,
+        x: def.id === "father" ? FATHER_STARTS.x : def.x * TILE_SIZE,
+        y: def.id === "father" ? FATHER_STARTS.y : def.y * TILE_SIZE,
+        facing: def.facing,
+        moving: false,
+        wait: 1 + chance() * 3,
+        goal: undefined,
+        next: 0,
+        talking: false
+    }));
+    const father = mobs.find((m) => m.def.id === "father")!;
+    let fatherStep = 0;
     let view = initial;
-    const makeCamera = (size: View) => createCamera(size, (() => { const t = mapTileSize(map); return { width: t.width * TILE_SIZE, height: t.height * TILE_SIZE }; })());
-    let camera = makeCamera(view);
+    const mapSize = () => { const t = mapTileSize(map); return { width: t.width * TILE_SIZE, height: t.height * TILE_SIZE }; };
+    let camera = createCamera(view, mapSize());
+    const follow = () => camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
-    // The father's walk into the tent, in pixels of the tent's own picture, and a clock for his steps.
-    const father = { x: FATHER_STARTS.x, y: FATHER_STARTS.y, facing: "up" as Direction, step: 0 };
+    // The map passing from Huda to Nour.
+    let handoff: { left: number; from: { x: number; y: number } } | undefined;
+    let handedOver = false;
 
-    const open = (box: Box) => isOpen(map, box);
-    const canEnter = (tx: number, ty: number) => open({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
+    const here = () => mobs.filter((m) => m.def.place === place && (m !== father || story.fatherIn));
+    const inside = (p: PlaceId) => p !== "camp";
+    /** Inside a tent Nour stays between the tarp walls, and leaves only through the gap in the near wall. */
+    const inRoom = (box: Box) => {
+        if (!inside(place)) return true;
+        const gap = box.x >= ROOM.gapFrom && box.x + box.width <= ROOM.gapTo;
+        return box.x >= ROOM.side && box.x + box.width <= ROOM.width - ROOM.side && box.y >= ROOM.wall - 2 && box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9);
+    };
+    const open = (box: Box, except?: Mob) => isOpen(map, box, here().filter((m) => m !== except).map((m) => feetOf(m.x, m.y))) && inRoom(box);
+    const heroOpen = (box: Box) => open(box);
+    const canEnter = (tx: number, ty: number) => heroOpen({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
+
+    const setMap = (next: TileMap) => {
+        map = next;
+        maps[place] = next;
+    };
+
+    /** Goes to another room, at a pixel position and facing a way. */
+    const go = (to: PlaceId, x: number, y: number, facing: Direction) => {
+        place = to;
+        map = maps[to];
+        hero = createMover({ x, y, facing, assist: 3 });
+        camera = createCamera(view, mapSize());
+        follow();
+    };
 
     /** The pile of rubble that covers a tile, if there is one. */
     const pileAt = (tx: number, ty: number): PlacedObject | undefined =>
@@ -123,25 +193,36 @@ export function createWorld(initial: View = VIEW): World {
         const pile = pileAt(tx, ty);
         if (!pile) return false;
         const heap = map.objects.find((o) => o.id === "rock_heap" && o.x === HEAP.x && o.y === HEAP.y);
-        map = editMap(map, {
+        setMap(editMap(map, {
             remove: [{ id: "rock_pile", x: pile.x, y: pile.y }, ...(heap ? [{ id: "rock_heap" as const, x: HEAP.x, y: HEAP.y }] : [])],
             add: [{ id: "rock_heap", x: HEAP.x, y: HEAP.y, count: (heap?.count ?? 0) + 1 }]
-        });
+        }));
         pulse = { x: pile.x, y: pile.y, left: PULSE };
         return true;
     };
 
-    /** Whether a tile is the one a character stands on, or the one just above (they are a tile and a half tall). */
-    const near = (x: number, y: number, tx: number, ty: number) => tx === x && (ty === y || ty === y - 1);
+    /** The person whose tile covers a point, if anyone. */
+    const personAt = (px: number, py: number): Mob | undefined =>
+        here().find((m) => px >= m.x && px < m.x + TILE_SIZE && py >= m.y + 2 && py < m.y + TILE_SIZE + 2);
 
-    /** What A does: the kettle, or a pile of rubble, in front of the hero. */
+    const speakTo = (m: Mob) => {
+        m.talking = true;
+        m.facing = turnedAway[hero.facing];
+        if (m.def.id === "huda" && story.phase === "errand") return void story.huda();
+        const lines = m.def.lines;
+        story.speak(m.def.name, lines[m.next % lines.length]!);
+        m.next += 1;
+    };
+
+    /** What A does: someone in front of the hero, the kettle, or a pile of rubble. */
     const interact = () => {
         for (const reach of REACH) {
             const point = hero.ahead(reach);
+            const who = personAt(point.x, point.y);
+            if (who) return void speakTo(who);
             const tx = Math.floor(point.x / TILE_SIZE);
             const ty = Math.floor(point.y / TILE_SIZE);
             if (queryCell(map, tx, ty)?.object === "kettle") return void story.kettle();
-            if (near(HUDA.x, HUDA.y, tx, ty)) return void story.huda();
             if (pileAt(tx, ty)) {
                 if (story.phase !== "clearing" && story.phase !== "parts") return void story.rubble();
                 if (clear(tx, ty)) story.rubble();
@@ -150,91 +231,133 @@ export function createWorld(initial: View = VIEW): World {
         }
     };
 
-    /** The inside of the tent: its room centred in the picture, the family in it and, once he has come in, the father. */
-    const drawTent = (ctx: Ctx) => {
-        const size = mapTileSize(tentInterior);
-        const ox = Math.floor((view.width - size.width * TILE_SIZE) / 2);
-        const oy = Math.floor((view.height - size.height * TILE_SIZE) / 2);
-        const drawables = mapDrawables(tentInterior, THEME);
-        drawRaster(ctx, drawables.ground, ox, oy);
-        const w = size.width * TILE_SIZE;
-        const h = size.height * TILE_SIZE;
-        drawTarp(ctx, ox, oy, w, h, "back");
-        const at = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
-            const sprite = frame(look, facing, legs);
-            drawRaster(c, sprite, ox + x + Math.floor((TILE_SIZE - sprite.width) / 2), oy + y - 8);
-        };
-        const tile = (p: { x: number; y: number }) => [p.x * TILE_SIZE, p.y * TILE_SIZE] as const;
-        const walking = legPoseOf({ x: father.x, y: father.y, facing: father.facing, moving: story.fatherEntering });
-        const cast = [
-            ...(story.fatherIn ? [{ sortY: father.y + TILE_SIZE, draw: at(FATHER_LOOK, father.facing, father.x, father.y, walking) }] : []),
-            { sortY: (TENT_CAST.mother.y + 1) * TILE_SIZE, draw: at(MOTHER_LOOK, "down", ...tile(TENT_CAST.mother), "neutral") },
-            { sortY: (TENT_CAST.lina.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[0]!, "down", ...tile(TENT_CAST.lina), "neutral") },
-            { sortY: (TENT_CAST.sister.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[1]!, "down", ...tile(TENT_CAST.sister), "neutral") },
-            { sortY: (TENT_CAST.nour.y + 1) * TILE_SIZE, draw: at(nour, "down", ...tile(TENT_CAST.nour), "neutral") },
-            ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, ox + d.x, oy + d.y) }))
-        ].sort((a, b) => a.sortY - b.sortY);
-        for (const thing of cast) thing.draw(ctx);
-        drawTarp(ctx, ox, oy, w, h, "front");
+    /** The father's walk into the tent: to the next point of the path and, at the last, facing the mother. */
+    const fatherWalks = (dt: number) => {
+        const goal = FATHER_PATH[fatherStep];
+        if (!goal) {
+            father.facing = "up";
+            father.moving = false;
+            return void story.fatherArrived();
+        }
+        const dx = goal.x - father.x;
+        const dy = goal.y - father.y;
+        const distance = Math.hypot(dx, dy);
+        const move = FATHER_SPEED * dt;
+        father.moving = true;
+        father.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "up";
+        if (distance <= move) {
+            father.x = goal.x;
+            father.y = goal.y;
+            fatherStep += 1;
+        } else {
+            father.x += (dx / distance) * move;
+            father.y += (dy / distance) * move;
+        }
+    };
+
+    /** The people of the camp: a stroll for those with an area to keep to, standing still for the rest, and always facing Nour while she talks to them. */
+    const wander = (m: Mob, dt: number) => {
+        const area = m.def.roam;
+        if (!area || place !== "camp") return;
+        if (m.talking || story.busy) {
+            m.moving = false;
+            if (!story.busy) m.talking = false;
+            return;
+        }
+        if (!m.goal) {
+            m.moving = false;
+            m.wait -= dt;
+            if (m.wait > 0) return;
+            m.goal = {
+                x: (area.x + Math.floor(chance() * area.width)) * TILE_SIZE,
+                y: (area.y + Math.floor(chance() * area.height)) * TILE_SIZE
+            };
+        }
+        const dx = m.goal.x - m.x;
+        const dy = m.goal.y - m.y;
+        const along = Math.abs(dx) > 1 ? "x" : "y";
+        const sign = Math.sign(along === "x" ? dx : dy);
+        if (sign === 0 || (Math.abs(dx) <= 1 && Math.abs(dy) <= 1)) {
+            m.goal = undefined;
+            m.wait = 1.5 + chance() * 4;
+            m.moving = false;
+            return;
+        }
+        const step = Math.min(STROLL_SPEED * dt, Math.abs(along === "x" ? dx : dy));
+        const nx = along === "x" ? m.x + sign * step : m.x;
+        const ny = along === "y" ? m.y + sign * step : m.y;
+        m.facing = along === "x" ? (sign < 0 ? "left" : "right") : sign < 0 ? "up" : "down";
+        const box = feetOf(nx, ny);
+        if (open(box, m) && !overlap(box, hero.feet)) {
+            m.x = nx;
+            m.y = ny;
+            m.moving = true;
+        } else {
+            // In the way: stop, and think again in a moment.
+            m.goal = undefined;
+            m.wait = 0.6 + chance();
+            m.moving = false;
+        }
     };
 
     const scene = (game: Game<Ctx>): Scene<Ctx> => ({
         enter() {
-            camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
+            follow();
         },
         update(dt) {
             story.update(dt);
-            if (story.fatherEntering) {
-                // Walk to the next point of the path; at the last one he stands facing the mother.
-                const goal = FATHER_PATH[father.step];
-                if (goal) {
-                    const dx = goal.x - father.x;
-                    const dy = goal.y - father.y;
-                    const move = FATHER_SPEED * dt;
-                    father.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "up";
-                    if (Math.hypot(dx, dy) <= move) {
-                        father.x = goal.x;
-                        father.y = goal.y;
-                        father.step += 1;
-                    } else {
-                        father.x += (dx / Math.hypot(dx, dy)) * move;
-                        father.y += (dy / Math.hypot(dx, dy)) * move;
-                    }
-                } else {
-                    father.facing = "up";
-                    story.fatherArrived();
-                }
-            }
-            if (story.phase === "walk" && hero.x < YARD_EDGE * TILE_SIZE) story.arrive();
+            if (story.fatherEntering) fatherWalks(dt);
+            for (const m of here()) wander(m, dt);
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;
+            if (handoff && (handoff.left -= dt) <= 0) handoff = undefined;
+            // Huda has handed the map over: it flies from her to Nour.
+            if (story.hasMap && !handedOver) {
+                handedOver = true;
+                const huda = mobs.find((m) => m.def.id === "huda")!;
+                handoff = { left: HANDOFF, from: { x: huda.x, y: huda.y } };
+            }
+            // Choosing the house on the map takes her there at once: it is too far to walk.
+            if (story.phase === "walk") {
+                go("camp", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
+                story.arrive();
+            }
             if (game.input.wasPressed("start")) story.toggleMap();
             if (story.mapOpen) {
                 // The map is open: the hero waits, A chooses the house, B shuts it again.
-                hero.step(dt, null, open);
+                hero.step(dt, null, heroOpen);
                 if (game.input.wasPressed("a")) story.markHouse();
                 if (game.input.wasPressed("b")) story.toggleMap();
-            } else if (story.busy) {
+            } else if (story.busy || story.fatherEntering) {
                 // Talking: A moves the text on, up and down choose, and the hero stands still.
-                hero.step(dt, null, open);
+                hero.step(dt, null, heroOpen);
                 if (game.input.wasPressed("up")) story.dialogue.move(-1);
                 if (game.input.wasPressed("down")) story.dialogue.move(1);
                 if (game.input.wasPressed("a")) story.dialogue.advance();
             } else {
-                hero.step(dt, game.input.heldDirection(), open, game.input.isDown("b") ? 2 : 1);
+                hero.step(dt, game.input.heldDirection(), heroOpen, game.input.isDown("b") ? 2 : 1);
                 if (game.input.wasPressed("a")) interact();
             }
-            camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
+            // Doors: into a tent from the camp, and out of it through the gap in its near wall.
+            if (place === "camp") {
+                const door = DOORS.find((d) => d.tile.x === Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE) && d.tile.y === Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE));
+                if (door) go(door.to, ROOM_ENTRY.x, ROOM_ENTRY.y, "up");
+            } else if (hero.feet.y + hero.feet.height >= ROOM.height - 1) {
+                const door = DOORS.find((d) => d.to === place)!;
+                go("camp", door.tile.x * TILE_SIZE, (door.tile.y + 1) * TILE_SIZE, "down");
+            }
+            follow();
         },
         render(ctx) {
             ctx.fillStyle = "#1e1e2e";
             ctx.fillRect(0, 0, view.width, view.height);
-            if (story.phase === "tent") return drawTent(ctx);
             const drawables = mapDrawables(map, THEME);
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
             if (pulse) {
                 ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
                 ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
             }
+            const tarp = place === "camp" ? undefined : place === "blue" ? "blue" : "tent";
+            if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "back");
             // Everything that stands is drawn back to front by the line it stands on, so a wall covers a character behind it and a character in
             // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
             const character = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
@@ -243,11 +366,20 @@ export function createWorld(initial: View = VIEW): World {
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
-                { sortY: (HUDA.y + 1) * TILE_SIZE, draw: character(HUDA_LOOK, "down", HUDA.x * TILE_SIZE, HUDA.y * TILE_SIZE, "neutral") },
-                { sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(salma, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") },
-                { sortY: hero.y + TILE_SIZE, draw: character(nour, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
+                ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(m.def.look, m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
+                ...(place === "camp" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
+                { sortY: hero.y + TILE_SIZE, draw: character(NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
             for (const thing of things) thing.draw(ctx);
+            if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "front");
+            // The map, on its way from Huda's hand to Nour's.
+            if (handoff) {
+                const t = 1 - handoff.left / HANDOFF;
+                const x = handoff.from.x + (hero.x - handoff.from.x) * t;
+                const y = handoff.from.y + (hero.y - handoff.from.y) * t - Math.sin(t * Math.PI) * 10 - 8;
+                const icon = buildIcon("willage_map");
+                drawRaster(ctx, icon, x - camera.x, y - camera.y);
+            }
             // The light of early morning, warm and fading as the day goes on.
             const warmth = Math.max(0, 0.28 - (story.clock.hour - 6) * 0.12);
             if (warmth > 0) {
@@ -262,11 +394,13 @@ export function createWorld(initial: View = VIEW): World {
         game,
         story,
         map: () => map,
+        place: () => place,
         canEnter,
+        people: () => here().map((m) => ({ id: m.def.id, x: m.x, y: m.y, facing: m.facing })),
         resize(next) {
             view = next;
-            camera = makeCamera(next);
-            camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
+            camera = createCamera(next, mapSize());
+            follow();
         },
         hero: {
             get x() {

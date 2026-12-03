@@ -44,7 +44,7 @@ const HUDA: Line<Pick>[] = [
     { speaker: "Nour", text: "Mother wants me at the old house. Is it true you have a map?" },
     { speaker: "Huda", text: "Folded in my sleeve since the committee drew it. Take it. Bring it back one day with something growing on it." }
 ];
-const MAP_GOT: Line<Pick>[] = [{ speaker: "Nour", text: "Press M to open the map, then choose the house." }];
+const MAP_GOT: Line<Pick>[] = [{ speaker: "Nour", text: "I will keep it close. The map is in the corner of the screen: click it, or press M." }];
 const ARRIVE: Line<Pick>[] = [
     { speaker: "Nour", text: "..." },
     { speaker: "Nour", text: "The wall is still standing. Most of the rest is not." },
@@ -110,6 +110,8 @@ export interface Story {
     markHouse(): void;
     /** The hero walked into the old house's yard. */
     arrive(): void;
+    /** Someone says a line: a neighbour, in the camp or a tent. */
+    speak(speaker: string, text: string): void;
     /** The kettle in the ruin was spoken to. */
     kettle(): void;
     /** A piece of rubble in front of Nour was cleared. */
@@ -150,11 +152,11 @@ export function createStory(): Story {
         phase === "tent"
             ? ""
             : phase === "errand"
-              ? "Walk out of the tent, find the blue one and get a map from your neighbour."
+              ? "Walk out of the tent and find the blue one. Your neighbour is inside."
               : phase === "map"
-                ? "Open the map (M) and choose your old house."
+                ? "Open the map in the corner (or press M) and choose your old house."
                 : phase === "walk"
-                  ? "Walk to your old house."
+                  ? ""
                   : phase === "clearing"
                     ? `Clear ${RUBBLE_GOAL} pieces of rubble: ${Math.min(cleared, RUBBLE_GOAL)} of ${RUBBLE_GOAL}.`
                     : "Find parts for a computer.";
@@ -208,7 +210,7 @@ export function createStory(): Story {
         huda() {
             if (dialogue.active) return;
             if (phase !== "errand") {
-                say([{ speaker: "Huda", text: "Go on, the house is waiting." }]);
+                say([{ speaker: "Huda", text: "Go on, the map will show you the way." }]);
                 return;
             }
             say(HUDA, () => {
@@ -231,6 +233,9 @@ export function createStory(): Story {
             say(ARRIVE, () => {
                 phase = "clearing";
             });
+        },
+        speak(speaker, text) {
+            if (!dialogue.active) say([{ speaker, text }]);
         },
         kettle() {
             if (!dialogue.active) say(KETTLE);

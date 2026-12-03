@@ -118,24 +118,40 @@ const leaveTent = (w) => {
     assert.equal(w.story.phase, "errand");
 };
 
-/** Plays the opening for real: the tent, Huda's blue tent, the map, and the walk to the old house. Leaves the hero in the yard, ready to clear. */
-const reachYard = (w) => {
+/** Walks out of the family tent through the gap in its near wall: Nour is in the camp, at the tent's door. */
+const outside = (w) => {
     leaveTent(w);
-    faceTile(w, 34, 12, 1); // Huda stands outside the blue tent, in front of its door
+    assert.equal(w.place(), "tent");
+    goTo(w, 3, 4);
+    walk(w, "down", 30);
+    assert.equal(w.place(), "camp", "out of the tent");
+};
+
+/** Goes into the blue tent, finds Huda inside and takes the map. Leaves the hero in the blue tent with the map in hand. */
+const getMap = (w) => {
+    outside(w);
+    goTo(w, 34, 12);
+    walk(w, "up", 24); // the door: into the blue tent
+    assert.equal(w.place(), "blue");
+    faceTile(w, 3, 3, 1); // Huda is inside
     tap(w, "a");
     talk(w);
     assert.equal(w.story.phase, "map");
+    assert.equal(w.story.hasMap, true);
+};
+
+/** Plays the opening for real: the tent, the camp, Huda's blue tent, the map, and the jump to the old house. Leaves the hero in the yard, ready to clear. */
+const reachYard = (w) => {
+    getMap(w);
     tap(w, "start"); // open the map
     assert.equal(w.story.mapOpen, true);
-    tap(w, "a"); // choose the house
-    assert.equal(w.story.phase, "walk");
-    goTo(w, 19, 9);
-    assert.equal(w.story.phase, "walk", "not there yet");
-    walk(w, "left", 40); // into the yard: the ruin
-    assert.equal(w.story.busy, true);
+    tap(w, "a"); // choose the house: she is taken there at once
+    advance(w, 3);
+    assert.equal(w.place(), "camp");
+    assert.equal(w.story.busy, true, "the ruin");
     talk(w);
     assert.equal(w.story.phase, "clearing");
-    goTo(w, 12, 9);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [12, 9], "in the yard of the old house, not by walking");
 };
 
 /** Clears one piece of rubble by facing it and pressing A. */
@@ -147,7 +163,7 @@ const clearOne = (w) => {
 
 test("the day opens in the family tent, with the family talking, and nothing to do yet", () => {
     const w = createWorld();
-    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL);
+    assert.equal(w.place(), "tent");
     assert.equal(w.story.phase, "tent");
     assert.equal(w.story.busy, true);
     assert.equal(w.story.quest, "");
@@ -167,34 +183,117 @@ test("the day opens in the family tent, with the family talking, and nothing to 
     for (const who of ["Lina", "Mother", "Father", "Nour"]) assert.ok(speakers.has(who), who);
     assert.equal(w.story.phase, "errand");
     assert.match(w.story.quest, /blue/);
-    assert.deepEqual([w.hero.x, w.hero.y], [26 * 16, 9 * 16], "outside the tent, at its door");
 });
 
-test("the map is only there once Nour has it, and then opens, closes and marks the house", () => {
+test("after the news Nour can be walked about the tent and out through the gap into the camp", () => {
     const w = createWorld();
     leaveTent(w);
-    tap(w, "start");
-    assert.equal(w.story.mapOpen, false, "no map yet");
-    faceTile(w, 34, 12);
+    const [x, y] = [w.hero.x, w.hero.y];
+    w.game.input.press("right");
+    advance(w, 6);
+    w.game.input.release("right");
+    advance(w, 1);
+    assert.ok(w.hero.x !== x || w.hero.y !== y, "she walks");
+    // The walls hold: left, up and the near wall beside the gap all stop her.
+    walk(w, "up", 200);
+    assert.ok(w.hero.y + 16 >= 28, "stopped at the back wall");
+    assert.equal(w.place(), "tent");
+    goTo(w, 3, 4);
+    walk(w, "down", 30);
+    assert.equal(w.place(), "camp");
+    assert.deepEqual([w.hero.tx, w.hero.ty], [26, 8], "at her tent's door");
+    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL, "the rubble is in the camp's yard");
+});
+
+test("the family stays in the tent, and each person says more than one thing", () => {
+    const w = createWorld();
+    leaveTent(w);
+    const ids = w.people().map((p) => p.id).sort();
+    assert.deepEqual(ids, ["father", "lina", "mother", "sister"]);
+    const mother = w.people().find((p) => p.id === "mother");
+    faceTile(w, Math.round(mother.x / 16), Math.round(mother.y / 16), 1);
+    const said = [];
+    for (let i = 0; i < 2; i += 1) {
+        tap(w, "a");
+        assert.equal(w.story.busy, true);
+        said.push(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.notEqual(said[0], said[1], "she has more than one line");
+});
+
+test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
+    const w = createWorld();
+    outside(w);
+    const colours = new Set(w.map().tents.map((t) => t.config.color));
+    assert.ok(colours.size >= 6, [...colours].join());
+    assert.ok(colours.has("blue") && colours.has("red") && colours.has("yellow"));
+    const start = w.people();
+    assert.ok(start.length >= 6, "neighbours");
+    advance(w, 60 * 40);
+    const later = w.people();
+    const moved = later.filter((p, i) => p.x !== start[i].x || p.y !== start[i].y);
+    assert.ok(moved.length >= 2, "some stroll about");
+    assert.ok(moved.length < start.length, "and some stand still");
+    for (const p of later) assert.ok(w.canEnter(Math.round(p.x / 16) + 40, 0) !== undefined);
+});
+
+test("a neighbour answers with different words each time, and points the way to the blue tent", () => {
+    const w = createWorld();
+    outside(w);
+    const yousef = w.people().find((p) => p.id === "yousef");
+    faceTile(w, Math.round(yousef.x / 16), Math.round(yousef.y / 16), 1);
+    const said = new Set();
+    for (let i = 0; i < 2; i += 1) {
+        tap(w, "a");
+        assert.equal(w.story.busy, true);
+        assert.equal(w.story.dialogue.line.speaker, "Yousef");
+        said.add(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.equal(said.size, 2);
+    assert.equal(w.story.phase, "errand", "talking to a neighbour changes no step of the story");
+});
+
+test("the blue tent has Huda inside: she gives the map, and it becomes an icon that opens a small world", () => {
+    const w = createWorld();
+    outside(w);
+    assert.equal(w.story.hasMap, false);
+    goTo(w, 34, 12);
+    walk(w, "up", 24);
+    assert.equal(w.place(), "blue");
+    assert.deepEqual(w.people().map((p) => p.id), ["huda"]);
+    faceTile(w, 3, 3, 1);
     tap(w, "a");
     talk(w);
     assert.equal(w.story.hasMap, true);
-    assert.equal(w.story.quest, "Open the map (M) and choose your old house.");
+    assert.equal(w.story.quest, "Open the map in the corner (or press M) and choose your old house.");
     tap(w, "start");
-    assert.equal(w.story.mapOpen, true);
+    assert.equal(w.story.mapOpen, true, "the map opens");
     const at = [w.hero.x, w.hero.y];
     w.game.input.press("right");
     advance(w, 30);
     w.game.input.release("right");
-    assert.deepEqual([w.hero.x, w.hero.y], at, "the hero waits while the map is open");
+    assert.deepEqual([w.hero.x, w.hero.y], at, "she waits while it is open");
     tap(w, "b");
     assert.equal(w.story.mapOpen, false);
     assert.equal(w.story.marked, false);
+    assert.equal(w.place(), "blue", "closing it goes nowhere");
+});
+
+test("choosing the house on the map takes her there at once, from inside a tent, and the clearing begins", () => {
+    const w = createWorld();
+    getMap(w);
+    assert.equal(w.place(), "blue");
     tap(w, "start");
     tap(w, "a");
+    advance(w, 3);
+    assert.equal(w.place(), "camp");
+    assert.ok(w.hero.tx < 18, "in the old yard");
     assert.equal(w.story.marked, true);
-    assert.equal(w.story.phase, "walk");
-    assert.equal(w.story.quest, "Walk to your old house.");
+    talk(w);
+    assert.equal(w.story.phase, "clearing");
+    assert.equal(w.story.quest, "Clear 6 pieces of rubble: 0 of 6.");
 });
 
 test("walls of the world hold: the fence stops the hero and Salma is out of reach", () => {
@@ -213,7 +312,7 @@ test("walls of the world hold: the fence stops the hero and Salma is out of reac
 
 test("walking is smooth: the hero moves a pixel at a time and stops the moment the key is let go", () => {
     const w = createWorld();
-    leaveTent(w);
+    outside(w);
     const x0 = w.hero.x;
     w.game.input.press("right");
     advance(w, 20);
@@ -241,7 +340,7 @@ test("nothing that is there can be walked through: the front of the tent, the pa
 
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
-    leaveTent(w);
+    outside(w);
     assert.equal(w.canEnter(25, 5), true, "the peak row is open");
     assert.equal(w.canEnter(25, 6), true, "so is the body: it has depth");
     assert.equal(w.canEnter(25, 7), false, "the front is solid");
@@ -252,7 +351,7 @@ test("the hero can go behind the tent, all the way to its back: only its front b
 
 test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
     const w = createWorld();
-    leaveTent(w);
+    outside(w);
     goTo(w, 25, 6);
     walk(w, "down", 40);
     // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
@@ -268,7 +367,7 @@ test("the hero walks right up to the front of the tent from behind, and up to th
 
 test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
     const w = createWorld();
-    leaveTent(w);
+    outside(w);
     // The doorway is the tile at the foot of the tent's middle column, (26, 7). Walk down it from behind, from the row above the tent's front.
     goTo(w, 26, 6);
     walk(w, "down", 60);
@@ -276,7 +375,7 @@ test("the hero cannot walk through the tent from behind, by the doorway or anywh
     assert.ok(w.hero.y + 16 <= 7 * 16, `stopped at the lintel, not out the door (y = ${w.hero.y})`);
     // And from the left of the door, down through the front.
     const v = createWorld();
-    leaveTent(v);
+    outside(v);
     goTo(v, 24, 6);
     walk(v, "down", 60);
     assert.ok(v.hero.y < 7 * 16, `stopped at the front, not through it (y = ${v.hero.y})`);
@@ -293,11 +392,10 @@ test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
 
 test("rubble is not cleared before the house is found, and the hero is told why", () => {
     const w = createWorld();
-    leaveTent(w);
-    faceTile(w, 34, 12);
-    tap(w, "a");
-    talk(w);
-    goTo(w, 12, 9); // into the yard without having marked the house
+    getMap(w);
+    goTo(w, 3, 4);
+    walk(w, "down", 30); // out of the blue tent
+    goTo(w, 12, 9); // into the yard on foot, without having marked the house
     const [x, y] = rubbleBlocks(w)[0];
     const before = rubbleBlocks(w).length;
     faceTile(w, x, y, 2);
@@ -389,6 +487,7 @@ test("each pile cleared adds a piece to the sorted heap by the wall, up to six",
 
 test("the hero can walk behind a pile of rubble and is stopped by its front", () => {
     const w = createWorld();
+    outside(w);
     const [x, y] = rubbleBlocks(w)[0];
     assert.equal(w.canEnter(x, y), true, "the top of the pile is open: it has depth");
     assert.equal(w.canEnter(x, y + 1), false, "its front is solid");
