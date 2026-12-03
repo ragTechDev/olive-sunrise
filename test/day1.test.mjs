@@ -26,7 +26,7 @@ const rubbleBlocks = (w) => w.map().objects.filter((o) => o.id === "rock_pile").
 const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap")?.count ?? 0;
 
 // A tent'"'"'s doorway is only a recess behind its front, a dead end that cannot be walked through, so the planner keeps out of it.
-const DOORWAYS = new Set(["26,7", "34,11"]);
+const DOORWAYS = new Set(["6,7", "14,11"]);
 const open = (w, x, y) => w.canEnter(x, y) && !DOORWAYS.has(`${x},${y}`);
 
 /** Holds a direction until the hero has gone `pixels` that way, or can go no further. */
@@ -130,7 +130,7 @@ const outside = (w) => {
 /** Goes into the blue tent, finds Huda inside and takes the map. Leaves the hero in the blue tent with the map in hand. */
 const getMap = (w) => {
     outside(w);
-    goTo(w, 34, 12);
+    goTo(w, 14, 12);
     walk(w, "up", 24); // the door: into the blue tent
     assert.equal(w.place(), "blue");
     faceTile(w, 3, 3, 1); // Huda is inside
@@ -147,7 +147,7 @@ const reachYard = (w) => {
     assert.equal(w.story.mapOpen, true);
     tap(w, "a"); // choose the house: she is taken there at once
     advance(w, 3);
-    assert.equal(w.place(), "camp");
+    assert.equal(w.place(), "house");
     assert.equal(w.story.busy, true, "the ruin");
     talk(w);
     assert.equal(w.story.phase, "clearing");
@@ -201,8 +201,8 @@ test("after the news Nour can be walked about the tent and out through the gap i
     goTo(w, 3, 4);
     walk(w, "down", 30);
     assert.equal(w.place(), "camp");
-    assert.deepEqual([w.hero.tx, w.hero.ty], [26, 8], "at her tent's door");
-    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL, "the rubble is in the camp's yard");
+    assert.deepEqual([w.hero.tx, w.hero.ty], [6, 8], "at her tent's door");
+    assert.equal(rubbleBlocks(w).length, 0, "the rubble is at the old house, not in the camp");
 });
 
 test("the family stays in the tent, and each person says more than one thing", () => {
@@ -259,7 +259,7 @@ test("the blue tent has Huda inside: she gives the map, and it becomes an icon t
     const w = createWorld();
     outside(w);
     assert.equal(w.story.hasMap, false);
-    goTo(w, 34, 12);
+    goTo(w, 14, 12);
     walk(w, "up", 24);
     assert.equal(w.place(), "blue");
     assert.deepEqual(w.people().map((p) => p.id), ["huda"]);
@@ -288,8 +288,8 @@ test("choosing the house on the map takes her there at once, from inside a tent,
     tap(w, "start");
     tap(w, "a");
     advance(w, 3);
-    assert.equal(w.place(), "camp");
-    assert.ok(w.hero.tx < 18, "in the old yard");
+    assert.equal(w.place(), "house");
+    assert.equal(rubbleBlocks(w).length, RUBBLE_GOAL, "in the old yard");
     assert.equal(w.story.marked, true);
     talk(w);
     assert.equal(w.story.phase, "clearing");
@@ -327,7 +327,7 @@ test("walking is smooth: the hero moves a pixel at a time and stops the moment t
 
 test("nothing that is there can be walked through: the front of the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
     const w = createWorld();
-    for (const [x, y, what] of [[25, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 11, "rubble"], [16, 7, "rubble"]]) {
+    for (const [x, y, what] of [[5, 7, "tent"], [8, 6, "panel"], [9, 6, "box"], [9, 9, "kettle"], [2, 7, "laptop"], [10, 11, "rubble"], [16, 7, "rubble"]]) {
         assert.equal(w.canEnter(x, y), false, what);
     }
     // And for real: walking right into the kettle stops against it.
@@ -341,18 +341,18 @@ test("nothing that is there can be walked through: the front of the tent, the pa
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
     outside(w);
-    assert.equal(w.canEnter(25, 5), true, "the peak row is open");
-    assert.equal(w.canEnter(25, 6), true, "so is the body: it has depth");
-    assert.equal(w.canEnter(25, 7), false, "the front is solid");
-    assert.equal(w.canEnter(26, 7), true, "the doorway is open");
-    goTo(w, 25, 6);
-    assert.deepEqual([w.hero.tx, w.hero.ty], [25, 6], "walked there, behind the tent");
+    assert.equal(w.canEnter(5, 5), true, "the peak row is open");
+    assert.equal(w.canEnter(5, 6), true, "so is the body: it has depth");
+    assert.equal(w.canEnter(5, 7), false, "the front is solid");
+    assert.equal(w.canEnter(6, 7), true, "the doorway is open");
+    goTo(w, 5, 6);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [5, 6], "walked there, behind the tent");
 });
 
 test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
     const w = createWorld();
     outside(w);
-    goTo(w, 25, 6);
+    goTo(w, 5, 6);
     walk(w, "down", 40);
     // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
     assert.equal(w.hero.y + 16, 120, "stopped with the feet against the front of the tent");
@@ -369,14 +369,14 @@ test("the hero cannot walk through the tent from behind, by the doorway or anywh
     const w = createWorld();
     outside(w);
     // The doorway is the tile at the foot of the tent's middle column, (26, 7). Walk down it from behind, from the row above the tent's front.
-    goTo(w, 26, 6);
+    goTo(w, 6, 6);
     walk(w, "down", 60);
     // The lintel across the doorway starts at y = 112, so the feet stop above it.
     assert.ok(w.hero.y + 16 <= 7 * 16, `stopped at the lintel, not out the door (y = ${w.hero.y})`);
     // And from the left of the door, down through the front.
     const v = createWorld();
     outside(v);
-    goTo(v, 24, 6);
+    goTo(v, 4, 6);
     walk(v, "down", 60);
     assert.ok(v.hero.y < 7 * 16, `stopped at the front, not through it (y = ${v.hero.y})`);
 });
@@ -390,22 +390,35 @@ test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
     assert.ok(!w.map().objects.some((o) => o.id === "tree" || o.id === "fruit_tree" || o.id === "flower"));
 });
 
-test("rubble is not cleared before the house is found, and the hero is told why", () => {
+test("the camp and the old house are different worlds: walking never gets from one to the other, only the map does", () => {
     const w = createWorld();
     getMap(w);
     goTo(w, 3, 4);
     walk(w, "down", 30); // out of the blue tent
-    goTo(w, 12, 9); // into the yard on foot, without having marked the house
-    const [x, y] = rubbleBlocks(w)[0];
-    const before = rubbleBlocks(w).length;
-    faceTile(w, x, y, 2);
+    assert.equal(w.place(), "camp");
+    // Every way out of the camp's edges: walk as far as possible in each direction.
+    for (const dir of ["left", "up", "right", "down"]) {
+        walk(w, dir, 600);
+        assert.equal(w.place(), "camp", `walking ${dir} stays in the camp`);
+    }
+    assert.equal(rubbleBlocks(w).length, 0, "no rubble in the camp");
+    assert.equal(w.story.phase, "map", "and the walk skipped nothing");
+    // The map takes her there, and back.
+    tap(w, "start");
     tap(w, "a");
-    assert.equal(w.story.busy, true);
-    assert.match(w.story.dialogue.line.text, /Not yet/);
+    advance(w, 3);
+    assert.equal(w.place(), "house");
     talk(w);
-    assert.equal(rubbleBlocks(w).length, before);
-    assert.equal(w.story.cleared, 0);
-    assert.equal(w.story.phase, "map", "walking in does not skip the map");
+    for (const dir of ["right", "down", "up"]) {
+        walk(w, dir, 600);
+        assert.equal(w.place(), "house", `walking ${dir} stays at the house`);
+    }
+    tap(w, "start");
+    assert.equal(w.story.mapOpen, true);
+    w.story.markCamp();
+    advance(w, 3);
+    assert.equal(w.place(), "camp", "the map takes her back to the camp");
+    assert.deepEqual([w.hero.tx, w.hero.ty], [6, 8], "by her family's tent");
 });
 
 test("walking into the ruin after marking the house starts the clearing of six pieces of rubble", () => {
@@ -487,7 +500,7 @@ test("each pile cleared adds a piece to the sorted heap by the wall, up to six",
 
 test("the hero can walk behind a pile of rubble and is stopped by its front", () => {
     const w = createWorld();
-    outside(w);
+    reachYard(w);
     const [x, y] = rubbleBlocks(w)[0];
     assert.equal(w.canEnter(x, y), true, "the top of the pile is open: it has depth");
     assert.equal(w.canEnter(x, y + 1), false, "its front is solid");

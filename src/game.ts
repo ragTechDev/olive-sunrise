@@ -1,7 +1,7 @@
 import { buildAvatar, buildIcon, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { blueInterior, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN } from "./maps.ts";
+import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
 import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
 import { PEOPLE, type PersonDef, type PlaceId } from "./people.ts";
 import { createStory, type Story } from "./story.ts";
@@ -21,7 +21,7 @@ export interface World {
     readonly story: Story;
     /** The map as it is now: the room Nour is in. The camp's changes as rubble is cleared, and the heap by the wall grows. */
     readonly map: () => TileMap;
-    /** Which room Nour is in: the camp outside, the family tent, or the blue tent. */
+    /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
     readonly place: () => PlaceId;
     /** Whether the hero's feet fit on a tile right now. */
     readonly canEnter: (tx: number, ty: number) => boolean;
@@ -131,7 +131,7 @@ const random = (seed: number) => () => {
 export function createWorld(initial: View = VIEW): World {
     const story = createStory();
     const chance = random(11);
-    const maps: Record<PlaceId, TileMap> = { camp: courtyard(), tent: tentInterior, blue: blueInterior };
+    const maps: Record<PlaceId, TileMap> = { camp: camp(), house: courtyard(), tent: tentInterior, blue: blueInterior };
     let place: PlaceId = "tent";
     let map = maps[place];
     let hero = createMover({ x: TENT_START.x, y: TENT_START.y, facing: "right", assist: 3 });
@@ -159,7 +159,7 @@ export function createWorld(initial: View = VIEW): World {
     let handedOver = false;
 
     const here = () => mobs.filter((m) => m.def.place === place && (m !== father || story.fatherIn));
-    const inside = (p: PlaceId) => p !== "camp";
+    const inside = (p: PlaceId) => p === "tent" || p === "blue";
     /** Inside a tent Nour stays between the tarp walls, and leaves only through the gap in the near wall. */
     const inRoom = (box: Box) => {
         if (!inside(place)) return true;
@@ -316,10 +316,13 @@ export function createWorld(initial: View = VIEW): World {
                 const huda = mobs.find((m) => m.def.id === "huda")!;
                 handoff = { left: HANDOFF, from: { x: huda.x, y: huda.y } };
             }
-            // Choosing the house on the map takes her there at once: it is too far to walk.
-            if (story.phase === "walk") {
-                go("camp", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
+            // Choosing a place on the map takes her there at once: the camp and the old house are different worlds, too far to walk between.
+            const trip = story.takeTrip();
+            if (trip === "house") {
+                go("house", YARD_SPAWN.x * TILE_SIZE, YARD_SPAWN.y * TILE_SIZE, YARD_SPAWN.facing);
                 story.arrive();
+            } else if (trip === "camp") {
+                go("camp", CAMP_SPAWN.x * TILE_SIZE, CAMP_SPAWN.y * TILE_SIZE, CAMP_SPAWN.facing);
             }
             if (game.input.wasPressed("start")) story.toggleMap();
             if (story.mapOpen) {
@@ -341,7 +344,7 @@ export function createWorld(initial: View = VIEW): World {
             if (place === "camp") {
                 const door = DOORS.find((d) => d.tile.x === Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE) && d.tile.y === Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE));
                 if (door) go(door.to, ROOM_ENTRY.x, ROOM_ENTRY.y, "up");
-            } else if (hero.feet.y + hero.feet.height >= ROOM.height - 1) {
+            } else if (inside(place) && hero.feet.y + hero.feet.height >= ROOM.height - 1) {
                 const door = DOORS.find((d) => d.to === place)!;
                 go("camp", door.tile.x * TILE_SIZE, (door.tile.y + 1) * TILE_SIZE, "down");
             }
@@ -356,7 +359,7 @@ export function createWorld(initial: View = VIEW): World {
                 ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
                 ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
             }
-            const tarp = place === "camp" ? undefined : place === "blue" ? "blue" : "tent";
+            const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : "tent";
             if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "back");
             // Everything that stands is drawn back to front by the line it stands on, so a wall covers a character behind it and a character in
             // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
@@ -367,7 +370,7 @@ export function createWorld(initial: View = VIEW): World {
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
                 ...here().map((m) => ({ sortY: m.y + TILE_SIZE, draw: character(m.def.look, m.facing, m.x, m.y, legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving })) })),
-                ...(place === "camp" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
+                ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
                 { sortY: hero.y + TILE_SIZE, draw: character(NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
             for (const thing of things) thing.draw(ctx);

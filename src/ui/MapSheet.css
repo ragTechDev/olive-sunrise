@@ -16,7 +16,8 @@
 .map-sheet__title { margin: 0 0 0.3em; color: var(--ink-accent); }
 .map-sheet__world { position: relative; }
 .map-sheet__image { display: block; width: calc(var(--scale, 4) * 130px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
-.map-sheet__house {
+.map-sheet__house,
+.map-sheet__camp {
   position: absolute;
   left: 2%;
   top: 8%;
@@ -30,7 +31,10 @@
   font: inherit;
   cursor: pointer;
 }
+.map-sheet__camp { left: 46%; width: 52%; }
 .map-sheet__house:hover,
-.map-sheet__house:focus-visible { background: var(--paper-light); background: color-mix(in srgb, var(--paper-light) 40%, transparent); outline: none; }
+.map-sheet__camp:hover,
+.map-sheet__house:focus-visible,
+.map-sheet__camp:focus-visible { background: var(--paper-light); background: color-mix(in srgb, var(--paper-light) 40%, transparent); outline: none; }
 .map-sheet__label { position: absolute; left: 0; right: 0; top: 4%; text-align: center; }
 .map-sheet__hint { margin: 0.3em 0 0; }

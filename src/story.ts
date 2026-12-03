@@ -108,6 +108,10 @@ export interface Story {
     toggleMap(): void;
     /** The player chose the house on the map. */
     markHouse(): void;
+    /** The player chose the camp on the map. */
+    markCamp(): void;
+    /** Where the map is taking Nour, until the game has taken her: the camp or the house. */
+    takeTrip(): "camp" | "house" | undefined;
     /** The hero walked into the old house's yard. */
     arrive(): void;
     /** Someone says a line: a neighbour, in the camp or a tent. */
@@ -127,6 +131,7 @@ export function createStory(): Story {
     let fatherEntering = false;
     let fatherIn = false;
     let marked = false;
+    let trip: "camp" | "house" | undefined;
     let cleared = 0;
     let parts: string[] = [];
     let pages: Page[] = [];
@@ -226,7 +231,18 @@ export function createStory(): Story {
             if (!mapOpen) return;
             mapOpen = false;
             marked = true;
+            trip = "house";
             if (phase === "map") phase = "walk";
+        },
+        markCamp() {
+            if (!mapOpen) return;
+            mapOpen = false;
+            trip = "camp";
+        },
+        takeTrip() {
+            const to = trip;
+            trip = undefined;
+            return to;
         },
         arrive() {
             if (dialogue.active || phase !== "walk") return;

@@ -7,18 +7,30 @@ export const PILES: readonly (readonly [number, number])[] = [[14, 4], [16, 6], 
 /** Where the sorted heap of cleared rubble grows, by the courtyard's far wall: one piece for each pile cleared. */
 export const HEAP = { x: 18, y: 5 } as const;
 
-// The camp (right) and the old house's yard (left), at sunrise, after the war: scorched earth (`N`) and bare path (`p`), with no grass and no trees. Terrain is one character per
+// The old house's yard, at sunrise, after the war: scorched earth (`N`) and bare path (`p`), with no grass and no trees. Terrain is one character per
 // 2x2-tile block, and objects go on top in tile coordinates. Up the page is the neighbour's yard, behind a fence; the six piles of rubble
-// are the thing to clear. Green comes back later in the game.
+// are the thing to clear. Green comes back later in the game. The camp is another world (`campRows`): the way between them is the map.
 export const courtyardRows = [
-    "NNNNNNNNNNNNNNNNNNNN",
-    "NNNNNNNNNNNNNNNNNNNN",
-    "NNppppppNNNNNNNNNNNN",
-    "NppppppppNNNNNNNNNNN",
-    "NppppppppppppppppppN",
-    "NNpppppppppppppppppN",
-    "NNppppppNNpppppppppN",
-    "NNpppppNNNNNNNNNNNNN"
+    "NNNNNNNNNN",
+    "NNNNNNNNNN",
+    "NNppppppNN",
+    "NppppppppN",
+    "NppppppppN",
+    "NNpppppppN",
+    "NNppppppNN",
+    "NNpppppNNN"
+] as const;
+
+/** The tented camp: bare earth with a wide beaten path through it. */
+export const campRows = [
+    "NNNNNNNNNN",
+    "NNNNNNNNNN",
+    "NNNNNNNNNN",
+    "NppppppppN",
+    "NppppppppN",
+    "NppppppppN",
+    "NNppppppNN",
+    "NNNNNNNNNN"
 ] as const;
 
 /** The palette the whole game is drawn in: the kit's `ash` look for a city after a war, with no living green. */
@@ -26,14 +38,14 @@ export const THEME = "ash";
 
 /** The camp: Nour's family tent (plain canvas) among tents of every colour, so the blue one has to be looked for. */
 export const TENTS: PlacedTent[] = [
-    { config: { style: "ridge", size: 4 }, x: 24, y: 5 },
-    { config: { style: "dome", size: 4, color: "blue" }, x: 32, y: 9 },
-    { config: { style: "lean", size: 4, color: "red" }, x: 30, y: 2 },
-    { config: { style: "dome", size: 4, color: "yellow" }, x: 36, y: 5 },
-    { config: { style: "ridge", size: 4, color: "green" }, x: 22, y: 11 },
-    { config: { style: "dome", size: 4, color: "orange" }, x: 28, y: 12 },
-    { config: { style: "ridge", size: 4, color: "purple" }, x: 36, y: 12 },
-    { config: { style: "lean", size: 4, color: "teal" }, x: 21, y: 2 }
+    { config: { style: "ridge", size: 4 }, x: 4, y: 5 },
+    { config: { style: "dome", size: 4, color: "blue" }, x: 12, y: 9 },
+    { config: { style: "lean", size: 4, color: "red" }, x: 10, y: 2 },
+    { config: { style: "dome", size: 4, color: "yellow" }, x: 16, y: 5 },
+    { config: { style: "ridge", size: 4, color: "green" }, x: 2, y: 11 },
+    { config: { style: "dome", size: 4, color: "orange" }, x: 8, y: 12 },
+    { config: { style: "ridge", size: 4, color: "purple" }, x: 16, y: 12 },
+    { config: { style: "lean", size: 4, color: "teal" }, x: 1, y: 2 }
 ];
 
 export const courtyard = (rows: readonly string[] = courtyardRows) =>
@@ -51,19 +63,23 @@ export const courtyard = (rows: readonly string[] = courtyardRows) =>
             // The rubble: six piles to clear.
             ...PILES.map(([x, y]) => ({ id: "rock_pile" as const, x, y }))
         ],
-        [],
-        TENTS
     );
+
+/** The camp: its tents (with the doors Nour can go into) and nothing else, for the people to walk between. */
+export const camp = () => defineMap(townTileset, campRows, [], [], TENTS);
 
 /** Where Salma stands, in tiles: in the next yard, behind the fence. */
 export const SALMA = { x: 14, y: 2 } as const;
 /** Where Nour appears when the map takes her to her house: a tile of the old yard, with the ruin around her. */
 export const YARD_SPAWN = { x: 12, y: 9, facing: "right" } as const;
 
+/** Where Nour appears in the camp when the map takes her back: by her family's tent. */
+export const CAMP_SPAWN = { x: 6, y: 8, facing: "down" } as const;
+
 /** The tents Nour can go into: the tile at the foot of the tent's door (where she steps to enter) and the room it leads to. */
 export const DOORS = [
-    { tile: { x: 26, y: 7 }, to: "tent" },
-    { tile: { x: 34, y: 11 }, to: "blue" }
+    { tile: { x: 6, y: 7 }, to: "tent" },
+    { tile: { x: 14, y: 11 }, to: "blue" }
 ] as const;
 
 /**
