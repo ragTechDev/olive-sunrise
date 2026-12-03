@@ -2,6 +2,7 @@ import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, 
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
 import { courtyard, HEAP, SALMA, START, THEME } from "./maps.ts";
+import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
 import { createStory, type Story } from "./story.ts";
 
 /** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (`src/fit.ts`). */
@@ -27,11 +28,10 @@ export interface World {
     readonly hero: { readonly x: number; readonly y: number; readonly tx: number; readonly ty: number; readonly facing: Direction };
 }
 
-// One avatar per way of facing and frame of the walk, built the first time it is needed. Nour and Salma are placeholders: change their
-// looks here (see the Avatars page in the docs).
+// One avatar per way of facing and frame of the walk, built the first time it is needed. Their looks are in looks.ts.
 const orientation = { up: "back", down: "front", left: "left", right: "right" } as const;
-const nour = {};
-const salma = { clothesColor: "orange", hairColor: "black" } as const;
+const nour = NOUR_LOOK;
+const salma = SALMA_LOOK;
 const frames = new Map<string, Raster>();
 const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPoseOf>): Raster => {
     const key = `${JSON.stringify(look)}:${facing}:${legPose}`;
