@@ -31,8 +31,8 @@ export interface Theme {
 
 export const theme: Theme = {
     font: '"Macondo", Georgia, "Times New Roman", serif',
-    page: "#2b2118",
-    pageInk: "#e9dcc0",
+    page: "#d4a972",
+    pageInk: "#241408",
     frame: "#5b4632",
     paper: "#f6ecd2",
     paperEdge: "#b79b6a",

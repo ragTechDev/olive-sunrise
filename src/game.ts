@@ -461,7 +461,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             follow();
         },
         render(ctx) {
-            ctx.fillStyle = "#1e1e2e";
+            ctx.fillStyle = "#d4a972"; // warm clay, round the room
             ctx.fillRect(0, 0, view.width, view.height);
             const drawables = mapDrawables(map, THEME, undefined, { edges: "soft" });
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
