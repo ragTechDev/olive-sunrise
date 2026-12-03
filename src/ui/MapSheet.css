@@ -1,0 +1,24 @@
+.map-sheet {
+  position: absolute;
+  inset: calc(var(--scale, 4) * 10px) calc(var(--scale, 4) * 12px);
+  margin: auto;
+  max-width: calc(var(--scale, 4) * 150px);
+  max-height: calc(var(--scale, 4) * 100px);
+  padding: calc(var(--scale, 4) * 5px);
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 4.2px) / 1.3 var(--font);
+  text-align: left;
+  pointer-events: auto;
+}
+.map-sheet[hidden] { display: none; }
+.map-sheet > :not(.paper) { position: relative; }
+.map-sheet__title { margin: 0 0 0.3em; color: var(--ink-accent); }
+.map-sheet__drawing { display: block; width: 100%; height: auto; }
+.map-sheet__line { fill: none; stroke: var(--sketch); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.map-sheet__label { fill: var(--ink); font: 7px var(--font); }
+.map-sheet__house { cursor: pointer; }
+.map-sheet__house:focus { outline: none; }
+.map-sheet__house:focus .map-sheet__ring,
+.map-sheet__house:hover .map-sheet__ring { stroke: var(--ink-accent); stroke-width: 2; }
+.map-sheet__ring { fill: var(--paper-light); stroke: var(--sketch); stroke-width: 1.2; }
+.map-sheet__hint { margin: 0.3em 0 0; }

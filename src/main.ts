@@ -37,6 +37,11 @@ window.addEventListener("resize", () => {
     }, 120);
 });
 
+// M opens and closes the map once Nour has it.
+window.addEventListener("keydown", (event) => {
+    if (event.code === "KeyM" && !event.repeat) world.story.toggleMap();
+});
+
 // F toggles full screen, as in most PC games. The browser only allows it from a key press.
 window.addEventListener("keydown", (event) => {
     if (event.code !== "KeyF" || event.repeat) return;

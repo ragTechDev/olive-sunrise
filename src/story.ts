@@ -4,7 +4,7 @@ import { createClock, createDialogue, type Clock, type Dialogue, type Line } fro
 export type Pick = "warm" | "teach";
 
 /** Where Day 1 has got to. Each step opens the next, and no action can skip or undo one. */
-export type Phase = "tea" | "clearing" | "parts";
+export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";
 
 export const RUBBLE_GOAL = 6;
 /** The piece of rubble the book is under. */
@@ -24,10 +24,32 @@ const NOTE_A1: Page = {
 };
 const NOTE_BOOK: Page = { id: "book", text: "Chapter 4: Build it yourself. Underlined twice." };
 
-const TEA: Line<Pick>[] = [
-    { speaker: "Nour", text: "Tea first. It is always tea first." },
-    { speaker: "Nour", text: "Nothing to run my work on. Fine. Let's clear a path." }
+/** The opening, inside the family tent. */
+const TENT: Line<Pick>[] = [
+    { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree." },
+    { speaker: "Mother", text: "Shh. Let your sister drink her tea." },
+    { speaker: "Father", text: "Good news. I have just heard it from the committee: the land is ours again." },
+    { speaker: "Mother", text: "Ours. Truly?" },
+    { speaker: "Father", text: "Our street, our house. It is safe to go back." },
+    { speaker: "Mother", text: "Nour, go to the old house. See what you can find." },
+    { speaker: "Nour", text: "Everything in the camp has moved since I last walked it. I will need a map." },
+    { speaker: "Mother", text: "Huda has one. Her tent is the blue one." },
+    { speaker: "Nour", text: "The blue one. I am going." }
 ];
+const HUDA: Line<Pick>[] = [
+    { speaker: "Huda", text: "Nour! You look like someone with an errand." },
+    { speaker: "Nour", text: "Mother wants me at the old house. Is it true you have a map?" },
+    { speaker: "Huda", text: "Folded in my sleeve since the committee drew it. Take it. Bring it back one day with something growing on it." }
+];
+const MAP_GOT: Line<Pick>[] = [{ speaker: "Nour", text: "Press M to open the map, then choose the house." }];
+const ARRIVE: Line<Pick>[] = [
+    { speaker: "Nour", text: "..." },
+    { speaker: "Nour", text: "The wall is still standing. Most of the rest is not." },
+    { speaker: "Nour", text: "Right. One piece at a time." }
+];
+const NOT_YET: Line<Pick>[] = [{ speaker: "Nour", text: "Not yet. Mother asked me to find the house first." }];
+const KETTLE: Line<Pick>[] = [{ speaker: "Nour", text: "Still here. A little dented. Aren't we all." }];
+
 const BOOK: Line<Pick>[] = [
     { speaker: "Nour", text: "Chapter 4: Build it yourself. I underlined that twice." },
     { speaker: "Nour", text: "I was fifteen. I thought everything was a bug to fix." }
@@ -48,10 +70,9 @@ const SALMA_REPLY: Record<Pick, Line<Pick>[]> = {
     warm: [{ speaker: "Salma", text: "Here. It's yours." }],
     teach: [{ speaker: "Salma", text: "Deal. You'll show me?" }]
 };
-const TOO_EARLY: Line<Pick>[] = [{ speaker: "Nour", text: "Tea first." }];
 
 /** What the game should draw or do after something happened. */
-export type Outcome = "nothing" | "cleared" | "tea" | "locked";
+export type Outcome = "nothing" | "cleared" | "locked";
 
 export interface Story {
     readonly dialogue: Dialogue<Pick>;
@@ -66,8 +87,22 @@ export interface Story {
     readonly answer: Pick | undefined;
     /** True while talking: the hero stands still. */
     readonly busy: boolean;
-    /** The kettle was used. */
-    tea(): Outcome;
+    /** Nour has the map, so it can be opened. */
+    readonly hasMap: boolean;
+    /** The map is open: the hero stands still and the sheet is shown. */
+    readonly mapOpen: boolean;
+    /** Where the player has marked the house, once they have. */
+    readonly marked: boolean;
+    /** Talking to Huda in the blue tent's doorway. */
+    huda(): void;
+    /** The map opens or closes (only once Nour has it). */
+    toggleMap(): void;
+    /** The player chose the house on the map. */
+    markHouse(): void;
+    /** The hero walked into the old house's yard. */
+    arrive(): void;
+    /** The kettle in the ruin was spoken to. */
+    kettle(): void;
     /** A piece of rubble in front of Nour was cleared. */
     rubble(): Outcome;
     update(dt: number): void;
@@ -76,7 +111,9 @@ export interface Story {
 export function createStory(): Story {
     const dialogue = createDialogue<Pick>({ speed: 45 });
     const clock = createClock({ dayLength: 240, hour: 6 });
-    let phase: Phase = "tea";
+    let phase: Phase = "tent";
+    let mapOpen = false;
+    let marked = false;
     let cleared = 0;
     let parts: string[] = [];
     let pages: Page[] = [];
@@ -89,16 +126,26 @@ export function createStory(): Story {
         after = then ? [then] : [];
         dialogue.start(lines);
     };
+    // The day opens inside the family tent.
+    say(TENT, () => {
+        phase = "errand";
+    });
     const note = (page: Page) => {
         if (!pages.some((p) => p.id === page.id)) pages = [...pages, page];
     };
 
     const quest = () =>
-        phase === "tea"
-            ? "Make tea at the kettle."
-            : phase === "clearing"
-              ? `Clear ${RUBBLE_GOAL} pieces of rubble: ${Math.min(cleared, RUBBLE_GOAL)} of ${RUBBLE_GOAL}.`
-              : "Find parts for a computer.";
+        phase === "tent"
+            ? ""
+            : phase === "errand"
+              ? "Walk out of the tent, find the blue one and get a map from your neighbour."
+              : phase === "map"
+                ? "Open the map (M) and choose your old house."
+                : phase === "walk"
+                  ? "Walk to your old house."
+                  : phase === "clearing"
+                    ? `Clear ${RUBBLE_GOAL} pieces of rubble: ${Math.min(cleared, RUBBLE_GOAL)} of ${RUBBLE_GOAL}.`
+                    : "Find parts for a computer.";
 
     return {
         dialogue,
@@ -124,21 +171,49 @@ export function createStory(): Story {
         get busy() {
             return dialogue.active;
         },
-        tea() {
-            if (dialogue.active) return "nothing";
-            if (phase !== "tea") {
-                say([{ speaker: "Nour", text: "Hot, and it can wait. There is a path to clear." }]);
-                return "nothing";
+        get hasMap() {
+            return phase !== "tent" && phase !== "errand";
+        },
+        get mapOpen() {
+            return mapOpen;
+        },
+        get marked() {
+            return marked;
+        },
+        huda() {
+            if (dialogue.active) return;
+            if (phase !== "errand") {
+                say([{ speaker: "Huda", text: "Go on, the house is waiting." }]);
+                return;
             }
-            say(TEA, () => {
+            say(HUDA, () => {
+                phase = "map";
+                say(MAP_GOT);
+            });
+        },
+        toggleMap() {
+            if (dialogue.active || (phase !== "map" && phase !== "walk" && phase !== "clearing" && phase !== "parts")) return;
+            mapOpen = !mapOpen;
+        },
+        markHouse() {
+            if (!mapOpen) return;
+            mapOpen = false;
+            marked = true;
+            if (phase === "map") phase = "walk";
+        },
+        arrive() {
+            if (dialogue.active || phase !== "walk") return;
+            say(ARRIVE, () => {
                 phase = "clearing";
             });
-            return "tea";
+        },
+        kettle() {
+            if (!dialogue.active) say(KETTLE);
         },
         rubble() {
             if (dialogue.active) return "nothing";
-            if (phase === "tea") {
-                say(TOO_EARLY);
+            if (phase !== "clearing" && phase !== "parts") {
+                say(NOT_YET);
                 return "locked";
             }
             cleared += 1;

@@ -47,3 +47,33 @@ export const SALMA_LOOK: AvatarConfig = {
     shoeStyle: "sandals",
     shoeColor: "grey"
 };
+
+/** Nour's mother: a long dress to the floor, a loose grey headscarf, sandals. */
+export const MOTHER_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "tan", hairAccessoryColor: "grey", topColor: "purple", shoeColor: "grey" };
+
+/** Nour's father: a collared shirt and trousers, nothing on his head. */
+export const FATHER_LOOK: AvatarConfig = {
+    skinTone: "tan",
+    eyeColor: "dark",
+    hairColor: "black",
+    topStyle: "top",
+    topLength: "hip",
+    sleeveLength: "long",
+    collar: "round",
+    tuck: "untucked",
+    topColor: "blue",
+    bottomStyle: "pants",
+    bottomLength: "ankle",
+    bottomColor: "grey",
+    shoeStyle: "shoes",
+    shoeColor: "grey"
+};
+
+/** Nour's two younger sisters: dresses to the floor, one with a scarf and one without. */
+export const SISTER_LOOKS: readonly AvatarConfig[] = [
+    { ...SALMA_LOOK, skinTone: "tan", hairAccessoryColor: "pink", topColor: "yellow" },
+    { ...SALMA_LOOK, skinTone: "tan", hairAccessory: undefined, headscarfStyle: undefined, hairAccessoryColor: undefined, topColor: "red" }
+];
+
+/** Huda, the neighbour with the map, in a blue dress and a white scarf. */
+export const HUDA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "blue", hairAccessoryColor: "white" };

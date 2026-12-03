@@ -1,8 +1,8 @@
 import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { courtyard, HEAP, SALMA, START, THEME } from "./maps.ts";
-import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
+import { courtyard, HEAP, HUDA, SALMA, START, THEME, YARD_EDGE } from "./maps.ts";
+import { FATHER_LOOK, HUDA_LOOK, MOTHER_LOOK, NOUR_LOOK, SALMA_LOOK, SISTER_LOOKS } from "./looks.ts";
 import { createStory, type Story } from "./story.ts";
 
 /** The picture's size in game pixels when nothing says otherwise: 10 by 9 tiles, the resolution of a classic handheld's screen. A real window gets a view that fits it (`src/fit.ts`). */
@@ -40,6 +40,22 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     return raster;
 };
 
+/** The inside of the family tent, drawn as a single warm room with the family in it: the day's opening, before Nour steps out. */
+const drawTent = (ctx: Ctx, view: View) => {
+    ctx.fillStyle = "#8a6a45";
+    ctx.fillRect(0, 0, view.width, view.height);
+    ctx.fillStyle = "#6b4f33";
+    ctx.fillRect(0, Math.floor(view.height * 0.62), view.width, view.height);
+    const people = [MOTHER_LOOK, SISTER_LOOKS[0]!, NOUR_LOOK, SISTER_LOOKS[1]!, FATHER_LOOK];
+    const gap = 26;
+    const left = Math.floor((view.width - gap * (people.length - 1)) / 2);
+    const floor = Math.floor(view.height * 0.5);
+    people.forEach((look, i) => {
+        const sprite = frame(look, "down", "neutral");
+        drawRaster(ctx, sprite, left + i * gap - Math.floor(sprite.width / 2), floor);
+    });
+};
+
 /** Seconds a cleared pile of rubble pulses for. */
 const PULSE = 0.4;
 /** How far in front of their feet the hero reaches, in pixels: a near point and a far one, so a thing is found whether they stand flush against it or a step away. */
@@ -75,15 +91,19 @@ export function createWorld(initial: View = VIEW): World {
         return true;
     };
 
+    /** Whether a tile is the one a character stands on, or the one just above (they are a tile and a half tall). */
+    const near = (x: number, y: number, tx: number, ty: number) => tx === x && (ty === y || ty === y - 1);
+
     /** What A does: the kettle, or a pile of rubble, in front of the hero. */
     const interact = () => {
         for (const reach of REACH) {
             const point = hero.ahead(reach);
             const tx = Math.floor(point.x / TILE_SIZE);
             const ty = Math.floor(point.y / TILE_SIZE);
-            if (queryCell(map, tx, ty)?.object === "kettle") return void story.tea();
+            if (queryCell(map, tx, ty)?.object === "kettle") return void story.kettle();
+            if (near(HUDA.x, HUDA.y, tx, ty)) return void story.huda();
             if (pileAt(tx, ty)) {
-                if (story.phase === "tea") return void story.rubble();
+                if (story.phase !== "clearing" && story.phase !== "parts") return void story.rubble();
                 if (clear(tx, ty)) story.rubble();
                 return;
             }
@@ -96,8 +116,15 @@ export function createWorld(initial: View = VIEW): World {
         },
         update(dt) {
             story.update(dt);
+            if (story.phase === "walk" && hero.x < YARD_EDGE * TILE_SIZE) story.arrive();
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;
-            if (story.busy) {
+            if (game.input.wasPressed("start")) story.toggleMap();
+            if (story.mapOpen) {
+                // The map is open: the hero waits, A chooses the house, B shuts it again.
+                hero.step(dt, null, open);
+                if (game.input.wasPressed("a")) story.markHouse();
+                if (game.input.wasPressed("b")) story.toggleMap();
+            } else if (story.busy) {
                 // Talking: A moves the text on, up and down choose, and the hero stands still.
                 hero.step(dt, null, open);
                 if (game.input.wasPressed("up")) story.dialogue.move(-1);
@@ -112,6 +139,7 @@ export function createWorld(initial: View = VIEW): World {
         render(ctx) {
             ctx.fillStyle = "#1e1e2e";
             ctx.fillRect(0, 0, view.width, view.height);
+            if (story.phase === "tent") return drawTent(ctx, view);
             const drawables = mapDrawables(map, THEME);
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
             if (pulse) {
@@ -126,6 +154,7 @@ export function createWorld(initial: View = VIEW): World {
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
+                { sortY: (HUDA.y + 1) * TILE_SIZE, draw: character(HUDA_LOOK, "down", HUDA.x * TILE_SIZE, HUDA.y * TILE_SIZE, "neutral") },
                 { sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(salma, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") },
                 { sortY: hero.y + TILE_SIZE, draw: character(nour, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
