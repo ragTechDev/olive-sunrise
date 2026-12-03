@@ -4,11 +4,11 @@ import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./DialogueBox.css";
 
-/** The box at the foot of the picture: who is speaking, what they have said so far and, at a choice, the answers. Crumpled cream paper, outlined by hand, and dark brown ink. */
+/** The box at the foot of the picture: who is speaking, what they have said so far and, at a choice, the answers. Crumpled cream paper, outlined by hand with olive leaves and olives at its corners, and dark brown ink. */
 export function DialogueBox(parent: HTMLElement): Component {
     const root = el("div", "dialogue-box", parent);
     root.hidden = true;
-    fitPaper(createPaper(root, 11), root);
+    fitPaper(createPaper(root, 11, { olives: "corners" }), root);
     const who = el("p", "dialogue-box__who", root);
     const said = el("p", "dialogue-box__said", root);
     const choices = el("ol", "dialogue-box__choices", root);

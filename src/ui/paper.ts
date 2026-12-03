@@ -1,4 +1,4 @@
-import { boxSprigs, leafPath } from "./olives.ts";
+import { boxSprigs, cornerSprigs, leafPath } from "./olives.ts";
 import { creases, sketchSides, wobblyRect } from "./sketch.ts";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -41,8 +41,8 @@ export function mountPaperFilters(parent: HTMLElement = document.body): void {
 export interface PaperOptions {
     /** Let the picture show through a little. */
     readonly translucent?: boolean;
-    /** Decorate the border with olive sprigs. */
-    readonly olives?: boolean;
+    /** Decorate the border with olive sprigs: `true` along the top left and bottom right, `"corners"` gathered at all four corners. */
+    readonly olives?: boolean | "corners";
 }
 
 export interface Paper {
@@ -102,7 +102,7 @@ export function createPaper(parent: HTMLElement, seed: number, options: PaperOpt
             lineA.setAttribute("d", sketchSides(width, height, seed + 1, amp * 0.8, step, scale * 1.4));
             lineB.setAttribute("d", sketchSides(width, height, seed + 2, amp * 1.1, step * 1.2, scale * 1.9));
             decor.replaceChildren();
-            if (options.olives) drawOlives(decor, width, height, scale, seed + 4);
+            if (options.olives) drawOlives(decor, width, height, scale, seed + 4, options.olives === "corners");
             for (const old of foldPaths) old.remove();
             const count = Math.max(2, Math.min(6, Math.round((width * height) / (scale * scale * 1400))));
             foldPaths = creases(width, height, seed + 3, count).flatMap((d) => {
@@ -125,8 +125,8 @@ const shape = (parent: Element, tag: string, className: string, attrs: Record<st
 };
 
 /** Puts the olive sprigs on the border: twigs and stems first, then leaves, then the olives on top. */
-function drawOlives(parent: Element, width: number, height: number, scale: number, seed: number): void {
-    const sprigs = boxSprigs(width, height, scale, seed);
+function drawOlives(parent: Element, width: number, height: number, scale: number, seed: number, corners: boolean): void {
+    const sprigs = (corners ? cornerSprigs : boxSprigs)(width, height, scale, seed);
     for (const s of sprigs) {
         shape(parent, "path", "paper__twig", { d: s.twig });
         for (const d of s.stems) shape(parent, "path", "paper__twig", { d });

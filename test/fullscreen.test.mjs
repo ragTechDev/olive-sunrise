@@ -67,3 +67,15 @@ test("the HUD is translucent paper with olives, not a dark panel", () => {
     for (const name of ["QuestLine", "PartsTracker"]) assert.match(readFileSync(new URL(`../src/ui/${name}.ts`, import.meta.url), "utf8"), /translucent: true, olives: true/);
     for (const name of ["QuestLine", "PartsTracker", "ControlsHint"]) assert.match(readFileSync(new URL(`../src/ui/${name}.css`, import.meta.url), "utf8"), /width: max-content/, `${name} is as wide as its words`);
 });
+
+test("the dialogue box has olives gathered at its four corners", async () => {
+    const { cornerSprigs } = await import("../src/ui/olives.ts");
+    const sprigs = cornerSprigs(300, 80, 4, 3);
+    assert.deepEqual(sprigs, cornerSprigs(300, 80, 4, 3));
+    assert.equal(sprigs.length, 8);
+    const starts = sprigs.map((s) => numbers(s.twig).slice(0, 2));
+    for (const [cx, cy] of [[0, 0], [300, 0], [0, 80], [300, 80]]) assert.ok(starts.some(([x, y]) => Math.abs(x - cx) <= 9 && Math.abs(y - cy) <= 9), `a sprig at (${cx}, ${cy})`);
+    assert.ok(sprigs.every((s) => numbers(s.twig).every(Number.isFinite) && s.leaves.length >= 2));
+    assert.ok(sprigs.every((s) => s.leaves.every((l) => l.x < 90 || l.x > 210)), "nothing grows mid-side");
+    assert.match(readFileSync(new URL("../src/ui/DialogueBox.ts", import.meta.url), "utf8"), /olives: "corners"/);
+});

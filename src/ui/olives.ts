@@ -101,3 +101,22 @@ export function boxSprigs(width: number, height: number, scale: number, seed: nu
     if (height >= scale * 16) out.push(sprig({ x: width, y: inset }, { x: width, y: inset + run(height) * 0.8 }, { x: -1, y: 0 }, scale, seed + 2));
     return out;
 }
+
+/** Sprigs gathered at all four corners, each running a short way along both edges it meets, and nothing in the middle of a side. */
+export function cornerSprigs(width: number, height: number, scale: number, seed: number): Sprig[] {
+    const inset = scale * 2;
+    const across = Math.min(width * 0.22, scale * 22);
+    const down = Math.min(height * 0.4, scale * 12);
+    const tall = height >= scale * 16;
+    const out: Sprig[] = [];
+    const corners: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
+    corners.forEach(([cx, cy], i) => {
+        const sx = cx ? -1 : 1;
+        const sy = cy ? -1 : 1;
+        const x = cx ? width : 0;
+        const y = cy ? height : 0;
+        out.push(sprig({ x: x + sx * inset, y }, { x: x + sx * (inset + across), y }, { x: 0, y: sy }, scale, seed + i * 2));
+        if (tall) out.push(sprig({ x, y: y + sy * inset }, { x, y: y + sy * (inset + down) }, { x: sx, y: 0 }, scale, seed + i * 2 + 1));
+    });
+    return out;
+}
