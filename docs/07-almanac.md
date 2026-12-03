@@ -11,4 +11,4 @@
 Rules: one claim per entry, plain words, sourced, re-checked before release, no quotes over a few words.
 
 ## Framing
-Entries appear as pages in the protagonist's notebook: things she tracks, figures she checks, notes to herself. Write them in her voice (plain, practical, occasionally wry), and keep every claim sourced and checkable.
+Entries appear as pages in the protagonist's notebook: things she tracks, figures she checks, notes to herself. Write them in her voice (plain, practical, warm), and keep every claim sourced and checkable.

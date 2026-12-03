@@ -3,7 +3,7 @@
 ## Snapshot
 - Age: late 20s. Software engineer, freelance and remote, with clients abroad.
 - Home: the top floor of her family's building on [Street name], now partly damaged; she lives in what's left, with a tent in the courtyard as her workspace.
-- Personality: practical, dry-humoured, stubborn about small routines (tea at the same hour, a notebook for everything). Can be impatient, and tends to try solving problems alone before asking.
+- Personality: practical, warm and loving, gently humorous, stubborn about small routines (tea at the same hour, a notebook for everything). Can be impatient, and tends to try solving problems alone before asking.
 - Skill: debugging. She sees systems as things you can fix one piece at a time. The game tests that instinct against problems that need people.
 
 ## History (keep light; reveal through objects and talk)
@@ -26,4 +26,4 @@
 - What she needs to learn: the street's rebuilding is shared, and the people around her already hold knowledge she doesn't.
 
 ## Voice
-Short sentences, practical, occasionally wry. She jokes to cope, never to dismiss.
+Short sentences, practical, friendly and warm. She is never sarcastic; she is the game's picture of dignity and hope.

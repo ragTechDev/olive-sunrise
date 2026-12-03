@@ -38,7 +38,7 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 ### Writing rules
 
 - Show loss through objects, notes and small silences. Humour is welcome. Neighbours have opinions and can disagree with Nour.
-- Nour is not a guide explaining the place to the player. She is practical, dry and wry, in short sentences; she jokes to cope, never to dismiss. The player learns through her routines, her notebook and what neighbours say to her.
+- Nour is not a guide explaining the place to the player. She is friendly, warm and loving, in short sentences: practical, gently humorous at most, never sarcastic, and a symbol of dignity and hope. She thanks people, reassures her family and sees what can be mended. The player learns through her routines, her notebook and what neighbours say to her.
 - Smiles, grins and blushes are kept for the moments of happiness in a main event, so they mean something; people's everyday idles use no expression, to keep the eye on the story. Emotes are small marks and may be used more freely.
 - Danger (such as unexploded ordnance) appears as cleared-zone markers and memories, never as gameplay horror. The ending is continuation, not "everything fixed".
 - Names in the docs are working names and placeholders; check before hard-coding them.

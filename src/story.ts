@@ -31,6 +31,8 @@ export interface Pamphlet {
     readonly subhead: string;
     readonly paragraphs: readonly string[];
     readonly footer: string;
+    /** Under the picture of the statesmen of the two lands shaking hands. */
+    readonly caption: string;
 }
 
 export const PAMPHLET: Pamphlet = {
@@ -41,7 +43,8 @@ export const PAMPHLET: Pamphlet = {
         "Good news for every family of Oliveland. After friendly talks and many cups of tea, a reconciliation has been made, and we can turn to the work we have all been waiting for: rebuilding our streets, our homes and our orchards.",
         "The work begins this week, one wall and one garden at a time. The committee will mark the safe paths. Please keep to them, and bring a scarf, a kettle and a neighbour. Every pair of hands is welcome."
     ],
-    footer: "Tea and news at the committee tent, every evening."
+    footer: "Tea and news at the committee tent, every evening.",
+    caption: "Two lands, one handshake: today the statesmen of both sides began our new chapter."
 };
 
 /** Seconds the tent is shown before the first line is said, so the player can watch the family for a moment. */
@@ -49,66 +52,72 @@ export const OPENING_PAUSE = 4;
 
 /** The opening, inside the family tent: first the family, then the father comes in with the pamphlet. */
 const TENT_BEFORE: Line<Pick>[] = [
-    { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree." },
+    { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree!" },
     { speaker: "Mother", text: "Shh. Let your sister drink her tea." },
-    { speaker: "Mother", text: "Wait. That is your father's step outside." }
+    { speaker: "Rana", text: "Mother, listen! Someone is coming, and he is walking very fast." },
+    { speaker: "Mother", text: "That is your father's step outside. And he is hurrying, which is not like him." }
 ];
 /** The father gives the newspaper to the mother, who holds it out for Nour. Nour then walks to her mother by herself and takes it. */
 const TENT_PAMPHLET: Line<Pick>[] = [
-    { speaker: "Father", text: "Good news, all of you. The committee has printed it. Here, it is in black and white." },
-    { speaker: "Mother", text: "Let me see. ... My eyes are slow this early. Nour, come and take it. You read it." }
+    { speaker: "Father", text: "Good news, all of you! The committee has printed it. It is real, it is here, in black and white!" },
+    { speaker: "Lina", text: "Read it! Read it out loud!" },
+    { speaker: "Rana", text: "Is it about the house? Is it about the house?" },
+    { speaker: "Mother", text: "Let me see. ... Oh, my eyes are slow this early. Nour, come and take it. You read it for us." }
 ];
 /** Nour takes the newspaper from her mother; when this is said it opens on screen (`pamphletOpen`). */
 const TENT_TAKE: Line<Pick>[] = [
-    { speaker: "Mother", text: "Here. Mind the corners." },
-    { speaker: "Nour", text: "Give it here." }
+    { speaker: "Mother", text: "Here. Mind the corners. It is precious." },
+    { speaker: "Nour", text: "Thank you, Mother. Let me read it to you." }
 ];
 /** After the pamphlet is read. */
 const TENT_AFTER: Line<Pick>[] = [
-    { speaker: "Nour", text: "\"Every pair of hands is welcome.\" Someone had a very good pen." },
-    { speaker: "Mother", text: "Friendly words. Good. Now we rebuild." },
-    { speaker: "Father", text: "Our street, our house. It is safe to go back." },
+    { speaker: "Nour", text: "\"Every pair of hands is welcome.\" What a kind thing to read. Whoever wrote it, thank you." },
+    { speaker: "Mother", text: "Friendly words, and true ones. Now we rebuild!" },
+    { speaker: "Father", text: "Our street, our house. It is safe to go back, Nour!" },
+    { speaker: "Lina", text: "Bring me something from the house! Anything at all!" },
+    { speaker: "Rana", text: "Can I come too?" },
+    { speaker: "Mother", text: "Not yet, little one. Your sister goes first, and we are all with her." },
     { speaker: "Mother", text: "Nour, go to the old house. See what you can find." },
     { speaker: "Nour", text: "Everything in the camp has moved since I last walked it. I will need the committee's map, the one with the safe paths." },
     { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
-    { speaker: "Nour", text: "Then I will ask around." }
+    { speaker: "Nour", text: "Then I will ask around. I will be back soon, I promise." }
 ];
 const HUDA: Line<Pick>[] = [
     { speaker: "Huda", text: "Nour! You look like someone with an errand." },
-    { speaker: "Nour", text: "Mother wants me at the old house. Do you have the committee's map of the safe paths?" },
+    { speaker: "Nour", text: "Good morning, Huda. Mother is sending me to our old house. Do you have the committee's map of the safe paths?" },
     { speaker: "Huda", text: "Folded in my sleeve since the committee drew the safe paths. Take it. Bring it back one day with something growing on it." }
 ];
 /** What Nour says on getting the map: on a touch screen the map is the Start button on the pad, otherwise the icon in the corner. */
 const mapGot = (touch: boolean): Line<Pick>[] => [
-    { speaker: "Nour", text: touch ? "I will keep it close. Press the Start button on the controls whenever you want it." : "I will keep it close. The map is in the corner of the screen: click it, or press M." }
+    { speaker: "Nour", text: touch ? "Thank you, Huda. I will keep it close. Press the Start button on the controls whenever you want it." : "Thank you, Huda. I will keep it close. The map is in the corner of the screen: click it, or press M." }
 ];
 const ARRIVE: Line<Pick>[] = [
     { speaker: "Nour", text: "..." },
-    { speaker: "Nour", text: "The wall is still standing. Most of the rest is not." },
-    { speaker: "Nour", text: "Right. One piece at a time." }
+    { speaker: "Nour", text: "Our wall is still standing. That is a good place to begin." },
+    { speaker: "Nour", text: "One piece at a time. We can do this." }
 ];
-const NOT_YET: Line<Pick>[] = [{ speaker: "Nour", text: "Not yet. Mother asked me to find the house first." }];
-const KETTLE: Line<Pick>[] = [{ speaker: "Nour", text: "Still here. A little dented. Aren't we all." }];
+const NOT_YET: Line<Pick>[] = [{ speaker: "Nour", text: "Not yet. Mother asked me to find our house first." }];
+const KETTLE: Line<Pick>[] = [{ speaker: "Nour", text: "Still here. A little dented, like the rest of us, and still good for tea." }];
 
 const BOOK: Line<Pick>[] = [
     { speaker: "Nour", text: "Chapter 4: Build it yourself. I underlined that twice." },
-    { speaker: "Nour", text: "I was fifteen. I thought everything was a bug to fix." }
+    { speaker: "Nour", text: "I was fifteen, and sure that anything could be mended with enough patience. I still believe it." }
 ];
 const SALMA: Line<Pick>[] = [
     { speaker: "Salma", text: "Nour! Is that a book?" },
-    { speaker: "Nour", text: "It's a very old plan." },
+    { speaker: "Nour", text: "It is my very old plan, from when I was fifteen." },
     {
         speaker: "Salma",
         text: "I have a keyboard. It's sitting in a box. Do you want it?",
         choices: [
             { label: "Yes. And thank you.", value: "warm" },
-            { label: "Only if you'll learn how it works.", value: "teach" }
+            { label: "Yes. Let's learn how it works together.", value: "teach" }
         ]
     }
 ];
 const SALMA_REPLY: Record<Pick, Line<Pick>[]> = {
     warm: [{ speaker: "Salma", text: "Here. It's yours." }],
-    teach: [{ speaker: "Salma", text: "Deal. You'll show me?" }]
+    teach: [{ speaker: "Salma", text: "Deal! You'll show me?" }]
 };
 
 /** What the game should draw or do after something happened. */

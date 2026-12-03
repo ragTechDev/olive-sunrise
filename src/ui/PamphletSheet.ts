@@ -1,6 +1,7 @@
 import { PAMPHLET } from "../story.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
+import { handshakePicture } from "./Handshake.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./PamphletSheet.css";
@@ -18,6 +19,9 @@ export function PamphletSheet(parent: HTMLElement): Component {
     el("p", "pamphlet-sheet__masthead", root).textContent = PAMPHLET.masthead;
     el("h2", "pamphlet-sheet__headline", root).textContent = PAMPHLET.headline;
     el("p", "pamphlet-sheet__subhead", root).textContent = PAMPHLET.subhead;
+    const figure = el("figure", "pamphlet-sheet__figure", root);
+    figure.append(handshakePicture());
+    el("figcaption", "pamphlet-sheet__caption", figure).textContent = PAMPHLET.caption;
     for (const text of PAMPHLET.paragraphs) el("p", "pamphlet-sheet__text", root).textContent = text;
     el("p", "pamphlet-sheet__footer", root).textContent = PAMPHLET.footer;
     const hint = el("p", "pamphlet-sheet__hint", root);
