@@ -63,7 +63,25 @@ Code is split the way the docs are, so that each person can work in their own fo
 - `src/theme.ts`: the one font and colour scheme for everything that is not pixel art: Macondo (self-hosted by `@fontsource/macondo`, never loaded from Google), cream paper with a dark brown ink for the dialogue box and the notebook, the same paper, slightly see-through and edged with olive leaves and olives, for the quest line, the parts tracker and the controls hint. `applyTheme` puts it on the page as CSS variables, so a new look is a new `Theme` object. No component or stylesheet has a colour or a font of its own (`test/ui.test.mjs` checks), and every text and background pair keeps its contrast (`contrast`). Macondo is Latin only: if the game gains Arabic text, add an Arabic face to `theme.font` before the fallbacks.
 - `src/ui/`: the words on screen as components over the canvas, each in its own file with its own stylesheet (`DialogueBox`, `QuestLine`, `PartsTracker`, `NotebookNote`, `MapIcon`, `MapSheet`, `ControlsHint`), assembled by `mountUi` in `index.ts`. They are HTML, so text stays sharp and screen readers can read it, and they only read the story. What each shows is worked out in `view.ts` with no DOM, so it is tested in Node. The dialogue box and the notebook page sit on `paper.ts`, an SVG sheet (with `olives.ts` for the sprigs on the HUD's borders, and a `translucent` option) cut crooked, creased and speckled by one shared filter, and outlined twice in pen with seeded paths from `sketch.ts`. `src/page.css` styles the page round the game from the same theme.
 - `src/main.ts`: the game fills the window like a PC game. The engine's `fitWindow` picks a whole-number zoom and a view as large as the window holds, so a wider window shows more street, not bars; `main.ts` restarts the loop on resize, attaches the keyboard to the window, toggles full screen with F and mounts the words.
+- `.github/`: `CODEOWNERS`, issue forms, the PR template and the workflows (`pages.yml` publishes the game, `docs.yml` checks the docs). `scripts/docs.mjs`: the docs check and index.
 - `test/`: `day1-*.test.mjs` play Day 1 headlessly with real input, one file per step (tent, camp, map, ruin, world), sharing `helpers.mjs`; the others test looks, the map, content, the page chrome and the favicon (`pnpm test`).
+
+### Where a change goes
+
+The story owner's folders are `src/characters/`, `src/places/` and `src/content/`, and the story docs. Everything else is the code owner's. Keep words in `src/content/` and rules in `src/story/`; never put a line of dialogue in code.
+
+| The change | Files |
+|---|---|
+| What someone says on any day | `src/content/characters/<id>.ts` |
+| What someone says on one day or phase | a set in `src/content/chN/day-N/camp.ts` (a `DialogueSet` with a `when`); a new day's file is added to `SETS` in `src/story/dialogue.ts` |
+| A scripted scene, the quest line, a notebook page, the pamphlet | `src/content/chN/day-N/<step>.ts`, used by the same-named step in `src/story/chN/day-N/` |
+| A new person | `src/characters/<name>.ts` (look, room, roam, idle; register it in `index.ts`), `src/content/characters/<id>.ts` (and register it in `ANYDAY` in `src/story/dialogue.ts`), `docs/characters/<name>.md` |
+| A new place | `src/places/<place>/` (map and spots; export it from `index.ts`), `docs/world/places/<place>.md` |
+| A new day or chapter | docs first (`docs/story/chapters/`), then `src/content/chN/day-N/`, `src/story/chN/day-N/` (one file per step) and its tests as `test/dayN-<step>.test.mjs` |
+| An idea that is not canon yet | `docs/ideas/` |
+| What the player sees or does each frame | `src/game/` (rooms, people, interaction, scene, drawing) |
+
+Every design item in `docs/` has an `id` and a `status`; after changing docs run `pnpm docs:check`, and after changing code `pnpm format`, `pnpm typecheck` and `pnpm test`.
 
 ## Where things go
 

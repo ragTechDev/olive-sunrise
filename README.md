@@ -1,23 +1,54 @@
 # Olive Sunrise
 
-A pixel-art game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). It starts as a small town and a house you can walk into: arrow keys or WASD to walk, and step onto the door, and out through the gap in the wall to come back.
+A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: arrow keys or WASD to walk, Z or Space to speak or clear.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev            # play it, with live reload
+pnpm test           # plays Day 1 headlessly
+pnpm typecheck
+pnpm format         # Prettier; `pnpm format:check` only checks
+pnpm docs:check     # the design docs' ids, statuses and links (`pnpm docs:index` rewrites the index)
+pnpm build          # type-checks and builds into dist/, which runs from any folder or address
 ```
 
-`pnpm build` type-checks and builds the game into `dist/`, which runs from any folder or address. The project uses [pnpm](https://pnpm.io), pinned in `package.json` (`corepack enable` if you do not have it).
+The project uses [pnpm](https://pnpm.io), pinned in `package.json` (`corepack enable` if you do not have it).
 
-## Where to start
+## How the repo is organised
 
-- `src/places/` is the world, one folder per place. Change a letter in a map, or add an object, and the picture and what blocks the hero change together.
-- `src/characters/` is the people, one file each: how they look, where they are and what they say.
-- `src/content/` is the words of the story, and `src/story/` its rules, one file per step of the day.
-- `src/game/` is what happens: the hero, the people moving, what A does and the picture.
-- `src/main.ts` connects it to the page.
+The design docs and the code are split the same way, so each person can work in their own folder. Folders marked ★ are the story owner's, and the code owner reviews the rest (see `.github/CODEOWNERS`).
 
-The guides are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).
+```
+docs/                   the game's plan: vision, world, characters, story, systems, ideas (docs/README.md)
+  ideas/                a pool of ideas, nothing there is canon until approved
+  templates/            one template per kind of item
+src/
+  characters/ ★         one file per person: look, room, where they stand, how they idle (no words)
+  places/ ★             one folder per place: camp/, house-yard/, family-tent/, huda-tent/, world-map/
+  content/ ★            every word: scenes, quest lines, notebook pages, what people say
+    characters/         what each person says on any day
+    ch1/day-1/          Day 1's words, by step; add day-2/ and so on
+  story/                the rules of the story: phases, what unlocks what, what a day remembers
+  game/                 the world as code: walking, interaction, people moving, drawing
+  ui/                   the words on screen (dialogue box, quest line, map, notebook), over the canvas
+  theme.ts, main.ts     the fonts and colours; connecting the game to the page
+test/                   Day 1 played headlessly, one file per step, plus the checks on content and docs
+scripts/                the docs check and index
+```
+
+### Where does it go?
+
+| I want to… | Go to |
+|---|---|
+| Write or change what someone says | `src/content/` (any day: `characters/<id>.ts`; one day: `ch1/day-N/camp.ts`) |
+| Add a person | a file in `src/characters/`, a file in `src/content/characters/`, and `docs/characters/` |
+| Add or change a place | `src/places/<place>/` and `docs/world/places/` |
+| Add a day | `src/content/chN/day-N/`, `src/story/chN/day-N/`, `docs/story/chapters/chN/days/` |
+| Add an idea for the story | `docs/ideas/` |
+| Add a notebook (Almanac) page | `docs/almanac/`, then `src/content/` |
+| Change the pictures, fonts or colours | `src/ui/`, `src/theme.ts` |
+
+The guides for the kit are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).
 
 ## Contributing
 
@@ -25,7 +56,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md): who decides what, how issues and pull re
 
 ## Working with a coding agent
 
-`CLAUDE.md` tells an agent how this project is set up, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings). Fill in its first section about your game.
+`CLAUDE.md` tells an agent how this project is set up, where each kind of thing goes, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings, story changes as proposals).
 
 ## Credits
 
