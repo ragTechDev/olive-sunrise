@@ -106,6 +106,8 @@ pnpm build       # type-check, then build into dist/ (a relative base, so it run
 pnpm preview     # serve the built game
 pnpm typecheck   # type-check only
 pnpm test        # play Day 1 headlessly (node runs the TypeScript directly)
+pnpm format      # format src, content, test and scripts with Prettier (line width 140); `pnpm format:check` only checks
+pnpm docs:check  # check the design docs' ids, statuses and links
 ```
 
 ## Working agreement
