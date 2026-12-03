@@ -121,6 +121,9 @@ const takeNewspaper = (w) => {
 
 /** Reads the tent scene to its end: the family, the father walking in (nobody speaks meanwhile), then the news. */
 const leaveTent = (w) => {
+    // The tent is shown quietly for a moment first.
+    assert.equal(w.story.busy, false, "nobody speaks yet");
+    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
     talk(w);
     assert.equal(w.story.fatherEntering, true, "the father walks in");
     advance(w, 300);
@@ -182,6 +185,11 @@ test("the day opens in the family tent, with the family talking, and nothing to 
     const w = createWorld();
     assert.equal(w.place(), "tent");
     assert.equal(w.story.phase, "tent");
+    // The player gets a few quiet seconds to look at the tent before anyone speaks.
+    assert.equal(w.story.busy, false);
+    advance(w, 60);
+    assert.equal(w.story.busy, false, "still quiet a second in");
+    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
     assert.equal(w.story.busy, true);
     assert.equal(w.story.quest, "");
     const speakers = new Set();

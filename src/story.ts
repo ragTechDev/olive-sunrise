@@ -44,6 +44,9 @@ export const PAMPHLET: Pamphlet = {
     footer: "Tea and news at the committee tent, every evening."
 };
 
+/** Seconds the tent is shown before the first line is said, so the player can watch the family for a moment. */
+export const OPENING_PAUSE = 4;
+
 /** The opening, inside the family tent: first the family, then the father comes in with the pamphlet. */
 const TENT_BEFORE: Line<Pick>[] = [
     { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree." },
@@ -189,11 +192,8 @@ export function createStory(touch: () => boolean = () => false): Story {
         after = then ? [then] : [];
         dialogue.start(lines);
     };
-    // The day opens inside the family tent.
-    say(TENT_BEFORE, () => {
-        fatherEntering = true;
-        fatherIn = true;
-    });
+    // The day opens inside the family tent: the player gets a moment to look at it before anyone speaks.
+    let openingIn: number | undefined = OPENING_PAUSE;
     const note = (page: Page) => {
         if (!pages.some((p) => p.id === page.id)) pages = [...pages, page];
     };
@@ -349,6 +349,16 @@ export function createStory(touch: () => boolean = () => false): Story {
             return "cleared";
         },
         update(dt) {
+            if (openingIn !== undefined && !dialogue.active) {
+                openingIn -= dt;
+                if (openingIn <= 0) {
+                    openingIn = undefined;
+                    say(TENT_BEFORE, () => {
+                        fatherEntering = true;
+                        fatherIn = true;
+                    });
+                }
+            }
             clock.update(dt);
             dialogue.update(dt);
             // A line finishing is what moves the story on.
