@@ -9,7 +9,7 @@ import "./DialogueBox.css";
 export function DialogueBox(parent: HTMLElement): Component {
     const root = el("div", "dialogue-box", parent);
     root.hidden = true;
-    // The speaker's portrait stands on the box, made before the paper so the paper covers its lower part: the head and shoulders show.
+    // The speaker's portrait stands on the box, made before the paper so its foot just tucks under the border.
     const portrait = el("canvas", "dialogue-box__portrait", root);
     portrait.setAttribute("aria-hidden", "true");
     let shown = "";

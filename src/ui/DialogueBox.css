@@ -22,7 +22,7 @@
 .dialogue-box > .dialogue-box__portrait {
   position: absolute;
   left: calc(var(--scale, 4) * 8px);
-  bottom: calc(100% - var(--scale, 4) * 6px);
+  bottom: calc(100% - var(--scale, 4) * 1px);
   width: calc(var(--scale, 4) * 36px);
   height: calc(var(--scale, 4) * 36px);
   image-rendering: pixelated;
