@@ -624,3 +624,12 @@ test("Nour cannot walk across the family's bed, and can still talk to Lina lying
     assert.equal(w.story.busy, true, "Lina answers");
     assert.equal(w.story.dialogue.line.speaker, "Lina");
 });
+
+test("Nour cannot walk through Rana sitting on the rug", () => {
+    const w = createWorld();
+    leaveTent(w);
+    goTo(w, 5, 4);
+    walk(w, "up", 4 * TILE);
+    const rana = w.people().find((p) => p.id === "sister");
+    assert.ok(w.hero.y + 12 >= rana.y + 22 - 1, `stopped below Rana, not on her (y = ${w.hero.y})`);
+});

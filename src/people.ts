@@ -39,14 +39,14 @@ const STRETCH: readonly Pose[] = [
 ];
 const SIPPING: readonly Pose[] = [
     { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" },
-    { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "carry", armSide: "right", emote: "love" }, { armPose: "carry", armSide: "right" }
+    { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }
 ];
 /** Small moments for neighbours standing about in the camp: a thought, a worry, a spark of delight. */
 const MUSING: readonly Pose[] = [{}, {}, {}, { emote: "idea" }, {}, {}];
 const WORRYING: readonly Pose[] = [{}, {}, { emote: "sweatdrop" }, {}, {}, {}, {}];
 const DELIGHTED: readonly Pose[] = [{}, {}, {}, {}, { emote: "sparkle_eyes" }, {}];
 const FOLDING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "carry" }, { armPose: "work" }, { armPose: "work" }];
-const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "out", emote: "exclamation" }, { armPose: "work" }, { armPose: "work" }, { armPose: "work" }];
+const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "out" }, { armPose: "work" }, { armPose: "work" }, { armPose: "work" }];
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
 export const PEOPLE: readonly PersonDef[] = [

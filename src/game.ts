@@ -161,6 +161,9 @@ const PULSE = 0.4;
 const REACH = [4, 12] as const;
 /** The feet of someone standing at a tile's corner (x, y): the same box as the hero's. */
 const feetOf = (x: number, y: number): Box => ({ x: x + 3, y: y + 12, width: 10, height: 4 });
+/** What a person blocks: their feet, or, sitting on the floor, the place they sit (Rana on the rug), where the picture is drawn. */
+const blocker = (m: { x: number; y: number; def: { rest?: { x: number; y: number }; look: object } }): Box =>
+    standing(m.def.look) || !m.def.rest ? feetOf(m.x, m.y) : { x: m.x + m.def.rest.x - 7, y: m.y + m.def.rest.y - 6, width: 14, height: 6 };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 const turnedAway: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
 
@@ -238,7 +241,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         const gap = box.x >= ROOM.gapFrom && box.x + box.width <= ROOM.gapTo;
         return box.x >= ROOM.side && box.x + box.width <= ROOM.width - ROOM.side && box.y >= ROOM.wall - 2 && box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9);
     };
-    const open = (box: Box, except?: Mob) => isOpen(map, box, here().filter((m) => m !== except).map((m) => feetOf(m.x, m.y))) && inRoom(box);
+    const open = (box: Box, except?: Mob) => isOpen(map, box, here().filter((m) => m !== except).map(blocker)) && inRoom(box);
     // Nour cannot walk across the family's bed.
     const heroOpen = (box: Box) => open(box) && !(place === "tent" && overlap(box, BED));
     const canEnter = (tx: number, ty: number) => heroOpen({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });

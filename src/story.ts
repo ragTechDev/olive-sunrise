@@ -71,7 +71,7 @@ const TENT_TAKE: Line<Pick>[] = [
 ];
 /** After the pamphlet is read. */
 const TENT_AFTER: Line<Pick>[] = [
-    { speaker: "Nour", text: "\"Every pair of hands is welcome.\" What a kind thing to read. Whoever wrote it, thank you." },
+    { speaker: "Nour", text: "\"Bring a scarf, a kettle and a neighbour.\" That is us, all of us. We are ready." },
     { speaker: "Mother", text: "Friendly words, and true ones. Now we rebuild!" },
     { speaker: "Father", text: "Our street, our house. It is safe to go back, Nour!" },
     { speaker: "Lina", text: "Bring me something from the house! Anything at all!" },
