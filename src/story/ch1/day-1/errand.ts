@@ -8,8 +8,8 @@ import {
     QUEST_KETTLE,
     QUEST_RETURN,
     YOUSEF_KETTLE
-} from "../../../../content/ch1/day-1/errand.ts";
-import { mapGot } from "../../../../content/ch1/day-1/map.ts";
+} from "../../../content/ch1/day-1/errand.ts";
+import { mapGot } from "../../../content/ch1/day-1/map.ts";
 import type { StoryContext } from "../../context.ts";
 
 export function errandStep(ctx: StoryContext) {

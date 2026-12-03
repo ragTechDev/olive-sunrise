@@ -1,6 +1,6 @@
 // Words only: what people say, what the quest line says, what is printed. Edit freely; the rules that use these live in `src/story/`.
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Pamphlet, Pick } from "../../../src/story/types.ts";
+import type { Pamphlet, Pick } from "../../types.ts";
 
 export const PAMPHLET: Pamphlet = {
     masthead: "The Olive Leaf",

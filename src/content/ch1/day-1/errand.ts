@@ -1,6 +1,6 @@
 // Words only: what people say, what the quest line says, what is printed. Edit freely; the rules that use these live in `src/story/`.
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Pick } from "../../../src/story/types.ts";
+import type { Pick } from "../../types.ts";
 
 /** Huda has the map, but her arms are full: she asks for one small favour first. */
 export const HUDA_ASK: Line<Pick>[] = [

@@ -11,7 +11,7 @@ export interface Roam {
 }
 
 /**
- * Someone Nour can talk to. `x` and `y` are tiles; they stand still unless they have an area to `roam`. What they say is in `content/` (see `src/story/dialogue.ts`),
+ * Someone Nour can talk to. `x` and `y` are tiles; they stand still unless they have an area to `roam`. What they say is in `src/content/` (see `src/story/dialogue.ts`),
  * one a press.
  */
 export interface PersonDef {

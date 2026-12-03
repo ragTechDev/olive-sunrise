@@ -15,7 +15,7 @@ status: idea
 - **Arc:** where they start, and where they are by the end of each chapter they appear in.
 - **Opinions:** one thing they disagree with Nour about.
 - **How they speak:** a few words and one sample line.
-- **What they say on any day:** two or three lines that fit every day, for `content/characters/<id>.ts`. Day-specific talk goes in a dialogue set (`templates/dialogue-set.md`).
+- **What they say on any day:** two or three lines that fit every day, for `src/content/characters/<id>.ts`. Day-specific talk goes in a dialogue set (`templates/dialogue-set.md`).
 - **What they carry or own:** objects that tell their story without saying it.
 - **Look:** clothes, colours, one detail (for the character's file in `src/characters/`).
 - **Where they are:** places (`P-` ids), standing or strolling.

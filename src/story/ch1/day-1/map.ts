@@ -1,5 +1,5 @@
 // Day 1, the map: opening it, choosing the house or the camp, and being taken there. See docs/story/chapters/ch1/README.md, "Day 1 flow".
-import { questMap } from "../../../../content/ch1/day-1/map.ts";
+import { questMap } from "../../../content/ch1/day-1/map.ts";
 import type { StoryContext } from "../../context.ts";
 
 export function mapStep({ s, dialogue, touch }: StoryContext) {

@@ -1,3 +1,0 @@
-// What Huda says on any day, in turn. Day-specific talk is in `content/ch1/day-1/camp.ts` and the days after it.
-// Nothing yet: add lines that fit any day.
-export const lines: readonly string[] = [];

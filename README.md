@@ -13,7 +13,7 @@ pnpm dev
 
 - `src/places/` is the world, one folder per place. Change a letter in a map, or add an object, and the picture and what blocks the hero change together.
 - `src/characters/` is the people, one file each: how they look, where they are and what they say.
-- `content/` is the words of the story, and `src/story/` its rules, one file per step of the day.
+- `src/content/` is the words of the story, and `src/story/` its rules, one file per step of the day.
 - `src/game/` is what happens: the hero, the people moving, what A does and the picture.
 - `src/main.ts` connects it to the page.
 

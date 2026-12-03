@@ -1,6 +1,6 @@
 // What the neighbours say on Day 1, by when it applies. The matching sets are heard first, in turn, then what the person says on any day
-// (`content/characters/`). Add a day by copying this file to `day-2/` and changing `DAY`.
-import type { DialogueSet } from "../../../src/story/types.ts";
+// (`src/content/characters/`). Add a day by copying this file to `day-2/` and changing `DAY`.
+import type { DialogueSet } from "../../types.ts";
 
 const DAY = { chapter: 1, day: 1 } as const;
 

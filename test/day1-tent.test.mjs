@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
-import { PAMPHLET } from "../content/ch1/day-1/tent.ts";
+import { PAMPHLET } from "../src/content/ch1/day-1/tent.ts";
 import { TILE, advance, tap, rubbleBlocks, open, walk, goTo, faceTile, talk, takeNewspaper, leaveTent, outside } from "./helpers.mjs";
 
 test("the day opens in the family tent, with the family talking, and nothing to do yet", () => {

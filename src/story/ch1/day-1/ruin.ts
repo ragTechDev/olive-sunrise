@@ -10,7 +10,7 @@ import {
     SALMA,
     SALMA_REPLY,
     questClearing
-} from "../../../../content/ch1/day-1/ruin.ts";
+} from "../../../content/ch1/day-1/ruin.ts";
 import type { StoryContext } from "../../context.ts";
 import type { Outcome } from "../../types.ts";
 

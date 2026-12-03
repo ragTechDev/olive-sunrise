@@ -1,6 +1,6 @@
 // Words only: what people say, what the quest line says, what is printed. Edit freely; the rules that use these live in `src/story/`.
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Pick } from "../../../src/story/types.ts";
+import type { Pick } from "../../types.ts";
 
 /** What Nour says on getting the map: on a touch screen the map is the Start button on the pad, otherwise the icon in the corner. */
 export const mapGot = (touch: boolean): Line<Pick>[] => [

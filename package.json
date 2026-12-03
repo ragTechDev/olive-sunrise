@@ -16,8 +16,8 @@
     "test": "node --test test/*.test.mjs",
     "docs:check": "node scripts/docs.mjs check",
     "docs:index": "node scripts/docs.mjs index",
-    "format": "prettier --write src content test scripts",
-    "format:check": "prettier --check src content test scripts"
+    "format": "prettier --write src test scripts",
+    "format:check": "prettier --check src test scripts"
   },
   "dependencies": {
     "@fontsource/macondo": "^5.3.0",

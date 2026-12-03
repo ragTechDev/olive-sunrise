@@ -1,2 +1,0 @@
-// What Sami says on any day, in turn. Day-specific talk is in `content/ch1/day-1/camp.ts` and the days after it.
-export const lines: readonly string[] = ["I fix radios. If you find a battery, I will find you a radio."];

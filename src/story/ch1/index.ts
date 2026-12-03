@@ -1,4 +1,4 @@
-// Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `content/ch1/day-1/`.
+// Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `src/content/ch1/day-1/`.
 import { createContext } from "../context.ts";
 import type { Story } from "../types.ts";
 import { errandStep } from "./day-1/errand.ts";

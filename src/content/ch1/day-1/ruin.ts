@@ -1,6 +1,6 @@
 // Words only: what people say, what the quest line says, what is printed. Edit freely; the rules that use these live in `src/story/`.
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Page, Pick } from "../../../src/story/types.ts";
+import type { Page, Pick } from "../../types.ts";
 
 /** The first notebook page, unlocked by the first rubble cleared: Almanac entry A1 (docs/almanac/A1-rubble-reuse.md). */
 export const NOTE_A1: Page = {
