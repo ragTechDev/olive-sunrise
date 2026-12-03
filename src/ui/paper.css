@@ -12,3 +12,9 @@
 .paper__crease--light { stroke: var(--paper-light); stroke-opacity: 0.7; }
 .paper__line { fill: none; stroke: var(--sketch); stroke-width: calc(var(--scale, 4) * 0.55px); stroke-linecap: round; stroke-linejoin: round; }
 .paper__line--second { stroke-opacity: 0.55; stroke-width: calc(var(--scale, 4) * 0.4px); }
+.paper--clear .paper__sheet { fill-opacity: 0.86; }
+.paper__twig { fill: none; stroke: var(--sketch); stroke-width: calc(var(--scale, 4) * 0.4px); stroke-linecap: round; }
+.paper__leaf { fill: var(--leaf); stroke: var(--sketch); stroke-width: calc(var(--scale, 4) * 0.25px); stroke-linejoin: round; }
+.paper__leaf--light { fill: var(--leaf-light); }
+.paper__olive { fill: var(--olive); stroke: var(--sketch); stroke-width: calc(var(--scale, 4) * 0.3px); }
+.paper__shine { fill: var(--olive-shine); }

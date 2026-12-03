@@ -1,0 +1,11 @@
+/* The notes at the top left of the picture, one under the other, each as wide as its own words. */
+.hud-column {
+  position: absolute;
+  top: calc(var(--scale, 4) * 4px);
+  left: calc(var(--scale, 4) * 4px);
+  max-width: calc(100% - var(--scale, 4) * 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--scale, 4) * 3px);
+}

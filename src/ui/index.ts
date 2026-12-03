@@ -1,5 +1,7 @@
 import type { Story } from "../story.ts";
 import type { Component } from "./dom.ts";
+import "./HudColumn.css";
+import { el } from "./dom.ts";
 import { ControlsHint } from "./ControlsHint.ts";
 import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
@@ -15,7 +17,8 @@ import { QuestLine } from "./QuestLine.ts";
 export function mountUi(story: Story, root = document.querySelector<HTMLElement>("#hud")): () => void {
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
-    const components: Component[] = [QuestLine(root), PartsTracker(root), DialogueBox(root), NotebookNote(root), ControlsHint(root)];
+    const column = el("div", "hud-column", root);
+    const components: Component[] = [QuestLine(column), PartsTracker(column), DialogueBox(root), NotebookNote(root), ControlsHint(root)];
     let frame = 0;
     const draw = (now: number) => {
         for (const component of components) component.update(story, now);
@@ -25,5 +28,6 @@ export function mountUi(story: Story, root = document.querySelector<HTMLElement>
     return () => {
         cancelAnimationFrame(frame);
         for (const component of components) component.root.remove();
+        column.remove();
     };
 }

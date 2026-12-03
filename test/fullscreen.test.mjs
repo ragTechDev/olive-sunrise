@@ -44,3 +44,26 @@ test("the paper and the new theme colours come from the theme, with no colour in
     assert.match(css, /var\(--sketch\)/);
     assert.match(css, /var\(--paper\)/);
 });
+
+test("olive sprigs are repeatable, stay on the box's border, and have leaves and olives", async () => {
+    const { boxSprigs, leafPath } = await import("../src/ui/olives.ts");
+    const a = boxSprigs(240, 60, 4, 7);
+    assert.deepEqual(a, boxSprigs(240, 60, 4, 7));
+    assert.notDeepEqual(a, boxSprigs(240, 60, 4, 8));
+    assert.ok(a.length >= 2);
+    assert.ok(a.reduce((n, s) => n + s.olives.length, 0) >= 2, "olives");
+    for (const s of a) {
+        assert.ok(s.leaves.length >= 3);
+        for (const l of s.leaves) assert.ok(l.x >= -6 && l.x <= 246 && l.y >= -6 && l.y <= 66, "a leaf grows from the border");
+        for (const o of s.olives) assert.ok(o.x > 0 && o.x < 240 && o.y > 0 && o.y < 60, "an olive hangs inside the paper");
+    }
+    assert.ok(boxSprigs(240, 80, 4, 7).length > boxSprigs(240, 30, 4, 7).length || boxSprigs(240, 80, 4, 7).length === 3, "a tall box gets a sprig down its side");
+    assert.match(leafPath(10, 3), /^M0 0 Q/);
+});
+
+test("the HUD is translucent paper with olives, not a dark panel", () => {
+    const css = readFileSync(new URL("../src/ui/paper.css", import.meta.url), "utf8");
+    assert.match(css, /paper--clear[^}]*fill-opacity: 0\.\d+/);
+    for (const name of ["QuestLine", "PartsTracker"]) assert.match(readFileSync(new URL(`../src/ui/${name}.ts`, import.meta.url), "utf8"), /translucent: true, olives: true/);
+    for (const name of ["QuestLine", "PartsTracker", "ControlsHint"]) assert.match(readFileSync(new URL(`../src/ui/${name}.css`, import.meta.url), "utf8"), /width: max-content/, `${name} is as wide as its words`);
+});

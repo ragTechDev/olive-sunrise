@@ -17,15 +17,14 @@ export interface Theme {
     readonly paperLight: string;
     /** The pencil-and-ink line drawn round the paper by hand. */
     readonly sketch: string;
+    /** Olive leaves (two greens) and olives (the fruit and its glint) on the borders of the HUD. */
+    readonly leaf: string;
+    readonly leafLight: string;
+    readonly olive: string;
+    readonly oliveShine: string;
     readonly ink: string;
     /** The name of a speaker and the marker at a choice, on paper. A warm brown that still reads on cream. */
     readonly inkAccent: string;
-    /** The dark panels over the picture (the quest line, the parts tracker) and the type on them. */
-    readonly panel: string;
-    readonly panelInk: string;
-    readonly panelAccent: string;
-    /** The outline of an empty slot on a panel. */
-    readonly panelFaint: string;
     /** The soft shadow under a box. */
     readonly shadow: string;
 }
@@ -39,12 +38,12 @@ export const theme: Theme = {
     paperEdge: "#b79b6a",
     paperLight: "#fffaf0",
     sketch: "#4a3320",
+    leaf: "#5f7030",
+    leafLight: "#8a9a48",
+    olive: "#454d22",
+    oliveShine: "#c9d28a",
     ink: "#3b2a1a",
     inkAccent: "#8a4f12",
-    panel: "#2b2118",
-    panelInk: "#f6ecd2",
-    panelAccent: "#e8c557",
-    panelFaint: "#9a8467",
     shadow: "rgb(43 33 24 / 0.35)"
 };
 
@@ -59,12 +58,12 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
         "--paper-edge": t.paperEdge,
         "--paper-light": t.paperLight,
         "--sketch": t.sketch,
+        "--leaf": t.leaf,
+        "--leaf-light": t.leafLight,
+        "--olive": t.olive,
+        "--olive-shine": t.oliveShine,
         "--ink": t.ink,
         "--ink-accent": t.inkAccent,
-        "--panel": t.panel,
-        "--panel-ink": t.panelInk,
-        "--panel-accent": t.panelAccent,
-        "--panel-faint": t.panelFaint,
         "--shadow": t.shadow
     };
 }

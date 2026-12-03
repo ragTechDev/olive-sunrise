@@ -36,8 +36,8 @@ test("the dialogue box is cream paper with a dark brown ink", () => {
 test("every pairing of text and background reads: 7 to 1 for body text, 4.5 to 1 for the accents", () => {
     assert.ok(contrast(theme.ink, theme.paper) >= 7, "ink on paper");
     assert.ok(contrast(theme.inkAccent, theme.paper) >= 4.5, "the speaker's name on paper");
-    assert.ok(contrast(theme.panelInk, theme.panel) >= 7, "panel text");
-    assert.ok(contrast(theme.panelAccent, theme.panel) >= 4.5, "a filled slot");
+    const over = (dark) => "#" + [1, 3, 5].map((i) => Math.round(0.86 * parseInt(theme.paper.slice(i, i + 2), 16) + 0.14 * parseInt(dark.slice(i, i + 2), 16)).toString(16).padStart(2, "0")).join("");
+    assert.ok(contrast(theme.ink, over("#000000")) >= 7, "ink on the translucent paper, over the darkest picture");
     assert.ok(contrast(theme.pageInk, theme.page) >= 7, "the line under the game");
     assert.equal(contrast("#000000", "#ffffff").toFixed(1), "21.0");
 });
