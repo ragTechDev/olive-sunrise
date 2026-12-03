@@ -1,6 +1,7 @@
 import { buildMap, toMapVariant, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { MAP_AREAS, SEA, THEME, WORLD, baseMap, camp, courtyard, seaMap } from "../maps.ts";
+import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
@@ -138,12 +139,13 @@ export function MapSheet(parent: HTMLElement): Component {
     const fog = el("div", "map-sheet__fog", world);
     fog.setAttribute("aria-hidden", "true");
     mask(fog, fogMask(MAP_AREAS.filter((a) => !a.open), 1, 9));
-    el("p", "map-sheet__hint", root).textContent = "Click the camp or your house to go there. B or M closes the map.";
+    const hint = el("p", "map-sheet__hint", root);
     return {
         root,
         update(next) {
             story = next;
             root.hidden = !next.mapOpen;
+            hint.textContent = isTouch() ? "Tap the camp or your house to go there. B or Start closes the map." : "Click the camp or your house to go there. B or M closes the map.";
         }
     };
 }

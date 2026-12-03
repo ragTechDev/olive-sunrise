@@ -255,6 +255,20 @@ test("a neighbour answers with different words each time, and points the way to 
     assert.equal(w.story.phase, "errand", "talking to a neighbour changes no step of the story");
 });
 
+test("on a touch screen the map is the Start button on the controls, not M or a corner icon", () => {
+    let touch = true;
+    const w = createWorld(undefined, () => touch);
+    outside(w);
+    goTo(w, 14, 12);
+    walk(w, "up", 24);
+    faceTile(w, 3, 3, 1);
+    tap(w, "a");
+    talk(w);
+    assert.equal(w.story.quest, "Press the Start button on the controls and choose your old house.");
+    touch = false;
+    assert.match(w.story.quest, /press M/, "the words follow the window as it changes");
+});
+
 test("the blue tent has Huda inside: she gives the map, and it becomes an icon that opens a small world", () => {
     const w = createWorld();
     outside(w);

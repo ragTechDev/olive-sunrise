@@ -44,7 +44,10 @@ const HUDA: Line<Pick>[] = [
     { speaker: "Nour", text: "Mother wants me at the old house. Is it true you have a map?" },
     { speaker: "Huda", text: "Folded in my sleeve since the committee drew it. Take it. Bring it back one day with something growing on it." }
 ];
-const MAP_GOT: Line<Pick>[] = [{ speaker: "Nour", text: "I will keep it close. The map is in the corner of the screen: click it, or press M." }];
+/** What Nour says on getting the map: on a touch screen the map is the Start button on the pad, otherwise the icon in the corner. */
+const mapGot = (touch: boolean): Line<Pick>[] => [
+    { speaker: "Nour", text: touch ? "I will keep it close. Press the Start button on the controls whenever you want it." : "I will keep it close. The map is in the corner of the screen: click it, or press M." }
+];
 const ARRIVE: Line<Pick>[] = [
     { speaker: "Nour", text: "..." },
     { speaker: "Nour", text: "The wall is still standing. Most of the rest is not." },
@@ -123,7 +126,8 @@ export interface Story {
     update(dt: number): void;
 }
 
-export function createStory(): Story {
+/** `touch` says whether the touch controls are showing right now; it only changes how the map is named in the words. */
+export function createStory(touch: () => boolean = () => false): Story {
     const dialogue = createDialogue<Pick>({ speed: 45 });
     const clock = createClock({ dayLength: 240, hour: 6 });
     let phase: Phase = "tent";
@@ -159,7 +163,7 @@ export function createStory(): Story {
             : phase === "errand"
               ? "Walk out of the tent and find the blue one. Your neighbour is inside."
               : phase === "map"
-                ? "Open the map in the corner (or press M) and choose your old house."
+                ? touch() ? "Press the Start button on the controls and choose your old house." : "Open the map in the corner (or press M) and choose your old house."
                 : phase === "walk"
                   ? ""
                   : phase === "clearing"
@@ -220,7 +224,7 @@ export function createStory(): Story {
             }
             say(HUDA, () => {
                 phase = "map";
-                say(MAP_GOT);
+                say(mapGot(touch()));
             });
         },
         toggleMap() {

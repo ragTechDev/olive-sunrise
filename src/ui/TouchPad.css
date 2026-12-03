@@ -53,9 +53,11 @@
 .touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
 .touch-pad__caption { color: var(--paper-light); font: calc(var(--scale, 4) * 3px) / 1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 calc(var(--scale, 4) * 1px) var(--ink); }
 
-/* With the pad up, lift the dialogue above it, move the map icon to the top, and drop the keyboard hint. */
+/* With the pad up, lift the dialogue above it, hide the floating map icon (START opens the map, as the menu button does on a handheld), and drop the keyboard hint. */
 @media (pointer: coarse), (max-width: 1024px) {
   .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
-  .map-icon { bottom: auto; top: calc(var(--scale, 4) * 4px); }
+  .map-icon { display: none; }
   .controls-hint { display: none; }
 }
+/* The pill is tilted, so its lower end dips below its box: leave room so the label stays clear of it. */
+.touch-pad__pill + .touch-pad__caption { margin-top: calc(var(--scale, 4) * 3.5px); }

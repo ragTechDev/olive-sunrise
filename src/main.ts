@@ -2,6 +2,7 @@ import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { fitWindow } from "./fit.ts";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./game.ts";
+import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
 import "@fontsource/macondo/latin-400.css";
@@ -16,7 +17,7 @@ if (!canvas) throw new Error("index.html has no #game canvas");
 
 const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight });
 let fit = size();
-const world = createWorld(fit.view);
+const world = createWorld(fit.view, isTouch);
 attachKeyboard(window, world.game.input);
 
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
