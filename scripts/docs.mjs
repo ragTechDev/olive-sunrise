@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 const DOCS = resolve(import.meta.dirname, "..", "docs");
 const STATUSES = ["idea", "candidate", "approved", "specced", "built", "shipped", "cut"];
-const TYPES = ["character", "place", "chapter", "day", "scene", "quest", "system", "asset-request", "almanac", "idea"];
+const TYPES = ["character", "place", "chapter", "day", "scene", "dialogue-set", "quest", "system", "asset-request", "almanac", "idea"];
 const START = "<!-- index:start -->";
 const END = "<!-- index:end -->";
 
@@ -67,11 +67,12 @@ for (const it of items) {
         problems.push(`${it.rel}: chapter ${it.chapter} does not exist`);
 }
 
-const ORDER = ["chapter", "day", "scene", "quest", "character", "place", "system", "almanac", "asset-request", "idea"];
+const ORDER = ["chapter", "day", "scene", "dialogue-set", "quest", "character", "place", "system", "almanac", "asset-request", "idea"];
 const LABEL = {
     chapter: "Chapters",
     day: "Days",
     scene: "Scenes",
+    "dialogue-set": "Dialogue sets",
     quest: "Quests",
     character: "Characters",
     place: "Places",
