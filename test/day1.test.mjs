@@ -611,3 +611,16 @@ test("the father never walks through Nour while he comes in", () => {
         assert.ok(apart(father, w.hero), `frame ${i}: the father is apart from Nour`);
     }
 });
+
+test("Nour cannot walk across the family's bed, and can still talk to Lina lying on it", () => {
+    const w = createWorld();
+    leaveTent(w);
+    goTo(w, 3, 4);
+    walk(w, "left", 3 * TILE);
+    assert.ok(w.hero.x >= 48 - 3, `stopped at the bed, not on it (x = ${w.hero.x})`);
+    const lina = w.people().find((p) => p.id === "lina");
+    faceTile(w, Math.round(lina.x / 16), Math.round(lina.y / 16), 1);
+    tap(w, "a");
+    assert.equal(w.story.busy, true, "Lina answers");
+    assert.equal(w.story.dialogue.line.speaker, "Lina");
+});

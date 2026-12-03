@@ -8,6 +8,8 @@
   max-height: calc(100% - var(--scale, 4) * 8px);
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   padding: calc(var(--scale, 4) * 6px) calc(var(--scale, 4) * 8px);
   color: var(--ink);
   font: calc(var(--scale, 4) * 3.8px) / 1.35 var(--font);
@@ -18,16 +20,18 @@
   animation: pamphlet-open 0.35s both ease-out;
 }
 .pamphlet-sheet[hidden] { display: none; }
-.pamphlet-sheet > :not(.paper) { position: relative; width: calc(var(--scale, 4) * 130px); max-width: 100%; margin: 0; }
+.pamphlet-sheet > :not(.paper) { position: relative; }
+.pamphlet-sheet__scroll { position: relative; width: calc(var(--scale, 4) * 130px); max-width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; cursor: grab; }
+.pamphlet-sheet__scroll > * { margin: 0; }
 .pamphlet-sheet__masthead { text-align: center; color: var(--ink-accent); font-size: calc(var(--scale, 4) * 6px); letter-spacing: 0.08em; padding-bottom: calc(var(--scale, 4) * 1px); border-bottom: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
 .pamphlet-sheet__headline { font-size: calc(var(--scale, 4) * 7px); font-weight: normal; line-height: 1.1; text-align: center; margin-top: calc(var(--scale, 4) * 2.5px); }
 .pamphlet-sheet__subhead { text-align: center; color: var(--ink-accent); margin: calc(var(--scale, 4) * 1px) 0 calc(var(--scale, 4) * 2px); padding-bottom: calc(var(--scale, 4) * 2px); border-bottom: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
-.pamphlet-sheet__figure { margin: calc(var(--scale, 4) * 1px) auto calc(var(--scale, 4) * 1px); text-align: center; }
-/* An old photograph: sepia, with the soft edge of a print, drawn at a whole-number zoom so the pixels stay sharp. */
-.pamphlet-sheet__picture { display: block; margin: 0 auto; width: calc(var(--scale, 4) * 70px); max-width: 100%; height: auto; image-rendering: pixelated; filter: sepia(1) contrast(0.9) brightness(0.95); border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); padding: calc(var(--scale, 4) * 0.5px); box-sizing: border-box; }
-.pamphlet-sheet__caption { margin-top: calc(var(--scale, 4) * 0.8px); color: var(--ink-accent); font-size: calc(var(--scale, 4) * 3px); font-style: italic; }
+.pamphlet-sheet__figure { float: right; margin: calc(var(--scale, 4) * 2.5px) 0 calc(var(--scale, 4) * 1px) calc(var(--scale, 4) * 2.5px); text-align: center; }
+/* An old photograph: sepia, in a thin frame, at a whole-number zoom so the pixels stay sharp, small enough to sit in a column of text. */
+.pamphlet-sheet__picture { display: block; height: auto; image-rendering: pixelated; filter: sepia(1) contrast(0.9) brightness(0.95); border: calc(var(--scale, 4) * 0.4px) solid var(--sketch); box-sizing: content-box; }
+.pamphlet-sheet__caption { margin-top: calc(var(--scale, 4) * 0.6px); color: var(--ink-accent); font-size: calc(var(--scale, 4) * 2.6px); line-height: 1.2; font-style: italic; max-width: calc(var(--scale, 4) * 36px); }
 .pamphlet-sheet__text { margin-top: calc(var(--scale, 4) * 2px); }
-.pamphlet-sheet__footer { margin-top: calc(var(--scale, 4) * 3px); text-align: center; color: var(--ink-accent); }
+.pamphlet-sheet__footer { clear: both; margin-top: calc(var(--scale, 4) * 3px); text-align: center; color: var(--ink-accent); }
 .pamphlet-sheet__hint { margin-top: calc(var(--scale, 4) * 2px); text-align: center; opacity: 0.7; font-size: calc(var(--scale, 4) * 3px); }
 @keyframes pamphlet-open {
   from { opacity: 0; transform: rotate(-0.8deg) scale(0.9) translateY(calc(var(--scale, 4) * 4px)); }

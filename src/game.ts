@@ -1,7 +1,7 @@
 import { avatarHands, avatarSeat, buildAvatar, buildIcon, buildObject, toVariant, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
+import { blueInterior, camp, courtyard, DOORS, FATHER_PATH, FATHER_STARTS, HEAP, BED, ROOM, ROOM_ENTRY, SALMA, TENT_START, tentInterior, THEME, YARD_SPAWN, CAMP_SPAWN } from "./maps.ts";
 import { NOUR_LOOK, SALMA_LOOK } from "./looks.ts";
 import { PEOPLE, type PersonDef, type PlaceId } from "./people.ts";
 import { createStory, type Story } from "./story.ts";
@@ -239,7 +239,8 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         return box.x >= ROOM.side && box.x + box.width <= ROOM.width - ROOM.side && box.y >= ROOM.wall - 2 && box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9);
     };
     const open = (box: Box, except?: Mob) => isOpen(map, box, here().filter((m) => m !== except).map((m) => feetOf(m.x, m.y))) && inRoom(box);
-    const heroOpen = (box: Box) => open(box);
+    // Nour cannot walk across the family's bed.
+    const heroOpen = (box: Box) => open(box) && !(place === "tent" && overlap(box, BED));
     const canEnter = (tx: number, ty: number) => heroOpen({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
 
     const setMap = (next: TileMap) => {

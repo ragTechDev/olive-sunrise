@@ -129,6 +129,9 @@ export const ROOM = { width: 128, height: 96, wall: 28, side: 9, gapFrom: 48, ga
 export const ROOM_ENTRY = { x: 56, y: 74 } as const;
 export const TENT_START = { x: 72, y: 64 } as const;
 
+/** The family's bed in the tent (the double mattress), in pixels: Nour cannot walk across it. */
+export const BED = { x: 16, y: 48, width: 32, height: 32 } as const;
+
 /** The family tent: a shelf, a box or two, a kettle and a sleeping mat. */
 export const tentInterior = defineMap(townTileset, ["NNNN", "NNNN", "NNNN"], [
     ...at("wall_shelf", [2, 1]),
