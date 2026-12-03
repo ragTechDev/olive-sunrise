@@ -1,4 +1,4 @@
-import { defineMap, townTileset, type ObjectId, type PlacedObject, type PlacedTent } from "@ragtechdev/pixel-sprites";
+import { defineMap, houseTileset, townTileset, type ObjectId, type PlacedObject, type PlacedTent } from "@ragtechdev/pixel-sprites";
 
 const at = (id: ObjectId, ...spots: [number, number][]): PlacedObject[] => spots.map(([x, y]) => ({ id, x, y }));
 
@@ -59,3 +59,28 @@ export const YARD_EDGE = 18;
 export const SALMA = { x: 14, y: 2 } as const;
 /** Where the hero starts, and the way they face. */
 export const START = { x: 26, y: 9, facing: "down" } as const;
+
+/**
+ * The inside of the family tent, seen like a room: a back wall with shelves, mats to sleep on, boxes of what they own and a kettle, and a gap in the
+ * near wall for the door out. It is only drawn, for the day's opening; the camp outside is the playable map.
+ */
+export const tentInterior = defineMap(
+    houseTileset,
+    ["hhhhhhhh", "lffffffr", "lffffffr", "lffffffr", "lffffffr", "LFEGSFFR"],
+    [
+        ...at("wall_shelf", [4, 1], [10, 1]),
+        ...at("box", [2, 3], [13, 3]),
+        ...at("kettle", [3, 3]),
+        ...at("rug", [2, 6], [12, 6], [7, 6])
+    ]
+);
+
+/** Where everyone is in the tent, in tiles of `tentInterior`. The father comes in through the gap in the near wall and stops at `FATHER_STOPS`. */
+export const TENT_CAST = {
+    mother: { x: 6, y: 4 },
+    lina: { x: 9, y: 5 },
+    sister: { x: 11, y: 4 },
+    nour: { x: 5, y: 6 }
+} as const;
+export const FATHER_STARTS = { x: 7, y: 11 } as const;
+export const FATHER_STOPS = { x: 7, y: 8 } as const;

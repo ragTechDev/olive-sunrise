@@ -51,11 +51,11 @@ export const SALMA_LOOK: AvatarConfig = {
 /** Nour's mother: a long dress to the floor, a loose grey headscarf, sandals. */
 export const MOTHER_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "tan", hairAccessoryColor: "grey", topColor: "purple", shoeColor: "grey" };
 
-/** Nour's father: a collared shirt and trousers, nothing on his head. */
+/** Nour's father: a long-sleeved shirt over trousers, closed shoes, grey at the temples. */
 export const FATHER_LOOK: AvatarConfig = {
     skinTone: "tan",
     eyeColor: "dark",
-    hairColor: "black",
+    hairColor: "grey",
     topStyle: "top",
     topLength: "hip",
     sleeveLength: "long",

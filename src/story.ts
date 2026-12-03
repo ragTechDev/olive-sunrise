@@ -24,10 +24,13 @@ const NOTE_A1: Page = {
 };
 const NOTE_BOOK: Page = { id: "book", text: "Chapter 4: Build it yourself. Underlined twice." };
 
-/** The opening, inside the family tent. */
-const TENT: Line<Pick>[] = [
+/** The opening, inside the family tent: first the family, then the father comes in with the news. */
+const TENT_BEFORE: Line<Pick>[] = [
     { speaker: "Lina", text: "Is it morning already? I was dreaming about the olive tree." },
     { speaker: "Mother", text: "Shh. Let your sister drink her tea." },
+    { speaker: "Mother", text: "Wait. That is your father's step outside." }
+];
+const TENT_AFTER: Line<Pick>[] = [
     { speaker: "Father", text: "Good news. I have just heard it from the committee: the land is ours again." },
     { speaker: "Mother", text: "Ours. Truly?" },
     { speaker: "Father", text: "Our street, our house. It is safe to go back." },
@@ -87,6 +90,10 @@ export interface Story {
     readonly answer: Pick | undefined;
     /** True while talking: the hero stands still. */
     readonly busy: boolean;
+    /** True while the father walks in through the gap in the tent wall: no one speaks until he arrives. */
+    readonly fatherEntering: boolean;
+    /** The father has reached the group: the news. */
+    fatherArrived(): void;
     /** Nour has the map, so it can be opened. */
     readonly hasMap: boolean;
     /** The map is open: the hero stands still and the sheet is shown. */
@@ -113,6 +120,7 @@ export function createStory(): Story {
     const clock = createClock({ dayLength: 240, hour: 6 });
     let phase: Phase = "tent";
     let mapOpen = false;
+    let fatherEntering = false;
     let marked = false;
     let cleared = 0;
     let parts: string[] = [];
@@ -127,8 +135,8 @@ export function createStory(): Story {
         dialogue.start(lines);
     };
     // The day opens inside the family tent.
-    say(TENT, () => {
-        phase = "errand";
+    say(TENT_BEFORE, () => {
+        fatherEntering = true;
     });
     const note = (page: Page) => {
         if (!pages.some((p) => p.id === page.id)) pages = [...pages, page];
@@ -170,6 +178,16 @@ export function createStory(): Story {
         },
         get busy() {
             return dialogue.active;
+        },
+        get fatherEntering() {
+            return fatherEntering;
+        },
+        fatherArrived() {
+            if (!fatherEntering) return;
+            fatherEntering = false;
+            say(TENT_AFTER, () => {
+                phase = "errand";
+            });
         },
         get hasMap() {
             return phase !== "tent" && phase !== "errand";

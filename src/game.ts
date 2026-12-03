@@ -1,7 +1,7 @@
 import { buildAvatar, mapDrawables, queryCell, editMap, TILE_SIZE, mapTileSize, type Box, type PlacedObject, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { createCamera, createGame, createMover, isOpen, legPoseOf, type Direction, type Game, type Scene } from "@ragtechdev/pixel-engine";
-import { courtyard, HEAP, HUDA, SALMA, START, THEME, YARD_EDGE } from "./maps.ts";
+import { courtyard, FATHER_STARTS, FATHER_STOPS, HEAP, HUDA, SALMA, START, TENT_CAST, tentInterior, THEME, YARD_EDGE } from "./maps.ts";
 import { FATHER_LOOK, HUDA_LOOK, MOTHER_LOOK, NOUR_LOOK, SALMA_LOOK, SISTER_LOOKS } from "./looks.ts";
 import { createStory, type Story } from "./story.ts";
 
@@ -40,21 +40,9 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     return raster;
 };
 
-/** The inside of the family tent, drawn as a single warm room with the family in it: the day's opening, before Nour steps out. */
-const drawTent = (ctx: Ctx, view: View) => {
-    ctx.fillStyle = "#8a6a45";
-    ctx.fillRect(0, 0, view.width, view.height);
-    ctx.fillStyle = "#6b4f33";
-    ctx.fillRect(0, Math.floor(view.height * 0.62), view.width, view.height);
-    const people = [MOTHER_LOOK, SISTER_LOOKS[0]!, NOUR_LOOK, SISTER_LOOKS[1]!, FATHER_LOOK];
-    const gap = 26;
-    const left = Math.floor((view.width - gap * (people.length - 1)) / 2);
-    const floor = Math.floor(view.height * 0.5);
-    people.forEach((look, i) => {
-        const sprite = frame(look, "down", "neutral");
-        drawRaster(ctx, sprite, left + i * gap - Math.floor(sprite.width / 2), floor);
-    });
-};
+
+/** How fast the father walks in, in pixels a second. */
+const FATHER_SPEED = 34;
 
 /** Seconds a cleared pile of rubble pulses for. */
 const PULSE = 0.4;
@@ -70,6 +58,8 @@ export function createWorld(initial: View = VIEW): World {
     let camera = makeCamera(view);
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
+    // The father's walk into the tent, in pixels of the tent's own picture, and a clock for his steps.
+    const father = { x: FATHER_STARTS.x * TILE_SIZE, y: FATHER_STARTS.y * TILE_SIZE, };
 
     const open = (box: Box) => isOpen(map, box);
     const canEnter = (tx: number, ty: number) => open({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
@@ -110,12 +100,41 @@ export function createWorld(initial: View = VIEW): World {
         }
     };
 
+    /** The inside of the tent: its room centred in the picture, the family in it and, once he has come in, the father. */
+    const drawTent = (ctx: Ctx) => {
+        const size = mapTileSize(tentInterior);
+        const ox = Math.floor((view.width - size.width * TILE_SIZE) / 2);
+        const oy = Math.floor((view.height - size.height * TILE_SIZE) / 2);
+        const drawables = mapDrawables(tentInterior, THEME);
+        drawRaster(ctx, drawables.ground, ox, oy);
+        const at = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
+            const sprite = frame(look, facing, legs);
+            drawRaster(c, sprite, ox + x + Math.floor((TILE_SIZE - sprite.width) / 2), oy + y - 8);
+        };
+        const tile = (p: { x: number; y: number }) => [p.x * TILE_SIZE, p.y * TILE_SIZE] as const;
+        const walking = story.fatherEntering || story.phase !== "tent" ? legPoseOf({ x: father.x, y: father.y, facing: "up", moving: story.fatherEntering }) : "neutral";
+        const fatherThere = story.fatherEntering || story.phase !== "tent" || story.dialogue.line?.speaker === "Father";
+        const cast = [
+            ...(fatherThere ? [{ sortY: father.y + TILE_SIZE, draw: at(FATHER_LOOK, "up", father.x, father.y, walking) }] : []),
+            { sortY: (TENT_CAST.mother.y + 1) * TILE_SIZE, draw: at(MOTHER_LOOK, "down", ...tile(TENT_CAST.mother), "neutral") },
+            { sortY: (TENT_CAST.lina.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[0]!, "down", ...tile(TENT_CAST.lina), "neutral") },
+            { sortY: (TENT_CAST.sister.y + 1) * TILE_SIZE, draw: at(SISTER_LOOKS[1]!, "down", ...tile(TENT_CAST.sister), "neutral") },
+            { sortY: (TENT_CAST.nour.y + 1) * TILE_SIZE, draw: at(nour, "down", ...tile(TENT_CAST.nour), "neutral") },
+            ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, ox + d.x, oy + d.y) }))
+        ].sort((a, b) => a.sortY - b.sortY);
+        for (const thing of cast) thing.draw(ctx);
+    };
+
     const scene = (game: Game<Ctx>): Scene<Ctx> => ({
         enter() {
             camera.follow(hero.x + TILE_SIZE / 2, hero.y + TILE_SIZE / 2);
         },
         update(dt) {
             story.update(dt);
+            if (story.fatherEntering) {
+                            father.y = Math.max(FATHER_STOPS.y * TILE_SIZE, father.y - FATHER_SPEED * dt);
+                if (father.y === FATHER_STOPS.y * TILE_SIZE) story.fatherArrived();
+            }
             if (story.phase === "walk" && hero.x < YARD_EDGE * TILE_SIZE) story.arrive();
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;
             if (game.input.wasPressed("start")) story.toggleMap();
@@ -139,7 +158,7 @@ export function createWorld(initial: View = VIEW): World {
         render(ctx) {
             ctx.fillStyle = "#1e1e2e";
             ctx.fillRect(0, 0, view.width, view.height);
-            if (story.phase === "tent") return drawTent(ctx, view);
+            if (story.phase === "tent") return drawTent(ctx);
             const drawables = mapDrawables(map, THEME);
             drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
             if (pulse) {

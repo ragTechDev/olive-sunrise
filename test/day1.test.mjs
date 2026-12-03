@@ -108,10 +108,19 @@ const talk = (w, pick = 0) => {
     assert.equal(w.story.busy, false, "the talk ended");
 };
 
+/** Reads the tent scene to its end: the family, the father walking in (nobody speaks meanwhile), then the news. */
+const leaveTent = (w) => {
+    talk(w);
+    assert.equal(w.story.fatherEntering, true, "the father walks in");
+    advance(w, 300);
+    assert.equal(w.story.fatherEntering, false);
+    talk(w);
+    assert.equal(w.story.phase, "errand");
+};
+
 /** Plays the opening for real: the tent, Huda's blue tent, the map, and the walk to the old house. Leaves the hero in the yard, ready to clear. */
 const reachYard = (w) => {
-    talk(w); // in the tent
-    assert.equal(w.story.phase, "errand");
+    leaveTent(w);
     faceTile(w, 34, 12, 1); // Huda stands outside the blue tent, in front of its door
     tap(w, "a");
     talk(w);
@@ -147,6 +156,14 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
+    assert.ok(!speakers.has("Father"), "the father has not spoken: he is still outside");
+    assert.equal(w.story.fatherEntering, true);
+    assert.equal(w.story.busy, false);
+    advance(w, 300);
+    for (let i = 0; i < 2000 && w.story.busy; i += 1) {
+        speakers.add(w.story.dialogue.line?.speaker);
+        tap(w, "a");
+    }
     for (const who of ["Lina", "Mother", "Father", "Nour"]) assert.ok(speakers.has(who), who);
     assert.equal(w.story.phase, "errand");
     assert.match(w.story.quest, /blue/);
@@ -155,7 +172,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
 
 test("the map is only there once Nour has it, and then opens, closes and marks the house", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     tap(w, "start");
     assert.equal(w.story.mapOpen, false, "no map yet");
     faceTile(w, 34, 12);
@@ -196,7 +213,7 @@ test("walls of the world hold: the fence stops the hero and Salma is out of reac
 
 test("walking is smooth: the hero moves a pixel at a time and stops the moment the key is let go", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     const x0 = w.hero.x;
     w.game.input.press("right");
     advance(w, 20);
@@ -224,7 +241,7 @@ test("nothing that is there can be walked through: the front of the tent, the pa
 
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     assert.equal(w.canEnter(25, 5), true, "the peak row is open");
     assert.equal(w.canEnter(25, 6), true, "so is the body: it has depth");
     assert.equal(w.canEnter(25, 7), false, "the front is solid");
@@ -235,7 +252,7 @@ test("the hero can go behind the tent, all the way to its back: only its front b
 
 test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     goTo(w, 25, 6);
     walk(w, "down", 40);
     // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
@@ -251,7 +268,7 @@ test("the hero walks right up to the front of the tent from behind, and up to th
 
 test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     // The doorway is the tile at the foot of the tent's middle column, (26, 7). Walk down it from behind, from the row above the tent's front.
     goTo(w, 26, 6);
     walk(w, "down", 60);
@@ -259,7 +276,7 @@ test("the hero cannot walk through the tent from behind, by the doorway or anywh
     assert.ok(w.hero.y + 16 <= 7 * 16, `stopped at the lintel, not out the door (y = ${w.hero.y})`);
     // And from the left of the door, down through the front.
     const v = createWorld();
-    talk(v);
+    leaveTent(v);
     goTo(v, 24, 6);
     walk(v, "down", 60);
     assert.ok(v.hero.y < 7 * 16, `stopped at the front, not through it (y = ${v.hero.y})`);
@@ -276,7 +293,7 @@ test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
 
 test("rubble is not cleared before the house is found, and the hero is told why", () => {
     const w = createWorld();
-    talk(w);
+    leaveTent(w);
     faceTile(w, 34, 12);
     tap(w, "a");
     talk(w);

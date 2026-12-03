@@ -3,7 +3,7 @@
 Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.
 
 ## Beat 0: In the tent
-Setting: the family tent at sunrise. Nour, her mother and her two sisters are inside. Her father walks in with news from the committee: their land is theirs again, and it is safe to go back.
+Setting: the inside of the family tent at sunrise, drawn as a room (shelves on the back wall, mats to sleep on, boxes, a kettle) with a gap in the near wall for the door. Nour, her mother and her two sisters are inside. Her father walks in through the gap, and only then speaks, with news from the committee: their land is theirs again, and it is safe to go back.
 Her mother asks Nour to go to the old house and see what she can find. Nour says everything in the camp has moved and she needs a map. Her mother: Huda has one, in the blue tent.
 Player: reads the scene (A to continue). No controls yet.
 
@@ -64,4 +64,4 @@ Control returns. The camera widens. A parts tracker (0 of 5) appears in the ques
 - Look: the whole game is drawn in the kit's `ash` palette. The camp is on the right of one map and the old house's yard (the ruin) on the left, joined by a path. The hero walks freely a pixel at a time; tents, panel, box, kettle, dead laptop and uncleared rubble stand in the way.
 - Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, M or Enter for the map, F for full screen.
 - Rubble stays put until Nour has reached the house, so the quest chain cannot break.
-- Differences from this doc: the tent scene is a card with the family drawn in a row (Nour does not physically walk out; the scene cuts to the camp); the family's and Huda's looks and names are placeholders; the kettle and dead laptop lie in the ruin (no shelf yet, no stove); the "small chime" on the third rubble is not built (no audio); the camera does not widen at the release; the notebook shows each page for a few seconds (no notebook screen yet).
+- Differences from this doc: the tent interior is a drawn scene, not a walkable map (Nour does not physically walk out; the scene cuts to the camp); the family's and Huda's looks and names are placeholders; the kettle and dead laptop lie in the ruin (no shelf yet, no stove); the "small chime" on the third rubble is not built (no audio); the camera does not widen at the release; the notebook shows each page for a few seconds (no notebook screen yet).
