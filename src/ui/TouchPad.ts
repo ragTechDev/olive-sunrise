@@ -1,13 +1,11 @@
 import type { Action, Direction, Input } from "@ragtechdev/pixel-engine";
+import { attachCross, attachHoldButton } from "@ragtechdev/pixel-engine/dom";
 import { el, type Component } from "./dom.ts";
 import "./TouchPad.css";
 
-/** Within this fraction of the pad's width from its middle, a touch is on no arm. */
-const DEAD_ZONE = 0.12;
-
 const GLYPH: Readonly<Record<Direction, string>> = { up: "▲", down: "▼", left: "◀", right: "▶" };
 
-/** One four-way pad. A thumb can slide from arm to arm without lifting, as on a handheld. */
+/** One four-way pad. The engine reads the touch (a thumb can slide from arm to arm without lifting, as on a handheld); this lights the arm. */
 function Cross(parent: HTMLElement, input: Input): void {
     const cross = el("div", "touch-pad__cross", parent);
     cross.setAttribute("role", "group");
@@ -19,44 +17,14 @@ function Cross(parent: HTMLElement, input: Input): void {
         arm.setAttribute("aria-hidden", "true");
         arms[direction] = arm;
     }
-    let held: Direction | undefined;
-    let touching = false;
-    const set = (next: Direction | undefined) => {
-        if (held === next) return;
-        if (held) {
-            input.release(held);
-            delete arms[held].dataset.lit;
+    let lit: Direction | undefined;
+    attachCross(cross, input, {
+        onChange(next) {
+            if (lit) delete arms[lit].dataset.lit;
+            if (next) arms[next].dataset.lit = "";
+            lit = next;
         }
-        if (next) {
-            input.press(next);
-            arms[next].dataset.lit = "";
-        }
-        held = next;
-    };
-    const read = (event: PointerEvent): Direction | undefined => {
-        const rect = cross.getBoundingClientRect();
-        const x = event.clientX - (rect.left + rect.width / 2);
-        const y = event.clientY - (rect.top + rect.height / 2);
-        if (Math.hypot(x, y) < rect.width * DEAD_ZONE) return undefined;
-        return Math.abs(x) > Math.abs(y) ? (x < 0 ? "left" : "right") : y < 0 ? "up" : "down";
-    };
-    const end = () => {
-        touching = false;
-        set(undefined);
-    };
-    cross.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        cross.setPointerCapture?.(event.pointerId);
-        touching = true;
-        set(read(event));
     });
-    cross.addEventListener("pointermove", (event) => {
-        if (touching) set(read(event));
-    });
-    cross.addEventListener("pointerup", end);
-    cross.addEventListener("pointercancel", end);
-    cross.addEventListener("lostpointercapture", end);
-    cross.addEventListener("contextmenu", (event) => event.preventDefault());
 }
 
 /** A button that holds an action while it is pressed, with its name under it. */
@@ -66,23 +34,10 @@ function Key(parent: HTMLElement, input: Input, action: Action, className: strin
     button.type = "button";
     button.setAttribute("aria-label", label);
     el("span", "touch-pad__caption", wrap).textContent = caption;
-    const press = () => {
-        button.dataset.down = "";
-        input.press(action);
-    };
-    const release = () => {
-        delete button.dataset.down;
-        input.release(action);
-    };
-    button.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        button.setPointerCapture?.(event.pointerId);
-        press();
+    attachHoldButton(button, input, action, (down) => {
+        if (down) button.dataset.down = "";
+        else delete button.dataset.down;
     });
-    button.addEventListener("pointerup", release);
-    button.addEventListener("pointercancel", release);
-    button.addEventListener("lostpointercapture", release);
-    button.addEventListener("contextmenu", (event) => event.preventDefault());
 }
 
 /**

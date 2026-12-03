@@ -33,3 +33,14 @@ Added to pixel-kit (pixel-sprites 0.16): objects `solar_panel`, `solar_panel_hub
 | Parts inventory with named items | Game | todo |
 | Workbench slot-assembly screen | Game | todo |
 | Quest chain: rubble -> book -> parts -> assemble -> first gig | Game | todo |
+| People strolling and running in an area | Engine: `createWanderer` (the game gives the random function and what each can stand on) | done |
+| Walking between points | Engine: `stepToward` | done |
+| Fade between places | Engine: `createTransition` | done |
+| An item handed from one person to another | Engine: `createToss` | done |
+| Window fit (whole-number zoom, view that fills it) | Engine: `fitWindow` | done |
+| Avatar on a map tile (feet, emote shift, rest point), hand point, portrait crop, trimmed picture, object at hand size | pixel-sprites: `placeAvatar`, `avatarHandPoint`, `avatarPortrait`, `trimRaster`, `buildHeldObject` | done |
+| Hands not seen from behind when carrying | pixel-sprites: `carry`, `reach` and `work` from the back | done |
+| Laundry on the line (overhead objects), tent doorway (two door cells for an even tent) | Kit (pixel-sprites, in the next release) | done |
+| Touch pad (`attachCross`, `attachHoldButton`), tent interior walls (`buildTentWalls`), olive leaf (`buildLeaf`), handshake picture (`buildHandshake`), flickering fires (`flameAt`), `stampRasters` | Kit (engine `/dom` and pixel-sprites, in the next release) | done |
+| Olive sprig on the paper (SVG, seeded) | Game: it is page chrome in this game's look, not pixel art | stays |
+| Kettle carried from Huda to Nour to Yousef | Game: it is handed over by `createToss`, not picked up, so `createCarry` (bend, lift, show) does not fit | stays |

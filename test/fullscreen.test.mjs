@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fitWindow, TARGET_HEIGHT } from "../src/fit.ts";
+import { fitWindow, TARGET_HEIGHT } from "@ragtechdev/pixel-engine";
 import { creases, sketchSides, wobblyRect } from "../src/ui/sketch.ts";
 
 const numbers = (d) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
