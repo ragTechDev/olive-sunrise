@@ -41,6 +41,54 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
 };
 
 
+/** Colours of the tarp. It is the same canvas as the tent seen from outside, a little faded and creased. */
+const TARP = { base: "#8f8a62", dark: "#6f6b4a", light: "#aaa479", seam: "#5a573c", rope: "#4a3a28" } as const;
+
+/**
+ * The tarp walls of the tent, round a room at (x, y) of size w by h. The "back" is the rear wall and the two sloping sides, with the ridge pole
+ * overhead; the "front" is the near wall, drawn over everyone, with a gap in the middle for the door out. Made of rectangles and slanted strips
+ * with creases, so it reads as cloth and not as masonry.
+ */
+const drawTarp = (ctx: Ctx, x: number, y: number, w: number, h: number, part: "back" | "front") => {
+    const wall = 28;
+    const side = 10;
+    const fill = (colour: string, px: number, py: number, pw: number, ph: number) => {
+        ctx.fillStyle = colour;
+        ctx.fillRect(Math.round(px), Math.round(py), Math.round(pw), Math.round(ph));
+    };
+    if (part === "back") {
+        // The rear wall, with vertical creases and a darker band under the roof.
+        fill(TARP.base, x, y, w, wall);
+        for (let cx = 8; cx < w; cx += 17) fill(TARP.dark, x + cx, y, 1, wall);
+        for (let cx = 15; cx < w; cx += 17) fill(TARP.light, x + cx, y + 2, 1, wall - 3);
+        fill(TARP.dark, x, y, w, 3);
+        fill(TARP.seam, x, y + wall - 1, w, 1);
+        // The sloping sides: a strip that leans in toward the top, one step at a time.
+        for (let row = 0; row < h; row += 1) {
+            const inset = Math.max(0, side - Math.floor(row / 3));
+            fill(row % 6 < 3 ? TARP.base : TARP.dark, x, y + row, inset, 1);
+            fill(row % 6 < 3 ? TARP.base : TARP.dark, x + w - inset, y + row, inset, 1);
+        }
+        // The ridge pole, and a rope tying the tarp to it.
+        fill(TARP.rope, x, y, w, 1);
+        for (const rx of [w * 0.25, w * 0.75]) fill(TARP.rope, x + rx, y, 1, 6);
+    } else {
+        // The near wall: two curtains of tarp either side of the gap, which is the two tiles in the middle, with a flap folded back at each edge.
+        const gap = 2 * TILE_SIZE;
+        const left = Math.floor((w - gap) / 2);
+        const top = h - 9;
+        for (const [from, to] of [[0, left], [left + gap, w]] as const) {
+            fill(TARP.base, x + from, y + top, to - from, 9);
+            fill(TARP.dark, x + from, y + top, to - from, 2);
+            fill(TARP.seam, x + from, y + h - 1, to - from, 1);
+        }
+        for (const edge of [left - 3, left + gap]) {
+            fill(TARP.light, x + edge, y + top, 3, 9);
+            fill(TARP.dark, x + edge + (edge < w / 2 ? 2 : 0), y + top, 1, 9);
+        }
+    }
+};
+
 /** How fast the father walks in, in pixels a second. */
 const FATHER_SPEED = 34;
 
@@ -59,7 +107,7 @@ export function createWorld(initial: View = VIEW): World {
     // The pile that just cleared, pulsing for a moment so the player sees what changed.
     let pulse: { x: number; y: number; left: number } | undefined;
     // The father's walk into the tent, in pixels of the tent's own picture, and a clock for his steps.
-    const father = { x: FATHER_STARTS.x * TILE_SIZE, y: FATHER_STARTS.y * TILE_SIZE, };
+    const father = { x: FATHER_STARTS.x, y: FATHER_STARTS.y };
 
     const open = (box: Box) => isOpen(map, box);
     const canEnter = (tx: number, ty: number) => open({ x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
@@ -107,6 +155,9 @@ export function createWorld(initial: View = VIEW): World {
         const oy = Math.floor((view.height - size.height * TILE_SIZE) / 2);
         const drawables = mapDrawables(tentInterior, THEME);
         drawRaster(ctx, drawables.ground, ox, oy);
+        const w = size.width * TILE_SIZE;
+        const h = size.height * TILE_SIZE;
+        drawTarp(ctx, ox, oy, w, h, "back");
         const at = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
             const sprite = frame(look, facing, legs);
             drawRaster(c, sprite, ox + x + Math.floor((TILE_SIZE - sprite.width) / 2), oy + y - 8);
@@ -123,6 +174,7 @@ export function createWorld(initial: View = VIEW): World {
             ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, ox + d.x, oy + d.y) }))
         ].sort((a, b) => a.sortY - b.sortY);
         for (const thing of cast) thing.draw(ctx);
+        drawTarp(ctx, ox, oy, w, h, "front");
     };
 
     const scene = (game: Game<Ctx>): Scene<Ctx> => ({
@@ -132,8 +184,8 @@ export function createWorld(initial: View = VIEW): World {
         update(dt) {
             story.update(dt);
             if (story.fatherEntering) {
-                            father.y = Math.max(FATHER_STOPS.y * TILE_SIZE, father.y - FATHER_SPEED * dt);
-                if (father.y === FATHER_STOPS.y * TILE_SIZE) story.fatherArrived();
+                            father.y = Math.max(FATHER_STOPS.y, father.y - FATHER_SPEED * dt);
+                if (father.y === FATHER_STOPS.y) story.fatherArrived();
             }
             if (story.phase === "walk" && hero.x < YARD_EDGE * TILE_SIZE) story.arrive();
             if (pulse && (pulse.left -= dt) <= 0) pulse = undefined;

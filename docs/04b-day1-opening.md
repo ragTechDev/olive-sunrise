@@ -3,7 +3,7 @@
 Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.
 
 ## Beat 0: In the tent
-Setting: the inside of the family tent at sunrise, drawn as a room (shelves on the back wall, mats to sleep on, boxes, a kettle) with a gap in the near wall for the door. Nour, her mother and her two sisters are inside. Her father walks in through the gap, and only then speaks, with news from the committee: their land is theirs again, and it is safe to go back.
+Setting: the inside of the family tent at sunrise, drawn as a small room of tarp (a shelf on the back wall, a sleeping mat, boxes, a kettle) with a gap in the near wall for the door. Nour, her mother and her two sisters are inside. Her father walks in through the gap, and only then speaks, with news from the committee: their land is theirs again, and it is safe to go back.
 Her mother asks Nour to go to the old house and see what she can find. Nour says everything in the camp has moved and she needs a map. Her mother: Huda has one, in the blue tent.
 Player: reads the scene (A to continue). No controls yet.
 
