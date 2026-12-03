@@ -1,3 +1,9 @@
+---
+id: S-core-loop
+type: system
+status: built
+---
+
 # Core Loop
 
 ## Daily loop

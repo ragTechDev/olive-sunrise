@@ -1,7 +1,14 @@
-# Vertical Slice: 5-Day Demo
+---
+id: CH1
+type: chapter
+status: built
+order: 1
+---
+
+# Chapter 1: the five-day demo
 
 ## Goal
-A 5 to 10 minute playable demo that shows the feeling, the loop, the community layer, and the Almanac.
+The first chapter, and the first playable demo: a 5 to 10 minute run that shows the feeling, the loop, the community layer, and the Almanac.
 
 ## Scope
 - Map: one street, ~24x16 tiles. Ruins left, sea right, one surviving olive tree.

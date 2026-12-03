@@ -1,0 +1,32 @@
+# Templates
+
+One template per kind of item. Copy it, rename it, fill in the header (`id`, `status`) and the body.
+
+| Template | Becomes | Goes in |
+|---|---|---|
+| `character.md` | a person | `docs/characters/` |
+| `place.md` | a place | `docs/world/places/` |
+| `chapter.md` | a chapter | `docs/story/chapters/chN/README.md` |
+| `day.md` | one day | `docs/story/chapters/chN/days/` |
+| `scene.md` | a scene | `docs/story/chapters/chN/scenes/` |
+| `quest.md` | a quest | `docs/story/chapters/chN/quests/` |
+| `system.md` | a game system | `docs/systems/` |
+| `asset-request.md` | art or engine needs | `docs/assets/requests/` |
+| `almanac-entry.md` | a notebook page | `docs/almanac/` |
+| `../ideas/_template.md` | an idea, before it is canon | `docs/ideas/` |
+
+## The header
+
+Every item starts with:
+
+```
+---
+id: C-huda
+type: character
+status: idea
+---
+```
+
+- `id` is unique across the docs. Prefixes: `C-` character, `P-` place, `CH1` chapter, `CH1-D2` day, `CH1-D2-S03` scene, `Q-` quest, `S-` system, `A1` Almanac entry, `AR-` asset request, `I-` idea.
+- `status` is one of `idea`, `candidate`, `approved`, `specced`, `built`, `shipped`, `cut`. Never delete a cut item; change its status.
+- `pnpm docs:check` checks ids, statuses and links. `pnpm docs:index` rewrites the index in `docs/README.md`.

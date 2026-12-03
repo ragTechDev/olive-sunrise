@@ -1,6 +1,11 @@
+---
+id: S-laptop-build
+type: system
+status: built
+---
+
 # Feature Spec: Laptop Build
 
-- Status: idea
 - Player-facing goal: Assemble a working computer from salvaged parts, each tied to a person or place.
 - Pillars served: Hope through small repair; Community over lone hero.
 

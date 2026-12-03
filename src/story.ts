@@ -13,7 +13,7 @@ export const RUBBLE_GOAL = 6;
 export const BOOK_AT = 4;
 export const PARTS_GOAL = 5;
 
-/** A page in Nour's notebook. `source` is where the claim comes from, to be re-checked and date-stamped before the game ships (docs/07-almanac.md). */
+/** A page in Nour's notebook. `source` is where the claim comes from, to be re-checked and date-stamped before the game ships (docs/almanac/README.md). */
 export interface Page {
     readonly id: string;
     readonly text: string;

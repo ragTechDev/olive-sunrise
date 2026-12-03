@@ -4,22 +4,26 @@
 
 A cozy rebuilding game. You play Nour (working name), a software engineer who has always lived on this street. When the war leaves it in ruins she stays and rebuilds with what she has: a laptop, a broken solar panel and neighbours who know her. Rubble becomes bricks, power becomes work, seawater becomes drinking water, and one surviving olive tree becomes an orchard. The tone is warm, hopeful and dignified: never grim, voyeuristic or a savior story.
 
-**Current stage:** a vertical-slice demo, one street (~24x16 tiles), five in-game days, one playable path. The design lives in `docs/` (see below); read the relevant file before building a feature, and update the doc when the design changes.
+**Current stage:** Chapter 1, the five-day demo (one street, ~24x16 tiles, one playable path), inside a planned full game built chapter by chapter. The design lives in `docs/` (see below); read the relevant file before building a feature, and update the doc when the design changes.
 
 It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit), which lives in a separate repository: `@ragtechdev/pixel-sprites` (the art: maps, tiles, objects, avatars) and `@ragtechdev/pixel-engine` (the runtime: loop, input, camera, walking, doors, scenes). Guides for both are at https://ragtechdev.github.io/pixel-kit/#/docs/start.
 
 ## Design docs (`docs/`)
 
-| File | Read it when |
+The whole game is planned in `docs/`, one file per item (character, place, chapter, day, scene, quest, system, Almanac entry), each with a header of `id` and `status` (`idea → candidate → approved → specced → built → shipped`, or `cut`). `docs/README.md` lists them all; `pnpm docs:check` validates ids, statuses and links, and `pnpm docs:index` rewrites the index. Read the relevant item before building, and update it when the design changes. Items are built chapter by chapter; Chapter 1 is the five-day demo.
+
+| Where | Read it when |
 |---|---|
-| `01-one-pager.md`, `02-pillars.md` | Starting any feature. The pillars settle arguments: if a feature fails one, cut or change it. |
-| `03-core-loop.md` | Touching resources, power, water or the daily loop. |
-| `04-vertical-slice.md` | Checking scope, the five-day flow and what is out of scope. |
-| `04b-day1-opening.md` | Building Day 1 from the rubble onward: the book, Salma's keyboard. The first beats (tent, map, walk to the house) are in `04-vertical-slice.md`, "Day 1 flow". |
-| `05-feature-specs.md`, `05b-feature-spec-laptop-build.md` | Writing or building a feature. Use the template in `05`; `05b` is the laptop build. |
-| `06-narrative-bible.md`, `06b-protagonist-backstory.md` | Writing dialogue, characters or notebook text. |
-| `07-almanac.md` | Adding or changing an Almanac entry. |
-| `08-asset-engine-checklist.md` | Deciding what is art, what is engine and what is game code. |
+| `vision/` | Starting any feature: the one-pager and the pillars, which settle arguments. If a feature fails one, cut or change it. |
+| `world/`, `characters/` | Writing dialogue, characters, places or notebook text: the bible, the glossary, one file per person and place. |
+| `story/` | Building or writing a day: the arc, motifs and `chapters/chN/` with its days, scenes and quests. `chapters/ch1/` holds the demo's scope, flow and Day 1. |
+| `almanac/` | Adding or changing an Almanac entry. |
+| `systems/` | Touching resources, power, water, the daily loop or any feature: `core-loop.md`, `laptop-build.md` and one spec per system. |
+| `assets/` | Deciding what is art, what is engine and what is game code: the checklist and asset requests. |
+| `roadmap/` | Checking what a chapter must ship and what is out of scope. |
+| `ideas/` | Looking for or adding ideas. Nothing there is canon until approved. |
+| `templates/`, `decisions/` | Writing any item: fill the template; check `decisions/` for what was already accepted or rejected. |
+| `../CONTRIBUTING.md` | Who decides what and how work moves. |
 
 ### Pillars (short form)
 
@@ -29,10 +33,14 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 4. **Truth woven in softly:** facts come through details and the Almanac, never lectures or moralising pop-ups.
 5. **Cozy rhythm:** short loops, forgiving setbacks, no timers that threaten loss, no harm to neighbours from player mistakes.
 
-### Scope of the demo
+### Story and world are the story owner's call
+
+The story owner (see `.github/CODEOWNERS`) has the final say on the pillars and tone, the world, characters, story, Almanac, maps and people. Treat `docs/vision/`, `world/`, `characters/`, `story/`, `almanac/` and `decisions/` as canon. When asked to change or add story, write it as a proposal: on a branch, as a draft PR labelled `proposal`, never straight to `main`. Do not re-propose anything rejected in `docs/decisions/`. Code changes that alter what is said or what the world looks like count as story changes.
+
+### Scope of Chapter 1 (the demo)
 
 - **In:** rubble, bricks, coins, water and saplings; the brick maker, student (Salma), farmer, one Day 2 neighbour; one rainy day; the laptop build (5 parts); at least 4 Almanac entries unlocked through play.
-- **Out:** full seasons, tech tree, life cycle, save system, audio polish, chapters 2+. Cut before adding.
+- **Out for Chapter 1:** full seasons, tech tree, life cycle, save system, audio polish, later chapters. Cut before adding.
 - **Done when:** a full five-day run works without a crash, every action visibly changes the map or HUD, the student's arc has a start and a payoff, and a friend can play it by link or dev server. No player action may break the quest chain.
 
 ### Writing rules
@@ -59,7 +67,7 @@ It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://gi
 
 - **Game-specific content stays here:** levels and maps, story and dialogue, game rules, saves, and art that only this game would use.
 - **Anything another game could reuse belongs in pixel-kit**, not here: a new tile, object, icon or avatar part (`pixel-sprites`), or a new loop, input, camera, movement or scene feature (`pixel-engine`). Add it there by that repo's `CLAUDE.md`, release it, then use it here. When in doubt, ask.
-- **Engine candidates:** before building a mechanism here that another game might want (dialogue, a day clock, an inventory), read "Telling game features from engine features" in pixel-kit's `packages/pixel-engine/CLAUDE.md`, which says what to generalize and what to keep. `docs/08-asset-engine-checklist.md` records the verdicts for this game.
+- **Engine candidates:** before building a mechanism here that another game might want (dialogue, a day clock, an inventory), read "Telling game features from engine features" in pixel-kit's `packages/pixel-engine/CLAUDE.md`, which says what to generalize and what to keep. `docs/assets/asset-engine-checklist.md` records the verdicts for this game.
 - **Kit features this game uses (engine, in the next release):** `stepToward`, `createWanderer`, `createTransition`, `createToss`, `fitWindow`, and in `/dom` `attachCross` and `attachHoldButton`; and, in pixel-sprites, `placeAvatar`, `avatarHandPoint`, `avatarPortrait`, `trimRaster`, `buildHeldObject`, `stampRasters`, `buildLeaf`, `buildHandshake`, `buildTentWalls` and `flameAt`, and the `overhead` objects (washing on its line) and the two-cell tent door. The people's strolling and running, the fade between places, an item handed over and the window fit all live in the kit; `game.ts` only gives them what Nour and the map are.
 - **Kit features this game can use now:** `editMap` (pixel-sprites 0.16), and `createDialogue`, `createClock` and `legPoseOf` (pixel-engine 0.4). The new objects and icons (solar panel, rain barrel, rubble, almanac and the rest) are in pixel-sprites 0.16.
 

@@ -1,3 +1,11 @@
+---
+id: CH1-D1
+type: day
+status: built
+chapter: CH1
+day: 1
+---
+
 # Day 1 Opening Scene (revised)
 
 Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.

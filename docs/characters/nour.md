@@ -1,3 +1,9 @@
+---
+id: C-nour
+type: character
+status: approved
+---
+
 # Protagonist: Nour (working name)
 
 ## Snapshot

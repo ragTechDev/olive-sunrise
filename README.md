@@ -17,6 +17,10 @@ pnpm dev
 
 The guides are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): who decides what, how issues and pull requests work, the design docs in [docs/](docs/README.md), and the templates in `docs/templates/` for characters, places, chapters, days, scenes, quests, systems, assets and Almanac entries.
+
 ## Working with a coding agent
 
 `CLAUDE.md` tells an agent how this project is set up, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings). Fill in its first section about your game.
