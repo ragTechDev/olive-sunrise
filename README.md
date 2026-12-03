@@ -11,8 +11,10 @@ pnpm dev
 
 ## Where to start
 
-- `src/maps.ts` is the world. Change a letter in a map, or add an object, and the picture and what blocks the hero change together.
-- `src/game.ts` is what happens: the places, the way between them, the hero and the camera.
+- `src/places/` is the world, one folder per place. Change a letter in a map, or add an object, and the picture and what blocks the hero change together.
+- `src/characters/` is the people, one file each: how they look, where they are and what they say.
+- `content/` is the words of the story, and `src/story/` its rules, one file per step of the day.
+- `src/game/` is what happens: the hero, the people moving, what A does and the picture.
 - `src/main.ts` connects it to the page.
 
 The guides are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).

@@ -1,0 +1,147 @@
+// Day 1, the camp: the neighbours, the errand for the map and Huda's tent. Plays the real world headlessly (`pnpm test`).
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createWorld } from "../src/game/index.ts";
+import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, getMap } from "./helpers.mjs";
+
+test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
+    const w = createWorld();
+    outside(w);
+    const colours = new Set(w.map().tents.map((t) => t.config.color));
+    assert.ok(colours.size >= 6, [...colours].join());
+    assert.ok(colours.has("blue") && colours.has("red") && colours.has("yellow"));
+    const start = w.people();
+    assert.ok(start.length >= 6, "neighbours");
+    advance(w, 60 * 40);
+    const later = w.people();
+    const moved = later.filter((p, i) => p.x !== start[i].x || p.y !== start[i].y);
+    assert.ok(moved.length >= 2, "some stroll about");
+    assert.ok(moved.length < start.length, "and some stand still");
+    for (const p of later) assert.ok(w.canEnter(Math.round(p.x / 16) + 40, 0) !== undefined);
+});
+
+test("a neighbour answers with different words each time, ", () => {
+    const w = createWorld();
+    outside(w);
+    const yousef = w.people().find((p) => p.id === "yousef");
+    faceTile(w, Math.round(yousef.x / 16), Math.round(yousef.y / 16), 1);
+    const said = new Set();
+    for (let i = 0; i < 2; i += 1) {
+        tap(w, "a");
+        assert.equal(w.story.busy, true);
+        assert.equal(w.story.dialogue.line.speaker, "Yousef");
+        said.add(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.equal(said.size, 2);
+    assert.equal(w.story.phase, "errand", "talking to a neighbour changes no step of the story");
+});
+
+test("the errand: a gossip trail points to Huda, who asks for a kettle to go to Yousef first; the map comes on her return", () => {
+    const w = createWorld();
+    outside(w);
+    assert.equal(w.story.errand, "ask");
+    assert.match(w.story.quest, /Ask around/);
+    // No neighbour just hands the map over: the trail sends the player on, to Maryam and to Huda in the blue tent.
+    const said = [];
+    for (const id of ["dalia", "maryam"]) {
+        const p = w.people().find((q) => q.id === id);
+        faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+        tap(w, "a");
+        said.push(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.match(said[0], /Maryam/, "Dalia sends the player to Maryam");
+    assert.match(said[1], /Huda, in the blue tent/, "Maryam sends the player to Huda");
+    assert.equal(w.story.errand, "ask", "talking changes no step");
+    // Huda: the favour. The kettle flies from her hands to Nour's.
+    goTo(w, 14, 12);
+    walk(w, "up", 24);
+    faceTile(w, 3, 3, 1);
+    tap(w, "a");
+    talk(w);
+    assert.equal(w.story.errand, "kettle");
+    assert.equal(w.story.carryingKettle, true);
+    assert.equal(w.story.hasMap, false);
+    assert.match(w.story.quest, /kettle to Yousef/);
+    // Huda does not give the map while Nour still has the kettle.
+    tap(w, "a");
+    talk(w);
+    assert.equal(w.story.hasMap, false, "the kettle comes first");
+    assert.equal(w.story.errand, "kettle");
+    // Yousef is given it.
+    leaveBlue(w);
+    const yousef = w.people().find((p) => p.id === "yousef");
+    faceTile(w, Math.round(yousef.x / 16), Math.round(yousef.y / 16), 1);
+    tap(w, "a");
+    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    talk(w);
+    assert.equal(w.story.errand, "return");
+    assert.equal(w.story.carryingKettle, false);
+    assert.match(w.story.quest, /back to Huda/);
+    // And back to Huda for the map.
+    goTo(w, 14, 12);
+    walk(w, "up", 24);
+    faceTile(w, 3, 3, 1);
+    tap(w, "a");
+    talk(w);
+    assert.equal(w.story.hasMap, true);
+    assert.equal(w.story.phase, "map");
+});
+
+test("on a touch screen the map is the Start button on the controls, not M or a corner icon", () => {
+    let touch = true;
+    const w = createWorld(undefined, () => touch);
+    getMap(w);
+    assert.equal(w.story.quest, "Press the Start button on the controls and choose your old house.");
+    touch = false;
+    assert.match(w.story.quest, /press M/, "the words follow the window as it changes");
+});
+
+test("the blue tent has Huda inside: she gives the map, and it becomes an icon that opens a small world", () => {
+    const w = createWorld();
+    assert.equal(w.story.hasMap, false);
+    getMap(w);
+    assert.deepEqual(w.people().map((p) => p.id), ["huda"]);
+    assert.equal(w.story.hasMap, true);
+    assert.equal(w.story.quest, "Open the map in the corner (or press M) and choose your old house.");
+    tap(w, "start");
+    assert.equal(w.story.mapOpen, true, "the map opens");
+    const at = [w.hero.x, w.hero.y];
+    w.game.input.press("right");
+    advance(w, 30);
+    w.game.input.release("right");
+    assert.deepEqual([w.hero.x, w.hero.y], at, "she waits while it is open");
+    tap(w, "b");
+    assert.equal(w.story.mapOpen, false);
+    assert.equal(w.story.marked, false);
+    assert.equal(w.place(), "blue", "closing it goes nowhere");
+});
+
+test("the blue tent can be entered from either side of its drawn doorway, not only the right", () => {
+    for (const x of [212, 216, 220, 226]) {
+        const w = createWorld();
+        outside(w);
+        goTo(w, 13, 12);
+        walk(w, w.hero.x < x ? "right" : "left", Math.abs(x - w.hero.x));
+        assert.ok(Math.abs(w.hero.x - x) <= 1, `standing at x = ${x} (got ${w.hero.x})`);
+        walk(w, "up", 80);
+        assert.equal(w.place(), "blue", `walking up at x = ${x} goes in`);
+    }
+});
+
+test("the children and teenagers of the camp run about, and Yousef faces the player", () => {
+    const w = createWorld();
+    outside(w);
+    const runners = ["omar", "tala", "yara", "karim", "hana"];
+    const at = (id) => w.people().find((p) => p.id === id);
+    for (const id of runners) assert.ok(at(id), `${id} is in the camp`);
+    assert.equal(at("yousef").facing, "down", "Yousef faces forwards");
+    const start = new Map(runners.map((id) => [id, { x: at(id).x, y: at(id).y }]));
+    const far = new Map(runners.map((id) => [id, 0]));
+    for (let i = 0; i < 1800; i += 1) {
+        advance(w);
+        for (const id of runners) far.set(id, Math.max(far.get(id), Math.abs(at(id).x - start.get(id).x) + Math.abs(at(id).y - start.get(id).y)));
+    }
+    for (const id of runners) assert.ok(far.get(id) >= 24, `${id} ran about (${far.get(id)} px from the start)`);
+});

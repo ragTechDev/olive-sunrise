@@ -5,7 +5,8 @@ Welcome. This is a two-person project, with room for more.
 ## Who decides what
 
 - **Story and world design is decided by the story owner** (see `.github/CODEOWNERS`): the pillars and tone, characters, the narrative bible, the Almanac, each day's beats, the maps and the people. Anyone may suggest and prototype; nothing in these areas goes into `main` without that owner's approval, and the owner can reject or roll back any of it.
-- **The code** (`src/` logic, tests, build) is decided by whoever owns the work in the issue, and reviewed by the other person.
+- **The code** (`src/story/`, `src/game/`, `src/ui/`, tests, build) is decided by whoever owns the work in the issue, and reviewed by the other person.
+- **Story and world in code** live in their own folders so they can be edited alone: `src/characters/` (one file per person), `src/places/` (one folder per place) and `content/` (the words). They match `docs/characters/`, `docs/world/places/` and `docs/story/`.
 - The pillars in `docs/vision/pillars.md` settle arguments. If something fails one, change or cut it.
 
 ## Where ideas start
