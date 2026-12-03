@@ -29,18 +29,22 @@ export interface PersonDef {
 }
 
 /** The choices of the avatar that change from one moment to the next: arms, face. */
-export type Pose = Pick<AvatarConfig, "armPose" | "armSide" | "expression" | "blush" | "eyePose" | "mouthPose">;
+export type Pose = Pick<AvatarConfig, "armPose" | "armSide" | "expression" | "blush" | "eyePose" | "mouthPose" | "emote">;
 
 const STRETCH: readonly Pose[] = [
-    { armPose: "work", eyePose: "closed" }, { armPose: "work", eyePose: "closed" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" },
+    { armPose: "work", eyePose: "closed", emote: "sleepy" }, { armPose: "work", eyePose: "closed", emote: "sleepy" }, { armPose: "raised", eyePose: "closed", mouthPose: "open", emote: "sleepy" }, { armPose: "raised", eyePose: "closed", mouthPose: "open" },
     { armPose: "work", expression: "smile", blush: "flushed" }, { armPose: "work", expression: "smile" }, { armPose: "work" }, { armPose: "work" }
 ];
 const SIPPING: readonly Pose[] = [
     { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right" }, { armPose: "carry", armSide: "right", expression: "smile" },
-    { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "carry", armSide: "right", expression: "smile" }, { armPose: "carry", armSide: "right" }
+    { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "drink", armSide: "right", eyePose: "closed" }, { armPose: "carry", armSide: "right", expression: "smile", emote: "love" }, { armPose: "carry", armSide: "right" }
 ];
+/** Small moments for neighbours standing about in the camp: a thought, a worry, a spark of delight. */
+const MUSING: readonly Pose[] = [{}, {}, {}, { emote: "idea" }, {}, {}];
+const WORRYING: readonly Pose[] = [{}, {}, { emote: "sweatdrop" }, {}, {}, {}, {}];
+const DELIGHTED: readonly Pose[] = [{}, {}, {}, {}, { emote: "sparkle_eyes", expression: "grin" }, {}];
 const FOLDING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work", expression: "smile" }, { armPose: "carry" }, { armPose: "work" }, { armPose: "work" }];
-const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "out", expression: "smile" }, { armPose: "work" }, { armPose: "work", expression: "smile" }, { armPose: "work" }];
+const EXPLAINING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "out", expression: "smile", emote: "exclamation" }, { armPose: "work" }, { armPose: "work", expression: "smile" }, { armPose: "work" }];
 
 /** The family in the tent, Huda in the blue one and the neighbours in the camp. Names and words are placeholders. */
 export const PEOPLE: readonly PersonDef[] = [
@@ -50,16 +54,16 @@ export const PEOPLE: readonly PersonDef[] = [
     { id: "father", name: "Father", look: FATHER_LOOK, place: "tent", x: 3, y: 3, facing: "up", idle: { frames: EXPLAINING, ms: 800 }, lines: ["The committee will mark the safe paths. Stay on them.", "Come back before dark, and tell me what the wall looks like."] },
     { id: "huda", name: "Huda", look: HUDA_LOOK, place: "blue", x: 3, y: 3, facing: "down", lines: ["Go on, the house is waiting."] },
 
-    { id: "dalia", name: "Dalia", look: DALIA_LOOK, place: "camp", x: 8, y: 6, facing: "down", roam: { x: 8, y: 5, width: 3, height: 4 },
+    { id: "dalia", name: "Dalia", look: DALIA_LOOK, place: "camp", x: 8, y: 6, facing: "down", idle: { frames: WORRYING, ms: 1100 }, roam: { x: 8, y: 5, width: 3, height: 4 },
         lines: ["The committee's map? Huda was given it, I think. The blue tent, east side, near the end. She is always inside, folding something.", "Mind the ropes. Everyone has tripped on the ropes."] },
-    { id: "rami", name: "Rami", look: RAMI_LOOK, place: "camp", x: 2, y: 4, facing: "down", roam: { x: 0, y: 3, width: 6, height: 3 },
+    { id: "rami", name: "Rami", look: RAMI_LOOK, place: "camp", x: 2, y: 4, facing: "down", idle: { frames: DELIGHTED, ms: 1200 }, roam: { x: 0, y: 3, width: 6, height: 3 },
         lines: ["I counted the tents. Eighteen. The blue one is my favourite.", "Race you to the red tent! No? Fine."] },
     { id: "yousef", name: "Yousef", look: YOUSEF_LOOK, place: "camp", x: 9, y: 10, facing: "left",
         lines: ["Sit, sit. Nobody is in a hurry in the morning.", "Your mother's tea is the best in the camp. Do not tell the others I said so."] },
     { id: "layla", name: "Layla", look: LAYLA_LOOK, place: "camp", x: 1, y: 9, facing: "down", roam: { x: 0, y: 8, width: 4, height: 3 },
         lines: ["A map of the safe paths? Ask Huda. Colours, Nour: blue, yellow, red. Find the blue one and you are there.", "I hung my washing on the yellow tent's rope. It does not mind."] },
     { id: "sami", name: "Sami", look: SAMI_LOOK, place: "camp", x: 14, y: 14, facing: "up",
-        lines: ["Safe paths? Huda has the map. East of here, past the orange tent, then up.", "I fix radios. If you find a battery, I will find you a radio."] },
+        idle: { frames: MUSING, ms: 1300 }, lines: ["Safe paths? Huda has the map. East of here, past the orange tent, then up.", "I fix radios. If you find a battery, I will find you a radio."] },
     { id: "maryam", name: "Maryam", look: MARYAM_LOOK, place: "camp", x: 12, y: 6, facing: "right", roam: { x: 11, y: 6, width: 4, height: 2 },
         lines: ["You are going to the house? Take a scarf for the dust.", "My window faced the sea. Tell me if the glass is still in it."] }
 ];

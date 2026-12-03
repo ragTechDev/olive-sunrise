@@ -43,13 +43,29 @@ const frame = (look: object, facing: Direction, legPose: ReturnType<typeof legPo
     return raster;
 };
 
+/** The first painted column of a picture's last row (its feet), to line two pictures of one body up. */
+const feetColumn = (r: Raster): number => {
+    const row = (r.height - 1) * r.width;
+    for (let x = 0; x < r.width; x += 1) if (r.px[row + x]) return x;
+    return 0;
+};
+
+/** How far a picture with an emote is moved so the body stands where it does in the same picture without one: up by the rows it adds above, across by the columns it adds to the left. */
+const emoteShift = (look: object, facing: Direction, legs: ReturnType<typeof legPoseOf>, sprite: Raster): { x: number; y: number } => {
+    const base = frame({ ...look, emote: "none" }, facing, legs);
+    const baseLeft = Math.floor((TILE_SIZE - base.width) / 2) + feetColumn(base);
+    const left = Math.floor((TILE_SIZE - sprite.width) / 2) + feetColumn(sprite);
+    return { x: left - baseLeft, y: sprite.height - base.height };
+};
+
 /** Where the hands of a person in a pose are, as screen offsets from their tile's corner: the middle of the hands (or the one hand in use). */
 const handsCache = new Map<string, { x: number; y: number }>();
 const handPoint = (look: object, facing: Direction): { x: number; y: number } => {
     const key = `${JSON.stringify(look)}:${facing}`;
     let at = handsCache.get(key);
     if (!at) {
-        const config = { ...look, headOrientation: orientation[facing] };
+        // An emote makes the picture taller, so the hands are found without it, in the picture the body is drawn from.
+        const config = { ...look, emote: "none" as const, headOrientation: orientation[facing] };
         const sprite = buildAvatar(config);
         const hands = Object.values(avatarHands(config));
         const x = hands.length ? hands.reduce((n, h) => n + h.x, 0) / hands.length : sprite.width / 2;
@@ -191,7 +207,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
     let time = 0;
     /** How a person looks right now: their own look, in the pose of their idle loop (Mother holds out the newspaper until Nour takes it). */
     const lookOf = (m: Mob): object => {
-        if (m.def.id === "mother" && story.newspaperWith === "mother") return { ...m.def.look, armPose: "reach" };
+        if (m.def.id === "mother" && story.newspaperWith === "mother") return { ...m.def.look, armPose: "reach", emote: "question" };
         const idle = m.def.idle;
         if (!idle || m.moving) return m.def.look;
         const at = Math.floor((time * 1000) / idle.ms + m.def.x * 3 + m.def.y) % idle.frames.length;
@@ -436,7 +452,9 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
             // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
             const character = (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>) => (c: Ctx) => {
                 const sprite = frame(look, facing, legs);
-                drawRaster(c, sprite, x - camera.x + Math.floor((TILE_SIZE - sprite.width) / 2), y - camera.y - 8);
+                // An emote makes the picture taller (and sometimes wider), so the body is lined up on its feet with the picture it has without one.
+                const shift = (look as { emote?: string }).emote && (look as { emote?: string }).emote !== "none" ? emoteShift(look, facing, legs, sprite) : { x: 0, y: 0 };
+                drawRaster(c, sprite, x - camera.x + Math.floor((TILE_SIZE - sprite.width) / 2) - shift.x, y - camera.y - 8 - shift.y);
             };
             const things: { sortY: number; draw: (c: Ctx) => void }[] = [
                 ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
@@ -452,7 +470,7 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
                 // The newspaper in her mother's hands, until Nour takes it.
                 ...(story.newspaperWith === "mother" ? here().filter((m) => m.def.id === "mother").map((m) => ({ sortY: m.y + TILE_SIZE + 1, draw: (c: Ctx) => { const hand = handPoint(lookOf(m), m.facing); drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11); } })) : []),
                 ...(place === "house" ? [{ sortY: (SALMA.y + 1) * TILE_SIZE, draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral") }] : []),
-                { sortY: hero.y + TILE_SIZE, draw: character(NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
+                { sortY: hero.y + TILE_SIZE, draw: character(handoff?.what === "map" ? { ...NOUR_LOOK, emote: "idea" } : NOUR_LOOK, hero.facing, hero.x, hero.y, legPoseOf(hero)) }
             ].sort((a, b) => a.sortY - b.sortY);
             for (const thing of things) thing.draw(ctx);
             if (tarp) drawTarp(ctx, -camera.x, -camera.y, tarp, "front");
