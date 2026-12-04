@@ -1,4 +1,5 @@
 import type { Clock, Dialogue } from "@ragtechdev/pixel-engine";
+import type { Travel, Unlock } from "../places/index.ts";
 import type { DialogueSet, Page, Pamphlet, Phase, Pick, When } from "../content/types.ts";
 
 export type { DialogueSet, Page, Pamphlet, Phase, Pick, When };
@@ -51,12 +52,26 @@ export interface Story {
     readonly hasMap: boolean;
     /** The map is open: the hero stands still and the sheet is shown. */
     readonly mapOpen: boolean;
+    /** The keys that have opened routes on the map, from `"start"` on. A place is open when open routes lead to it (`reachable`). */
+    readonly unlocked: readonly Unlock[];
+    /** A route key is earned, and the ways it opens are marked safe on the map. */
+    unlock(key: Unlock): void;
     /** Where the player has marked the house, once they have. */
     readonly marked: boolean;
     /** Talking to Huda, the neighbour who has the committee's map, in the blue tent's doorway. */
     huda(): void;
     /** The map opens or closes (only once Nour has it). */
     toggleMap(): void;
+    /** Where Nour is: the place the head sits over when the map opens. */
+    readonly mapHere: Travel;
+    /** The place the head is over on the open map. */
+    readonly mapCursor: Travel;
+    /** An arrow on the open map: the head moves to the nearest open place that way, if there is one. */
+    moveMapCursor(way: "up" | "down" | "left" | "right"): void;
+    /** The mouse points at a place on the map: the head goes there, if it is open. */
+    pointMap(place: Travel): void;
+    /** A place is chosen on the map (the one under the head, or the one clicked): she is taken there, or the map shuts if she is there already. */
+    chooseMap(place?: Travel): void;
     /** The player chose the house on the map. */
     markHouse(): void;
     /** The player chose the camp on the map. */

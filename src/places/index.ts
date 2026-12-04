@@ -11,4 +11,33 @@ export { HEAP, PILES, SALMA, YARD_SPAWN } from "./house-yard/spots.ts";
 export { tentInterior } from "./family-tent/map.ts";
 export { BED, FATHER_PATH, FATHER_STARTS } from "./family-tent/spots.ts";
 export { blueInterior } from "./huda-tent/map.ts";
-export { MAP_AREAS, SEA, WORLD, baseMap, seaMap, type MapArea } from "./world-map/map.ts";
+export {
+    MAP_AREAS,
+    MAP_NODES,
+    MAP_TILE,
+    PIERS,
+    MAP_ROUTES,
+    ROOTS,
+    WORLD,
+    baseMap,
+    coastBlock,
+    GROUND_RANKS,
+    groundLook,
+    coastX,
+    inStream,
+    isSea,
+    laySea,
+    nextPlace,
+    TRAVEL,
+    type Travel,
+    reachable,
+    routePath,
+    seaMap,
+    routeOpen,
+    type Block,
+    type MapArea,
+    type MapNode,
+    type MapRoute,
+    type NodeId,
+    type Unlock
+} from "./world-map/map.ts";

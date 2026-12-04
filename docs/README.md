@@ -45,6 +45,12 @@ pnpm docs:index    # rewrites the index below
 |---|---|---|
 | C-nour | [Protagonist: Nour (working name)](characters/nour.md) | approved |
 
+### Places
+
+| Id | Title | Status |
+|---|---|---|
+| P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea |
+
 ### Systems
 
 | Id | Title | Status |

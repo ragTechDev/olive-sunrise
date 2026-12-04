@@ -11,12 +11,15 @@ importers:
       '@fontsource/macondo':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/vt323':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@ragtechdev/pixel-engine':
         specifier: ^0.5.0
-        version: 0.5.0(@ragtechdev/pixel-sprites@0.24.0)
+        version: 0.5.0(@ragtechdev/pixel-sprites@0.25.0)
       '@ragtechdev/pixel-sprites':
-        specifier: ^0.24.0
-        version: 0.24.0
+        specifier: ^0.25.0
+        version: 0.25.0
     devDependencies:
       prettier:
         specifier: ^3.10.1
@@ -33,6 +36,9 @@ packages:
   '@fontsource/macondo@5.3.0':
     resolution: {integrity: sha512-ZrVbY9F0Z/OSSc1BEvNJ8wizmRBPvlsu2jF7e6G1SgOaDn/QeQkoLP2++UJ5YZWBPVTgrwcpE278p37Ns76Jsw==}
 
+  '@fontsource/vt323@5.3.0':
+    resolution: {integrity: sha512-3w33Rg/0+R1587HQfz4t7Q7e0GGeCqr3wmzIwqdGInUnrGEwMA5eX39GP4Z9wpTQnwfhVOhYuxuRwRUeIcicbw==}
+
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
@@ -46,8 +52,8 @@ packages:
       react:
         optional: true
 
-  '@ragtechdev/pixel-sprites@0.24.0':
-    resolution: {integrity: sha512-FTumAtRcbqfKq4F6stuwlM/PcOo9GsAoad7KMzfmgwtojwmDS6bE1rKnFvyyoodC3eUiv+LpGjAjWD1MqLHaNQ==}
+  '@ragtechdev/pixel-sprites@0.25.0':
+    resolution: {integrity: sha512-j8/QFHAAvPyFwSoaffYTov8B3u2sgp+DAzwaCTj0Ziv/m7afSNW2V4J9NiB/GMOFY9pHd0+m8Yd5Ati0oALXlQ==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -343,13 +349,15 @@ snapshots:
 
   '@fontsource/macondo@5.3.0': {}
 
+  '@fontsource/vt323@5.3.0': {}
+
   '@oxc-project/types@0.160.0': {}
 
-  '@ragtechdev/pixel-engine@0.5.0(@ragtechdev/pixel-sprites@0.24.0)':
+  '@ragtechdev/pixel-engine@0.5.0(@ragtechdev/pixel-sprites@0.25.0)':
     dependencies:
-      '@ragtechdev/pixel-sprites': 0.24.0
+      '@ragtechdev/pixel-sprites': 0.25.0
 
-  '@ragtechdev/pixel-sprites@0.24.0': {}
+  '@ragtechdev/pixel-sprites@0.25.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true

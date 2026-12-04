@@ -18,32 +18,112 @@
 .map-sheet__image { display: block; width: calc(var(--scale, 4) * 210px); max-width: 100%; height: auto; image-rendering: pixelated; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
 .map-sheet__layer { position: absolute; display: block; image-rendering: pixelated; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; }
-/* A place that can be chosen: no outline, only a light when pointed at. Its name sits on a little piece of paper, like the dialogue box. */
-button.map-sheet__area { cursor: pointer; }
-button.map-sheet__area:hover,
-button.map-sheet__area:focus-visible { background: color-mix(in srgb, var(--paper-light) 30%, transparent); outline: none; }
-.map-sheet__label {
+/* A place that can be chosen: no box. Its own shape glows when it is pointed at, and its name is written on the ground beside it. */
+button.map-sheet__area { cursor: pointer; outline: none; }
+/* Nour's head over the place being chosen: it appears there (the script moves it) and bobs a little when still. */
+.map-sheet__head {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* The head's shadow on the ground. */
+.map-sheet__head::before {
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: calc(var(--scale, 4) * -1px);
+  height: calc(var(--scale, 4) * 1.5px);
+  background: var(--ink);
+  opacity: 0.35;
+}
+.map-sheet__face {
+  transform-origin: 50% 100%;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 calc(var(--scale, 4) * 0.6px) 0 var(--ink)) drop-shadow(0 0 calc(var(--scale, 4) * 0.5px) var(--paper-light));
+  animation: map-sheet-bob 1.2s ease-in-out infinite;
+}
+@keyframes map-sheet-bob { 50% { transform: translateY(calc(var(--scale, 4) * -1.2px)); } }
+@media (prefers-reduced-motion: reduce) { .map-sheet__face { animation: none; } }
+/*
+ * The name of a place, on a small strip of paper drawn in pixels, set close to the place: a band with a light top edge and a shaded
+ * bottom edge, its sides torn into jagged steps, outlined in ink one pixel wide. One pixel here is --u, a share of the page's zoom, and every edge is a
+ * whole number of them, so nothing is blurred or slanted.
+ */
+.map-sheet__name {
+  --u: calc(var(--scale, 4) * 0.5px);
   position: absolute;
   left: 50%;
-  bottom: calc(100% + var(--scale, 4) * 1px);
+  bottom: 82%;
   transform: translateX(-50%);
-  padding: calc(var(--scale, 4) * 1.6px) calc(var(--scale, 4) * 3px);
-  white-space: nowrap;
-  text-align: center;
-}
-.map-sheet__name { position: relative; }
-/* A place that is still locked: sepia, under a fog that is thickest in the middle and thins to its edges. No name. */
-.map-sheet__fog {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
-  -webkit-backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);
-  backdrop-filter: sepia(1) saturate(0.7) blur(1.5px);
-  background: color-mix(in srgb, var(--paper) 68%, transparent);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  filter: drop-shadow(var(--u) 0 0 var(--ink)) drop-shadow(calc(var(--u) * -1) 0 0 var(--ink)) drop-shadow(0 var(--u) 0 var(--ink)) drop-shadow(0 calc(var(--u) * -1) 0 var(--ink));
 }
+.map-sheet__strip {
+  display: block;
+  padding: 0 calc(var(--u) * 5);
+  height: calc(var(--u) * 7);
+  color: var(--ink);
+  font: calc(var(--u) * 9) / calc(var(--u) * 7) var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(
+    var(--paper-light) 0 var(--u),
+    var(--paper) var(--u) calc(100% - var(--u)),
+    color-mix(in srgb, var(--paper) 75%, var(--ink)) calc(100% - var(--u)) 100%
+  );
+  clip-path: polygon(
+    100% 0,
+    100% var(--u),
+    calc(100% - calc(var(--u) * 3)) var(--u),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 2),
+    calc(100% - var(--u)) calc(var(--u) * 2),
+    calc(100% - var(--u)) calc(var(--u) * 3),
+    100% calc(var(--u) * 3),
+    100% calc(var(--u) * 4),
+    calc(100% - calc(var(--u) * 2)) calc(var(--u) * 4),
+    calc(100% - calc(var(--u) * 2)) calc(var(--u) * 5),
+    100% calc(var(--u) * 5),
+    100% calc(var(--u) * 6),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 6),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 7),
+    var(--u) calc(var(--u) * 7),
+    var(--u) calc(var(--u) * 6),
+    calc(var(--u) * 3) calc(var(--u) * 6),
+    calc(var(--u) * 3) calc(var(--u) * 5),
+    0 calc(var(--u) * 5),
+    0 calc(var(--u) * 4),
+    var(--u) calc(var(--u) * 4),
+    var(--u) calc(var(--u) * 3),
+    calc(var(--u) * 3) calc(var(--u) * 3),
+    calc(var(--u) * 3) calc(var(--u) * 2),
+    0 calc(var(--u) * 2),
+    0 var(--u),
+    calc(var(--u) * 2) var(--u),
+    calc(var(--u) * 2) 0
+  );
+}
+/* The committee's routes, in pen: gone over twice in red pen where the way is safe, a cross at each end, only dots where it is not yet, with a cross at what shuts it. */
+.map-sheet__routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-sheet__route,
+.map-sheet__wash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.map-sheet__wash { stroke: var(--paper-light); }
+.map-sheet__wash--open { stroke-width: 4.2; opacity: 0.5; }
+.map-sheet__wash--locked { stroke-width: 3; opacity: 0.3; stroke-dasharray: 0.1 4.2; }
+.map-sheet__route { stroke: var(--ink); }
+.map-sheet__route--open,
+.map-sheet__route--again { stroke: var(--red-pen); }
+.map-sheet__route--open { stroke-width: 1.7; }
+.map-sheet__route--again { stroke-width: 0.8; }
+.map-sheet__route--locked { stroke-width: 1.6; stroke-dasharray: 0.1 4.2; }
+.map-sheet__end { fill: none; stroke: var(--red-pen); stroke-width: 1.5; stroke-linecap: round; }
+.map-sheet__block { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.map-sheet__node { stroke: var(--ink); stroke-width: 1.1; }
+.map-sheet__node--open { fill: var(--paper-light); }
+.map-sheet__node--waypoint.map-sheet__node--open { fill: var(--ink); }
+.map-sheet__node--locked { fill: none; opacity: 0.6; }
 button.map-sheet__area { z-index: 2; }
 .map-sheet__hint { margin: 0.3em 0 0; }
