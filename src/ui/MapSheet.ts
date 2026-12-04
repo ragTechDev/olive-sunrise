@@ -209,38 +209,17 @@ export function MapSheet(parent: HTMLElement): Component {
         face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
         face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;
     }
-    // The head goes from place to place along the open routes in one smooth run, eased at both ends, bouncing as it goes at a steady beat
-    // (a bounce for every few tiles it covers, whatever its speed), with a squash and a puff of dust where it lands. With reduced motion it
-    // simply goes there.
+    // The head goes from place to place along the open routes in one smooth run, eased at both ends, gliding along
+    // the winding line without bouncing. With reduced motion it simply goes there.
     const SPEED = 20; // tiles a second, at its fastest
-    const BOUNCE = 3; // tiles to a bounce
     let at: [number, number] = [...centreOf("camp")];
     let heading: Travel = "camp";
-    const show = (x: number, y: number, lift = 0) => {
+    const show = (x: number, y: number) => {
         at = [x, y];
         head.style.left = `${(x / WORLD.width) * 100}%`;
         head.style.top = `${(y / WORLD.height) * 100}%`;
-        head.style.translate = `0 calc(var(--scale, 4) * ${-lift}px)`;
-        head.style.setProperty("--lift", String(lift / 5));
     };
     show(...at);
-    const squash = () =>
-        face.animate([{ scale: "1.25 0.72" }, { scale: "0.92 1.1" }, { scale: "1 1" }], { duration: 260, easing: "steps(3, end)" });
-    const dust = () => {
-        for (const dir of [-1, 1]) {
-            const puff = el("i", "map-sheet__dust", head);
-            puff.animate(
-                [
-                    { translate: `${dir * 2}px 0`, opacity: 1 },
-                    { translate: `calc(var(--scale, 4) * ${dir * 7}px) calc(var(--scale, 4) * -3px)`, opacity: 0 }
-                ],
-                { duration: 380, easing: "steps(5, end)" }
-            ).finished.then(
-                () => puff.remove(),
-                () => puff.remove()
-            );
-        }
-    };
     let run = 0;
     const hopTo = (to: Travel, unlocked: readonly Unlock[]) => {
         if (to === heading) return;
@@ -289,13 +268,9 @@ export function MapSheet(parent: HTMLElement): Component {
             const eased = t * t * (3 - 2 * t);
             const travelled = way.length * eased;
             const [x, y] = way.at(travelled).map((n) => n / MAP_TILE) as [number, number];
-            // |sin| makes each bounce touch the ground between two arcs, and it fades out as the head slows to a stop.
-            const arc = Math.abs(Math.sin((Math.PI * travelled) / (BOUNCE * MAP_TILE)));
-            show(x, y, Math.round(arc * 4 * Math.min(1, Math.sin(Math.PI * t) * 3)));
+            show(x, y);
             if (t < 1) return void requestAnimationFrame(frame);
             head.classList.remove("map-sheet__head--hopping");
-            squash();
-            dust();
         };
         requestAnimationFrame(frame);
     };
