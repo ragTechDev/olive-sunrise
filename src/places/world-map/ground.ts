@@ -229,6 +229,23 @@ function places(): { objects: PlacedObject[]; buildings: PlacedBuilding[] } {
         ...put("succulent", { species: "spanish_dagger" }, [Math.round(POOL.x / 8) - 3, Math.round(POOL.y / 8) + 2]),
         ...at("rock", [Math.round(POOL.x / 8) - 6, Math.round(POOL.y / 8)], [Math.round(POOL.x / 8) + 1, Math.round(POOL.y / 8) - 4])
     ];
+    // Reeds along the stream's banks, alternating sides in clumps, and round the pool; none at the bridge.
+    for (let x = POOL.x + 36, n = 0; x < 62 * 8; x += 30 + (n % 3) * 9, n += 1) {
+        if (x >= (BRIDGE[0] - 1) * 16 && x < (BRIDGE[1] + 2) * 16) continue;
+        const side = n % 2 === 0 ? -1 : 1;
+        const tx = Math.round(x / 8);
+        const ty = Math.round((streamY(x) + side * (streamReach(x) + 10)) / 8) - (side < 0 ? 1 : 0);
+        objects.push(...put("shrub", { species: "reeds" }, [tx, ty]));
+    }
+    objects.push(
+        ...put(
+            "shrub",
+            { species: "reeds" },
+            [Math.round(POOL.x / 8) - 4, Math.round(POOL.y / 8) + 1],
+            [Math.round(POOL.x / 8) + 2, Math.round(POOL.y / 8) + 3],
+            [Math.round(POOL.x / 8) - 1, Math.round(POOL.y / 8) - 3]
+        )
+    );
     // Rocks along the waterline, where the sand meets the sea.
     const rand = seeded(5);
     for (let by = 1; by < WORLD.height / 2 - 1; by += 1) if (rand() < 0.5) objects.push(...at("rock", [sandX(by) + 2, by * 2]));

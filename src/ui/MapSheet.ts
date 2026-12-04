@@ -1,6 +1,7 @@
 import {
     buildMap,
     buildingBox,
+    paintBank,
     paintShore,
     shoreColors,
     softenGround,
@@ -24,6 +25,7 @@ import {
     routeOpen,
     seaMap,
     MAP_TILE,
+    inStream,
     isSea,
     GROUND_RANKS,
     groundLook,
@@ -148,8 +150,12 @@ const paintGround = (unlocked: readonly Unlock[], canvas: HTMLCanvasElement): HT
     const soft = softenGround(rasterOf(baseMap(unlocked)), rasterOf(ground), kindOf, GROUND_RANKS, { maxColors: 230 });
     seaRaster ??= rasterOf(seaMap);
     const water = (x: number, y: number) => isSea(x, y, bridged);
-    const coast = paintShore(laySea(soft, seaRaster, bridged), water, shoreColors(THEME), { reach: 7, wet: 2 });
-    return drawOn(canvas, coast);
+    const shore = paintShore(laySea(soft, seaRaster, bridged), water, shoreColors(THEME), { reach: 7, wet: 2 });
+    // The stream (not the sea) is cut into the ground: an earth wall along each bank.
+    return drawOn(
+        canvas,
+        paintBank(shore, rasterOf(ground), (x, y) => inStream(x, y, bridged), { depth: 2 })
+    );
 };
 
 /** Puts a box on the sheet at a place in tiles, as shares of the sheet so it scales with it. */

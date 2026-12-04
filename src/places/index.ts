@@ -24,6 +24,7 @@ export {
     GROUND_RANKS,
     groundLook,
     coastX,
+    inStream,
     isSea,
     laySea,
     nextPlace,

@@ -86,4 +86,4 @@ export const seaMap = defineMap(
     townTileset,
     Array.from({ length: WORLD.height / 2 }, () => "w".repeat(WORLD.width / 2))
 );
-export { MAP_TILE, coastX, isSea, laySea } from "./coast.ts";
+export { MAP_TILE, coastX, inStream, isSea, laySea } from "./coast.ts";
