@@ -1,5 +1,6 @@
 import {
     buildMap,
+    defineMap,
     buildingBox,
     paintBank,
     paintShore,
@@ -7,6 +8,7 @@ import {
     softenGround,
     tentBox,
     toMapVariant,
+    townTileset,
     type Raster,
     type TileMap
 } from "@ragtechdev/pixel-sprites";
@@ -19,7 +21,9 @@ import {
     WORLD,
     baseMap,
     camp,
+    campRows,
     courtyard,
+    courtyardRows,
     reachable,
     routePath,
     routeOpen,
@@ -139,8 +143,21 @@ const drawOn = (canvas: HTMLCanvasElement, raster: Raster): HTMLCanvasElement =>
     if (ctx) drawRaster(ctx, raster, 0, 0);
     return canvas;
 };
-const paintMap = (map: TileMap, canvas: HTMLCanvasElement = document.createElement("canvas")): HTMLCanvasElement =>
-    drawOn(canvas, rasterOf(map));
+/**
+ * A place's own map with the boundaries between its kinds of ground (bare earth, the beaten path) rounded and rimmed, like the sheet's
+ * ground: its tents, buildings and things are left as they are.
+ */
+const paintPlace = (
+    map: TileMap,
+    rows: readonly string[],
+    canvas: HTMLCanvasElement = document.createElement("canvas")
+): HTMLCanvasElement => {
+    const kind: Record<string, number> = { N: 0, p: 1 };
+    const kindOf = (x: number, y: number): number =>
+        kind[rows[Math.floor(y / (2 * MAP_TILE))]?.[Math.floor(x / (2 * MAP_TILE))] ?? ""] ?? -1;
+    const bare = defineMap(townTileset, rows, []);
+    return drawOn(canvas, softenGround(rasterOf(map), rasterOf(bare), kindOf, [1, 0], { maxColors: 250 }));
+};
 let seaRaster: Raster | undefined;
 /** The whole sheet's ground: the land, the sea laid in east of the smooth coast, and the shore drawn along the coast by the kit (wet sand, foam, shallows). */
 const paintGround = (unlocked: readonly Unlock[], canvas: HTMLCanvasElement): HTMLCanvasElement => {
@@ -190,7 +207,7 @@ export function MapSheet(parent: HTMLElement): Component {
         if (area.id === "house" || area.id === "camp") {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
             const map = area.id === "house" ? courtyard() : camp();
-            const layer = paintMap(map);
+            const layer = paintPlace(map, area.id === "house" ? courtyardRows : campRows);
             layer.className = "map-sheet__layer";
             place(layer, area.x, area.y, area.width, area.height);
             mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map)));
