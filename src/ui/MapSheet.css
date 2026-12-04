@@ -38,7 +38,7 @@ button.map-sheet__area { cursor: pointer; outline: none; }
 @media (prefers-reduced-motion: reduce) { .map-sheet__face { animation: none; } .map-sheet__head { transition: none; } }
 /*
  * The name of a place, on a small strip of paper drawn in pixels, set close to the place: a band with a light top edge and a shaded
- * bottom edge, its corners nicked, outlined in ink one pixel wide. One pixel here is --u, a share of the page's zoom, and every edge is a
+ * bottom edge, its sides torn into jagged steps, outlined in ink one pixel wide. One pixel here is --u, a share of the page's zoom, and every edge is a
  * whole number of them, so nothing is blurred or slanted.
  */
 .map-sheet__name {
@@ -52,7 +52,7 @@ button.map-sheet__area { cursor: pointer; outline: none; }
 }
 .map-sheet__strip {
   display: block;
-  padding: 0 calc(var(--u) * 3);
+  padding: 0 calc(var(--u) * 5);
   height: calc(var(--u) * 7);
   color: var(--ink);
   font: calc(var(--u) * 9) / calc(var(--u) * 7) var(--font-label);
@@ -65,9 +65,34 @@ button.map-sheet__area { cursor: pointer; outline: none; }
     color-mix(in srgb, var(--paper) 75%, var(--ink)) calc(100% - var(--u)) 100%
   );
   clip-path: polygon(
-    var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)),
-    calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)),
-    0 calc(100% - var(--u)), 0 var(--u), var(--u) var(--u)
+    100% 0,
+    100% var(--u),
+    calc(100% - calc(var(--u) * 3)) var(--u),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 2),
+    calc(100% - var(--u)) calc(var(--u) * 2),
+    calc(100% - var(--u)) calc(var(--u) * 3),
+    100% calc(var(--u) * 3),
+    100% calc(var(--u) * 4),
+    calc(100% - calc(var(--u) * 2)) calc(var(--u) * 4),
+    calc(100% - calc(var(--u) * 2)) calc(var(--u) * 5),
+    100% calc(var(--u) * 5),
+    100% calc(var(--u) * 6),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 6),
+    calc(100% - calc(var(--u) * 3)) calc(var(--u) * 7),
+    var(--u) calc(var(--u) * 7),
+    var(--u) calc(var(--u) * 6),
+    calc(var(--u) * 3) calc(var(--u) * 6),
+    calc(var(--u) * 3) calc(var(--u) * 5),
+    0 calc(var(--u) * 5),
+    0 calc(var(--u) * 4),
+    var(--u) calc(var(--u) * 4),
+    var(--u) calc(var(--u) * 3),
+    calc(var(--u) * 3) calc(var(--u) * 3),
+    calc(var(--u) * 3) calc(var(--u) * 2),
+    0 calc(var(--u) * 2),
+    0 var(--u),
+    calc(var(--u) * 2) var(--u),
+    calc(var(--u) * 2) 0
   );
 }
 /* A place no open route reaches yet: its own ground and things, in sepia, so it reads as the same world, not yet safe. */
