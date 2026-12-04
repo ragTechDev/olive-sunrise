@@ -211,7 +211,7 @@ export function MapSheet(parent: HTMLElement): Component {
     }
     // The head goes from place to place along the open routes in one smooth run, eased at both ends, gliding along
     // the winding line without bouncing. With reduced motion it simply goes there.
-    const SPEED = 20; // tiles a second, at its fastest
+    const SPEED = 40; // tiles a second, at its fastest
     let at: [number, number] = [...centreOf("camp")];
     let heading: Travel = "camp";
     const show = (x: number, y: number) => {
