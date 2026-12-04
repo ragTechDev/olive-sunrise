@@ -87,34 +87,6 @@ export function blobMask(width: number, height: number, { inset, spread, soft, s
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/**
- * One mask for all the fog on the sheet: every locked place as a rounded patch, pushed about by noise and blurred together, so the fog
- * has no straight edge anywhere. It is made for the whole sheet, not for each place, so an edge is never cut off by a box. A patch that
- * touches the sheet's edge runs on past it, so the fog goes right up to the border.
- */
-export function fogMask(areas: readonly { x: number; y: number; width: number; height: number }[], pad: number, seed: number): string {
-    const w = WORLD.width * MAP_TILE;
-    const h = WORLD.height * MAP_TILE;
-    const run = 40;
-    const rects = areas
-        .map((a) => {
-            const left = a.x <= 0 ? -run : (a.x - pad) * MAP_TILE;
-            const top = a.y <= 0 ? -run : (a.y - pad) * MAP_TILE;
-            const right = a.x + a.width >= WORLD.width ? w + run : (a.x + a.width + pad) * MAP_TILE;
-            const bottom = a.y + a.height >= WORLD.height ? h + run : (a.y + a.height + pad) * MAP_TILE;
-            const round = Math.round(Math.min(right - left, bottom - top) * 0.22);
-            return `<rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${round}" fill="black"/>`;
-        })
-        .join("");
-    const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none">` +
-        `<filter id="f" filterUnits="userSpaceOnUse" x="-100" y="-100" width="${w + 200}" height="${h + 200}">` +
-        `<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="${seed}" result="n"/>` +
-        `<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
-        `<feGaussianBlur in="d" stdDeviation="7"/></filter><g filter="url(#f)">${rects}</g></svg>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-
 const mask = (node: HTMLElement, image: string) => {
     node.style.maskImage = image;
     node.style.setProperty("-webkit-mask-image", image);
@@ -151,7 +123,7 @@ const place = (node: HTMLElement, x: number, y: number, width: number, height: n
 /**
  * The committee's map of the safe paths, on paper: the real world seen from above, all of it drawn from the game's own maps (tiles,
  * things, tents) at 8 pixels a tile. The camp and the old house are the camp and house maps themselves, blended into the ground round
- * them with soft, uneven edges; the sea runs down the east side; the other places are sepia, fogged over and locked, with no names. It
+ * them with soft, uneven edges; the sea runs down the east side; the other places show as they are, with no names, and are reached by their routes. It
  * opens from the icon in the corner (or with M). Clicking the house or the camp, or pressing A for the house, takes Nour there. This is
  * the one component that acts on the story, and only through `markHouse` and `markCamp`.
  */
@@ -191,9 +163,6 @@ export function MapSheet(parent: HTMLElement): Component {
             button.addEventListener("click", () => story?.chooseMap(area.id as Travel));
         }
     }
-    // Places no open route reaches yet keep their ground and their things, in sepia, under one soft and uneven edge: no names, nothing to click.
-    const fog = el("div", "map-sheet__fog", world);
-    fog.setAttribute("aria-hidden", "true");
     // The routes drawn in ink over everything: solid where open, dashed where locked, with a cross where the way is shut.
     const routes = document.createElementNS(SVG, "svg");
     routes.setAttribute("class", "map-sheet__routes");
@@ -228,14 +197,6 @@ export function MapSheet(parent: HTMLElement): Component {
         shown = key;
         paintGround(baseMap(unlocked), ground, unlocked.includes("orchard"));
         const open = reachable(unlocked);
-        mask(
-            fog,
-            fogMask(
-                MAP_AREAS.filter((a) => !open.has(a.id)),
-                1,
-                9
-            )
-        );
         routes.replaceChildren();
         // A pen's roughness for everything drawn here: a little noise pushes each line about.
         const defs = document.createElementNS(SVG, "defs");

@@ -106,20 +106,7 @@ button.map-sheet__area { cursor: pointer; outline: none; }
     calc(var(--u) * 2) 0
   );
 }
-/* A place no open route reaches yet: its own ground and things, in sepia, so it reads as the same world, not yet safe. */
-.map-sheet__fog {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-backdrop-filter: sepia(0.9) saturate(0.6) brightness(0.92);
-  backdrop-filter: sepia(0.9) saturate(0.6) brightness(0.92);
-  background: color-mix(in srgb, var(--paper) 22%, transparent);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-/* The committee's routes, in pen: gone over twice in red pen where the way is safe, a cross at each end,, only dots where it is not yet, with a cross at what shuts it. */
+/* The committee's routes, in pen: gone over twice in red pen where the way is safe, a cross at each end, only dots where it is not yet, with a cross at what shuts it. */
 .map-sheet__routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .map-sheet__route,
 .map-sheet__wash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
