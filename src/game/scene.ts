@@ -60,9 +60,10 @@ export function createScene(rt: Runtime) {
                 rt.hero.step(dt, null, walkable);
                 if (game.input.wasPressed("a") || game.input.wasPressed("b")) story.closePamphlet();
             } else if (story.mapOpen) {
-                // The map is open: the hero waits, A chooses the house, B shuts it again.
+                // The map is open: the hero waits, the arrows move the head from place to place, A chooses the one it is over, B shuts it.
                 rt.hero.step(dt, null, walkable);
-                if (game.input.wasPressed("a")) story.markHouse();
+                for (const way of ["up", "down", "left", "right"] as const) if (game.input.wasPressed(way)) story.moveMapCursor(way);
+                if (game.input.wasPressed("a")) story.chooseMap();
                 if (game.input.wasPressed("b")) story.toggleMap();
             } else if (story.newspaperWith === "mother" && !story.busy) {
                 // Mother holds out the newspaper: Nour goes to her by herself, up beside her, and takes it.

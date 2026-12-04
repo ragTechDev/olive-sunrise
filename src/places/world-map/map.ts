@@ -41,6 +41,40 @@ const NAMES = {
     orchard: "The orchard",
     shore: "The shore"
 } as const;
+/** The places the map can take Nour to, for now: where there is a map of the place to play on. */
+export type Travel = "house" | "camp";
+export const TRAVEL: readonly Travel[] = ["house", "camp"];
+
+type Way = "up" | "down" | "left" | "right";
+const centre = (id: Travel) => {
+    const a = AREA_RECTS[id];
+    return { x: a.x + a.width / 2, y: a.y + a.height / 2 };
+};
+
+/**
+ * The place the head moves to when an arrow is pressed on the map: the nearest open place that lies that way from `from`, favouring the
+ * ones straight ahead, or `from` itself when there is none.
+ */
+export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Travel {
+    const here = centre(from);
+    const along = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[way];
+    let best: Travel = from;
+    let bestScore = Infinity;
+    for (const id of TRAVEL) {
+        if (id === from || !open.has(id)) continue;
+        const c = centre(id);
+        const ahead = (c.x - here.x) * along[0] + (c.y - here.y) * along[1];
+        const aside = Math.abs((c.x - here.x) * along[1]) + Math.abs((c.y - here.y) * along[0]);
+        if (ahead <= 0) continue;
+        const score = ahead + aside * 2;
+        if (score < bestScore) {
+            bestScore = score;
+            best = id;
+        }
+    }
+    return best;
+}
+
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
     name: NAMES[id],

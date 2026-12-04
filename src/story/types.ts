@@ -1,5 +1,5 @@
 import type { Clock, Dialogue } from "@ragtechdev/pixel-engine";
-import type { Unlock } from "../places/index.ts";
+import type { Travel, Unlock } from "../places/index.ts";
 import type { DialogueSet, Page, Pamphlet, Phase, Pick, When } from "../content/types.ts";
 
 export type { DialogueSet, Page, Pamphlet, Phase, Pick, When };
@@ -62,6 +62,16 @@ export interface Story {
     huda(): void;
     /** The map opens or closes (only once Nour has it). */
     toggleMap(): void;
+    /** Where Nour is: the place the head sits over when the map opens. */
+    readonly mapHere: Travel;
+    /** The place the head is over on the open map. */
+    readonly mapCursor: Travel;
+    /** An arrow on the open map: the head moves to the nearest open place that way, if there is one. */
+    moveMapCursor(way: "up" | "down" | "left" | "right"): void;
+    /** The mouse points at a place on the map: the head goes there, if it is open. */
+    pointMap(place: Travel): void;
+    /** A place is chosen on the map (the one under the head, or the one clicked): she is taken there, or the map shuts if she is there already. */
+    chooseMap(place?: Travel): void;
     /** The player chose the house on the map. */
     markHouse(): void;
     /** The player chose the camp on the map. */

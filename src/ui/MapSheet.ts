@@ -17,10 +17,11 @@ import {
     isSea,
     laySea
 } from "../places/index.ts";
-import type { Unlock } from "../places/index.ts";
+import type { Travel, Unlock } from "../places/index.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
+import { paintPortrait } from "./portraits.ts";
 import { random } from "./sketch.ts";
 import "./paper.css";
 import "./MapSheet.css";
@@ -169,25 +170,22 @@ export function MapSheet(parent: HTMLElement): Component {
     for (const [index, area] of MAP_AREAS.entries()) {
         if (area.id === "house" || area.id === "camp") {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
-            const lit = el("div", "map-sheet__glow", world);
-            place(lit, area.x, area.y, area.width, area.height);
             const layer = paintMap(area.id === "house" ? courtyard() : camp());
             layer.className = "map-sheet__layer";
+            place(layer, area.x, area.y, area.width, area.height);
             mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, soft: 0.035, seed: 20 + index }));
-            lit.append(layer);
+            world.append(layer);
             const button = el("button", `map-sheet__area map-sheet__area--${area.id}`, world);
             button.type = "button";
             place(button, area.x, area.y, area.width, area.height);
             // The name, written on the ground by the place, not on a label.
             el("span", "map-sheet__name", button).textContent = area.name;
             button.setAttribute("aria-label", area.name);
-            // The place, as its own shape, glows when it is pointed at or chosen.
-            const glow = (on: boolean) => lit.classList.toggle("map-sheet__glow--on", on);
-            button.addEventListener("pointerenter", () => glow(true));
-            button.addEventListener("pointerleave", () => glow(false));
-            button.addEventListener("focus", () => glow(true));
-            button.addEventListener("blur", () => glow(false));
-            button.addEventListener("click", () => (area.id === "house" ? story?.markHouse() : story?.markCamp()));
+            // The mouse (or a finger, or the keyboard's focus) puts the head over the place; a click goes there.
+            const point = () => story?.pointMap(area.id as Travel);
+            button.addEventListener("pointerenter", point);
+            button.addEventListener("focus", point);
+            button.addEventListener("click", () => story?.chooseMap(area.id as Travel));
         }
     }
     // Places no open route reaches yet keep their ground and their things, in sepia, under one soft and uneven edge: no names, nothing to click.
@@ -199,6 +197,22 @@ export function MapSheet(parent: HTMLElement): Component {
     routes.setAttribute("viewBox", `0 0 ${WORLD.width * MAP_TILE} ${WORLD.height * MAP_TILE}`);
     routes.setAttribute("aria-hidden", "true");
     world.append(routes);
+    // Nour's head over the place she is choosing, like a pin: it starts where she is, and the arrows or the mouse move it.
+    const head = el("div", "map-sheet__head", world);
+    head.setAttribute("aria-hidden", "true");
+    const face = el("canvas", "map-sheet__face", head);
+    if (paintPortrait(face, "Nour")) {
+        // One screen pixel to a map pixel, so the head is about the size of a tent.
+        face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
+        face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;
+    }
+    const moveHead = (id: Travel) => {
+        const area = MAP_AREAS.find((a) => a.id === id);
+        if (!area) return;
+        head.style.left = `${((area.x + area.width / 2) / WORLD.width) * 100}%`;
+        head.style.top = `${((area.y + area.height / 2) / WORLD.height) * 100}%`;
+    };
+    moveHead("camp");
     let shown = "";
     const refresh = (unlocked: readonly Unlock[]) => {
         const key = unlocked.join();
@@ -264,10 +278,11 @@ export function MapSheet(parent: HTMLElement): Component {
         update(next) {
             story = next;
             refresh(next.unlocked);
+            moveHead(next.mapCursor);
             root.hidden = !next.mapOpen;
             hint.textContent = isTouch()
-                ? "Tap the camp or your house to go there. B or Start closes the map."
-                : "Click the camp or your house to go there. B or M closes the map.";
+                ? "Tap a place to go there, or move the head and press A. B or Start closes the map."
+                : "Click a place, or move the head with the arrow keys and press A. B or M closes the map.";
         }
     };
 }

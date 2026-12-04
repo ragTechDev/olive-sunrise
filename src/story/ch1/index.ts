@@ -85,6 +85,15 @@ export function createStory(touch: () => boolean = () => false): Story {
         get mapOpen() {
             return s.mapOpen;
         },
+        get mapHere() {
+            return s.here;
+        },
+        get mapCursor() {
+            return s.cursor;
+        },
+        moveMapCursor: map.moveMapCursor,
+        pointMap: map.pointMap,
+        chooseMap: map.chooseMap,
         get unlocked() {
             return s.unlocked;
         },

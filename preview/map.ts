@@ -1,7 +1,7 @@
 // Dev-only: the world map sheet on its own, with the unlock keys as buttons, so the map can be iterated on without playing to it.
 // Open http://localhost:5173/preview/map.html while `pnpm dev` runs; `?k=start,market` picks the keys to start with. Not part of the
 // build (only index.html is), and it needs no story: it hands the sheet the little it reads.
-import type { Unlock } from "../src/places/index.ts";
+import type { Travel, Unlock } from "../src/places/index.ts";
 import { applyTheme } from "../src/theme.ts";
 import { mountPaperFilters } from "../src/ui/paper.ts";
 import { MapSheet } from "../src/ui/MapSheet.ts";
@@ -19,9 +19,25 @@ mountPaperFilters();
 const hud = document.querySelector<HTMLElement>("#hud");
 if (!hud) throw new Error("no #hud");
 
+let cursor: Travel = "camp";
 const sheet = MapSheet(hud);
+// The arrows move the head here too, between the house and the camp.
+addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") cursor = "house";
+    if (e.key === "ArrowRight") cursor = "camp";
+    show();
+});
 const show = () => {
-    const stub = { mapOpen: true, unlocked, markHouse() {}, markCamp() {} } as unknown as Story;
+    const stub = {
+        mapOpen: true,
+        unlocked,
+        mapCursor: cursor,
+        mapHere: "camp",
+        pointMap: (p: Travel) => (cursor = p),
+        chooseMap() {},
+        markHouse() {},
+        markCamp() {}
+    } as unknown as Story;
     sheet.update(stub, performance.now());
     for (const b of bar.querySelectorAll("button")) b.setAttribute("aria-pressed", String(unlocked.includes(b.dataset.key as Unlock)));
     history.replaceState(null, "", `?k=${unlocked.join(",")}`);

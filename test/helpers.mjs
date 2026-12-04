@@ -204,6 +204,8 @@ export const reachYard = (w) => {
     getMap(w);
     tap(w, "start"); // open the map
     assert.equal(w.story.mapOpen, true);
+    tap(w, "left"); // the head moves from the camp to the old house
+    assert.equal(w.story.mapCursor, "house");
     tap(w, "a"); // choose the house: she is taken there at once
     advance(w, 3);
     settle(w);
