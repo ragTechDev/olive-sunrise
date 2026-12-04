@@ -22,7 +22,7 @@ export function coastX(y: number): number {
 }
 
 /** Where the stream rises, in sheet pixels, and the blocks the bridge crosses it on. */
-const SPRING = 14 * BLOCK;
+const SPRING = 8 * BLOCK;
 export const BRIDGE: readonly [number, number] = [15, 16];
 
 /** The stream's middle line at a pixel column: a long lazy meander, then a bend down into the sea. */
@@ -32,14 +32,16 @@ export function streamY(x: number): number {
 
 /** Half the stream's width there: a trickle at the spring, widening as it goes and opening out into a mouth where it meets the sea. */
 export function streamReach(x: number): number {
-    const along = smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (22 * BLOCK))));
+    const along = smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (28 * BLOCK))));
     const mouth = smoothstep(Math.min(1, Math.max(0, (x - (coastX(streamY(x)) - 5 * BLOCK)) / (5 * BLOCK))));
-    return 3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21);
+    const width = 3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21);
+    // It rises as a thread out of the ground and fills out over its first stretch, so its head has no square end.
+    return width * smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (6 * BLOCK))));
 }
 
 /** The stream, pixel by pixel; the bridge's blocks cross it while the way to the orchard is open. */
 export function inStream(x: number, y: number, bridged = false): boolean {
-    if (x < SPRING) return false;
+    if (x < SPRING - 2) return false;
     if (bridged && x >= BRIDGE[0] * BLOCK && x < (BRIDGE[1] + 1) * BLOCK) return false;
     return Math.abs(y - streamY(x)) < streamReach(x);
 }
