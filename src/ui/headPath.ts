@@ -7,14 +7,16 @@ const centre = (id: Travel): Point => {
     return a ? [a.x + a.width / 2, a.y + a.height / 2] : [0, 0];
 };
 
-/**
- * The way the head goes from one place to another on the map: out of the first place to its gate, along the open routes (the same
- * wandering line the pen draws), and in to the middle of the second. When no open route joins them, a straight line. Tile points, in order.
- */
-export function headPath(from: Travel, to: Travel, unlocked: readonly Unlock[]): Point[] {
+export interface Leg {
+    readonly route: (typeof MAP_ROUTES)[number];
+    /** The head goes through the route from its end to its start. */
+    readonly back: boolean;
+}
+
+/** The routes the head takes from one place to the next, in order: the fewest open ones, found breadth first. Empty when none joins them. */
+export function headRoute(from: Travel, to: Travel, unlocked: readonly Unlock[]): Leg[] {
     const open = MAP_ROUTES.filter((r) => routeOpen(r, unlocked));
-    // The fewest routes from one node to the other, found breadth first.
-    const came = new Map<NodeId, { route: (typeof open)[number]; back: boolean } | undefined>([[from, undefined]]);
+    const came = new Map<NodeId, Leg | undefined>([[from, undefined]]);
     for (let queue: NodeId[] = [from]; queue.length;) {
         const here = queue.shift() as NodeId;
         for (const route of open) {
@@ -24,40 +26,56 @@ export function headPath(from: Travel, to: Travel, unlocked: readonly Unlock[]):
             queue.push(next);
         }
     }
-    if (!came.has(to)) return [centre(from), centre(to)];
-    const legs: Point[][] = [];
+    const legs: Leg[] = [];
+    if (!came.has(to)) return legs;
     for (let at: NodeId = to; at !== from;) {
         const step = came.get(at);
         if (!step) break;
-        const line = routePath(step.route);
-        // `back` means the head went through this route from its end to its start.
-        legs.unshift(step.back ? [...line].reverse() : line);
+        legs.unshift(step);
         at = step.back ? step.route.to : step.route.from;
     }
-    return [centre(from), ...legs.flat(), centre(to)];
+    return legs;
 }
 
-/** A path with its wiggles averaged out: each point becomes the mean of its neighbours `radius` points either side, and the ends stay put. */
-export function smoothed(path: readonly Point[], radius: number): Point[] {
-    // Many evenly spaced points first (a tenth of a tile apart), so the average does not depend on how the path was drawn.
-    const dense: Point[] = [path[0]];
-    for (let i = 1; i < path.length; i += 1) {
-        const [x0, y0] = path[i - 1];
-        const [x1, y1] = path[i];
-        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 10));
-        for (let k = 1; k <= steps; k += 1) dense.push([x0 + ((x1 - x0) * k) / steps, y0 + ((y1 - y0) * k) / steps]);
-    }
-    const span = Math.round(radius * 10);
-    return dense.map((_, i) => {
-        const reach = Math.min(span, i, dense.length - 1 - i);
+/** The middle of a place, in tiles. */
+export const centreOf = centre;
+
+/**
+ * The way the head goes from one place to another on the map, in tiles: out of the first place to its gate, along the open routes and in
+ * to the middle of the second. When no open route joins them, a straight line.
+ */
+export function headPath(from: Travel, to: Travel, unlocked: readonly Unlock[]): Point[] {
+    const legs = headRoute(from, to, unlocked);
+    if (legs.length === 0) return [centre(from), centre(to)];
+    return [centre(from), ...legs.flatMap(({ route, back }) => (back ? [...routePath(route)].reverse() : routePath(route))), centre(to)];
+}
+
+/** A line of points with each one replaced by the mean of the `half` points either side of it, so its corners round off; the ends stay put. */
+export function averaged(points: readonly Point[], half: number): Point[] {
+    return points.map((_, i) => {
+        const reach = Math.min(half, i, points.length - 1 - i);
         let x = 0;
         let y = 0;
         for (let k = i - reach; k <= i + reach; k += 1) {
-            x += dense[k][0];
-            y += dense[k][1];
+            x += points[k][0];
+            y += points[k][1];
         }
         return [x / (reach * 2 + 1), y / (reach * 2 + 1)] as const;
     });
+}
+
+/** The point on a line nearest to another point, as its index. */
+export function nearest(points: readonly Point[], to: Point): number {
+    let best = 0;
+    let bestD = Infinity;
+    for (const [i, p] of points.entries()) {
+        const d = (p[0] - to[0]) ** 2 + (p[1] - to[1]) ** 2;
+        if (d < bestD) {
+            bestD = d;
+            best = i;
+        }
+    }
+    return best;
 }
 
 /** A path measured along its length, to find the point a given distance from its start. */
