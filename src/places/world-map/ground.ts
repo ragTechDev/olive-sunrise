@@ -1,6 +1,6 @@
 import { defineMap, townTileset, type PlacedBuilding, type PlacedObject } from "@ragtechdev/pixel-sprites";
 import { at, put } from "../helpers.ts";
-import { BRIDGE, streamReach, streamY } from "./coast.ts";
+import { BRIDGE, POOL, streamReach, streamY } from "./coast.ts";
 import { MAP_NODES, MAP_ROUTES, routeOpen, routePath, walk, type MapRoute, type Unlock } from "./routes.ts";
 
 /** The sheet in tiles, and the places on it. Kept here (not in `map.ts`) so the ground can be laid out from them without a cycle. */
@@ -223,7 +223,11 @@ function places(): { objects: PlacedObject[]; buildings: PlacedBuilding[] } {
         ...at("washing_tub", [66, 20]),
         ...at("crate", [sandX(6), 12], [sandX(12) + 1, 22]),
         ...put("shrub", { species: "oleander" }, [66, 14], [67, 40]),
-        ...put("palm", { species: "date_palm" }, [65, 6], [66, 44])
+        ...put("palm", { species: "date_palm" }, [65, 6], [66, 44]),
+        // The pool at the stream's head: a little green round it.
+        ...put("shrub", { species: "oleander" }, [Math.round(POOL.x / 8) - 5, Math.round(POOL.y / 8) - 4]),
+        ...put("succulent", { species: "spanish_dagger" }, [Math.round(POOL.x / 8) - 4, Math.round(POOL.y / 8) + 3]),
+        ...at("rock", [Math.round(POOL.x / 8) - 6, Math.round(POOL.y / 8)], [Math.round(POOL.x / 8) + 1, Math.round(POOL.y / 8) - 4])
     ];
     // Rocks along the waterline, where the sand meets the sea.
     const rand = seeded(5);

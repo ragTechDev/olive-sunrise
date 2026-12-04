@@ -25,6 +25,16 @@ export function coastX(y: number): number {
 const SPRING = 8 * BLOCK;
 export const BRIDGE: readonly [number, number] = [15, 16];
 
+/** The small pool the stream rises from: a spring, at the stream's head, as an uneven oval in sheet pixels. */
+export const POOL = { x: SPRING + 24, y: 0, rx: 22, ry: 13 };
+POOL.y = 17.6 * BLOCK + 9 * Math.sin(POOL.x * 0.028 + 0.6) + 4 * Math.sin(POOL.x * 0.083 + 2);
+const inPool = (x: number, y: number): boolean => {
+    const dx = (x - POOL.x) / POOL.rx;
+    const dy = (y - POOL.y) / POOL.ry;
+    const edge = 1 + 0.22 * Math.sin(Math.atan2(dy, dx) * 3 + 1) + 0.1 * Math.sin(Math.atan2(dy, dx) * 5);
+    return dx * dx + dy * dy < edge * edge;
+};
+
 /** The stream's middle line at a pixel column: a long lazy meander, then a bend down into the sea. */
 export function streamY(x: number): number {
     return 17.6 * BLOCK + 9 * Math.sin(x * 0.028 + 0.6) + 4 * Math.sin(x * 0.083 + 2) + 0.012 * (x - SPRING) * 2;
@@ -35,13 +45,14 @@ export function streamReach(x: number): number {
     const along = smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (28 * BLOCK))));
     const mouth = smoothstep(Math.min(1, Math.max(0, (x - (coastX(streamY(x)) - 5 * BLOCK)) / (5 * BLOCK))));
     const width = 3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21);
-    // It rises as a thread out of the ground and fills out over its first stretch, so its head has no square end.
-    return width * smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (6 * BLOCK))));
+    // It leaves the pool as a thread and fills out over its first stretch.
+    return width * smoothstep(Math.min(1, Math.max(0, (x - POOL.x) / (4 * BLOCK))));
 }
 
 /** The stream, pixel by pixel; the bridge's blocks cross it while the way to the orchard is open. */
 export function inStream(x: number, y: number, bridged = false): boolean {
-    if (x < SPRING - 2) return false;
+    if (inPool(x, y)) return true;
+    if (x < POOL.x) return false;
     if (bridged && x >= BRIDGE[0] * BLOCK && x < (BRIDGE[1] + 1) * BLOCK) return false;
     return Math.abs(y - streamY(x)) < streamReach(x);
 }
