@@ -1,4 +1,4 @@
-import type { Raster } from "@ragtechdev/pixel-sprites";
+import { meander, ramp, waterway, type Pool, type Raster } from "@ragtechdev/pixel-sprites";
 import { PIERS, WORLD, coastBlock } from "./ground.ts";
 
 /** The pixels a tile has on the map sheet: the kit's 8x8 size, so the buildings stay small on a big sheet. */
@@ -25,37 +25,31 @@ export function coastX(y: number): number {
 const SPRING = 8 * BLOCK;
 export const BRIDGE: readonly [number, number] = [15, 16];
 
-/** The small pool the stream rises from: a spring, at the stream's head, as an uneven oval in sheet pixels. */
-export const POOL = { x: SPRING + 24, y: 0, rx: 22, ry: 13 };
-POOL.y = 17.6 * BLOCK + 9 * Math.sin(POOL.x * 0.028 + 0.6) + 4 * Math.sin(POOL.x * 0.083 + 2);
-const inPool = (x: number, y: number): boolean => {
-    const dx = (x - POOL.x) / POOL.rx;
-    const dy = (y - POOL.y) / POOL.ry;
-    const edge = 1 + 0.22 * Math.sin(Math.atan2(dy, dx) * 3 + 1) + 0.1 * Math.sin(Math.atan2(dy, dx) * 5);
-    return dx * dx + dy * dy < edge * edge;
-};
+// The stream is a shape from the kit (`waterway`): a winding line, a width that grows downstream, and the pool it rises from.
+const wander = meander(17.6 * BLOCK, [
+    [9, 0.028, 0.6],
+    [4, 0.083, 2]
+]);
+/** The stream's middle line at a pixel column: a long lazy meander, drifting down a little as it goes to the sea. */
+export const streamY = (x: number): number => wander(x) + 0.024 * (x - SPRING);
 
-/** The stream's middle line at a pixel column: a long lazy meander, then a bend down into the sea. */
-export function streamY(x: number): number {
-    return 17.6 * BLOCK + 9 * Math.sin(x * 0.028 + 0.6) + 4 * Math.sin(x * 0.083 + 2) + 0.012 * (x - SPRING) * 2;
-}
+/** The small pool the stream rises from: a spring at its head, as an uneven oval in sheet pixels. */
+export const POOL: Pool = { x: SPRING + 24, y: wander(SPRING + 24), rx: 22, ry: 13 };
 
-/** Half the stream's width there: a trickle at the spring, widening as it goes and opening out into a mouth where it meets the sea. */
+/** Half the stream's width there: a thread leaving the pool, widening as it goes and opening out into a mouth where it meets the sea. */
 export function streamReach(x: number): number {
-    const along = smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (28 * BLOCK))));
-    const mouth = smoothstep(Math.min(1, Math.max(0, (x - (coastX(streamY(x)) - 5 * BLOCK)) / (5 * BLOCK))));
-    const width = 3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21);
-    // It leaves the pool as a thread and fills out over its first stretch.
-    return width * smoothstep(Math.min(1, Math.max(0, (x - POOL.x) / (4 * BLOCK))));
+    const along = ramp(x, SPRING, SPRING + 28 * BLOCK);
+    const mouth = ramp(x, coastX(streamY(x)) - 5 * BLOCK, coastX(streamY(x)));
+    return (3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21)) * ramp(x, POOL.x, POOL.x + 4 * BLOCK);
 }
+
+const stream = (dry: readonly (readonly [number, number])[]) =>
+    waterway({ centre: streamY, reach: streamReach, from: POOL.x, pools: [POOL], dry });
+const flowing = stream([]);
+const bridged = stream([[BRIDGE[0] * BLOCK, (BRIDGE[1] + 1) * BLOCK]]);
 
 /** The stream, pixel by pixel; the bridge's blocks cross it while the way to the orchard is open. */
-export function inStream(x: number, y: number, bridged = false): boolean {
-    if (inPool(x, y)) return true;
-    if (x < POOL.x) return false;
-    if (bridged && x >= BRIDGE[0] * BLOCK && x < (BRIDGE[1] + 1) * BLOCK) return false;
-    return Math.abs(y - streamY(x)) < streamReach(x);
-}
+export const inStream = (x: number, y: number, bridge = false): boolean => (bridge ? bridged(x, y) : flowing(x, y));
 
 /** The water, pixel by pixel: everything east of the coast curve (except the piers, which run out over it) and the stream. */
 export function isSea(x: number, y: number, bridged = false): boolean {
