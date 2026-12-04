@@ -7,6 +7,7 @@ import { mountPaperFilters } from "../src/ui/paper.ts";
 import { MapSheet } from "../src/ui/MapSheet.ts";
 import type { Story } from "../src/story/index.ts";
 import "@fontsource/macondo/latin-400.css";
+import "@fontsource/vt323/latin-400.css";
 import "../src/page.css";
 
 const KEYS: readonly Unlock[] = ["start", "school", "market", "water", "orchard"];

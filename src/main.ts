@@ -6,6 +6,7 @@ import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
 import "@fontsource/macondo/latin-400.css";
+import "@fontsource/vt323/latin-400.css";
 import "./page.css";
 
 // One font and colour scheme for everything that is not pixel art (src/theme.ts).

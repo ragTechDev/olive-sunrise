@@ -16,9 +16,12 @@ const light = (hex) => {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-test("one font for all the words: Macondo, served from this repository and not from Google", () => {
+test("two fonts, both served from this repository and not from Google: Macondo for the words, VT323 for the labels on the map", () => {
     assert.match(theme.font, /^"Macondo",/);
+    assert.match(theme.fontLabel, /^"VT323",.*monospace$/);
     assert.match(read("src/main.ts"), /@fontsource\/macondo\/latin-400\.css/);
+    assert.match(read("src/main.ts"), /@fontsource\/vt323\/latin-400\.css/);
+    assert.match(read("package.json"), /"@fontsource\/vt323"/);
     for (const file of ["index.html", "src/main.ts", "src/page.css", ...cssFiles])
         assert.doesNotMatch(read(file), /fonts\.(googleapis|gstatic)\.com/, `${file} does not call Google`);
     assert.match(read("package.json"), /"@fontsource\/macondo"/);
@@ -61,8 +64,10 @@ test("no component has a colour or a font of its own: they all read the theme", 
         assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, `${file} has a hex colour`);
         assert.doesNotMatch(css, /\brgba?\(/, `${file} has an rgb colour`);
         assert.doesNotMatch(css, /font-family|ui-monospace|system-ui|sans-serif/, `${file} names its own font`);
+        // `--scale` is set by the page's zoom, and `--u` is a pixel of a label, worked out from it by the stylesheet that uses it.
+        const own = new Set(["--scale", ...[...css.matchAll(/(--u):/g)].map((m) => m[1])]);
         for (const [, name] of css.matchAll(/var\((--[a-z-]+)/g))
-            assert.ok(names.has(name) || name === "--scale", `${file} uses ${name}, which the theme does not set`);
+            assert.ok(names.has(name) || own.has(name), `${file} uses ${name}, which the theme does not set`);
     }
 });
 

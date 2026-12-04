@@ -11,6 +11,9 @@ importers:
       '@fontsource/macondo':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/vt323':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@ragtechdev/pixel-engine':
         specifier: ^0.5.0
         version: 0.5.0(@ragtechdev/pixel-sprites@0.24.0)
@@ -32,6 +35,9 @@ packages:
 
   '@fontsource/macondo@5.3.0':
     resolution: {integrity: sha512-ZrVbY9F0Z/OSSc1BEvNJ8wizmRBPvlsu2jF7e6G1SgOaDn/QeQkoLP2++UJ5YZWBPVTgrwcpE278p37Ns76Jsw==}
+
+  '@fontsource/vt323@5.3.0':
+    resolution: {integrity: sha512-3w33Rg/0+R1587HQfz4t7Q7e0GGeCqr3wmzIwqdGInUnrGEwMA5eX39GP4Z9wpTQnwfhVOhYuxuRwRUeIcicbw==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -342,6 +348,8 @@ packages:
 snapshots:
 
   '@fontsource/macondo@5.3.0': {}
+
+  '@fontsource/vt323@5.3.0': {}
 
   '@oxc-project/types@0.160.0': {}
 

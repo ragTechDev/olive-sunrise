@@ -36,25 +36,63 @@ button.map-sheet__area { cursor: pointer; outline: none; }
 }
 @keyframes map-sheet-bob { 50% { transform: translateY(calc(var(--scale, 4) * -1.2px)); } }
 @media (prefers-reduced-motion: reduce) { .map-sheet__face { animation: none; } .map-sheet__head { transition: none; } }
+/*
+ * The name of a place, on a paper ribbon drawn in pixels: swallow-tailed ends behind a band, outlined in ink one pixel wide. One pixel
+ * here is --u, a share of the page's zoom, and every edge is a whole number of them, so nothing is blurred or slanted.
+ */
 .map-sheet__name {
+  --u: calc(var(--scale, 4) * 0.75px);
   position: absolute;
   left: 50%;
   bottom: 96%;
-  transform: translateX(-50%) rotate(-3deg);
-  white-space: nowrap;
-  color: var(--paper-light);
-  font-size: 1.15em;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 calc(var(--scale, 4) * 0.8px) var(--ink), 0 0 calc(var(--scale, 4) * 1.6px) var(--ink), 0 calc(var(--scale, 4) * 0.25px) 0 var(--ink);
-  text-decoration: underline wavy;
-  text-decoration-thickness: calc(var(--scale, 4) * 0.2px);
-  text-underline-offset: 0.18em;
+  transform: translateX(-50%);
   pointer-events: none;
 }
-.map-sheet__area--camp .map-sheet__name { transform: translateX(-50%) rotate(2deg); }
-/* The click area is the place's own rounded shape, not its box, so a click in a corner of the box goes to the ground, not the place. */
-button.map-sheet__area { pointer-events: none; }
-button.map-sheet__area::before { content: ""; position: absolute; inset: 0; clip-path: inset(6% 4% 6% 4% round 18%); pointer-events: auto; }
+.map-sheet__ribbon {
+  position: relative;
+  display: flex;
+  margin: 0 calc(var(--u) * 4) calc(var(--u) * 2);
+  isolation: isolate;
+  filter: drop-shadow(var(--u) 0 0 var(--ink)) drop-shadow(calc(var(--u) * -1) 0 0 var(--ink)) drop-shadow(0 var(--u) 0 var(--ink)) drop-shadow(0 calc(var(--u) * -1) 0 var(--ink));
+}
+.map-sheet__band {
+  display: block;
+  padding: 0 calc(var(--u) * 3);
+  height: calc(var(--u) * 9);
+  line-height: calc(var(--u) * 9);
+  color: var(--ink);
+  font: calc(var(--u) * 11) / calc(var(--u) * 9) var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(
+    var(--paper-light) 0 var(--u),
+    var(--paper) var(--u) calc(100% - var(--u)),
+    color-mix(in srgb, var(--paper) 75%, var(--ink)) calc(100% - var(--u)) 100%
+  );
+}
+.map-sheet__tail {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  z-index: -1;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 9);
+  background: color-mix(in srgb, var(--paper) 62%, var(--ink));
+}
+.map-sheet__tail--left {
+  right: calc(100% - var(--u));
+  clip-path: polygon(
+    calc(var(--u) * 5) 0, 0 0, 0 calc(var(--u) * 2), var(--u) calc(var(--u) * 2), var(--u) calc(var(--u) * 3), calc(var(--u) * 2) calc(var(--u) * 3),
+    calc(var(--u) * 2) calc(var(--u) * 6), var(--u) calc(var(--u) * 6), var(--u) calc(var(--u) * 7), 0 calc(var(--u) * 7), 0 calc(var(--u) * 9), calc(var(--u) * 5) calc(var(--u) * 9)
+  );
+}
+.map-sheet__tail--right {
+  left: calc(100% - var(--u));
+  clip-path: polygon(
+    0 0, calc(var(--u) * 5) 0, calc(var(--u) * 5) calc(var(--u) * 2), calc(var(--u) * 4) calc(var(--u) * 2), calc(var(--u) * 4) calc(var(--u) * 3), calc(var(--u) * 3) calc(var(--u) * 3),
+    calc(var(--u) * 3) calc(var(--u) * 6), calc(var(--u) * 4) calc(var(--u) * 6), calc(var(--u) * 4) calc(var(--u) * 7), calc(var(--u) * 5) calc(var(--u) * 7), calc(var(--u) * 5) calc(var(--u) * 9), 0 calc(var(--u) * 9)
+  );
+}
 /* A place no open route reaches yet: its own ground and things, in sepia, so it reads as the same world, not yet safe. */
 .map-sheet__fog {
   position: absolute;

@@ -9,6 +9,11 @@ export interface Theme {
      * fallbacks cover any character it lacks.
      */
     readonly font: string;
+    /**
+     * The typeface of the labels written on the map, on paper ribbons: VT323 (Google Fonts, SIL OFL), a monospace pixel font served from
+     * this repository by `@fontsource/vt323`, so a name is as many pixels wide as its letters and sits on the ribbon without a gap.
+     */
+    readonly fontLabel: string;
     /** The page behind the game, and the type on it. */
     readonly page: string;
     readonly pageInk: string;
@@ -35,6 +40,7 @@ export interface Theme {
 
 export const theme: Theme = {
     font: '"Macondo", Georgia, "Times New Roman", serif',
+    fontLabel: '"VT323", "Courier New", monospace',
     page: "#d4a972",
     pageInk: "#241408",
     frame: "#5b4632",
@@ -55,6 +61,7 @@ export const theme: Theme = {
 export function themeVariables(t: Theme = theme): Readonly<Record<string, string>> {
     return {
         "--font": t.font,
+        "--font-label": t.fontLabel,
         "--page": t.page,
         "--page-ink": t.pageInk,
         "--frame": t.frame,
