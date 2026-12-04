@@ -226,7 +226,7 @@ function places(): { objects: PlacedObject[]; buildings: PlacedBuilding[] } {
         ...put("palm", { species: "date_palm" }, [65, 6], [66, 44]),
         // The pool at the stream's head: a little green round it.
         ...put("shrub", { species: "oleander" }, [Math.round(POOL.x / 8) - 5, Math.round(POOL.y / 8) - 4]),
-        ...put("succulent", { species: "spanish_dagger" }, [Math.round(POOL.x / 8) - 4, Math.round(POOL.y / 8) + 3]),
+        ...put("succulent", { species: "spanish_dagger" }, [Math.round(POOL.x / 8) - 3, Math.round(POOL.y / 8) + 2]),
         ...at("rock", [Math.round(POOL.x / 8) - 6, Math.round(POOL.y / 8)], [Math.round(POOL.x / 8) + 1, Math.round(POOL.y / 8) - 4])
     ];
     // Rocks along the waterline, where the sand meets the sea.
