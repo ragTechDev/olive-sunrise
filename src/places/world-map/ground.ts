@@ -82,8 +82,8 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
     for (let by = 0; by < bh; by += 1) {
         for (let bx = 0; bx < bw; bx += 1) {
             const r = rand();
-            if (r < 0.07) grid[by][bx] = "Q";
-            else if (r < 0.09) grid[by][bx] = "O";
+            if (r < 0.03) grid[by][bx] = "Q";
+            else if (r < 0.04) grid[by][bx] = "O";
         }
     }
     // The beach: bare sand from a little before the coast out to the sheet's edge. The sheet lays the sea over it along a smooth curve
@@ -107,10 +107,18 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
         const open = routeOpen(route, unlocked);
         const wide = route.kind === "track";
         const seen = new Set<string>();
-        let n = 0;
+        // The blocks the way crosses, joined edge to edge: a step from one block to another on the diagonal gets the block between, so the
+        // path is one unbroken strip.
+        const blocks: [number, number][] = [];
         for (const [x, y] of routePath(route)) {
             const bx = Math.floor(x / 2);
             const by = Math.floor(y / 2);
+            const last = blocks[blocks.length - 1];
+            if (last && last[0] === bx && last[1] === by) continue;
+            if (last && last[0] !== bx && last[1] !== by) blocks.push([bx, last[1]]);
+            blocks.push([bx, by]);
+        }
+        for (const [bx, by] of blocks) {
             const key = `${bx},${by}`;
             if (seen.has(key)) continue;
             seen.add(key);
@@ -118,9 +126,9 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
                 set(bx, by, "p");
                 if (wide) set(bx, by + 1, "p");
             } else {
-                // Broken: a block of path, then a block of rubble.
-                set(bx, by, n % 2 === 0 ? "p" : "Q");
-                n += 1;
+                // The way is there, whole, and shut by rubble only where its marker stands.
+                const [ox, oy] = route.blocked.at;
+                set(bx, by, Math.hypot(bx * 2 + 1 - ox, by * 2 + 1 - oy) < 2.5 ? "Q" : "p");
             }
         }
     }
@@ -241,7 +249,7 @@ function scatter(): PlacedObject[] {
             for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) ways.add(`${x + dx},${y + dy}`);
     const nodes = MAP_NODES.map((n) => ({ x: n.x - 3, y: n.y - 3, width: 6, height: 6 }));
     const out: PlacedObject[] = [];
-    for (let i = 0; i < 700 && out.length < 150; i += 1) {
+    for (let i = 0; i < 700 && out.length < 40; i += 1) {
         const x = 1 + Math.floor(rand() * (WORLD.width - 2));
         const y = 1 + Math.floor(rand() * (WORLD.height - 2));
         if (x >= coastBlock(Math.floor(y / 2)) * 2 - 3) continue;
