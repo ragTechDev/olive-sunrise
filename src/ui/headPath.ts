@@ -37,18 +37,48 @@ export function headPath(from: Travel, to: Travel, unlocked: readonly Unlock[]):
     return [centre(from), ...legs.flat(), centre(to)];
 }
 
-/** Points along a path a `stride` of tiles apart, the first and last included: where a hopping head lands. */
-export function landings(path: readonly Point[], stride: number): Point[] {
-    const out: Point[] = [path[0]];
-    let carried = 0;
+/** A path with its wiggles averaged out: each point becomes the mean of its neighbours `radius` points either side, and the ends stay put. */
+export function smoothed(path: readonly Point[], radius: number): Point[] {
+    // Many evenly spaced points first (a tenth of a tile apart), so the average does not depend on how the path was drawn.
+    const dense: Point[] = [path[0]];
     for (let i = 1; i < path.length; i += 1) {
-        carried += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-        if (carried >= stride) {
-            out.push(path[i]);
-            carried = 0;
-        }
+        const [x0, y0] = path[i - 1];
+        const [x1, y1] = path[i];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 10));
+        for (let k = 1; k <= steps; k += 1) dense.push([x0 + ((x1 - x0) * k) / steps, y0 + ((y1 - y0) * k) / steps]);
     }
-    const last = path[path.length - 1];
-    if (out[out.length - 1] !== last) out.push(last);
-    return out;
+    const span = Math.round(radius * 10);
+    return dense.map((_, i) => {
+        const reach = Math.min(span, i, dense.length - 1 - i);
+        let x = 0;
+        let y = 0;
+        for (let k = i - reach; k <= i + reach; k += 1) {
+            x += dense[k][0];
+            y += dense[k][1];
+        }
+        return [x / (reach * 2 + 1), y / (reach * 2 + 1)] as const;
+    });
+}
+
+/** A path measured along its length, to find the point a given distance from its start. */
+export function along(path: readonly Point[]): { readonly length: number; at(distance: number): Point } {
+    const sums = [0];
+    for (let i = 1; i < path.length; i += 1) sums.push(sums[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    const length = sums[sums.length - 1];
+    return {
+        length,
+        at(distance) {
+            const d = Math.max(0, Math.min(length, distance));
+            let lo = 0;
+            let hi = sums.length - 1;
+            while (hi - lo > 1) {
+                const mid = (lo + hi) >> 1;
+                if (sums[mid] <= d) lo = mid;
+                else hi = mid;
+            }
+            const span = sums[hi] - sums[lo] || 1;
+            const t = (d - sums[lo]) / span;
+            return [path[lo][0] + (path[hi][0] - path[lo][0]) * t, path[lo][1] + (path[hi][1] - path[lo][1]) * t];
+        }
+    };
 }

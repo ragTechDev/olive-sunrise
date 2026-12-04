@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MAP_AREAS } from "../src/places/index.ts";
-import { headPath, landings } from "../src/ui/headPath.ts";
+import { along, headPath, smoothed } from "../src/ui/headPath.ts";
 
 const centre = (id) => {
     const a = MAP_AREAS.find((m) => m.id === id);
@@ -23,14 +23,21 @@ test("with no open way between two places, it goes straight", () => {
     assert.deepEqual(headPath("house", "camp", []), [centre("house"), centre("camp")]);
 });
 
-test("landings are a stride apart, and the first and last points are always landings", () => {
+test("the smoothed way keeps its ends, has no sharp turns, and is measured along its length", () => {
     const path = headPath("house", "camp", ["start"]);
-    const stops = landings(path, 2.5);
-    assert.deepEqual(stops[0], path[0]);
-    assert.deepEqual(stops[stops.length - 1], path[path.length - 1]);
-    assert.ok(stops.length > 8 && stops.length < path.length);
-    for (let i = 1; i < stops.length - 1; i += 1) {
-        const d = Math.hypot(stops[i][0] - stops[i - 1][0], stops[i][1] - stops[i - 1][1]);
-        assert.ok(d >= 1 && d <= 14, `hop ${i} is ${d.toFixed(1)} tiles`);
+    const smooth = smoothed(path, 1.2);
+    assert.deepEqual(smooth[0], path[0]);
+    assert.deepEqual(smooth[smooth.length - 1], path[path.length - 1]);
+    const way = along(smooth);
+    assert.ok(way.length > 20, `${way.length.toFixed(1)} tiles`);
+    assert.deepEqual(way.at(0), smooth[0]);
+    assert.deepEqual(way.at(way.length), smooth[smooth.length - 1]);
+    // a sample every tenth of a tile: the heading never turns more than a few degrees from one to the next
+    let worst = 0;
+    for (let i = 2; i < smooth.length; i += 1) {
+        const a = Math.atan2(smooth[i - 1][1] - smooth[i - 2][1], smooth[i - 1][0] - smooth[i - 2][0]);
+        const b = Math.atan2(smooth[i][1] - smooth[i - 1][1], smooth[i][0] - smooth[i - 1][0]);
+        worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))));
     }
+    assert.ok(worst < 0.6, `the sharpest turn is ${((worst * 180) / Math.PI).toFixed(0)} degrees`);
 });

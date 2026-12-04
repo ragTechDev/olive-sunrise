@@ -21,7 +21,7 @@ import type { Travel, Unlock } from "../places/index.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
-import { headPath, landings } from "./headPath.ts";
+import { along, headPath, smoothed } from "./headPath.ts";
 import { paintPortrait } from "./portraits.ts";
 import { random } from "./sketch.ts";
 import "./paper.css";
@@ -209,10 +209,11 @@ export function MapSheet(parent: HTMLElement): Component {
         face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
         face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;
     }
-    // The head hops from place to place along the open routes, a few tiles at a time, snapped to the map's pixels, with a squash on each
-    // landing and a puff of dust where it arrives. With reduced motion it simply goes there.
-    const HOP_MS = 95;
-    const STRIDE = 2.5;
+    // The head goes from place to place along the open routes in one smooth run, eased at both ends, bouncing as it goes at a steady beat
+    // (a bounce for every few tiles it covers, whatever its speed), with a squash and a puff of dust where it lands. With reduced motion it
+    // simply goes there.
+    const SPEED = 20; // tiles a second, at its fastest
+    const BOUNCE = 3; // tiles to a bounce
     const centreOf = (id: Travel): [number, number] => {
         const area = MAP_AREAS.find((a) => a.id === id);
         return area ? [area.x + area.width / 2, area.y + area.height / 2] : [0, 0];
@@ -220,18 +221,15 @@ export function MapSheet(parent: HTMLElement): Component {
     let at = centreOf("camp");
     let heading: Travel = "camp";
     const show = (x: number, y: number, lift = 0) => {
-        at = [Math.round(x * MAP_TILE) / MAP_TILE, Math.round(y * MAP_TILE) / MAP_TILE];
-        head.style.left = `${(at[0] / WORLD.width) * 100}%`;
-        head.style.top = `${(at[1] / WORLD.height) * 100}%`;
+        at = [x, y];
+        head.style.left = `${(x / WORLD.width) * 100}%`;
+        head.style.top = `${(y / WORLD.height) * 100}%`;
         head.style.translate = `0 calc(var(--scale, 4) * ${-lift}px)`;
         head.style.setProperty("--lift", String(lift / 5));
     };
     show(...at);
-    const squash = (deep: boolean) =>
-        face.animate([{ scale: deep ? "1.25 0.72" : "1.12 0.88" }, { scale: deep ? "0.92 1.1" : "0.97 1.04" }, { scale: "1 1" }], {
-            duration: deep ? 260 : 150,
-            easing: "steps(3, end)"
-        });
+    const squash = () =>
+        face.animate([{ scale: "1.25 0.72" }, { scale: "0.92 1.1" }, { scale: "1 1" }], { duration: 260, easing: "steps(3, end)" });
     const dust = () => {
         for (const dir of [-1, 1]) {
             const puff = el("i", "map-sheet__dust", head);
@@ -257,31 +255,26 @@ export function MapSheet(parent: HTMLElement): Component {
             show(...centreOf(to));
             return;
         }
-        // Whatever it was doing, it carries on from where it is now.
-        const stops = landings([at, ...path.slice(1)], STRIDE);
+        // Whatever it was doing, it carries on from where it is now, along the way's averaged line.
+        const way = along(smoothed([at, ...path.slice(1)], 1.2));
+        const duration = Math.max(350, (way.length / SPEED) * 1000 * 1.6);
         const mine = (run += 1);
+        const begun = performance.now();
         head.classList.add("map-sheet__head--hopping");
-        let leg = 0;
-        let began = performance.now();
         const frame = (now: number) => {
             if (mine !== run) return;
-            const t = Math.min(1, (now - began) / HOP_MS);
-            const [x0, y0] = stops[leg];
-            const [x1, y1] = stops[leg + 1];
-            show(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, Math.round(Math.sin(Math.PI * t) * 5));
+            const t = Math.min(1, (now - begun) / duration);
+            const eased = t * t * (3 - 2 * t);
+            const travelled = way.length * eased;
+            const [x, y] = way.at(travelled);
+            // |sin| makes each bounce touch the ground between two arcs, and it fades out as the head slows to a stop.
+            const arc = Math.abs(Math.sin((Math.PI * travelled) / BOUNCE));
+            show(x, y, Math.round(arc * 4 * Math.min(1, Math.sin(Math.PI * t) * 3)));
             if (t < 1) return void requestAnimationFrame(frame);
-            leg += 1;
-            const last = leg >= stops.length - 1;
-            squash(last);
-            if (last) {
-                dust();
-                head.classList.remove("map-sheet__head--hopping");
-                return;
-            }
-            began = now;
-            requestAnimationFrame(frame);
+            head.classList.remove("map-sheet__head--hopping");
+            squash();
+            dust();
         };
-        if (stops.length < 2) return void show(...centreOf(to));
         requestAnimationFrame(frame);
     };
     let shown = "";
