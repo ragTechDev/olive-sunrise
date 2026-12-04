@@ -64,16 +64,15 @@ interface Blob {
     readonly inset: number;
     /** How far noise pushes its edge about, as a share of the smaller side. */
     readonly spread: number;
-    /** How soft the edge is, as a share of the smaller side. */
-    readonly soft: number;
     readonly seed: number;
 }
 
 /**
- * An irregular, soft-edged blob as an image mask, for a box of `width` by `height` tiles: a rectangle pushed about by noise and blurred,
+ * An irregular, crisp-edged blob as an image mask, for a box of `width` by `height` tiles: a rectangle pushed about by noise, with every
+ * pixel of the edge wholly in or wholly out (no blur),
  * so nothing made with it has a straight edge. `seed` makes each one different but the same every time.
  */
-export function blobMask(width: number, height: number, { inset, spread, soft, seed }: Blob): string {
+export function blobMask(width: number, height: number, { inset, spread, seed }: Blob): string {
     const w = width * MAP_TILE;
     const h = height * MAP_TILE;
     const small = Math.min(w, h);
@@ -82,7 +81,7 @@ export function blobMask(width: number, height: number, { inset, spread, soft, s
         `<filter id="f" x="-30%" y="-30%" width="160%" height="160%">` +
         `<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="${seed}" result="n"/>` +
         `<feDisplacementMap in="SourceGraphic" in2="n" scale="${Math.round(small * spread)}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
-        `<feGaussianBlur in="d" stdDeviation="${Math.max(1, Math.round(small * soft))}"/></filter>` +
+        `<feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>` +
         `<rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.round(small * 0.2)}" fill="black" filter="url(#f)"/></svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
@@ -146,7 +145,7 @@ export function MapSheet(parent: HTMLElement): Component {
             const layer = paintMap(area.id === "house" ? courtyard() : camp());
             layer.className = "map-sheet__layer";
             place(layer, area.x, area.y, area.width, area.height);
-            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, soft: 0.035, seed: 20 + index }));
+            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }));
             world.append(layer);
             const button = el("button", `map-sheet__area map-sheet__area--${area.id}`, world);
             button.type = "button";
