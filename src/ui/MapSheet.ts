@@ -1,4 +1,13 @@
-import { buildMap, paintShore, shoreColors, toMapVariant, type Raster, type TileMap } from "@ragtechdev/pixel-sprites";
+import {
+    buildMap,
+    buildingBox,
+    paintShore,
+    shoreColors,
+    tentBox,
+    toMapVariant,
+    type Raster,
+    type TileMap
+} from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import {
     MAP_AREAS,
@@ -59,6 +68,14 @@ export function penPath(tiles: readonly (readonly [number, number])[], seed: num
     return curve(pts);
 }
 
+/** A box in map pixels that the mask must always cover, so nothing standing there is cut off. */
+export interface Keep {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+}
+
 interface Blob {
     /** How far the shape is held in from the box, in map pixels. */
     readonly inset: number;
@@ -72,7 +89,7 @@ interface Blob {
  * pixel of the edge wholly in or wholly out (no blur),
  * so nothing made with it has a straight edge. `seed` makes each one different but the same every time.
  */
-export function blobMask(width: number, height: number, { inset, spread, seed }: Blob): string {
+export function blobMask(width: number, height: number, { inset, spread, seed }: Blob, keep: readonly Keep[] = []): string {
     const w = width * MAP_TILE;
     const h = height * MAP_TILE;
     const small = Math.min(w, h);
@@ -82,9 +99,26 @@ export function blobMask(width: number, height: number, { inset, spread, seed }:
         `<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="${seed}" result="n"/>` +
         `<feDisplacementMap in="SourceGraphic" in2="n" scale="${Math.round(small * spread)}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
         `<feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>` +
-        `<rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.round(small * 0.2)}" fill="black" filter="url(#f)"/></svg>`;
+        `<rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.round(small * 0.2)}" fill="black" filter="url(#f)"/>` +
+        keep.map((k) => `<rect x="${k.x}" y="${k.y}" width="${k.width}" height="${k.height}" fill="black"/>`).join("") +
+        `</svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+
+/** The boxes of everything that stands on a place's map (tents, buildings, objects), a tile wider all round, in map pixels. */
+const standing = (map: TileMap): Keep[] => {
+    const box = (x: number, y: number, w: number, h: number): Keep => ({
+        x: (x - 1) * MAP_TILE,
+        y: (y - 1) * MAP_TILE,
+        width: (w + 2) * MAP_TILE,
+        height: (h + 2) * MAP_TILE
+    });
+    return [
+        ...map.tents.map((t) => box(t.x, t.y, tentBox(t.config).width, tentBox(t.config).height)),
+        ...map.buildings.map((b) => box(b.x, b.y, buildingBox(b.config).width, buildingBox(b.config).height)),
+        ...map.objects.map((o) => box(o.x - 1, o.y - 1, 3, 3))
+    ];
+};
 
 const mask = (node: HTMLElement, image: string) => {
     node.style.maskImage = image;
@@ -142,10 +176,11 @@ export function MapSheet(parent: HTMLElement): Component {
     for (const [index, area] of MAP_AREAS.entries()) {
         if (area.id === "house" || area.id === "camp") {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
-            const layer = paintMap(area.id === "house" ? courtyard() : camp());
+            const map = area.id === "house" ? courtyard() : camp();
+            const layer = paintMap(map);
             layer.className = "map-sheet__layer";
             place(layer, area.x, area.y, area.width, area.height);
-            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }));
+            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map)));
             world.append(layer);
             const button = el("button", `map-sheet__area map-sheet__area--${area.id}`, world);
             button.type = "button";
