@@ -21,17 +21,40 @@ export function coastX(y: number): number {
     return base + Math.sin(y * 0.33) * 1.6 + Math.sin(y * 0.11 + 1) * 2.4;
 }
 
-/** The sea, pixel by pixel: everything east of the coast curve, except the piers, which run out over the water. */
-export function isSea(x: number, y: number): boolean {
+/** Where the stream rises, in sheet pixels, and the blocks the bridge crosses it on. */
+const SPRING = 14 * BLOCK;
+export const BRIDGE: readonly [number, number] = [15, 16];
+
+/** The stream's middle line at a pixel column: a long lazy meander, then a bend down into the sea. */
+export function streamY(x: number): number {
+    return 17.6 * BLOCK + 9 * Math.sin(x * 0.028 + 0.6) + 4 * Math.sin(x * 0.083 + 2) + 0.012 * (x - SPRING) * 2;
+}
+
+/** Half the stream's width there: a trickle at the spring, widening as it goes and opening out into a mouth where it meets the sea. */
+export function streamReach(x: number): number {
+    const along = smoothstep(Math.min(1, Math.max(0, (x - SPRING) / (22 * BLOCK))));
+    const mouth = smoothstep(Math.min(1, Math.max(0, (x - (coastX(streamY(x)) - 5 * BLOCK)) / (5 * BLOCK))));
+    return 3.4 + 4.2 * along + 7 * mouth + 0.8 * Math.sin(x * 0.21);
+}
+
+/** The stream, pixel by pixel; the bridge's blocks cross it while the way to the orchard is open. */
+export function inStream(x: number, y: number, bridged = false): boolean {
+    if (x < SPRING) return false;
+    if (bridged && x >= BRIDGE[0] * BLOCK && x < (BRIDGE[1] + 1) * BLOCK) return false;
+    return Math.abs(y - streamY(x)) < streamReach(x);
+}
+
+/** The water, pixel by pixel: everything east of the coast curve (except the piers, which run out over it) and the stream. */
+export function isSea(x: number, y: number, bridged = false): boolean {
     const by = Math.floor(y / BLOCK);
     for (const [row, from, to] of PIERS) {
         if (by === row && x >= (coastBlock(row) + from) * BLOCK && x < (coastBlock(row) + to) * BLOCK) return false;
     }
-    return x >= coastX(y);
+    return x >= coastX(y) || inStream(x, y, bridged);
 }
 
 /** The land picture with the sea picture laid in wherever `isSea` says: one picture, with the coast cut along the curve. */
-export function laySea(source: Raster, sea: Raster): Raster {
+export function laySea(source: Raster, sea: Raster, bridged = false): Raster {
     // A picture names at most 256 colours (a pixel is a byte), and a map in a big palette lists more than it shows: keep what is used.
     const used = new Set<number>([0, ...source.px]);
     const keep = [...used].sort((a, b) => a - b);
@@ -52,6 +75,6 @@ export function laySea(source: Raster, sea: Raster): Raster {
     });
     const px = new Uint8Array(land.px);
     for (let y = 0; y < land.height; y += 1)
-        for (let x = 0; x < land.width; x += 1) if (isSea(x, y)) px[y * land.width + x] = map[sea.px[y * land.width + x]];
+        for (let x = 0; x < land.width; x += 1) if (isSea(x, y, bridged)) px[y * land.width + x] = map[sea.px[y * land.width + x]];
     return { width: land.width, height: land.height, colors, px };
 }

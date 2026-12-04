@@ -1,5 +1,6 @@
 import { defineMap, townTileset, type PlacedBuilding, type PlacedObject } from "@ragtechdev/pixel-sprites";
 import { at, put } from "../helpers.ts";
+import { BRIDGE, streamReach, streamY } from "./coast.ts";
 import { MAP_NODES, MAP_ROUTES, routeOpen, routePath, walk, type MapRoute, type Unlock } from "./routes.ts";
 
 /** The sheet in tiles, and the places on it. Kept here (not in `map.ts`) so the ground can be laid out from them without a cycle. */
@@ -94,12 +95,6 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
     // Piers into the sea: a long one, and a broken one beside it.
     for (const [by, from, to] of PIERS)
         for (let bx = coastBlock(by) + from; bx < Math.min(bw, coastBlock(by) + to); bx += 1) grid[by][bx] = "K";
-    // The stream, wandering east to the sea below the camp.
-    for (let bx = 14; bx < coastBlock(17); bx += 1) {
-        const by = 17 + (bx % 7 < 3 ? 0 : bx > 20 && bx % 5 === 0 ? 1 : 0);
-        grid[by][bx] = "w";
-        if (bx % 4 === 0) grid[by + 1][bx] = "w";
-    }
     // The school's yard: cracked paving inside its fence.
     patch(3, 1, 10, 3, "L");
     // The market: brick paving, a cracked road along its south side.
@@ -111,7 +106,6 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
     for (const route of MAP_ROUTES) {
         const open = routeOpen(route, unlocked);
         const wide = route.kind === "track";
-        const bridge = route.blocked.by === "bridge";
         const seen = new Set<string>();
         let n = 0;
         for (const [x, y] of routePath(route)) {
@@ -120,16 +114,21 @@ export function groundRows(unlocked: readonly Unlock[]): string[] {
             const key = `${bx},${by}`;
             if (seen.has(key)) continue;
             seen.add(key);
-            const onWater = grid[by]?.[bx] === "w";
             if (open) {
-                const c = onWater ? "K" : "p";
-                set(bx, by, c, onWater && bridge);
-                if (wide) set(bx, by + 1, c);
+                set(bx, by, "p");
+                if (wide) set(bx, by + 1, "p");
             } else {
                 // Broken: a block of path, then a block of rubble.
                 set(bx, by, n % 2 === 0 ? "p" : "Q");
                 n += 1;
             }
+        }
+    }
+    // The bridge over the stream, where the way to the orchard crosses it.
+    if (unlocked.includes("orchard")) {
+        for (const bx of BRIDGE) {
+            const cy = streamY(bx * 16 + 8);
+            for (let by = Math.floor((cy - 14) / 16); by <= Math.floor((cy + 14) / 16); by += 1) set(bx, by, "K");
         }
     }
     return grid.map((row) => row.join(""));
@@ -248,7 +247,7 @@ function scatter(): PlacedObject[] {
         if (x >= coastBlock(Math.floor(y / 2)) * 2 - 3) continue;
         if (ways.has(`${x},${y}`) || nodes.some((n) => inside(n, x, y))) continue;
         if (Object.values(AREA_RECTS).some((r) => inside(r, x, y, 1) && r !== AREA_RECTS.shore && r !== AREA_RECTS.orchard)) continue;
-        if (y >= 33 && y <= 37 && x >= 28) continue; // the stream
+        if (x * 8 >= 200 && Math.abs(y * 8 + 4 - streamY(x * 8 + 4)) < streamReach(x * 8 + 4) + 12) continue; // the stream
         const kind = pick(["rock", "rock", "stick", "stick", "rock_pile", "shrub", "cactus", "succulent", "box", "crate"] as const);
         if (kind === "shrub") out.push(...put("shrub", { species: "oleander" }, [x, y]));
         else if (kind === "cactus") out.push(...put("cactus", { species: "prickly_pear" }, [x, y]));

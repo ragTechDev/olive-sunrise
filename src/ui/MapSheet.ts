@@ -133,9 +133,10 @@ const paintMap = (map: TileMap, canvas: HTMLCanvasElement = document.createEleme
     drawOn(canvas, rasterOf(map));
 let seaRaster: Raster | undefined;
 /** The whole sheet's ground: the land, the sea laid in east of the smooth coast, and the shore drawn along the coast by the kit (wet sand, foam, shallows). */
-const paintGround = (map: TileMap, canvas: HTMLCanvasElement): HTMLCanvasElement => {
+const paintGround = (map: TileMap, canvas: HTMLCanvasElement, bridged: boolean): HTMLCanvasElement => {
     seaRaster ??= rasterOf(seaMap);
-    const coast = paintShore(laySea(rasterOf(map), seaRaster), isSea, shoreColors(THEME), { reach: 7, wet: 2 });
+    const water = (x: number, y: number) => isSea(x, y, bridged);
+    const coast = paintShore(laySea(rasterOf(map), seaRaster, bridged), water, shoreColors(THEME), { reach: 7, wet: 2 });
     return drawOn(canvas, coast);
 };
 
@@ -163,7 +164,7 @@ export function MapSheet(parent: HTMLElement): Component {
     el("p", "map-sheet__title", root).textContent = "The committee's map";
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
-    const ground = paintGround(baseMap(), document.createElement("canvas"));
+    const ground = paintGround(baseMap(), document.createElement("canvas"), false);
     ground.className = "map-sheet__image";
     world.append(ground);
     let story: import("../story/index.ts").Story | undefined;
@@ -225,7 +226,7 @@ export function MapSheet(parent: HTMLElement): Component {
         const key = unlocked.join();
         if (key === shown) return;
         shown = key;
-        paintGround(baseMap(unlocked), ground);
+        paintGround(baseMap(unlocked), ground, unlocked.includes("orchard"));
         const open = reachable(unlocked);
         mask(
             fog,
