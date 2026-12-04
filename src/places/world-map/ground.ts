@@ -319,3 +319,17 @@ export function baseMap(unlocked: readonly Unlock[] = ["start"]) {
     }
     return make(placed);
 }
+
+/** The kind of ground each terrain character is, for softening the boundaries between kinds (`softenGround`): scorched earth and its rubble, paths, the paving of the market and the school, and tilled ground. */
+const KIND: Readonly<Record<string, number>> = { N: 0, Q: 0, O: 0, p: 1, K: 2, L: 3, M: 4, u: 5 };
+/** How high each kind lies: a path is worn down into the earth, paving stands a little proud of it. */
+export const GROUND_RANKS: readonly number[] = [1, 0, 2, 2, 2, 1.5];
+
+/** The ground alone, with nothing standing on it, and which kind of ground each pixel of the sheet is (a block is 16 pixels). */
+export function groundLook(unlocked: readonly Unlock[]) {
+    const rows = groundRows(unlocked);
+    return {
+        ground: defineMap(townTileset, rows, []),
+        kindOf: (x: number, y: number): number => KIND[rows[Math.floor(y / 16)]?.[Math.floor(x / 16)] ?? ""] ?? -1
+    };
+}

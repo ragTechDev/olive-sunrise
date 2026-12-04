@@ -20,7 +20,7 @@ import {
  * sheet of scorched earth with the sea down the east side (a coast with a beach and a pier, part of the ground). `WORLD` is that sheet's size in tiles; `baseMap(unlocked)` is its ground and
  * everything on it (it changes as routes open) and `routes.ts` the paths between the places.
  */
-export { PIERS, WORLD, baseMap, coastBlock } from "./ground.ts";
+export { GROUND_RANKS, PIERS, WORLD, baseMap, coastBlock, groundLook } from "./ground.ts";
 export { MAP_NODES, MAP_ROUTES, ROOTS, reachable, routePath, routeOpen };
 export type { Block, MapNode, MapRoute, NodeId, Unlock };
 

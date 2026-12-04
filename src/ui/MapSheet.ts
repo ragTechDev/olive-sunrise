@@ -3,6 +3,7 @@ import {
     buildingBox,
     paintShore,
     shoreColors,
+    softenGround,
     tentBox,
     toMapVariant,
     type Raster,
@@ -24,6 +25,8 @@ import {
     seaMap,
     MAP_TILE,
     isSea,
+    GROUND_RANKS,
+    groundLook,
     laySea
 } from "../places/index.ts";
 import type { Travel, Unlock } from "../places/index.ts";
@@ -138,10 +141,14 @@ const paintMap = (map: TileMap, canvas: HTMLCanvasElement = document.createEleme
     drawOn(canvas, rasterOf(map));
 let seaRaster: Raster | undefined;
 /** The whole sheet's ground: the land, the sea laid in east of the smooth coast, and the shore drawn along the coast by the kit (wet sand, foam, shallows). */
-const paintGround = (map: TileMap, canvas: HTMLCanvasElement, bridged: boolean): HTMLCanvasElement => {
+const paintGround = (unlocked: readonly Unlock[], canvas: HTMLCanvasElement): HTMLCanvasElement => {
+    const bridged = unlocked.includes("orchard");
+    const { ground, kindOf } = groundLook(unlocked);
+    // The boundaries between kinds of ground are rounded off and rimmed (the kit's `softenGround`) before the sea is laid in.
+    const soft = softenGround(rasterOf(baseMap(unlocked)), rasterOf(ground), kindOf, GROUND_RANKS, { maxColors: 230 });
     seaRaster ??= rasterOf(seaMap);
     const water = (x: number, y: number) => isSea(x, y, bridged);
-    const coast = paintShore(laySea(rasterOf(map), seaRaster, bridged), water, shoreColors(THEME), { reach: 7, wet: 2 });
+    const coast = paintShore(laySea(soft, seaRaster, bridged), water, shoreColors(THEME), { reach: 7, wet: 2 });
     return drawOn(canvas, coast);
 };
 
@@ -169,7 +176,7 @@ export function MapSheet(parent: HTMLElement): Component {
     el("p", "map-sheet__title", root).textContent = "The committee's map";
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
-    const ground = paintGround(baseMap(), document.createElement("canvas"), false);
+    const ground = paintGround(["start"], document.createElement("canvas"));
     ground.className = "map-sheet__image";
     world.append(ground);
     let story: import("../story/index.ts").Story | undefined;
@@ -229,7 +236,7 @@ export function MapSheet(parent: HTMLElement): Component {
         const key = unlocked.join();
         if (key === shown) return;
         shown = key;
-        paintGround(baseMap(unlocked), ground, unlocked.includes("orchard"));
+        paintGround(unlocked, ground);
         const open = reachable(unlocked);
         routes.replaceChildren();
         // A pen's roughness for everything drawn here: a little noise pushes each line about.

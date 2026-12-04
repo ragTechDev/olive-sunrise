@@ -21,6 +21,8 @@ export {
     WORLD,
     baseMap,
     coastBlock,
+    GROUND_RANKS,
+    groundLook,
     coastX,
     isSea,
     laySea,
