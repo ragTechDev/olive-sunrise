@@ -179,11 +179,9 @@ export function MapSheet(parent: HTMLElement): Component {
             button.type = "button";
             place(button, area.x, area.y, area.width, area.height);
             // The name, written on the ground by the place, not on a label.
-            // A paper ribbon, in pixels: swallow-tailed ends behind a band with the name on it.
-            const ribbon = el("span", "map-sheet__ribbon", el("span", "map-sheet__name", button));
-            el("i", "map-sheet__tail map-sheet__tail--left", ribbon);
-            el("i", "map-sheet__tail map-sheet__tail--right", ribbon);
-            el("span", "map-sheet__band", ribbon).textContent = area.name;
+            // A strip of paper, in pixels, with the name on it.
+            const strip = el("span", "map-sheet__strip", el("span", "map-sheet__name", button));
+            strip.textContent = area.name;
             button.setAttribute("aria-label", area.name);
             // The mouse (or a finger, or the keyboard's focus) puts the head over the place; a click goes there.
             const point = () => story?.pointMap(area.id as Travel);
