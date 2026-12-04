@@ -228,13 +228,42 @@ function places(): { objects: PlacedObject[]; buildings: PlacedBuilding[] } {
     // Rocks along the waterline, where the sand meets the sea.
     const rand = seeded(5);
     for (let by = 1; by < WORLD.height / 2 - 1; by += 1) if (rand() < 0.5) objects.push(...at("rock", [sandX(by) + 2, by * 2]));
+    // Every building here is its own: no two share a width, roof, walls or door, so none looks like a copy of another.
     const buildings: PlacedBuilding[] = [
-        { config: { damage: "ruin", width: 8, storeys: 1 }, x: 6, y: 0 },
-        { config: { damage: "half", width: 5, storeys: 1 }, x: 34, y: 28 },
-        { config: { damage: "dilapidated", width: 6, storeys: 1 }, x: 44, y: 38 },
-        { config: { damage: "ruin", width: 6, storeys: 1 }, x: 23, y: 18 },
-        { config: { damage: "ruin", width: 5, storeys: 1 }, x: 53, y: 1 },
-        { config: { damage: "half", width: 5, storeys: 1 }, x: 36, y: 14 }
+        { config: { damage: "ruin", width: 8, storeys: 1, roof: "flat", wall: "stone" }, x: 6, y: 0 },
+        {
+            config: {
+                damage: "half",
+                width: 5,
+                storeys: 1,
+                roof: "gable",
+                roofMaterial: "ceramic",
+                wall: "brick",
+                door: "left"
+            },
+            x: 34,
+            y: 28
+        },
+        {
+            config: {
+                damage: "dilapidated",
+                width: 6,
+                storeys: 2,
+                roof: "hip",
+                roofMaterial: "shingle",
+                wall: "clapboard",
+                doorStyle: "arched"
+            },
+            x: 44,
+            y: 38
+        },
+        { config: { damage: "ruin", width: 7, storeys: 1, roof: "saltbox", wall: "timber", wing: "right" }, x: 23, y: 18 },
+        { config: { damage: "ruin", width: 5, storeys: 2, roof: "gambrel", wall: "brick" }, x: 53, y: 1 },
+        {
+            config: { damage: "half", width: 6, storeys: 1, roof: "hipFlat", wall: "stone", door: "right", chimney: "left" },
+            x: 36,
+            y: 14
+        }
     ];
     return { objects, buildings };
 }
