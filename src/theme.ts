@@ -32,6 +32,8 @@ export interface Theme {
     readonly olive: string;
     readonly oliveShine: string;
     readonly ink: string;
+    /** A red felt pen: the safe routes marked on the map, with a cross at each end of a line. */
+    readonly redPen: string;
     /** The name of a speaker and the marker at a choice, on paper. A warm brown that still reads on cream. */
     readonly inkAccent: string;
     /** The soft shadow under a box. */
@@ -53,6 +55,7 @@ export const theme: Theme = {
     olive: "#454d22",
     oliveShine: "#c9d28a",
     ink: "#3b2a1a",
+    redPen: "#c0281c",
     inkAccent: "#8a4f12",
     shadow: "rgb(43 33 24 / 0.35)"
 };
@@ -74,6 +77,7 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
         "--olive": t.olive,
         "--olive-shine": t.oliveShine,
         "--ink": t.ink,
+        "--red-pen": t.redPen,
         "--ink-accent": t.inkAccent,
         "--shadow": t.shadow
     };

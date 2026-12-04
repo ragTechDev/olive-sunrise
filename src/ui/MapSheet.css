@@ -119,7 +119,7 @@ button.map-sheet__area { cursor: pointer; outline: none; }
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
-/* The committee's routes, in pen: gone over twice in ink where the way is safe, only dots where it is not yet, with a cross at what shuts it. */
+/* The committee's routes, in pen: gone over twice in red pen where the way is safe, a cross at each end,, only dots where it is not yet, with a cross at what shuts it. */
 .map-sheet__routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .map-sheet__route,
 .map-sheet__wash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -127,9 +127,12 @@ button.map-sheet__area { cursor: pointer; outline: none; }
 .map-sheet__wash--open { stroke-width: 4.2; opacity: 0.5; }
 .map-sheet__wash--locked { stroke-width: 3; opacity: 0.3; stroke-dasharray: 0.1 4.2; }
 .map-sheet__route { stroke: var(--ink); }
+.map-sheet__route--open,
+.map-sheet__route--again { stroke: var(--red-pen); }
 .map-sheet__route--open { stroke-width: 1.7; }
 .map-sheet__route--again { stroke-width: 0.8; }
 .map-sheet__route--locked { stroke-width: 1.6; stroke-dasharray: 0.1 4.2; }
+.map-sheet__end { fill: none; stroke: var(--red-pen); stroke-width: 1.5; stroke-linecap: round; }
 .map-sheet__block { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
 .map-sheet__node { stroke: var(--ink); stroke-width: 1.1; }
 .map-sheet__node--open { fill: var(--paper-light); }

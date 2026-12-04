@@ -259,8 +259,18 @@ export function MapSheet(parent: HTMLElement): Component {
             // gone over twice, where the way is safe; only dots where it is not yet.
             add("path", { d: penPath(routePath(route), 100 + i), class: `map-sheet__wash map-sheet__wash--${state}` });
             add("path", { d: penPath(routePath(route), 200 + i), class: `map-sheet__route map-sheet__route--${state}` });
-            if (state === "open") add("path", { d: penPath(routePath(route), 300 + i), class: "map-sheet__route map-sheet__route--again" });
-            else {
+            if (state === "open") {
+                add("path", { d: penPath(routePath(route), 300 + i), class: "map-sheet__route map-sheet__route--again" });
+                // A small cross in the same pen at each end of the line.
+                const ends = routePath(route);
+                const r = random(600 + i);
+                const j = () => (r() - 0.5) * 1.2;
+                for (const [x, y] of [ends[0], ends[ends.length - 1]])
+                    add("path", {
+                        d: `M${px(x) - 2.6 + j()},${px(y) - 2.6 + j()}L${px(x) + 2.6 + j()},${px(y) + 2.6 + j()}M${px(x) + 2.6 + j()},${px(y) - 2.6 + j()}L${px(x) - 2.6 + j()},${px(y) + 2.6 + j()}`,
+                        class: "map-sheet__end"
+                    });
+            } else {
                 const [x, y] = route.blocked.at;
                 const r = random(500 + i);
                 const j = () => (r() - 0.5) * 1.4;
@@ -272,6 +282,7 @@ export function MapSheet(parent: HTMLElement): Component {
         }
         for (const node of MAP_NODES) {
             const here = open.has(node.id) ? "open" : "locked";
+            if (here === "open") continue; // an open place is marked by the crosses where its routes end
             add("circle", {
                 cx: String(px(node.x)),
                 cy: String(px(node.y)),
