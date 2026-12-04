@@ -85,6 +85,10 @@ export function createStory(touch: () => boolean = () => false): Story {
         get mapOpen() {
             return s.mapOpen;
         },
+        get unlocked() {
+            return s.unlocked;
+        },
+        unlock: map.unlock,
         get marked() {
             return s.marked;
         },

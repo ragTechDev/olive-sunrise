@@ -1,27 +1,30 @@
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
+import { AREA_RECTS, WORLD } from "./ground.ts";
+import {
+    MAP_NODES,
+    MAP_ROUTES,
+    ROOTS,
+    reachable,
+    routePath,
+    routeOpen,
+    type Block,
+    type MapNode,
+    type MapRoute,
+    type NodeId,
+    type Unlock
+} from "./routes.ts";
 
 /**
  * The map Huda gives is the real world, seen from above: the camp and the old house are the very maps the game plays on (`camp()` and
  * `courtyard()`), drawn at 8 pixels a tile (`toMapVariant` with `size: 8`) with all their tiles and things, and laid out on a bigger
- * sheet of scorched earth with the sea down the east side. `WORLD` is that sheet's size in tiles; `baseMap` is its ground and `seaMap`
- * the water.
+ * sheet of scorched earth with the sea down the east side (a coast with a beach and a pier, part of the ground). `WORLD` is that sheet's size in tiles; `baseMap(unlocked)` is its ground and
+ * everything on it (it changes as routes open) and `routes.ts` the paths between the places.
  */
-export const WORLD = { width: 64, height: 44 } as const;
-export const baseMap = defineMap(
-    townTileset,
-    Array.from({ length: WORLD.height / 2 }, () => "N".repeat(WORLD.width / 2))
-);
-/** Water for the sea, a little bigger than the sheet's east side so only its west shore shows. */
-export const SEA = { x: 50, y: -4, width: 20, height: 52 } as const;
-export const seaMap = defineMap(
-    townTileset,
-    Array.from({ length: SEA.height / 2 }, () => "w".repeat(SEA.width / 2))
-);
+export { PIERS, WORLD, baseMap, coastBlock } from "./ground.ts";
+export { MAP_NODES, MAP_ROUTES, ROOTS, reachable, routePath, routeOpen };
+export type { Block, MapNode, MapRoute, NodeId, Unlock };
 
-/**
- * A place on the big map, in tiles of the big sheet (`WORLD`). Only the open ones can be chosen; the rest are locked until the story
- * opens them.
- */
+/** A place on the big map, in tiles of the big sheet (`WORLD`). It is open when a chain of open routes reaches it (`reachable`). */
 export interface MapArea {
     readonly id: "house" | "camp" | "school" | "market" | "orchard" | "shore";
     readonly name: string;
@@ -29,13 +32,24 @@ export interface MapArea {
     readonly y: number;
     readonly width: number;
     readonly height: number;
-    readonly open: boolean;
 }
-export const MAP_AREAS: readonly MapArea[] = [
-    { id: "house", name: "Your house", x: 3, y: 14, width: 20, height: 16, open: true },
-    { id: "camp", name: "The camp", x: 30, y: 13, width: 20, height: 16, open: true },
-    { id: "school", name: "The school", x: 0, y: 0, width: 20, height: 12, open: false },
-    { id: "market", name: "The market", x: 22, y: 0, width: 22, height: 11, open: false },
-    { id: "orchard", name: "The orchard", x: 0, y: 32, width: 28, height: 12, open: false },
-    { id: "shore", name: "The shore", x: 52, y: 0, width: 12, height: 44, open: false }
-];
+const NAMES = {
+    house: "Your house",
+    camp: "The camp",
+    school: "The school",
+    market: "The market",
+    orchard: "The orchard",
+    shore: "The shore"
+} as const;
+export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
+    id,
+    name: NAMES[id],
+    ...AREA_RECTS[id]
+}));
+
+/** All water, the size of the sheet: the sheet lays it in east of its smooth coast (`coast.ts`), so the shore is a curve and not steps. */
+export const seaMap = defineMap(
+    townTileset,
+    Array.from({ length: WORLD.height / 2 }, () => "w".repeat(WORLD.width / 2))
+);
+export { MAP_TILE, coastX, isSea, laySea } from "./coast.ts";

@@ -1,4 +1,5 @@
 import type { Clock, Dialogue } from "@ragtechdev/pixel-engine";
+import type { Unlock } from "../places/index.ts";
 import type { DialogueSet, Page, Pamphlet, Phase, Pick, When } from "../content/types.ts";
 
 export type { DialogueSet, Page, Pamphlet, Phase, Pick, When };
@@ -51,6 +52,10 @@ export interface Story {
     readonly hasMap: boolean;
     /** The map is open: the hero stands still and the sheet is shown. */
     readonly mapOpen: boolean;
+    /** The keys that have opened routes on the map, from `"start"` on. A place is open when open routes lead to it (`reachable`). */
+    readonly unlocked: readonly Unlock[];
+    /** A route key is earned, and the ways it opens are marked safe on the map. */
+    unlock(key: Unlock): void;
     /** Where the player has marked the house, once they have. */
     readonly marked: boolean;
     /** Talking to Huda, the neighbour who has the committee's map, in the blue tent's doorway. */
