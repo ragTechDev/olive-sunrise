@@ -20,7 +20,7 @@
 .map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; }
 /* A place that can be chosen: no box. Its own shape glows when it is pointed at, and its name is written on the ground beside it. */
 button.map-sheet__area { cursor: pointer; outline: none; }
-/* Nour's head over the place being chosen: it glides there along the route (the script moves it, a few pixels at a time) and bobs a little when still. */
+/* Nour's head over the place being chosen: it appears there (the script moves it) and bobs a little when still. */
 .map-sheet__head {
   position: absolute;
   z-index: 3;
@@ -38,7 +38,6 @@ button.map-sheet__area { cursor: pointer; outline: none; }
   background: var(--ink);
   opacity: 0.35;
 }
-.map-sheet__head--hopping .map-sheet__face { animation-play-state: paused; }
 .map-sheet__face {
   transform-origin: 50% 100%;
   display: block;

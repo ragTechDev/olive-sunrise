@@ -21,7 +21,6 @@ import type { Travel, Unlock } from "../places/index.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
-import { along, averaged, centreOf, headRoute, nearest } from "./headPath.ts";
 import { paintPortrait } from "./portraits.ts";
 import { random } from "./sketch.ts";
 import "./paper.css";
@@ -209,73 +208,18 @@ export function MapSheet(parent: HTMLElement): Component {
         face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
         face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;
     }
-    // The head goes from place to place along the open routes in one smooth run, eased at both ends, gliding along
-    // the winding line without bouncing. With reduced motion it simply goes there.
-    const SPEED = 40; // tiles a second, at its fastest
-    let at: [number, number] = [...centreOf("camp")];
-    let heading: Travel = "camp";
-    const show = (x: number, y: number) => {
-        at = [x, y];
+    // The head is over the place being chosen: when the choice changes it simply appears at the next place.
+    const centreOf = (id: Travel): [number, number] => {
+        const a = MAP_AREAS.find((area) => area.id === id);
+        return a ? [a.x + a.width / 2, a.y + a.height / 2] : [0, 0];
+    };
+    const putHead = (to: Travel) => {
+        const [x, y] = centreOf(to);
         head.style.left = `${(x / WORLD.width) * 100}%`;
         head.style.top = `${(y / WORLD.height) * 100}%`;
     };
-    show(...at);
-    let run = 0;
-    const hopTo = (to: Travel, unlocked: readonly Unlock[]) => {
-        if (to === heading) return;
-        const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const legs = headRoute(heading, to, unlocked);
-        const from = heading;
-        heading = to;
-        if (reduced) {
-            show(...centreOf(to));
-            return;
-        }
-        // The head rides the pen's own line: the drawn curve of each route on the way, in order, with a short straight step in from the
-        // middle of each place, all in map pixels, then rounded off at the joins. If it was already moving, it carries on from where it is.
-        const px = (t: readonly [number, number]): [number, number] => [t[0] * MAP_TILE, t[1] * MAP_TILE];
-        const line: [number, number][] = [px(centreOf(from))];
-        for (const { route, back } of legs) {
-            const el = ink.get(route.id);
-            if (!el) continue;
-            const length = el.getTotalLength();
-            const run: [number, number][] = [];
-            for (let d = 0; d <= length; d += 1) {
-                const p = el.getPointAtLength(d);
-                run.push([p.x, p.y]);
-            }
-            line.push(...(back ? run.reverse() : run));
-        }
-        line.push(px(centreOf(to)));
-        const dense: [number, number][] = [];
-        for (let i = 1; i < line.length; i += 1) {
-            const [x0, y0] = line[i - 1];
-            const [x1, y1] = line[i];
-            const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
-            for (let k = 0; k < steps; k += 1) dense.push([x0 + ((x1 - x0) * k) / steps, y0 + ((y1 - y0) * k) / steps]);
-        }
-        dense.push(line[line.length - 1]);
-        const rounded = averaged(dense, 6);
-        const here = px(at);
-        const way = along([here, ...rounded.slice(nearest(rounded, here))]);
-        const duration = Math.max(350, (way.length / MAP_TILE / SPEED) * 1000 * 1.6);
-        const mine = (run += 1);
-        const begun = performance.now();
-        head.classList.add("map-sheet__head--hopping");
-        const frame = (now: number) => {
-            if (mine !== run) return;
-            const t = Math.min(1, (now - begun) / duration);
-            const eased = t * t * (3 - 2 * t);
-            const travelled = way.length * eased;
-            const [x, y] = way.at(travelled).map((n) => n / MAP_TILE) as [number, number];
-            show(x, y);
-            if (t < 1) return void requestAnimationFrame(frame);
-            head.classList.remove("map-sheet__head--hopping");
-        };
-        requestAnimationFrame(frame);
-    };
-    // The pen's own line for each route, kept so the head can ride exactly on it.
-    const ink = new Map<string, SVGPathElement>();
+    let heading: Travel = "camp";
+    putHead(heading);
     let shown = "";
     const refresh = (unlocked: readonly Unlock[]) => {
         const key = unlocked.join();
@@ -292,7 +236,6 @@ export function MapSheet(parent: HTMLElement): Component {
             )
         );
         routes.replaceChildren();
-        ink.clear();
         // A pen's roughness for everything drawn here: a little noise pushes each line about.
         const defs = document.createElementNS(SVG, "defs");
         defs.innerHTML =
@@ -314,8 +257,7 @@ export function MapSheet(parent: HTMLElement): Component {
             // A pale wash under the ink so it reads on dark ground, then the ink: a heavy stroke and a lighter one beside it, like a pen
             // gone over twice, where the way is safe; only dots where it is not yet.
             add("path", { d: penPath(routePath(route), 100 + i), class: `map-sheet__wash map-sheet__wash--${state}` });
-            const line = add("path", { d: penPath(routePath(route), 200 + i), class: `map-sheet__route map-sheet__route--${state}` });
-            ink.set(route.id, line as SVGPathElement);
+            add("path", { d: penPath(routePath(route), 200 + i), class: `map-sheet__route map-sheet__route--${state}` });
             if (state === "open") add("path", { d: penPath(routePath(route), 300 + i), class: "map-sheet__route map-sheet__route--again" });
             else {
                 const [x, y] = route.blocked.at;
@@ -344,7 +286,7 @@ export function MapSheet(parent: HTMLElement): Component {
         update(next) {
             story = next;
             refresh(next.unlocked);
-            hopTo(next.mapCursor, next.unlocked);
+            if (next.mapCursor !== heading) putHead((heading = next.mapCursor));
             root.hidden = !next.mapOpen;
             hint.textContent = isTouch()
                 ? "Tap a place to go there, or move the head and press A. B or Start closes the map."
