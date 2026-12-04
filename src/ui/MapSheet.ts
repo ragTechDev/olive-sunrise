@@ -21,6 +21,7 @@ import type { Travel, Unlock } from "../places/index.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
+import { headPath, landings } from "./headPath.ts";
 import { paintPortrait } from "./portraits.ts";
 import { random } from "./sketch.ts";
 import "./paper.css";
@@ -208,13 +209,81 @@ export function MapSheet(parent: HTMLElement): Component {
         face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
         face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;
     }
-    const moveHead = (id: Travel) => {
+    // The head hops from place to place along the open routes, a few tiles at a time, snapped to the map's pixels, with a squash on each
+    // landing and a puff of dust where it arrives. With reduced motion it simply goes there.
+    const HOP_MS = 95;
+    const STRIDE = 2.5;
+    const centreOf = (id: Travel): [number, number] => {
         const area = MAP_AREAS.find((a) => a.id === id);
-        if (!area) return;
-        head.style.left = `${((area.x + area.width / 2) / WORLD.width) * 100}%`;
-        head.style.top = `${((area.y + area.height / 2) / WORLD.height) * 100}%`;
+        return area ? [area.x + area.width / 2, area.y + area.height / 2] : [0, 0];
     };
-    moveHead("camp");
+    let at = centreOf("camp");
+    let heading: Travel = "camp";
+    const show = (x: number, y: number, lift = 0) => {
+        at = [Math.round(x * MAP_TILE) / MAP_TILE, Math.round(y * MAP_TILE) / MAP_TILE];
+        head.style.left = `${(at[0] / WORLD.width) * 100}%`;
+        head.style.top = `${(at[1] / WORLD.height) * 100}%`;
+        head.style.translate = `0 calc(var(--scale, 4) * ${-lift}px)`;
+        head.style.setProperty("--lift", String(lift / 5));
+    };
+    show(...at);
+    const squash = (deep: boolean) =>
+        face.animate([{ scale: deep ? "1.25 0.72" : "1.12 0.88" }, { scale: deep ? "0.92 1.1" : "0.97 1.04" }, { scale: "1 1" }], {
+            duration: deep ? 260 : 150,
+            easing: "steps(3, end)"
+        });
+    const dust = () => {
+        for (const dir of [-1, 1]) {
+            const puff = el("i", "map-sheet__dust", head);
+            puff.animate(
+                [
+                    { translate: `${dir * 2}px 0`, opacity: 1 },
+                    { translate: `calc(var(--scale, 4) * ${dir * 7}px) calc(var(--scale, 4) * -3px)`, opacity: 0 }
+                ],
+                { duration: 380, easing: "steps(5, end)" }
+            ).finished.then(
+                () => puff.remove(),
+                () => puff.remove()
+            );
+        }
+    };
+    let run = 0;
+    const hopTo = (to: Travel, unlocked: readonly Unlock[]) => {
+        if (to === heading) return;
+        const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const path = headPath(heading, to, unlocked);
+        heading = to;
+        if (reduced) {
+            show(...centreOf(to));
+            return;
+        }
+        // Whatever it was doing, it carries on from where it is now.
+        const stops = landings([at, ...path.slice(1)], STRIDE);
+        const mine = (run += 1);
+        head.classList.add("map-sheet__head--hopping");
+        let leg = 0;
+        let began = performance.now();
+        const frame = (now: number) => {
+            if (mine !== run) return;
+            const t = Math.min(1, (now - began) / HOP_MS);
+            const [x0, y0] = stops[leg];
+            const [x1, y1] = stops[leg + 1];
+            show(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, Math.round(Math.sin(Math.PI * t) * 5));
+            if (t < 1) return void requestAnimationFrame(frame);
+            leg += 1;
+            const last = leg >= stops.length - 1;
+            squash(last);
+            if (last) {
+                dust();
+                head.classList.remove("map-sheet__head--hopping");
+                return;
+            }
+            began = now;
+            requestAnimationFrame(frame);
+        };
+        if (stops.length < 2) return void show(...centreOf(to));
+        requestAnimationFrame(frame);
+    };
     let shown = "";
     const refresh = (unlocked: readonly Unlock[]) => {
         const key = unlocked.join();
@@ -280,7 +349,7 @@ export function MapSheet(parent: HTMLElement): Component {
         update(next) {
             story = next;
             refresh(next.unlocked);
-            moveHead(next.mapCursor);
+            hopTo(next.mapCursor, next.unlocked);
             root.hidden = !next.mapOpen;
             hint.textContent = isTouch()
                 ? "Tap a place to go there, or move the head and press A. B or Start closes the map."

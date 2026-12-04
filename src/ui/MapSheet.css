@@ -20,22 +20,44 @@
 .map-sheet__area { position: absolute; padding: 0; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; }
 /* A place that can be chosen: no box. Its own shape glows when it is pointed at, and its name is written on the ground beside it. */
 button.map-sheet__area { cursor: pointer; outline: none; }
-/* Nour's head over the place being chosen: it glides there, and bobs a little, like a pin on a map. */
+/* Nour's head over the place being chosen: it hops there (the script moves it, a few pixels at a time) and bobs a little when still. */
 .map-sheet__head {
   position: absolute;
   z-index: 3;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: left 0.28s ease, top 0.28s ease;
 }
+/* A hop's shadow on the ground, which shrinks as the head goes up, and the puffs of dust where it lands. */
+.map-sheet__head::before {
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: calc(var(--scale, 4) * -1px);
+  height: calc(var(--scale, 4) * 1.5px);
+  background: var(--ink);
+  opacity: 0.35;
+  transform: scaleX(calc(1 - var(--lift, 0) * 0.45));
+}
+.map-sheet__dust {
+  position: absolute;
+  bottom: calc(var(--scale, 4) * -1px);
+  left: 50%;
+  width: calc(var(--scale, 4) * 1.5px);
+  height: calc(var(--scale, 4) * 1.5px);
+  background: var(--paper-light);
+  pointer-events: none;
+}
+.map-sheet__head--hopping .map-sheet__face { animation-play-state: paused; }
 .map-sheet__face {
+  transform-origin: 50% 100%;
   display: block;
   image-rendering: pixelated;
   filter: drop-shadow(0 calc(var(--scale, 4) * 0.6px) 0 var(--ink)) drop-shadow(0 0 calc(var(--scale, 4) * 0.5px) var(--paper-light));
   animation: map-sheet-bob 1.2s ease-in-out infinite;
 }
 @keyframes map-sheet-bob { 50% { transform: translateY(calc(var(--scale, 4) * -1.2px)); } }
-@media (prefers-reduced-motion: reduce) { .map-sheet__face { animation: none; } .map-sheet__head { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .map-sheet__face { animation: none; } }
 /*
  * The name of a place, on a small strip of paper drawn in pixels, set close to the place: a band with a light top edge and a shaded
  * bottom edge, its sides torn into jagged steps, outlined in ink one pixel wide. One pixel here is --u, a share of the page's zoom, and every edge is a
