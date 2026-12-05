@@ -50,7 +50,7 @@ export const TENT_AFTER: Line<Pick>[] = [
     { speaker: "Mother", text: "Nour, go to the old house. See what is standing, and come back and tell us. Then we will all come." },
     {
         speaker: "Nour",
-        text: "Everything in the camp has moved since I last walked it. I will need the committee's map, the one with the safe paths."
+        text: "Everything in Tent City has moved since I last walked it. I will need the committee's map, the one with the safe paths."
     },
     { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
     { speaker: "Nour", text: "Then I will ask around. I will be back soon, I promise." }

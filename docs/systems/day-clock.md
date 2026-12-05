@@ -20,7 +20,7 @@ status: built
   - It is hidden in the opening shot and the tent scene, and shows once Nour has set out.
 - **Inputs and actions used:** none (it only reads the story's clock).
 - **Data needed:** `story.clock` (the engine's `createClock`), `DAY_SECONDS`, `SUNRISE`, `SUNSET`.
-- **Edge cases:** the sun stays set for as long as the player likes; at the old house at dusk she opens the map and goes back to the camp, then walks to her tent; the blue tent does not put her to bed, only the family tent; Day 2 has no content yet, so the morning picks up where she left off.
+- **Edge cases:** the sun stays set for as long as the player likes; at the old house at dusk she opens the map and goes back to Tent City, then walks to her tent; the blue tent does not put her to bed, only the family tent; Day 2 has no content yet, so the morning picks up where she left off.
 - **Definition of done:** the arc moves from morning to evening in a full run and never wraps or ends the day.
 - **Out of scope:** stamina and coins (a later proposal in `docs/ideas/`); the solar panel's charge following the sun; neighbours packing up at dusk; an evening scene with the family; Day 2.
 

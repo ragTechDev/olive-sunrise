@@ -16,7 +16,9 @@ setFavicon();
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
 
-const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight });
+// Zoomed out so the world and its people are drawn about as small as in the studio demo: the picture is about sixteen tiles tall.
+const TARGET_HEIGHT = 256;
+const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight }, TARGET_HEIGHT);
 let fit = size();
 const world = createWorld(fit.view, isTouch);
 attachKeyboard(window, world.game.input);
