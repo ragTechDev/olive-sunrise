@@ -18,6 +18,7 @@
 .dialogue-box__choices { margin: 0.3em 0 0; padding: 0; list-style: none; }
 .dialogue-box__choice { position: relative; padding-left: 1.2em; }
 .dialogue-box__choice--on::before { content: "\25B6"; position: absolute; left: 0; color: var(--ink-accent); }
+.dialogue-box__hint { margin: 0.4em 0 0; color: var(--ink-accent); font-size: 0.7em; text-align: right; }
 .dialogue-box > :not(.paper) { position: relative; }
 .dialogue-box > .dialogue-box__portrait {
   position: absolute;
@@ -26,3 +27,10 @@
   image-rendering: pixelated;
 }
 .dialogue-box > .dialogue-box__portrait[hidden] { display: none; }
+/* Tablet and desktop: the box spans 60% of the screen, centred. */
+@media (min-width: 768px) {
+  .dialogue-box {
+    width: 60vw;
+    max-width: none;
+  }
+}

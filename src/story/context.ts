@@ -1,3 +1,4 @@
+import { DAY_SECONDS, SUNRISE } from "../content/ch1/day-1/clock.ts";
 import { createClock, createDialogue, type Clock, type Dialogue, type Line } from "@ragtechdev/pixel-engine";
 import { createState, type StoryState } from "./state.ts";
 import type { Page, Pick } from "./types.ts";
@@ -20,7 +21,7 @@ export interface StoryContext {
 export function createContext(touch: () => boolean): StoryContext {
     const s = createState();
     const dialogue = createDialogue<Pick>({ speed: 45 });
-    const clock = createClock({ dayLength: 240, hour: 6 });
+    const clock = createClock({ dayLength: DAY_SECONDS, hour: SUNRISE });
     // What happens when the line being said is finished, in order.
     let after: (() => void)[] = [];
     let wasActive = false;

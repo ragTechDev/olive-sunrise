@@ -30,7 +30,7 @@ export const RAMI: PersonDef = {
     look: RAMI_LOOK,
     place: "camp",
     x: 2,
-    y: 4,
+    y: 5,
     facing: "down",
     idle: { frames: DELIGHTED, ms: 1200 },
     roam: { x: 0, y: 3, width: 6, height: 3 }

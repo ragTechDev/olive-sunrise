@@ -3,7 +3,7 @@
 export type { PlaceId } from "./types.ts";
 export { THEME } from "./theme.ts";
 export { ROOM, ROOM_ENTRY, TENT_START } from "./tent-room.ts";
-export { campRows, camp } from "./camp/map.ts";
+export { campLandRows, campRows, camp } from "./camp/map.ts";
 export { TENTS } from "./camp/tents.ts";
 export { CAMP_SPAWN, DOORS } from "./camp/doors.ts";
 export { courtyardRows, courtyard } from "./house-yard/map.ts";

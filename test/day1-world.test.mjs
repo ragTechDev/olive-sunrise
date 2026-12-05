@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game/index.ts";
+import { tentsClosed } from "../src/game/rooms.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story/index.ts";
 import { advance, tap, rubbleBlocks, open, walk, goTo, faceTile, outside, reachYard, clearOne } from "./helpers.mjs";
 
@@ -59,6 +60,8 @@ test("nothing that is there can be walked through: the front of the tent, the pa
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
     outside(w);
+    // Neighbours stroll about, so wait until nobody is standing in the doorway to look at the tent itself.
+    for (let i = 0; i < 1800 && !(w.canEnter(5, 7) && w.canEnter(6, 7) && w.canEnter(5, 5) && w.canEnter(5, 6)); i += 1) advance(w);
     assert.equal(w.canEnter(5, 5), true, "the peak row is open");
     assert.equal(w.canEnter(5, 6), true, "so is the body: it has depth");
     assert.equal(w.canEnter(4, 7), false, "the front is solid");
@@ -159,4 +162,23 @@ test("it draws without throwing, in every state", () => {
     }
     w.game.render(ctx);
     assert.ok(calls.length > 0);
+});
+
+test("the neighbours stay out of every tent: nobody runs across a tent's front or in at its door, though Nour can go behind it", () => {
+    const w = createWorld();
+    outside(w);
+    const closed = tentsClosed(w.map());
+    const hit = (f, b) => f.x < b.x + b.width && b.x < f.x + f.width && f.y < b.y + b.height && b.y < f.y + f.height;
+    const camp = ["omar", "tala", "yara", "karim", "hana", "rami", "layla", "dalia", "maryam", "sami", "yousef"];
+    for (let i = 0; i < 7200; i += 1) {
+        advance(w);
+        for (const id of camp) {
+            const p = w.people().find((q) => q.id === id);
+            const feet = { x: p.x + 3, y: p.y + 12, width: 10, height: 4 };
+            assert.ok(!closed.some((b) => hit(feet, b)), `${id} went into a tent at ${Math.round(p.x)}, ${Math.round(p.y)}`);
+        }
+    }
+    // Nour still can go behind her own tent.
+    goTo(w, 4, 6);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 6]);
 });

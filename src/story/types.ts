@@ -27,6 +27,16 @@ export interface Story {
     yousef(): boolean;
     /** What the quest line says, or "" when there is no task. */
     readonly quest: string;
+    /** How to do it, shown in turn with the quest once Nour is on her mission: the keys to press. "" when there is none. */
+    readonly hint: string;
+    /** The sun has set: every action is turned down until Nour sleeps in the family tent. */
+    readonly night: boolean;
+    /** Nour tries something in the dark: she says it is too dark. */
+    tooDark(): void;
+    /** Nour sleeps: the next morning begins at sunrise, with everything she did kept. */
+    sleep(): void;
+    /** Seconds into the opening shot over the camp and into the tent, or undefined once the first words have begun. */
+    readonly openingTime: number | undefined;
     readonly cleared: number;
     readonly parts: readonly string[];
     readonly pages: readonly Page[];

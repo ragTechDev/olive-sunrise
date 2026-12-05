@@ -3,7 +3,6 @@ import type { Story } from "../story/index.ts";
 import type { Component } from "./dom.ts";
 import "./HudColumn.css";
 import { el } from "./dom.ts";
-import { ControlsHint } from "./ControlsHint.ts";
 import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
 import { MapIcon } from "./MapIcon.ts";
@@ -11,7 +10,7 @@ import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
-import { QuestLine } from "./QuestLine.ts";
+import { SunArc } from "./SunArc.ts";
 import { TitleCard } from "./TitleCard.ts";
 import { TouchPad } from "./TouchPad.ts";
 
@@ -26,14 +25,13 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     mountPaperFilters();
     const column = el("div", "hud-column", root);
     const components: Component[] = [
-        QuestLine(column),
         PartsTracker(column),
+        SunArc(root),
         DialogueBox(root),
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
         MapIcon(root),
-        ControlsHint(root),
         TitleCard(root)
     ];
     if (input) components.push(TouchPad(root, input));

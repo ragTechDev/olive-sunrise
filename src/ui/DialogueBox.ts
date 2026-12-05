@@ -1,5 +1,6 @@
 import { el, type Component } from "./dom.ts";
-import { dialogueView } from "./view.ts";
+import { isTouch } from "../touch.ts";
+import { createDialogueHint, dialogueView } from "./view.ts";
 import { paintPortrait } from "./portraits.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
@@ -20,11 +21,17 @@ export function DialogueBox(parent: HTMLElement): Component {
     const who = el("p", "dialogue-box__who", root);
     const said = el("p", "dialogue-box__said", root);
     const choices = el("ol", "dialogue-box__choices", root);
+    // For the first few boxes, a line at the foot says which key to press.
+    const hint = el("p", "dialogue-box__hint", root);
+    const hints = createDialogueHint();
     return {
         root,
         update(story) {
             const view = dialogueView(story);
             root.hidden = !view.active;
+            const press = hints.text(story, isTouch());
+            hint.textContent = press;
+            hint.hidden = press === "";
             if (!view.active) return;
             who.textContent = view.speaker;
             if (view.speaker !== shown) {

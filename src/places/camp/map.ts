@@ -2,23 +2,39 @@ import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { at, put } from "../helpers.ts";
 import { TENTS } from "./tents.ts";
 
-/** The tented camp: bare earth with a wide beaten path through it. */
+/**
+ * Tent City, as terrain blocks of 2x2 tiles (40x32 tiles): bare earth (`N`) with a wide beaten path (`p`) through the middle, a beach road east to the
+ * sea and a road south, a pale sand beach (`a`) along the coast, rubble in the earth round the two ruins (`Q`), and the sea down the east side in
+ * a gentle curve (`w`: water, which blocks; the shoreline is drawn along it).
+ * The first twenty by sixteen tiles are where the day begins and have not moved; the city grows east and south from there.
+ */
 export const campRows = [
-    "NNNNNNNNNN",
-    "NNNNNNNNNN",
-    "NNNNNNNNNN",
-    "NppppppppN",
-    "NppppppppN",
-    "NppppppppN",
-    "NNppppppNN",
-    "NNNNNNNNNN"
+    "NNNNNNNNNNNNNNNNNaww",
+    "NNNNNNNNNNNNNNNNawww",
+    "NNNNNNNNNNNNNNNNawww",
+    "NppppppppNNNNNNNawww",
+    "Npppppppppppppppaaww",
+    "Npppppppppppppppaaww",
+    "NNppppppNppNNNNNawww",
+    "NNNNNNNNNppNNQaawwww",
+    "NNNNNNNNNppNQQQaawww",
+    "NNNNNNNNNppNNNaawwww",
+    "NNNNNNNNNppNNNaawwww",
+    "NNNNNNNNNppNNaawwwww",
+    "QQQNNNNNNpppppawwwww",
+    "QQQQNNNNNppppawwwwww",
+    "NQQNNNNNNNNNaawwwwww",
+    "NNNNNNNNNNNNaawwwwww"
 ] as const;
 
-/** The camp: its tents (with the doors Nour can go into) and nothing else, for the people to walk between. */
-export const camp = () =>
+/** The same ground with the sea turned to land and the sand to path (the sheet's beach is path-coloured): the committee's map lays its own sea and beach along the coast, so it shows the city's land only. */
+export const campLandRows: readonly string[] = campRows.map((r) => r.replaceAll("w", "N").replaceAll("a", "p"));
+
+/** Tent City: its tents (with the doors Nour can go into), the classroom and the humanitarian tent, ruins and rubble, a few trees, and the people's things. */
+export const camp = (rows: readonly string[] = campRows) =>
     defineMap(
         townTileset,
-        campRows,
+        rows,
         [
             // Washing on a line by the yellow tent, which Layla says does not mind.
             ...put("clothesline", { piece: "post_left" }, [16, 9]),
@@ -45,8 +61,32 @@ export const camp = () =>
             ...put("palm", { species: "date_palm" }, [18, 2]),
             ...put("cactus", { species: "prickly_pear" }, [0, 14]),
             ...put("shrub", { species: "oleander" }, [12, 14]),
-            ...put("succulent", { species: "spanish_dagger" }, [6, 14])
+            ...put("succulent", { species: "spanish_dagger" }, [6, 14]),
+            // The classroom: a board on its side, benches and a low table, and a book left on the ground.
+            ...at("chalkboard", [26, 3]),
+            ...at("stool", [22, 5], [24, 5]),
+            ...put("camp_table", { style: "folding" }, [26, 5]),
+            ...at("book", [28, 5]),
+            // The humanitarian tent's supplies: crates and sacks, water in barrels and cans, and a solar panel for its lamp.
+            ...at("crate", [27, 19], [27, 20], [21, 19]),
+            ...at("sack", [21, 20], [27, 21]),
+            ...at("rain_barrel", [21, 22], [23, 23]),
+            ...at("jerrycan", [25, 23], [26, 23]),
+            ...put("lantern", { fire: "dim" }, [21, 21]),
+            // Rubble and stones where houses fell, and sticks and stones along the beach.
+            ...at("rock_heap", [7, 24], [11, 21], [25, 28]),
+            ...at("rock_heap", [18, 20], [9, 30]),
+            ...at("rock", [7, 26], [12, 22], [19, 25], [33, 5], [34, 12], [31, 19]),
+            ...at("stick", [33, 7], [32, 17], [29, 24]),
+            // A small cluster of trees south of the humanitarian tent, inland of the beach: olives and date palms, and an oleander in the shade.
+            ...put("palm", { species: "date_palm" }, [23, 25], [26, 26]),
+            ...put("fruit_olive", {}, [20, 24], [20, 27]),
+            ...put("shrub", { species: "oleander" }, [23, 30], [28, 24])
         ],
-        [],
+        // Two houses that did not stand: roofs fallen in, walls cracked.
+        [
+            { config: { damage: "ruin", width: 6, storeys: 1 }, x: 1, y: 24 },
+            { config: { damage: "ruin", width: 5, storeys: 1 }, x: 27, y: 13 }
+        ],
         TENTS
     );

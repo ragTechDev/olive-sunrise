@@ -2,6 +2,7 @@ import {
     buildMap,
     defineMap,
     buildingBox,
+    mapTileSize,
     paintBank,
     paintShore,
     shoreColors,
@@ -21,7 +22,7 @@ import {
     WORLD,
     baseMap,
     camp,
-    campRows,
+    campLandRows,
     courtyard,
     courtyardRows,
     reachable,
@@ -115,12 +116,12 @@ export function blobMask(width: number, height: number, { inset, spread, seed }:
 }
 
 /** The boxes of everything that stands on a place's map (tents, buildings, objects), a tile wider all round, in map pixels. */
-const standing = (map: TileMap): Keep[] => {
+const standing = (map: TileMap, unit = MAP_TILE): Keep[] => {
     const box = (x: number, y: number, w: number, h: number): Keep => ({
-        x: (x - 1) * MAP_TILE,
-        y: (y - 1) * MAP_TILE,
-        width: (w + 2) * MAP_TILE,
-        height: (h + 2) * MAP_TILE
+        x: (x - 1) * unit,
+        y: (y - 1) * unit,
+        width: (w + 2) * unit,
+        height: (h + 2) * unit
     });
     return [
         ...map.tents.map((t) => box(t.x, t.y, tentBox(t.config).width, tentBox(t.config).height)),
@@ -195,22 +196,46 @@ export function MapSheet(parent: HTMLElement): Component {
     root.hidden = true;
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-label", "Map");
+    // Painting the whole world takes the better part of a second, and the map is not wanted until Nour has it: it is built when the page is
+    // idle after the first frame, or at once if it is asked for sooner.
+    let update: ((story: import("../story/index.ts").Story) => void) | undefined;
+    const build = (unlocked: readonly Unlock[] = ["start"]) => {
+        if (!update) update = buildSheet(root, unlocked);
+    };
+    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 2000));
+    idle(() => build(), { timeout: 8000 });
+    return {
+        root,
+        update(story) {
+            if (!update && (story.hasMap || story.mapOpen)) build(story.unlocked);
+            update?.(story);
+        }
+    };
+}
+
+/** The sheet itself: paper, the ground of the world, the places, the routes and Nour's head. Returns what to do each frame. */
+function buildSheet(root: HTMLElement, unlocked: readonly Unlock[]): (story: import("../story/index.ts").Story) => void {
     fitPaper(createPaper(root, 83), root);
     el("p", "map-sheet__title", root).textContent = "The committee's map";
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
-    const ground = paintGround(["start"], document.createElement("canvas"));
+    const ground = paintGround(unlocked, document.createElement("canvas"));
+    let painted = unlocked.join();
     ground.className = "map-sheet__image";
     world.append(ground);
     let story: import("../story/index.ts").Story | undefined;
     for (const [index, area] of MAP_AREAS.entries()) {
         if (area.id === "house" || area.id === "camp") {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
-            const map = area.id === "house" ? courtyard() : camp();
-            const layer = paintPlace(map, area.id === "house" ? courtyardRows : campRows);
+            // Tent City is bigger than the box it has on the sheet (the sea is the sheet's own there): its picture is shown smaller to fit, and the boxes
+            // that keep its tents from being cut off are in the box's own pixels.
+            const rows = area.id === "house" ? courtyardRows : campLandRows;
+            const map = area.id === "house" ? courtyard() : camp(campLandRows);
+            const unit = (area.width * MAP_TILE) / mapTileSize(map).width;
+            const layer = paintPlace(map, rows);
             layer.className = "map-sheet__layer";
             place(layer, area.x, area.y, area.width, area.height);
-            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map)));
+            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map, unit)));
             world.append(layer);
             const button = el("button", `map-sheet__area map-sheet__area--${area.id}`, world);
             button.type = "button";
@@ -259,7 +284,8 @@ export function MapSheet(parent: HTMLElement): Component {
         const key = unlocked.join();
         if (key === shown) return;
         shown = key;
-        paintGround(unlocked, ground);
+        if (key !== painted) paintGround(unlocked, ground);
+        painted = key;
         const open = reachable(unlocked);
         routes.replaceChildren();
         // A pen's roughness for everything drawn here: a little noise pushes each line about.
@@ -316,11 +342,9 @@ export function MapSheet(parent: HTMLElement): Component {
             });
         }
     };
-    refresh(["start"]);
     const hint = el("p", "map-sheet__hint", root);
-    return {
-        root,
-        update(next) {
+    return (next) => {
+        {
             story = next;
             refresh(next.unlocked);
             if (next.mapCursor !== heading) putHead((heading = next.mapCursor));

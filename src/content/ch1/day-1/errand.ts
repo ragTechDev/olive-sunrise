@@ -19,7 +19,7 @@ export const HUDA_ASK: Line<Pick>[] = [
 
 /** Huda, while Nour is still carrying the kettle. */
 export const HUDA_WAIT: Line<Pick>[] = [
-    { speaker: "Huda", text: "Yousef is out in the camp, sitting by his tent. He will be glad of it." }
+    { speaker: "Huda", text: "Yousef is out in Tent City, sitting by his tent. He will be glad of it." }
 ];
 
 /** Nour hands the kettle to Yousef. */
@@ -42,6 +42,6 @@ export const HUDA_MAP: Line<Pick>[] = [
 export const HUDA_AFTER: Line<Pick>[] = [{ speaker: "Huda", text: "Go on, the map will show you the way." }];
 
 /** What the quest line says at each step of the errand for the map. */
-export const QUEST_ASK = "Ask around the camp: which neighbour has the committee's map of the safe paths?";
-export const QUEST_KETTLE = "Take Huda's kettle to Yousef, out in the camp.";
+export const QUEST_ASK = "Ask around Tent City: which neighbour has the committee's map of the safe paths?";
+export const QUEST_KETTLE = "Take Huda's kettle to Yousef, out in Tent City.";
 export const QUEST_RETURN = "Go back to Huda in the blue tent for the map.";

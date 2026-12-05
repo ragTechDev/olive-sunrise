@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
+import { DOORS, campRows } from "../src/places/index.ts";
 import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, getMap } from "./helpers.mjs";
 
 test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
@@ -45,9 +46,18 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
     // No neighbour just hands the map over: the trail sends the player on, to Maryam and to Huda in the blue tent.
     const said = [];
     for (const id of ["dalia", "maryam"]) {
-        const p = w.people().find((q) => q.id === id);
-        faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
-        tap(w, "a");
+        // Neighbours stroll about (they did so while the opening played), so find them again if one has moved on by the time Nour arrives.
+        const name = id[0].toUpperCase() + id.slice(1);
+        for (let tries = 0; tries < 8 && w.story.dialogue.line?.speaker !== name; tries += 1) {
+            if (w.story.busy) talk(w); // someone else was in the way: hear them out, then look again
+            const p = w.people().find((q) => q.id === id);
+            try {
+                faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+            } catch {
+                continue; // they strolled into the way as Nour came: look again
+            }
+            tap(w, "a");
+        }
         said.push(w.story.dialogue.line.text);
         talk(w);
     }
@@ -148,4 +158,62 @@ test("the children and teenagers of the camp run about, and Yousef faces the pla
             far.set(id, Math.max(far.get(id), Math.abs(at(id).x - start.get(id).x) + Math.abs(at(id).y - start.get(id).y)));
     }
     for (const id of runners) assert.ok(far.get(id) >= 24, `${id} ran about (${far.get(id)} px from the start)`);
+});
+
+test("Tent City is big, with a classroom tent, a humanitarian tent, ruins and rubble, and a small cluster of trees", () => {
+    const w = createWorld();
+    outside(w);
+    const map = w.map();
+    assert.ok(map.tents.length >= 20, `tents: ${map.tents.length}`);
+    const biggest = Math.max(...map.tents.map((t) => t.config.size ?? 4));
+    const large = map.tents.filter((t) => t.config.size === biggest);
+    assert.equal(biggest, 5);
+    assert.ok(
+        large.some((t) => t.config.color === "white"),
+        "the humanitarian tent is the large white one"
+    );
+    assert.ok(large.length >= 2, "and the classroom is another large tent");
+    assert.ok(
+        map.objects.some((o) => o.id === "chalkboard"),
+        "the classroom has its board outside"
+    );
+    assert.ok(map.buildings.filter((b) => b.config.damage === "ruin").length >= 2, "ruined houses stand here and there");
+    assert.ok(map.objects.filter((o) => o.id === "rock_heap" || o.id === "rock").length >= 6, "with rubble and stones about");
+    assert.ok(map.objects.filter((o) => o.id === "palm" || o.id === "fruit_olive").length >= 4, "and a few trees");
+});
+
+test("Tent City is by the sea: Nour can walk down the beach road to the water's edge, and the sea itself is shut", () => {
+    const w = createWorld();
+    outside(w);
+    goTo(w, 34, 9);
+    walk(w, "right", 80);
+    assert.ok(w.hero.tx >= 34, `reached the beach (tile ${w.hero.tx})`);
+    assert.equal(w.canEnter(w.hero.tx + 2, w.hero.ty), false, "the sea is solid");
+    for (const x of [36, 38, 39]) assert.equal(w.canEnter(x, 9), false, `water at ${x}`);
+});
+
+test("the classroom and humanitarian tents are exteriors only for now: only the family's and Huda's tents have doors", () => {
+    assert.deepEqual(DOORS.map((d) => d.to).sort(), ["blue", "tent"]);
+    const w = createWorld();
+    outside(w);
+    for (const t of w.map().tents.filter((t) => t.config.size === 5)) {
+        assert.ok(!DOORS.some((d) => d.tent.x === t.x && d.tent.y === t.y), `no door at (${t.x}, ${t.y})`);
+    }
+});
+
+test("the ground by the sea is pale sand, with rubble in the earth round the ruins, and the sea is the only water", () => {
+    for (const [i, row] of campRows.entries()) {
+        const coast = row.indexOf("w");
+        assert.ok(coast > 0, `row ${i} reaches the sea`);
+        assert.equal(row[coast - 1], "a", `row ${i}: sand, not bare earth, meets the water`);
+        assert.ok(
+            !row.slice(0, coast).includes("w") &&
+                row
+                    .slice(coast)
+                    .split("")
+                    .every((c) => c === "w"),
+            `row ${i}: the sea is one run to the edge`
+        );
+    }
+    assert.ok(campRows.join("").includes("Q"), "rubble lies in the earth near the ruins");
 });

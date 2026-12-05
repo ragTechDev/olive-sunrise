@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { applyTheme, contrast, theme, themeVariables } from "../src/theme.ts";
-import { createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
+import { createDialogueHint, sunView, createQuestCycle, createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
 import { PARTS_GOAL } from "../src/story/index.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -133,4 +133,46 @@ test("the page sets no rule on bare paragraphs, so the words in the boxes stay l
     const page = read("src/page.css");
     assert.doesNotMatch(page, /^p \{/m, "a bare p rule would reach every paragraph in the dialogue box");
     assert.match(read("src/ui/DialogueBox.css"), /\.dialogue-box \{[^}]*text-align: left/);
+});
+
+test("the first three dialogue boxes say which key to press, and later ones do not", () => {
+    const hints = createDialogueHint(3);
+    const talking = (line) => ({ dialogue: { active: true, line } });
+    const lines = [1, 2, 3, 4].map((n) => ({ speaker: "Nour", text: `line ${n}` }));
+    assert.equal(hints.text({ dialogue: { active: false } }, false), "");
+    assert.equal(hints.text(talking(lines[0]), false), "Press Space");
+    assert.equal(hints.text(talking(lines[0]), false), "Press Space", "the same box keeps its hint while it is up");
+    assert.equal(hints.text(talking(lines[1]), true), "Press A", "touch screens say A");
+    assert.match(hints.text(talking({ speaker: "Salma", text: "?", choices: [{ label: "Yes" }] }), false), /Up or down.*Space/);
+    assert.equal(hints.text(talking(lines[3]), false), "", "the fourth box has none");
+});
+
+test("the quest line flashes the mission, then after a few seconds how to do it, and back", () => {
+    const cycle = createQuestCycle(5);
+    const story = (quest, hint) => ({ quest, hint });
+    const first = cycle.pick(story("Ask around.", "Press Space."), 1000);
+    assert.equal(first.text, "Ask around.");
+    assert.equal(cycle.pick(story("Ask around.", "Press Space."), 5900).text, "Ask around.");
+    const second = cycle.pick(story("Ask around.", "Press Space."), 6100);
+    assert.equal(second.text, "Press Space.");
+    assert.notEqual(second.flash, first.flash, "it flashes on the swap");
+    assert.equal(cycle.pick(story("Ask around.", "Press Space."), 11100).text, "Ask around.");
+    // A new quest starts again with the mission; no hint means the mission only.
+    assert.equal(cycle.pick(story("Take the kettle.", "Walk to Yousef."), 12000).text, "Take the kettle.");
+    assert.equal(cycle.pick(story("Find parts.", ""), 40000).text, "Find parts.");
+});
+
+test("the sun arc rises in the morning, peaks at midday and sets in the evening, and waits until Nour has set out", () => {
+    const at = (hour, phase = "errand", openingTime = undefined) => sunView({ clock: { hour }, phase, openingTime });
+    assert.equal(at(6).along, 0);
+    assert.equal(at(6).label, "Morning");
+    assert.ok(Math.abs(at(12.5).along - 0.5) < 1e-9, "highest at the middle of the day");
+    assert.equal(at(12.5).label, "Midday");
+    assert.equal(at(16).label, "Afternoon");
+    assert.equal(at(19).along, 1);
+    assert.equal(at(23).along, 1, "it stays set");
+    assert.equal(at(23).label, "Evening");
+    assert.equal(at(7, "tent").visible, false, "hidden in the tent scene");
+    assert.equal(at(7, "errand", 3).visible, false, "hidden during the opening shot");
+    assert.equal(at(7).visible, true);
 });

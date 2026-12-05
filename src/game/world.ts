@@ -19,6 +19,10 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         canEnter: (tx, ty) => canEnter(rt, tx, ty),
         transitioning: () => rt.transition.active,
         people: () => here(rt).map((m) => ({ id: m.def.id, x: m.x, y: m.y, facing: m.facing })),
+        setOverlay(canvas, scale) {
+            const ctx = canvas?.getContext("2d");
+            rt.overlay = canvas && ctx ? { canvas, ctx, scale } : undefined;
+        },
         resize(next) {
             rt.view = next;
             rt.camera = createCamera(next, mapSize(rt.map));

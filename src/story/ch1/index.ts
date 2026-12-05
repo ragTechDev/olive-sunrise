@@ -1,6 +1,8 @@
 // Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `src/content/ch1/day-1/`.
+import { HINT_PARTS, hintClearing, hintMap } from "../../content/ch1/day-1/hints.ts";
 import { createContext } from "../context.ts";
 import type { Story } from "../types.ts";
+import { dayStep } from "./day-1/day.ts";
 import { errandStep } from "./day-1/errand.ts";
 import { mapStep } from "./day-1/map.ts";
 import { ruinStep } from "./day-1/ruin.ts";
@@ -11,6 +13,7 @@ export function createStory(touch: () => boolean = () => false): Story {
     const ctx = createContext(touch);
     const { s, dialogue, clock } = ctx;
     const tent = tentStep(ctx);
+    const day = dayStep(ctx);
     const errand = errandStep(ctx);
     const map = mapStep(ctx);
     const ruin = ruinStep(ctx);
@@ -25,6 +28,17 @@ export function createStory(touch: () => boolean = () => false): Story {
                 : s.phase === "walk"
                   ? ""
                   : ruin.quest();
+
+    const hint = () =>
+        s.phase === "errand"
+            ? errand.hint()
+            : s.phase === "map"
+              ? hintMap(touch())
+              : s.phase === "clearing"
+                ? hintClearing(touch())
+                : s.phase === "parts"
+                  ? HINT_PARTS
+                  : "";
 
     return {
         chapter: 1,
@@ -108,6 +122,17 @@ export function createStory(touch: () => boolean = () => false): Story {
         takeTrip: map.takeTrip,
         arrive: ruin.arrive,
         skipOpening: tent.skipOpening,
+        get night() {
+            return day.night();
+        },
+        tooDark: day.tooDark,
+        sleep: day.sleep,
+        get openingTime() {
+            return tent.openingTime();
+        },
+        get hint() {
+            return hint();
+        },
         speak(speaker, text) {
             if (!dialogue.active) ctx.say([{ speaker, text }]);
         },
@@ -115,7 +140,9 @@ export function createStory(touch: () => boolean = () => false): Story {
         rubble: ruin.rubble,
         update(dt) {
             tent.tick(dt);
-            clock.update(dt);
+            // The day runs from sunrise to sunset and then holds there until she sleeps: no timer ends it on her.
+            if (!day.night()) clock.update(dt);
+            day.tick();
             dialogue.update(dt);
             ctx.afterUpdate();
         }

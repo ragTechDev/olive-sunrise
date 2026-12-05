@@ -2,6 +2,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
+import { sunAt } from "../src/game/sun.ts";
+import { openingShot, panRoute, panZoom } from "../src/game/opening.ts";
+import { OPENING_HOLD, OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
 import { PAMPHLET } from "../src/content/ch1/day-1/tent.ts";
 import { TILE, advance, tap, rubbleBlocks, open, walk, goTo, faceTile, talk, takeNewspaper, leaveTent, outside } from "./helpers.mjs";
 
@@ -13,7 +16,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
     assert.equal(w.story.busy, false);
     advance(w, 60);
     assert.equal(w.story.busy, false, "still quiet a second in");
-    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
+    for (let i = 0; i < 3000 && !w.story.busy; i += 1) advance(w);
     assert.equal(w.story.busy, true);
     assert.equal(w.story.quest, "");
     const speakers = new Set();
@@ -92,7 +95,7 @@ test("the family stays in the tent, and each person says more than one thing", (
 
 test("the father never walks through Nour while he comes in", () => {
     const w = createWorld();
-    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
+    for (let i = 0; i < 3000 && !w.story.busy; i += 1) advance(w);
     talk(w);
     assert.equal(w.story.fatherEntering, true);
     const apart = (a, b) => Math.abs(a.x - b.x) >= 10 || Math.abs(a.y - b.y) >= 4;
@@ -125,22 +128,158 @@ test("Nour cannot walk through Rana sitting on the rug", () => {
     assert.ok(w.hero.y + 12 >= rana.y + 22 - 1, `stopped below Rana, not on her (y = ${w.hero.y})`);
 });
 
-test("the quiet pause at the start of the day ends at once on any button, and the first words begin", () => {
-    for (const action of ["a", "b", "start", "left"]) {
+test("the day opens with a pan over the camp and a zoom into the tent, and only A skips it", () => {
+    // Moving or pressing other buttons does not skip it.
+    for (const action of ["b", "start", "left"]) {
         const w = createWorld();
         advance(w, 30);
         assert.equal(w.story.busy, false, "quiet at first");
+        const [x, y] = [w.hero.x, w.hero.y];
         w.game.input.press(action);
-        advance(w, 2);
+        advance(w, 20);
         w.game.input.release(action);
         advance(w, 2);
-        assert.equal(w.story.busy, true, `${action} skips the pause`);
+        assert.equal(w.story.busy, false, `${action} does not skip the opening`);
+        assert.deepEqual([w.hero.x, w.hero.y], [x, y], "Nour waits while the shot plays");
     }
-    // Skipping again once the words have begun changes nothing: A just moves the text on.
+    // The shot runs its course: pan, zoom, then a few quiet seconds in the tent before the first words.
     const w = createWorld();
-    w.story.skipOpening();
+    assert.equal(w.story.openingTime, 0);
+    advance(w, Math.round((OPENING_PAN + OPENING_ZOOM) * 60) - 30);
+    assert.equal(w.story.busy, false);
+    advance(w, 60 * OPENING_HOLD - 30);
+    assert.equal(w.story.busy, false, "the tent is shown for a moment before anyone speaks");
+    advance(w, 120);
+    assert.equal(w.story.busy, true);
+    assert.equal(w.story.openingTime, undefined);
+    // A skips it at once, and the first words begin.
+    const v = createWorld();
+    advance(v, 30);
+    v.game.input.press("a");
+    advance(v, 2);
+    v.game.input.release("a");
+    advance(v, 2);
+    assert.equal(v.story.busy, true, "A skips the opening");
+    v.story.skipOpening();
+    assert.equal(v.story.busy, true, "skipping again changes nothing");
+});
+
+test("the opening shot pans, zooms and fades, then rests in the tent", () => {
+    const camp = { width: 384, height: 256 };
+    const view = { width: 160, height: 144 };
+    const focus = { x: 96, y: 96 };
+    const at = (t) => openingShot(t, camp, focus, view);
+    assert.equal(at(0).place, "camp");
+    assert.equal(at(0).dark, 1, "it comes up out of the dark");
+    assert.ok(at(OPENING_PAN / 2).x !== at(1).x, "the camera moves over the camp");
+    assert.equal(at(OPENING_PAN - 0.01).zoom, 1);
+    assert.ok(at(OPENING_PAN + OPENING_ZOOM - 0.01).zoom > 2, "zoomed in on the tent");
+    assert.equal(at(OPENING_PAN + OPENING_ZOOM + 0.1).place, "tent");
+    assert.equal(at(OPENING_PAN + OPENING_ZOOM + 5).dark, 0);
+    // On a window bigger than the camp the pan is magnified so there is still something to pan over.
+    assert.ok(openingShot(1, camp, focus, { width: 480, height: 270 }).zoom > 1);
+});
+
+test("the pan crosses the whole camp before it comes to Nour's tent, on a phone-sized view too", () => {
+    const camp = { width: 384, height: 256 };
+    const focus = { x: 104, y: 96 };
+    const phone = { width: 160, height: 144 };
+    const route = panRoute(camp, focus, phone);
+    assert.equal(panZoom(camp, phone), 1);
+    assert.deepEqual(route.at(-1), focus, "it ends at the tent");
+    const xs = route.map((p) => p.x);
+    const ys = route.map((p) => p.y);
+    // The edges of the camp all go by: the view reaches the left and right sides and the top and bottom.
+    assert.equal(Math.min(...xs) - phone.width / 2, 0);
+    assert.equal(Math.max(...xs) + phone.width / 2, camp.width);
+    assert.equal(Math.min(...ys) - phone.height / 2, 0);
+    assert.equal(Math.max(...ys) + phone.height / 2, camp.height);
+    // Whole-number magnification, so the pixels do not shimmer.
+    for (const view of [phone, { width: 480, height: 270 }, { width: 640, height: 360 }]) assert.equal(panZoom(camp, view) % 1, 0);
+    // The pace is steady and smooth: no frame jumps the picture more than a few pixels.
+    let last = openingShot(0, camp, focus, phone);
+    for (let i = 1; i < 14 * 60; i += 1) {
+        const next = openingShot(i / 60, camp, focus, phone);
+        assert.ok(Math.hypot(next.x - last.x, next.y - last.y) < 3, `frame ${i} moves smoothly`);
+        last = next;
+    }
+});
+
+test("the day's clock runs from sunrise and holds at sunset until Nour sleeps", () => {
+    const w = createWorld();
+    assert.equal(w.story.clock.hour, 6);
+    advance(w, 60 * 60);
+    assert.ok(w.story.clock.hour > 6, "time passes");
+    for (let i = 0; i < 150; i += 1) advance(w, 600);
+    assert.ok(w.story.clock.hour >= 19 && w.story.clock.hour < 19.1, "it holds at sunset");
+    assert.equal(w.story.clock.day, 1, "no new day begins by itself");
+    assert.equal(w.story.night, true);
+});
+
+test("as the light goes Nour says it is time to head back, and after sunset every action is turned down in her own words", () => {
+    const w = createWorld();
+    outside(w);
+    w.story.clock.set(1, 17.6);
     advance(w, 3);
-    assert.equal(w.story.busy, true);
-    w.story.skipOpening();
-    assert.equal(w.story.busy, true);
+    assert.equal(w.story.busy, true, "the dusk line");
+    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    assert.match(w.story.dialogue.line.text, /light is going/i);
+    talk(w);
+    advance(w, 3);
+    assert.equal(w.story.busy, false, "said once");
+    // After sunset: A turns down talking to a neighbour, in different words each time.
+    w.story.clock.set(1, 19);
+    advance(w, 2);
+    assert.equal(w.story.night, true);
+    const dalia = w.people().find((p) => p.id === "dalia");
+    faceTile(w, Math.round(dalia.x / 16), Math.round(dalia.y / 16), 1);
+    const said = [];
+    for (let i = 0; i < 2; i += 1) {
+        tap(w, "a");
+        assert.equal(w.story.busy, true);
+        assert.equal(w.story.dialogue.line.speaker, "Nour", "Nour answers, not the neighbour");
+        assert.match(w.story.dialogue.line.text, /dark/i);
+        said.push(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.notEqual(said[0], said[1]);
+});
+
+test("walking home to the family tent after sunset puts her to bed, and the next morning begins with everything kept", () => {
+    const w = createWorld();
+    outside(w);
+    w.story.clock.set(1, 19);
+    advance(w, 2);
+    talk(w); // the dusk line, said as the light went
+    assert.equal(w.place(), "camp");
+    walk(w, "up", 24); // the door of the family tent
+    for (let i = 0; i < 400 && w.story.clock.day === 1; i += 1) advance(w);
+    for (let i = 0; i < 200 && w.transitioning(); i += 1) advance(w);
+    assert.equal(w.place(), "tent");
+    assert.equal(w.story.clock.day, 2, "a new day");
+    assert.equal(w.story.clock.hour < 7, true, "at sunrise");
+    assert.equal(w.story.night, false);
+    assert.equal(w.story.phase, "errand", "what she had done is kept");
+});
+
+test("the sun rises in the east, stands highest and due south at midday, sets in the west, and casts nothing after sunset", () => {
+    const morning = sunAt(7);
+    const noon = sunAt(12.5);
+    const evening = sunAt(18);
+    assert.ok(morning.light.azimuth < 150, "rising in the east, a little south of it");
+    assert.ok(Math.abs(noon.light.azimuth - 180) <= 10, "due south at midday");
+    assert.ok(evening.light.azimuth > 210, "setting in the west, a little south of it");
+    assert.ok(noon.light.elevation > morning.light.elevation && noon.light.elevation > evening.light.elevation, "highest at midday");
+    assert.equal(morning.up && noon.up && evening.up, true);
+    assert.equal(sunAt(19).up, false, "after sunset there is no sun");
+    assert.equal(sunAt(22).up, false);
+    assert.equal(sunAt(22).light.azimuth > 225, true, "the light stays where it set");
+});
+
+test("the low sun never lays shadows flat along the ground: it is never due east or west and never lower than a lowish angle", () => {
+    for (let hour = 6; hour <= 19; hour += 0.25) {
+        const { azimuth, elevation } = sunAt(hour).light;
+        assert.ok(azimuth >= 100 && azimuth <= 260, `${hour}: azimuth ${azimuth}`);
+        assert.ok(elevation >= 25, `${hour}: elevation ${elevation}`);
+    }
 });

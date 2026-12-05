@@ -1,6 +1,6 @@
 // Where things can stand and walk, and going from one place to another. Matches `docs/world/places/`.
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
-import { TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
+import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
 import { blocker, overlap } from "./constants.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
@@ -22,14 +22,42 @@ const inRoom = (rt: Runtime, box: Box) => {
         box.y + box.height <= (gap ? ROOM.height + 4 : ROOM.height - 9)
     );
 };
+/**
+ * What the neighbours keep out of. Nour can go behind a tent (the kit blocks only its front, so she can walk under its roof's back and be
+ * covered by it), but nobody else goes into someone's tent, so they stay out of a tent's whole box above its front and out of its doorway: they
+ * never run across the front or in at the door, and keep two pixels off the front's foot.
+ */
+const closed = new WeakMap<TileMap, Box[]>();
+export const tentsClosed = (map: TileMap): Box[] => {
+    let boxes = closed.get(map);
+    if (!boxes) {
+        boxes = map.tents.flatMap((t) => {
+            const size = tentBox(t.config);
+            const left = t.x * TILE_SIZE;
+            const top = t.y * TILE_SIZE;
+            const bottom = (t.y + size.height) * TILE_SIZE;
+            const door = tentFootprint(t.config)[size.height - 1];
+            const from = door.indexOf("D") * TILE_SIZE;
+            const to = (door.lastIndexOf("D") + 1) * TILE_SIZE;
+            return [
+                { x: left, y: top, width: size.width * TILE_SIZE, height: size.height * TILE_SIZE - OBJECT_FOOT },
+                { x: left + from, y: bottom - OBJECT_FOOT, width: to - from, height: OBJECT_FOOT },
+                // Two pixels of ground in front of the facade, so that someone walking along it is seen on the ground, not on the tent.
+                { x: left, y: bottom, width: size.width * TILE_SIZE, height: 2 }
+            ];
+        });
+        closed.set(map, boxes);
+    }
+    return boxes;
+};
+
 export const open = (rt: Runtime, box: Box, except?: Mob) =>
-    isOpen(
-        rt.map,
-        box,
-        here(rt)
+    isOpen(rt.map, box, [
+        ...(except ? tentsClosed(rt.map) : []),
+        ...here(rt)
             .filter((m) => m !== except)
             .map(blocker)
-    ) && inRoom(rt, box);
+    ]) && inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
 export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
 export const canEnter = (rt: Runtime, tx: number, ty: number) =>

@@ -35,7 +35,7 @@ export interface MapArea {
 }
 const NAMES = {
     house: "Your house",
-    camp: "The camp",
+    camp: "Tent City",
     school: "The school",
     market: "The market",
     orchard: "The orchard",

@@ -16,19 +16,34 @@ setFavicon();
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
 
-const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight });
+// Zoomed out so the world and its people are drawn about as small as in the studio demo: the picture is about sixteen tiles tall.
+const TARGET_HEIGHT = 256;
+const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight }, TARGET_HEIGHT);
 let fit = size();
 const world = createWorld(fit.view, isTouch);
 attachKeyboard(window, world.game.input);
 
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
+// While the opening pans over the camp, a finer canvas lies over the game's own, with a pixel for each on-screen pixel, so the pan glides
+// instead of moving a whole game pixel at a time. It is hidden the rest of the time.
+const overlay = document.createElement("canvas");
+overlay.className = "opening-canvas";
+overlay.setAttribute("aria-hidden", "true");
+canvas.after(overlay);
 let stop = () => {};
 const run = () => {
     stop();
     document.documentElement.style.setProperty("--scale", String(fit.scale));
+    const ratio = window.devicePixelRatio || 1;
+    overlay.width = Math.round(fit.view.width * fit.scale * ratio);
+    overlay.height = Math.round(fit.view.height * fit.scale * ratio);
+    overlay.style.width = `${fit.view.width * fit.scale}px`;
+    overlay.style.height = `${fit.view.height * fit.scale}px`;
+    world.setOverlay(overlay, fit.scale * ratio);
     stop = start(world.game, canvas, { width: fit.view.width, height: fit.view.height, scale: fit.scale });
 };
 run();
+canvas.parentElement?.setAttribute("data-ready", "");
 mountUi(world.story, world.game.input);
 
 let pending = 0;
@@ -40,11 +55,6 @@ window.addEventListener("resize", () => {
         run();
     }, 120);
 });
-
-// Any key or press of the mouse or a finger ends the quiet pause at the start of the day.
-const skip = () => world.story.skipOpening();
-window.addEventListener("keydown", skip);
-window.addEventListener("pointerdown", skip);
 
 // M opens and closes the map once Nour has it.
 window.addEventListener("keydown", (event) => {

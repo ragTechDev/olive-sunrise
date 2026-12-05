@@ -49,6 +49,7 @@ pnpm docs:index    # rewrites the index below
 
 | Id | Title | Status |
 |---|---|---|
+| P-tent-city | [Place: Tent City (proposal)](world/places/tent-city.md) | idea |
 | P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea |
 
 ### Systems
@@ -56,6 +57,7 @@ pnpm docs:index    # rewrites the index below
 | Id | Title | Status |
 |---|---|---|
 | S-core-loop | [Core Loop](systems/core-loop.md) | built |
+| S-day-clock | [System: Day Clock and the Sun Arc](systems/day-clock.md) | built |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | built |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced |
 
