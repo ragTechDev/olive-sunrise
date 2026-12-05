@@ -59,6 +59,8 @@ test("nothing that is there can be walked through: the front of the tent, the pa
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
     outside(w);
+    // Neighbours stroll about, so wait until nobody is standing in the doorway to look at the tent itself.
+    for (let i = 0; i < 1800 && !(w.canEnter(5, 7) && w.canEnter(6, 7) && w.canEnter(5, 5) && w.canEnter(5, 6)); i += 1) advance(w);
     assert.equal(w.canEnter(5, 5), true, "the peak row is open");
     assert.equal(w.canEnter(5, 6), true, "so is the body: it has depth");
     assert.equal(w.canEnter(4, 7), false, "the front is solid");
