@@ -43,6 +43,7 @@ const run = () => {
     stop = start(world.game, canvas, { width: fit.view.width, height: fit.view.height, scale: fit.scale });
 };
 run();
+canvas.parentElement?.setAttribute("data-ready", "");
 mountUi(world.story, world.game.input);
 
 let pending = 0;

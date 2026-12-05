@@ -196,11 +196,31 @@ export function MapSheet(parent: HTMLElement): Component {
     root.hidden = true;
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-label", "Map");
+    // Painting the whole world takes the better part of a second, and the map is not wanted until Nour has it: it is built when the page is
+    // idle after the first frame, or at once if it is asked for sooner.
+    let update: ((story: import("../story/index.ts").Story) => void) | undefined;
+    const build = (unlocked: readonly Unlock[] = ["start"]) => {
+        if (!update) update = buildSheet(root, unlocked);
+    };
+    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 2000));
+    idle(() => build(), { timeout: 8000 });
+    return {
+        root,
+        update(story) {
+            if (!update && (story.hasMap || story.mapOpen)) build(story.unlocked);
+            update?.(story);
+        }
+    };
+}
+
+/** The sheet itself: paper, the ground of the world, the places, the routes and Nour's head. Returns what to do each frame. */
+function buildSheet(root: HTMLElement, unlocked: readonly Unlock[]): (story: import("../story/index.ts").Story) => void {
     fitPaper(createPaper(root, 83), root);
     el("p", "map-sheet__title", root).textContent = "The committee's map";
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
-    const ground = paintGround(["start"], document.createElement("canvas"));
+    const ground = paintGround(unlocked, document.createElement("canvas"));
+    let painted = unlocked.join();
     ground.className = "map-sheet__image";
     world.append(ground);
     let story: import("../story/index.ts").Story | undefined;
@@ -264,7 +284,8 @@ export function MapSheet(parent: HTMLElement): Component {
         const key = unlocked.join();
         if (key === shown) return;
         shown = key;
-        paintGround(unlocked, ground);
+        if (key !== painted) paintGround(unlocked, ground);
+        painted = key;
         const open = reachable(unlocked);
         routes.replaceChildren();
         // A pen's roughness for everything drawn here: a little noise pushes each line about.
@@ -321,11 +342,9 @@ export function MapSheet(parent: HTMLElement): Component {
             });
         }
     };
-    refresh(["start"]);
     const hint = el("p", "map-sheet__hint", root);
-    return {
-        root,
-        update(next) {
+    return (next) => {
+        {
             story = next;
             refresh(next.unlocked);
             if (next.mapCursor !== heading) putHead((heading = next.mapCursor));
