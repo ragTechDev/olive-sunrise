@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
-import { DOORS } from "../src/places/index.ts";
+import { DOORS, campRows } from "../src/places/index.ts";
 import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, getMap } from "./helpers.mjs";
 
 test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
@@ -195,4 +195,21 @@ test("the classroom and humanitarian tents are exteriors only for now: only the 
     for (const t of w.map().tents.filter((t) => t.config.size === 5)) {
         assert.ok(!DOORS.some((d) => d.tent.x === t.x && d.tent.y === t.y), `no door at (${t.x}, ${t.y})`);
     }
+});
+
+test("the ground by the sea is pale sand, with rubble in the earth round the ruins, and the sea is the only water", () => {
+    for (const [i, row] of campRows.entries()) {
+        const coast = row.indexOf("w");
+        assert.ok(coast > 0, `row ${i} reaches the sea`);
+        assert.equal(row[coast - 1], "a", `row ${i}: sand, not bare earth, meets the water`);
+        assert.ok(
+            !row.slice(0, coast).includes("w") &&
+                row
+                    .slice(coast)
+                    .split("")
+                    .every((c) => c === "w"),
+            `row ${i}: the sea is one run to the edge`
+        );
+    }
+    assert.ok(campRows.join("").includes("Q"), "rubble lies in the earth near the ruins");
 });
