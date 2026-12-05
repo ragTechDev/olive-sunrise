@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game/index.ts";
-import { hiddenByTent } from "../src/game/rooms.ts";
+import { tentsClosed } from "../src/game/rooms.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story/index.ts";
 import { advance, tap, rubbleBlocks, open, walk, goTo, faceTile, outside, reachYard, clearOne } from "./helpers.mjs";
 
@@ -164,22 +164,21 @@ test("it draws without throwing, in every state", () => {
     assert.ok(calls.length > 0);
 });
 
-test("someone behind a tent is out of sight, under its roof, and never drawn running on it", () => {
+test("the neighbours stay out of every tent: nobody runs across a tent's front or in at its door, though Nour can go behind it", () => {
     const w = createWorld();
     outside(w);
-    const map = w.map();
-    const feet = (tx, ty) => ({ x: tx * 16 + 3, y: ty * 16 + 12, width: 10, height: 4 });
-    // Nour's tent is 4 x 3 tiles at (4, 5): its peak and body are behind its front, which is the bottom 8 pixels of its last row.
-    assert.equal(hiddenByTent(map, feet(5, 5)), true, "behind the peak");
-    assert.equal(hiddenByTent(map, feet(5, 6)), true, "behind the body");
-    assert.equal(hiddenByTent(map, feet(5, 8)), false, "in front of it they are seen");
-    assert.equal(hiddenByTent(map, feet(5, 4)), false, "and just behind its back edge, beyond the roof, they are seen");
-    assert.equal(hiddenByTent(map, feet(8, 6)), false, "and beside it");
-    // The hero can go behind the tent: she is simply not drawn there.
+    const closed = tentsClosed(w.map());
+    const hit = (f, b) => f.x < b.x + b.width && b.x < f.x + f.width && f.y < b.y + b.height && b.y < f.y + f.height;
+    const camp = ["omar", "tala", "yara", "karim", "hana", "rami", "layla", "dalia", "maryam", "sami", "yousef"];
+    for (let i = 0; i < 7200; i += 1) {
+        advance(w);
+        for (const id of camp) {
+            const p = w.people().find((q) => q.id === id);
+            const feet = { x: p.x + 3, y: p.y + 12, width: 10, height: 4 };
+            assert.ok(!closed.some((b) => hit(feet, b)), `${id} went into a tent at ${Math.round(p.x)}, ${Math.round(p.y)}`);
+        }
+    }
+    // Nour still can go behind her own tent.
     goTo(w, 4, 6);
-    assert.equal(
-        hiddenByTent(map, { x: w.hero.x + 3, y: w.hero.y + 12, width: 10, height: 4 }),
-        true,
-        "Nour behind her tent is out of sight"
-    );
+    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 6]);
 });
