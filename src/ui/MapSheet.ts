@@ -2,6 +2,7 @@ import {
     buildMap,
     defineMap,
     buildingBox,
+    mapTileSize,
     paintBank,
     paintShore,
     shoreColors,
@@ -21,7 +22,7 @@ import {
     WORLD,
     baseMap,
     camp,
-    campRows,
+    campLandRows,
     courtyard,
     courtyardRows,
     reachable,
@@ -115,12 +116,12 @@ export function blobMask(width: number, height: number, { inset, spread, seed }:
 }
 
 /** The boxes of everything that stands on a place's map (tents, buildings, objects), a tile wider all round, in map pixels. */
-const standing = (map: TileMap): Keep[] => {
+const standing = (map: TileMap, unit = MAP_TILE): Keep[] => {
     const box = (x: number, y: number, w: number, h: number): Keep => ({
-        x: (x - 1) * MAP_TILE,
-        y: (y - 1) * MAP_TILE,
-        width: (w + 2) * MAP_TILE,
-        height: (h + 2) * MAP_TILE
+        x: (x - 1) * unit,
+        y: (y - 1) * unit,
+        width: (w + 2) * unit,
+        height: (h + 2) * unit
     });
     return [
         ...map.tents.map((t) => box(t.x, t.y, tentBox(t.config).width, tentBox(t.config).height)),
@@ -206,11 +207,15 @@ export function MapSheet(parent: HTMLElement): Component {
     for (const [index, area] of MAP_AREAS.entries()) {
         if (area.id === "house" || area.id === "camp") {
             // The game's own map of this place, soft at its edges so it settles into the ground round it.
-            const map = area.id === "house" ? courtyard() : camp();
-            const layer = paintPlace(map, area.id === "house" ? courtyardRows : campRows);
+            // Tent City is bigger than the box it has on the sheet (the sea is the sheet's own there): its picture is shown smaller to fit, and the boxes
+            // that keep its tents from being cut off are in the box's own pixels.
+            const rows = area.id === "house" ? courtyardRows : campLandRows;
+            const map = area.id === "house" ? courtyard() : camp(campLandRows);
+            const unit = (area.width * MAP_TILE) / mapTileSize(map).width;
+            const layer = paintPlace(map, rows);
             layer.className = "map-sheet__layer";
             place(layer, area.x, area.y, area.width, area.height);
-            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map)));
+            mask(layer, blobMask(area.width, area.height, { inset: MAP_TILE, spread: 0.12, seed: 20 + index }, standing(map, unit)));
             world.append(layer);
             const button = el("button", `map-sheet__area map-sheet__area--${area.id}`, world);
             button.type = "button";

@@ -93,7 +93,12 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const sun = sunAt(story.clock.hour);
     setLight(sun.light);
     const shadowed = sun.up && !inside(place);
-    const drawables = mapDrawables(map, THEME, undefined, { edges: "soft", light: shadowed ? sun.light : undefined });
+    // Tent City has a sea down its east side: the kit draws the shore (wet sand, foam, shallows) where the water meets the land.
+    const drawables = mapDrawables(map, THEME, undefined, {
+        edges: "soft",
+        shore: place === "camp" ? "auto" : "off",
+        light: shadowed ? sun.light : undefined
+    });
     drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.

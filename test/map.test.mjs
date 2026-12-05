@@ -86,7 +86,9 @@ test("the open places are the game's own maps, whole, so the map shows everythin
     ]) {
         const area = MAP_AREAS.find((a) => a.id === id);
         const size = mapTileSize(map);
-        assert.deepEqual([area.width, area.height], [size.width, size.height], id);
+        // Tent City is twice the size of its box on the sheet (the sheet lays its own sea there), so it is drawn at half the size.
+        const shrink = id === "camp" ? 2 : 1;
+        assert.deepEqual([area.width * shrink, area.height * shrink], [size.width, size.height], id);
     }
     assert.ok(
         courtyard().buildings.some((b) => b.config.damage === "ruin"),

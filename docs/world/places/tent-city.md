@@ -1,0 +1,18 @@
+---
+id: P-tent-city
+type: place
+status: idea
+---
+
+# Place: Tent City (proposal)
+
+> A proposal for the story owner, not canon. Everything here is a layout and a look to react to; the names and what the tents are for are working names.
+
+- **What it was before, and what it is now:** the street's families, now living in tents by the sea. It was called the camp; it is now Tent City, a place people have made their own.
+- **Who passes through it, and when:** everyone Nour knows, from the first morning. The family tent and Huda's blue tent are where they were; the neighbours stroll between them.
+- **Objects on the ground that tell a story:** washing on a line, a stove with a pot on it, pails and jugs by the tents, a board outside the classroom with a book left on the ground, the humanitarian tent's crates, sacks and barrels, two ruined houses with rubble and stones at their feet, and sticks and stones along the beach.
+- **Colours and feel:** tents of every colour on bare earth, the sea along the east side with a beach. Warm and lived in, not bleak.
+- **What the player can clear, fix or plant here:** nothing yet. The classroom and the humanitarian tent are exteriors only (no doors): the classroom is where Salma's mini school can grow in a later chapter, and the humanitarian tent is a landmark.
+- **Layout sketch (40 x 32 tiles):** the day starts in the north-west, as before. A wide beaten path runs through the middle of that part, and a beach road runs east from it to the sea, so Nour can walk down to the water's edge (the sea itself is shut). A road runs south from the middle and turns east to the sea again. East of the first tents: the large green classroom tent (benches and a board), more tents, and a ruined house. South: the large white humanitarian tent with its supplies, more tents, a ruined house in the south-west, and a small cluster of date palms, olives and oleander inland of the beach.
+- **Memory attached to it:** the ruins are the street that was; the tents are what people built next to them.
+- **Chapters it appears in:** Chapter 1 (Day 1: the errand; Day 2: the classroom, when Salma's arc moves on).

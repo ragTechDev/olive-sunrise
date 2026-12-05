@@ -49,6 +49,7 @@ pnpm docs:index    # rewrites the index below
 
 | Id | Title | Status |
 |---|---|---|
+| P-tent-city | [Place: Tent City (proposal)](world/places/tent-city.md) | idea |
 | P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea |
 
 ### Systems

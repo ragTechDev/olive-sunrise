@@ -7,7 +7,7 @@ import type { StoryContext } from "../../context.ts";
  * The opening shot, in seconds: a slow pan across the whole camp that comes to rest at Nour's tent, a zoom in to it, then a quiet moment in the tent before the first line
  * is said, so the player can take it in. Space (A) skips it.
  */
-export const OPENING_PAN = 14;
+export const OPENING_PAN = 24;
 export const OPENING_ZOOM = 1.8;
 export const OPENING_HOLD = 5;
 export const OPENING_PAUSE = OPENING_PAN + OPENING_ZOOM + OPENING_HOLD;
