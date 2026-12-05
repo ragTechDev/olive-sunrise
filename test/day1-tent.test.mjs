@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
+import { sunAt } from "../src/game/sun.ts";
 import { openingShot, panRoute, panZoom } from "../src/game/opening.ts";
 import { OPENING_HOLD, OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
 import { PAMPHLET } from "../src/content/ch1/day-1/tent.ts";
@@ -259,4 +260,18 @@ test("walking home to the family tent after sunset puts her to bed, and the next
     assert.equal(w.story.clock.hour < 7, true, "at sunrise");
     assert.equal(w.story.night, false);
     assert.equal(w.story.phase, "errand", "what she had done is kept");
+});
+
+test("the sun rises in the east, stands highest and due south at midday, sets in the west, and casts nothing after sunset", () => {
+    const morning = sunAt(7);
+    const noon = sunAt(12.5);
+    const evening = sunAt(18);
+    assert.ok(morning.light.azimuth < 135, "rising in the east");
+    assert.ok(Math.abs(noon.light.azimuth - 180) <= 10, "due south at midday");
+    assert.ok(evening.light.azimuth > 225, "setting in the west");
+    assert.ok(noon.light.elevation > morning.light.elevation && noon.light.elevation > evening.light.elevation, "highest at midday");
+    assert.equal(morning.up && noon.up && evening.up, true);
+    assert.equal(sunAt(19).up, false, "after sunset there is no sun");
+    assert.equal(sunAt(22).up, false);
+    assert.equal(sunAt(22).light.azimuth > 250, true, "the light stays where it set");
 });

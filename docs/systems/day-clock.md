@@ -13,6 +13,7 @@ status: built
   - The day starts at 06:00 and runs about fifteen minutes of play to sunset (19:00), then the clock holds there until she sleeps. No new day begins by itself; nothing is lost to the evening.
   - From 17:30 the light turns gold and darkens toward a blue-brown night, and Nour says once that it is time to head back.
   - After sunset she can walk (and open the map, to leave the old house) but she cannot do anything: every press of A is turned down with her own line ("It is too dark. I can't do it."), in different words each time.
+  - The sun lights the street: outdoors, everything that stands and everyone who walks casts a shadow on the ground, long when the sun is low and short at midday, swinging from west at sunrise to east at sunset; the art is shaded to face the sun. Inside a tent, and after sunset, there are no shadows. This is the kit's light and shadow engine (`sunLight`, `setLight`, `mapDrawables({ light })`, `avatarShadow`), driven by `src/game/sun.ts`.
   - Walking into the family tent after sunset puts her to bed: a fade, then the next morning at sunrise with everything she did kept.
   - A small sun travels along an arc at the top right: up in the morning, highest at midday, down in the evening, with the part of the day in words. No clock numbers.
   - It is hidden in the opening shot and the tent scene, and shows once Nour has set out.

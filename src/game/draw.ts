@@ -2,6 +2,7 @@
 // hand-overs and the fade.
 import {
     avatarHandPoint,
+    avatarShadow,
     buildHeldObject,
     buildIcon,
     buildTentWalls,
@@ -9,6 +10,8 @@ import {
     flameAt,
     mapDrawables,
     placeAvatar,
+    SHADOW_ALPHA,
+    setLight,
     TILE_SIZE,
     type AvatarConfig
 } from "@ragtechdev/pixel-sprites";
@@ -18,6 +21,7 @@ import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
+import { sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
 import { here, inside } from "./rooms.ts";
@@ -79,8 +83,25 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
-    const drawables = mapDrawables(map, THEME, undefined, { edges: "soft" });
+    // The sun lights the art (a highlight on the edges that face it) and, outdoors while it is up, throws a shadow from everything that stands.
+    const sun = sunAt(story.clock.hour);
+    setLight(sun.light);
+    const shadowed = sun.up && !inside(place);
+    const drawables = mapDrawables(map, THEME, undefined, { edges: "soft", light: shadowed ? sun.light : undefined });
     drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
+    if (shadowed) {
+        // Shadows lie on the ground, under everything that stands and walks.
+        ctx.globalAlpha = SHADOW_ALPHA;
+        for (const shadow of drawables.shadows) drawRaster(ctx, shadow.raster, shadow.x - camera.x, shadow.y - camera.y);
+        const cast = (look: object, facing: Direction, x: number, y: number, rest?: { x: number; y: number }) => {
+            const shadow = avatarShadow(look as AvatarConfig, facing, sun.light, "neutral", rest);
+            if (shadow) drawRaster(ctx, shadow.raster, x - camera.x + shadow.x, y - camera.y + shadow.y);
+        };
+        for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
+        if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
+        if (place === "house") cast(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE);
+        ctx.globalAlpha = 1;
+    }
     if (pulse) {
         ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
         ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
