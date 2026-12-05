@@ -111,6 +111,11 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // Indoors the lantern is the light: everything that stands throws its shadow away from the flame, fainter the further it is from it.
     const lamps = inside(place) ? lampsOf(map).map((l) => flickered(l, time)) : [];
     if (lamps.length > 0) {
+        // Shadows lie on the floor of the tent and stop at its walls.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ROOM.side - camera.x, ROOM.wall - camera.y, ROOM.width - 2 * ROOM.side, ROOM.height - ROOM.wall);
+        ctx.clip();
         const cast = (raster: Raster, x: number, y: number, skip?: boolean) => {
             if (skip) return;
             for (const lamp of lamps) {
@@ -136,6 +141,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             cast(at.raster, hero.x + at.x, hero.y + at.y);
         }
         ctx.globalAlpha = 1;
+        ctx.restore();
     }
     if (pulse) {
         ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;

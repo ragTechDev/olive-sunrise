@@ -266,12 +266,20 @@ test("the sun rises in the east, stands highest and due south at midday, sets in
     const morning = sunAt(7);
     const noon = sunAt(12.5);
     const evening = sunAt(18);
-    assert.ok(morning.light.azimuth < 135, "rising in the east");
+    assert.ok(morning.light.azimuth < 150, "rising in the east, a little south of it");
     assert.ok(Math.abs(noon.light.azimuth - 180) <= 10, "due south at midday");
-    assert.ok(evening.light.azimuth > 225, "setting in the west");
+    assert.ok(evening.light.azimuth > 210, "setting in the west, a little south of it");
     assert.ok(noon.light.elevation > morning.light.elevation && noon.light.elevation > evening.light.elevation, "highest at midday");
     assert.equal(morning.up && noon.up && evening.up, true);
     assert.equal(sunAt(19).up, false, "after sunset there is no sun");
     assert.equal(sunAt(22).up, false);
-    assert.equal(sunAt(22).light.azimuth > 250, true, "the light stays where it set");
+    assert.equal(sunAt(22).light.azimuth > 225, true, "the light stays where it set");
+});
+
+test("the low sun never lays shadows flat along the ground: it is never due east or west and never lower than a lowish angle", () => {
+    for (let hour = 6; hour <= 19; hour += 0.25) {
+        const { azimuth, elevation } = sunAt(hour).light;
+        assert.ok(azimuth >= 100 && azimuth <= 260, `${hour}: azimuth ${azimuth}`);
+        assert.ok(elevation >= 25, `${hour}: elevation ${elevation}`);
+    }
 });
