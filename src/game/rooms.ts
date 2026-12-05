@@ -1,6 +1,6 @@
 // Where things can stand and walk, and going from one place to another. Matches `docs/world/places/`.
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
-import { buildTent, OBJECT_FOOT, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
+import { OBJECT_FOOT, tentBox, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
 import { blocker, overlap } from "./constants.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
@@ -23,49 +23,32 @@ const inRoom = (rt: Runtime, box: Box) => {
     );
 };
 /**
- * What a tent is made of for someone who walks: the kit blocks only its front, so a walker can go behind it and be covered by it. Here nobody
- * walks on a tent, whatever their size: the whole of what is drawn above the front blocks too, row by row (so the corners of the roof, where
- * the picture is clear, stay open), except for the doorway, which the kit keeps for walking in.
+ * Where someone standing is hidden by a tent. The kit blocks only a tent's front, so a walker can go behind a tent, under its roof; the
+ * game hides them there (nobody is drawn running on a roof, and a head never shows over the apex). It is the tent's box above its front.
  */
-const bodies = new WeakMap<TileMap, Box[]>();
-export const tentBodies = (map: TileMap): Box[] => {
-    const found = bodies.get(map);
-    if (found) return found;
-    const boxes: Box[] = [];
-    for (const tent of map.tents) {
-        const raster = buildTent(tent.config);
-        const left = tent.x * TILE_SIZE;
-        const top = tent.y * TILE_SIZE;
-        let run: { x0: number; x1: number; from: number } | undefined;
-        const flush = (to: number) => {
-            if (run) boxes.push({ x: left + run.x0, y: top + run.from, width: run.x1 - run.x0, height: to - run.from });
-            run = undefined;
-        };
-        const rows = raster.height - OBJECT_FOOT;
-        for (let row = 0; row < rows; row += 1) {
-            let x0 = Infinity;
-            let x1 = -Infinity;
-            for (let x = 0; x < raster.width; x += 1) {
-                if (raster.px[row * raster.width + x] === 0) continue;
-                x0 = Math.min(x0, x);
-                x1 = Math.max(x1, x + 1);
-            }
-            if (run && (x0 !== run.x0 || x1 !== run.x1)) flush(row);
-            if (!run && x0 !== Infinity) run = { x0, x1, from: row };
-        }
-        flush(rows);
+const behind = new WeakMap<TileMap, Box[]>();
+const tentBacks = (map: TileMap): Box[] => {
+    let boxes = behind.get(map);
+    if (!boxes) {
+        boxes = map.tents.map((t) => {
+            const size = tentBox(t.config);
+            return { x: t.x * TILE_SIZE, y: t.y * TILE_SIZE, width: size.width * TILE_SIZE, height: size.height * TILE_SIZE - OBJECT_FOOT };
+        });
+        behind.set(map, boxes);
     }
-    bodies.set(map, boxes);
     return boxes;
 };
+/** Whether someone whose feet are at `feet` is behind a tent of the map, and so out of sight. */
+export const hiddenByTent = (map: TileMap, feet: Box): boolean => tentBacks(map).some((b) => overlap(feet, b));
 
 export const open = (rt: Runtime, box: Box, except?: Mob) =>
-    isOpen(rt.map, box, [
-        ...tentBodies(rt.map),
-        ...here(rt)
+    isOpen(
+        rt.map,
+        box,
+        here(rt)
             .filter((m) => m !== except)
             .map(blocker)
-    ]) && inRoom(rt, box);
+    ) && inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
 export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
 export const canEnter = (rt: Runtime, tx: number, ty: number) =>

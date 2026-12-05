@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game/index.ts";
-import { tentBodies } from "../src/game/rooms.ts";
+import { hiddenByTent } from "../src/game/rooms.ts";
 import { BOOK_AT, RUBBLE_GOAL } from "../src/story/index.ts";
 import { advance, tap, rubbleBlocks, open, walk, goTo, faceTile, outside, reachYard, clearOne } from "./helpers.mjs";
 
@@ -57,26 +57,27 @@ test("nothing that is there can be walked through: the front of the tent, the pa
     assert.ok(w.hero.x + 13 <= 147 && w.hero.x + 13 >= 143, `stopped flush against the kettle, not on it (x = ${w.hero.x})`);
 });
 
-test("nobody can walk on a tent: its roof and body are solid, and only its doorway is open", () => {
+test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
     const w = createWorld();
     outside(w);
     // Neighbours stroll about, so wait until nobody is standing in the doorway to look at the tent itself.
-    for (let i = 0; i < 1800 && !(w.canEnter(5, 7) && w.canEnter(6, 7)); i += 1) advance(w);
-    assert.equal(w.canEnter(5, 5), false, "the peak is solid");
-    assert.equal(w.canEnter(5, 6), false, "so is the body: nobody stands on a tent");
-    assert.equal(w.canEnter(4, 7), false, "and the front");
+    for (let i = 0; i < 1800 && !(w.canEnter(5, 7) && w.canEnter(6, 7) && w.canEnter(5, 5) && w.canEnter(5, 6)); i += 1) advance(w);
+    assert.equal(w.canEnter(5, 5), true, "the peak row is open");
+    assert.equal(w.canEnter(5, 6), true, "so is the body: it has depth");
+    assert.equal(w.canEnter(4, 7), false, "the front is solid");
     assert.equal(w.canEnter(5, 7), true, "the doorway is open on the left of the middle");
     assert.equal(w.canEnter(6, 7), true, "and on the right: the drawn door is centred between them");
-    assert.equal(w.canEnter(5, 4), true, "behind the tent is open ground");
+    goTo(w, 4, 6);
+    assert.deepEqual([w.hero.tx, w.hero.ty], [4, 6], "walked there, behind the tent");
 });
 
-test("the hero walks right up to the front of the tent, and up to the back of the kettle", () => {
+test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
     const w = createWorld();
     outside(w);
-    goTo(w, 4, 8); // below the tent, left of the doorway, which is in the middle of it
-    walk(w, "up", 40);
+    goTo(w, 4, 6); // left of the doorway, which is in the middle of the tent
+    walk(w, "down", 40);
     // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
-    assert.equal(w.hero.y + 16, 132, "stopped with the feet against the front of the tent");
+    assert.equal(w.hero.y + 16, 120, "stopped with the feet against the front of the tent");
     const k = createWorld();
     reachYard(k);
     goTo(k, 9, 8);
@@ -86,33 +87,22 @@ test("the hero walks right up to the front of the tent, and up to the back of th
     assert.ok(k.hero.y < 9 * 16, "and stands over the kettle's tile, not above it");
 });
 
-test("nobody can get onto a tent from any side, behind it, beside it or through its front", () => {
+test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
     const w = createWorld();
     outside(w);
-    goTo(w, 3, 6); // beside the tent
-    walk(w, "right", 80);
-    assert.ok(w.hero.tx <= 3, `stopped at the side of the tent (tile ${w.hero.tx})`);
+    // The doorway is the two tiles at the foot of the tent's middle, (5, 7) and (6, 7). Walk down it from behind, from the row above the
+    // tent's front.
+    goTo(w, 4, 6);
+    walk(w, "right", 24);
+    walk(w, "down", 60);
+    // The lintel across the doorway starts at y = 112, so the feet stop above it.
+    assert.ok(w.hero.y + 16 <= 7 * 16, `stopped at the lintel, not out the door (y = ${w.hero.y})`);
+    // And from the left of the door, down through the front.
     const v = createWorld();
     outside(v);
-    goTo(v, 5, 4); // behind it
-    walk(v, "down", 80);
-    assert.ok(v.hero.y + 16 <= 5 * 16 + 10, `stopped at the back of the tent (feet at ${v.hero.y + 16})`);
-    // Not even the children, who run about everywhere: nobody ever stands on a tent.
-    const bodies = tentBodies(v.map());
-    const kids = ["omar", "tala", "yara", "karim", "hana"];
-    for (let i = 0; i < 3600; i += 1) {
-        advance(v);
-        for (const id of kids) {
-            const p = v.people().find((q) => q.id === id);
-            const feet = { x: p.x + 3, y: p.y + 12, width: 10, height: 4 };
-            assert.ok(
-                !bodies.some(
-                    (b) => feet.x < b.x + b.width && b.x < feet.x + feet.width && feet.y < b.y + b.height && b.y < feet.y + feet.height
-                ),
-                `${id} ran onto a tent`
-            );
-        }
-    }
+    goTo(v, 4, 6);
+    walk(v, "down", 60);
+    assert.ok(v.hero.y < 7 * 16, `stopped at the front, not through it (y = ${v.hero.y})`);
 });
 
 test("the hero cannot walk while talking", () => {
@@ -172,4 +162,24 @@ test("it draws without throwing, in every state", () => {
     }
     w.game.render(ctx);
     assert.ok(calls.length > 0);
+});
+
+test("someone behind a tent is out of sight, under its roof, and never drawn running on it", () => {
+    const w = createWorld();
+    outside(w);
+    const map = w.map();
+    const feet = (tx, ty) => ({ x: tx * 16 + 3, y: ty * 16 + 12, width: 10, height: 4 });
+    // Nour's tent is 4 x 3 tiles at (4, 5): its peak and body are behind its front, which is the bottom 8 pixels of its last row.
+    assert.equal(hiddenByTent(map, feet(5, 5)), true, "behind the peak");
+    assert.equal(hiddenByTent(map, feet(5, 6)), true, "behind the body");
+    assert.equal(hiddenByTent(map, feet(5, 8)), false, "in front of it they are seen");
+    assert.equal(hiddenByTent(map, feet(5, 4)), false, "and just behind its back edge, beyond the roof, they are seen");
+    assert.equal(hiddenByTent(map, feet(8, 6)), false, "and beside it");
+    // The hero can go behind the tent: she is simply not drawn there.
+    goTo(w, 4, 6);
+    assert.equal(
+        hiddenByTent(map, { x: w.hero.x + 3, y: w.hero.y + 12, width: 10, height: 4 }),
+        true,
+        "Nour behind her tent is out of sight"
+    );
 });

@@ -25,12 +25,12 @@ import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
-import { PULSE } from "./constants.ts";
+import { feetOf, PULSE } from "./constants.ts";
 import { ambientAt, flickered, lampsOf } from "./lamps.ts";
 import { sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
-import { here, inside } from "./rooms.ts";
+import { hiddenByTent, here, inside } from "./rooms.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Ctx } from "./types.ts";
 
@@ -100,6 +100,10 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         light: shadowed ? sun.light : undefined
     });
     drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
+    // Someone behind a tent is out of sight: they are under its roof, not running on it.
+    const hiddenAt = (x: number, y: number) => hiddenByTent(map, feetOf(x, y));
+    const people = here(rt).filter((m) => !hiddenAt(m.x, m.y));
+    const heroSeen = showHero && !hiddenAt(hero.x, hero.y);
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.
         ctx.globalAlpha = SHADOW_ALPHA;
@@ -108,8 +112,8 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             const shadow = avatarShadow(look as AvatarConfig, facing, sun.light, "neutral", rest);
             if (shadow) drawRaster(ctx, shadow.raster, x - camera.x + shadow.x, y - camera.y + shadow.y);
         };
-        for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
-        if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
+        for (const m of people) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
+        if (heroSeen) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
         if (place === "house") cast(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE);
         ctx.globalAlpha = 1;
     }
@@ -132,7 +136,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         };
         const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
         for (const d of drawables.standing) cast(d.raster, d.x, d.y, burning.has(`${d.x},${d.y}`));
-        for (const m of here(rt)) {
+        for (const m of people) {
             const at = placeAvatar(
                 lookOf(rt, m) as AvatarConfig,
                 m.facing,
@@ -141,7 +145,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             );
             cast(at.raster, m.x + at.x, m.y + at.y);
         }
-        if (showHero) {
+        if (heroSeen) {
             const at = placeAvatar(NOUR_LOOK as AvatarConfig, hero.facing, legPoseOf(hero));
             cast(at.raster, hero.x + at.x, hero.y + at.y);
         }
@@ -164,7 +168,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         };
     const things: { sortY: number; draw: (c: Ctx) => void }[] = [
         ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
-        ...here(rt).map((m) => ({
+        ...people.map((m) => ({
             sortY: m.y + TILE_SIZE,
             draw: character(
                 lookOf(rt, m),
@@ -176,7 +180,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             )
         })),
         // A cup of tea in the hand, where the hand is in the pose.
-        ...here(rt)
+        ...people
             .filter((m) => m.def.idle?.cup)
             .map((m) => ({
                 sortY: m.y + TILE_SIZE + 1,
@@ -192,7 +196,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             })),
         // The newspaper in her mother's hands, until Nour takes it.
         ...(story.newspaperWith === "mother"
-            ? here(rt)
+            ? people
                   .filter((m) => m.def.id === "mother")
                   .map((m) => ({
                       sortY: m.y + TILE_SIZE + 1,
@@ -215,7 +219,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                   }
               ]
             : []),
-        ...(!showHero
+        ...(!heroSeen
             ? []
             : [
                   {
