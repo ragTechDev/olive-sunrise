@@ -203,3 +203,60 @@ test("the pan crosses the whole camp before it comes to Nour's tent, on a phone-
         last = next;
     }
 });
+
+test("the day's clock runs from sunrise and holds at sunset until Nour sleeps", () => {
+    const w = createWorld();
+    assert.equal(w.story.clock.hour, 6);
+    advance(w, 60 * 60);
+    assert.ok(w.story.clock.hour > 6, "time passes");
+    for (let i = 0; i < 150; i += 1) advance(w, 600);
+    assert.ok(w.story.clock.hour >= 19 && w.story.clock.hour < 19.1, "it holds at sunset");
+    assert.equal(w.story.clock.day, 1, "no new day begins by itself");
+    assert.equal(w.story.night, true);
+});
+
+test("as the light goes Nour says it is time to head back, and after sunset every action is turned down in her own words", () => {
+    const w = createWorld();
+    outside(w);
+    w.story.clock.set(1, 17.6);
+    advance(w, 3);
+    assert.equal(w.story.busy, true, "the dusk line");
+    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    assert.match(w.story.dialogue.line.text, /light is going/i);
+    talk(w);
+    advance(w, 3);
+    assert.equal(w.story.busy, false, "said once");
+    // After sunset: A turns down talking to a neighbour, in different words each time.
+    w.story.clock.set(1, 19);
+    advance(w, 2);
+    assert.equal(w.story.night, true);
+    const dalia = w.people().find((p) => p.id === "dalia");
+    faceTile(w, Math.round(dalia.x / 16), Math.round(dalia.y / 16), 1);
+    const said = [];
+    for (let i = 0; i < 2; i += 1) {
+        tap(w, "a");
+        assert.equal(w.story.busy, true);
+        assert.equal(w.story.dialogue.line.speaker, "Nour", "Nour answers, not the neighbour");
+        assert.match(w.story.dialogue.line.text, /dark/i);
+        said.push(w.story.dialogue.line.text);
+        talk(w);
+    }
+    assert.notEqual(said[0], said[1]);
+});
+
+test("walking home to the family tent after sunset puts her to bed, and the next morning begins with everything kept", () => {
+    const w = createWorld();
+    outside(w);
+    w.story.clock.set(1, 19);
+    advance(w, 2);
+    talk(w); // the dusk line, said as the light went
+    assert.equal(w.place(), "camp");
+    walk(w, "up", 24); // the door of the family tent
+    for (let i = 0; i < 400 && w.story.clock.day === 1; i += 1) advance(w);
+    for (let i = 0; i < 200 && w.transitioning(); i += 1) advance(w);
+    assert.equal(w.place(), "tent");
+    assert.equal(w.story.clock.day, 2, "a new day");
+    assert.equal(w.story.clock.hour < 7, true, "at sunrise");
+    assert.equal(w.story.night, false);
+    assert.equal(w.story.phase, "errand", "what she had done is kept");
+});

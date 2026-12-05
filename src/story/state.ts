@@ -16,6 +16,10 @@ export interface StoryState {
     fatherEntering: boolean;
     fatherIn: boolean;
     pamphletOpen: boolean;
+    /** The dusk line has been said today. */
+    duskSaid: boolean;
+    /** Which "too dark" answer comes next. */
+    darkLine: number;
     newspaperWith: "mother" | "nour" | undefined;
     marked: boolean;
     trip: "camp" | "house" | undefined;
@@ -36,6 +40,8 @@ export const createState = (): StoryState => ({
     fatherEntering: false,
     fatherIn: false,
     pamphletOpen: false,
+    duskSaid: false,
+    darkLine: 0,
     newspaperWith: undefined,
     marked: false,
     trip: undefined,

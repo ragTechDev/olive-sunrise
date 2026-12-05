@@ -1,3 +1,4 @@
+import { SUNRISE, SUNSET } from "../content/ch1/day-1/clock.ts";
 import { PARTS_GOAL, type Story } from "../story/index.ts";
 
 /** Seconds a new notebook page stays on screen. */
@@ -111,4 +112,19 @@ export function createQuestCycle(seconds = QUEST_SECONDS) {
             return { text: turn % 2 === 0 ? story.quest : story.hint, flash: turn };
         }
     };
+}
+
+/** The sun arc: where the sun is along its way, from 0 at sunrise to 1 at sunset, and the part of the day in words. */
+export interface SunView {
+    readonly visible: boolean;
+    readonly along: number;
+    readonly label: "Morning" | "Midday" | "Afternoon" | "Evening";
+}
+
+export function sunView(story: Story): SunView {
+    const hour = story.clock.hour;
+    const along = Math.max(0, Math.min(1, (hour - SUNRISE) / (SUNSET - SUNRISE)));
+    const label = hour < 11 ? "Morning" : hour < 14 ? "Midday" : hour < 18 ? "Afternoon" : "Evening";
+    // Like the parts tracker, it waits until Nour has set out, so the first scene has nothing over it.
+    return { visible: story.phase !== "tent" && story.openingTime === undefined, along, label };
 }

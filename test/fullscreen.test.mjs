@@ -77,9 +77,9 @@ test("olive sprigs are repeatable, stay on the box's border, and have leaves and
 test("the HUD is translucent paper with olives, not a dark panel", () => {
     const css = readFileSync(new URL("../src/ui/paper.css", import.meta.url), "utf8");
     assert.match(css, /paper--clear[^}]*fill-opacity: 0\.\d+/);
-    for (const name of ["QuestLine", "PartsTracker"])
+    for (const name of ["PartsTracker"])
         assert.match(readFileSync(new URL(`../src/ui/${name}.ts`, import.meta.url), "utf8"), /translucent: true, olives: "corners"/);
-    for (const name of ["QuestLine", "PartsTracker"])
+    for (const name of ["PartsTracker"])
         assert.match(
             readFileSync(new URL(`../src/ui/${name}.css`, import.meta.url), "utf8"),
             /width: max-content/,

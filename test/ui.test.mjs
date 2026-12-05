@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { applyTheme, contrast, theme, themeVariables } from "../src/theme.ts";
-import { createDialogueHint, createQuestCycle, createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
+import { createDialogueHint, sunView, createQuestCycle, createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
 import { PARTS_GOAL } from "../src/story/index.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -160,4 +160,19 @@ test("the quest line flashes the mission, then after a few seconds how to do it,
     // A new quest starts again with the mission; no hint means the mission only.
     assert.equal(cycle.pick(story("Take the kettle.", "Walk to Yousef."), 12000).text, "Take the kettle.");
     assert.equal(cycle.pick(story("Find parts.", ""), 40000).text, "Find parts.");
+});
+
+test("the sun arc rises in the morning, peaks at midday and sets in the evening, and waits until Nour has set out", () => {
+    const at = (hour, phase = "errand", openingTime = undefined) => sunView({ clock: { hour }, phase, openingTime });
+    assert.equal(at(6).along, 0);
+    assert.equal(at(6).label, "Morning");
+    assert.ok(Math.abs(at(12.5).along - 0.5) < 1e-9, "highest at the middle of the day");
+    assert.equal(at(12.5).label, "Midday");
+    assert.equal(at(16).label, "Afternoon");
+    assert.equal(at(19).along, 1);
+    assert.equal(at(23).along, 1, "it stays set");
+    assert.equal(at(23).label, "Evening");
+    assert.equal(at(7, "tent").visible, false, "hidden in the tent scene");
+    assert.equal(at(7, "errand", 3).visible, false, "hidden during the opening shot");
+    assert.equal(at(7).visible, true);
 });

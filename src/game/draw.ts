@@ -189,6 +189,13 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             flight.y - 8 - camera.y
         );
     }
+    // The light going: from late afternoon the picture warms and darkens toward a deep blue-brown night.
+    const hour = story.clock.hour;
+    const dusk = Math.max(0, Math.min(1, (hour - 16) / 3));
+    if (dusk > 0) {
+        ctx.fillStyle = `rgba(36, 28, 58, ${(inside(place) ? 0.3 : 0.5) * dusk})`;
+        ctx.fillRect(0, 0, view.width, view.height);
+    }
     // Going from one place to another: the picture fades to a warm dark and back.
     const dark = rt.transition.alpha;
     if (dark > 0) {

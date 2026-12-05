@@ -1,7 +1,7 @@
 // One frame of the game: the story, the people, the hand-overs, the map, the doors, and what the buttons do.
 import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
-import { CAMP_SPAWN, YARD_SPAWN } from "../places/index.ts";
+import { CAMP_SPAWN, TENT_START, YARD_SPAWN } from "../places/index.ts";
 import { render } from "./draw.ts";
 import { interact, walkToMother } from "./interact.ts";
 import { createWanderers, fatherWalks, wander } from "./people.ts";
@@ -93,9 +93,17 @@ export function createScene(rt: Runtime) {
                 if (game.input.wasPressed("a")) story.dialogue.advance();
             } else {
                 rt.hero.step(dt, game.input.heldDirection(), walkable, game.input.isDown("b") ? 2 : 1);
-                if (game.input.wasPressed("a")) interact(rt);
+                // After sunset she can walk (and open the map) but not do anything: she says it is too dark.
+                if (game.input.wasPressed("a")) story.night ? story.tooDark() : interact(rt);
             }
             checkDoors(rt);
+            // Night, and she is home in the family tent: she sleeps, and the next morning begins.
+            if (story.night && rt.place === "tent" && !story.busy && !transition.active && story.openingTime === undefined) {
+                travel(rt, () => {
+                    story.sleep();
+                    go(rt, "tent", TENT_START.x, TENT_START.y, "right");
+                });
+            }
             follow(rt);
         },
         render(ctx) {
