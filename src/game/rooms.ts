@@ -25,7 +25,7 @@ const inRoom = (rt: Runtime, box: Box) => {
 /**
  * What the neighbours keep out of. Nour can go behind a tent (the kit blocks only its front, so she can walk under its roof's back and be
  * covered by it), but nobody else goes into someone's tent, so they stay out of a tent's whole box above its front and out of its doorway: they
- * never run across the front or in at the door.
+ * never run across the front or in at the door, and keep a pixel off the front's foot.
  */
 const closed = new WeakMap<TileMap, Box[]>();
 export const tentsClosed = (map: TileMap): Box[] => {
@@ -41,7 +41,9 @@ export const tentsClosed = (map: TileMap): Box[] => {
             const to = (door.lastIndexOf("D") + 1) * TILE_SIZE;
             return [
                 { x: left, y: top, width: size.width * TILE_SIZE, height: size.height * TILE_SIZE - OBJECT_FOOT },
-                { x: left + from, y: bottom - OBJECT_FOOT, width: to - from, height: OBJECT_FOOT }
+                { x: left + from, y: bottom - OBJECT_FOOT, width: to - from, height: OBJECT_FOOT },
+                // A pixel of ground in front of the facade, so that someone walking along it is seen on the ground, not on the tent.
+                { x: left, y: bottom, width: size.width * TILE_SIZE, height: 1 }
             ];
         });
         closed.set(map, boxes);
