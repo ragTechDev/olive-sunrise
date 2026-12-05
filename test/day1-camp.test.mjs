@@ -51,7 +51,11 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
         for (let tries = 0; tries < 8 && w.story.dialogue.line?.speaker !== name; tries += 1) {
             if (w.story.busy) talk(w); // someone else was in the way: hear them out, then look again
             const p = w.people().find((q) => q.id === id);
-            faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+            try {
+                faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+            } catch {
+                continue; // they strolled into the way as Nour came: look again
+            }
             tap(w, "a");
         }
         said.push(w.story.dialogue.line.text);
