@@ -9,15 +9,15 @@ import {
     buildIcon,
     buildTentWalls,
     burningObjects,
-    castPointShadow,
+    buildSceneShadows,
     flameAt,
-    lightReach,
     mapDrawables,
     placeAvatar,
     SHADOW_ALPHA,
     setLight,
     TILE_SIZE,
     type AvatarConfig,
+    type Light,
     type Raster
 } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
@@ -33,6 +33,85 @@ import { lookOf } from "./people.ts";
 import { here, inside } from "./rooms.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Ctx } from "./types.ts";
+
+/** A thing that stands, as the scene shadows see it. */
+type Caster = { raster: Raster; x: number; y: number; depth: number; casts: boolean };
+
+/** The sun's shadows on the things that stand, kept from one frame to the next while nothing that stands has moved and the sun is where it was. */
+let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefined;
+
+/**
+ * The shadows the sun throws on things (a person on a tent, a tent on a box), added to `overlays`, one list for each caster. The things that
+ * never move are worked out once for each place of the sun; each frame adds only what the people do, and only near them, because the work
+ * grows with the pixels to be lit and the things in the way.
+ */
+function sunShadows(
+    casters: Caster[],
+    statics: number,
+    light: Light,
+    camera: { x: number; y: number },
+    view: { width: number; height: number },
+    overlays: { raster: Raster; alpha: number }[][]
+) {
+    const alpha = SHADOW_ALPHA + 0.1;
+    const width = ROOM.width;
+    const height = ROOM.height;
+    const key = `${light.azimuth},${light.elevation}|${casters
+        .slice(0, statics)
+        .map((c) => `${c.x},${c.y},${c.raster.width}`)
+        .join(";")}`;
+    if (!still || still.key !== key) {
+        still = {
+            key,
+            onCaster: buildSceneShadows({ width, height, sun: light, ground: false, casters: casters.slice(0, statics) }).onCaster
+        };
+    }
+    still!.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha }));
+    // The people in view, and the standing things a shadow of theirs can reach (it is at most about 160 px long).
+    const REACH = 160;
+    const walkers = casters
+        .map((c, i) => i)
+        .filter(
+            (i) =>
+                i >= statics &&
+                casters[i].x + casters[i].raster.width > camera.x - REACH &&
+                casters[i].x < camera.x + view.width + REACH &&
+                casters[i].y + casters[i].raster.height > camera.y - REACH &&
+                casters[i].y < camera.y + view.height + REACH
+        );
+    if (walkers.length === 0) return;
+    const near = casters
+        .map((c, i) => i)
+        .filter(
+            (i) =>
+                i < statics &&
+                walkers.some(
+                    (w) =>
+                        Math.abs(casters[w].x - casters[i].x - casters[i].raster.width / 2) < REACH + casters[i].raster.width / 2 &&
+                        Math.abs(casters[w].y - casters[i].y) < REACH + casters[i].raster.height
+                )
+        );
+    const order = [...near, ...walkers];
+    // The people shade the things and each other; then the things shade the people.
+    const first = buildSceneShadows({
+        width,
+        height,
+        sun: light,
+        ground: false,
+        casters: order.map((i) => ({ ...casters[i], casts: i >= statics }))
+    }).onCaster;
+    const second = buildSceneShadows({
+        width,
+        height,
+        sun: light,
+        ground: false,
+        casters: order.map((i) => ({ ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics }))
+    }).onCaster;
+    order.forEach((i, n) => {
+        if (first[n]) overlays[i].push({ raster: first[n]!, alpha });
+        if (second[n]) overlays[i].push({ raster: second[n]!, alpha });
+    });
+}
 
 /** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
 const teaCup = buildHeldObject("cup", THEME);
@@ -113,47 +192,86 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         if (place === "house") cast(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE);
         ctx.globalAlpha = 1;
     }
-    // Indoors the lantern is the light: everything that stands throws its shadow away from the flame, fainter the further it is from it.
-    const lamps = inside(place) ? lampsOf(map).map((l) => flickered(l, time)) : [];
-    if (lamps.length > 0) {
-        // Shadows lie on the floor of the tent and stop at its walls.
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(ROOM.side - camera.x, ROOM.wall - camera.y, ROOM.width - 2 * ROOM.side, ROOM.height - ROOM.wall);
-        ctx.clip();
-        const cast = (raster: Raster, x: number, y: number, skip?: boolean) => {
-            if (skip) return;
-            for (const lamp of lamps) {
-                const shadow = castPointShadow(raster, { light: lamp, x, y });
-                if (!shadow) continue;
-                ctx.globalAlpha = (SHADOW_ALPHA + 0.1) * Math.max(0.25, lightReach(lamp, x + raster.width / 2, y + raster.height));
-                drawRaster(ctx, shadow.raster, x + shadow.x - camera.x, y + shadow.y - camera.y);
-            }
-        };
-        const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
-        for (const d of drawables.standing) cast(d.raster, d.x, d.y, burning.has(`${d.x},${d.y}`));
-        for (const m of here(rt)) {
+    // Everything that stands, and walks, as a cut-out with a place on the floor: it throws its shadow on the ground, on the wall behind it and
+    // on whatever stands near it. Outdoors the sun throws it (the ground already has its own); indoors each lantern does.
+    const heroLook = !showHero
+        ? NOUR_LOOK
+        : toss.flight?.item === "map"
+          ? { ...NOUR_LOOK, emote: "idea" }
+          : story.carryingKettle
+            ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
+            : NOUR_LOOK;
+    const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
+    const people = here(rt);
+    const casters: Caster[] = [
+        ...drawables.standing.map((d) => ({
+            raster: d.raster,
+            x: d.x,
+            y: d.y,
+            depth: d.raster.width >= 48 ? 24 : 8,
+            casts: !burning.has(`${d.x},${d.y}`)
+        })),
+        ...people.map((m) => {
             const at = placeAvatar(
                 lookOf(rt, m) as AvatarConfig,
                 m.facing,
                 legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
                 m.def.rest
             );
-            cast(at.raster, m.x + at.x, m.y + at.y);
+            return { raster: at.raster, x: m.x + at.x, y: m.y + at.y, depth: 8, casts: true };
+        }),
+        ...(showHero
+            ? [
+                  (() => {
+                      const at = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                      return { raster: at.raster, x: hero.x + at.x, y: hero.y + at.y, depth: 8, casts: true };
+                  })()
+              ]
+            : [])
+    ];
+    const overlays: { raster: Raster; alpha: number }[][] = casters.map(() => []);
+    const lamps = inside(place) ? lampsOf(map).map((l) => flickered(l, time)) : [];
+    const surfaces: Raster[] = [];
+    if (lamps.length > 0) {
+        for (const lamp of lamps) {
+            const set = buildSceneShadows({ light: lamp, width: ROOM.width, height: ROOM.height, wallY: ROOM.wall, casters });
+            if (set.surface) surfaces.push(set.surface);
+            set.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha: SHADOW_ALPHA + 0.1 }));
         }
-        if (showHero) {
-            const at = placeAvatar(NOUR_LOOK as AvatarConfig, hero.facing, legPoseOf(hero));
-            cast(at.raster, hero.x + at.x, hero.y + at.y);
-        }
-        ctx.globalAlpha = 1;
-        ctx.restore();
+    } else if (shadowed) {
+        sunShadows(casters, drawables.standing.length, sun.light, camera, view, overlays);
     }
+    const paintOn = (c: Ctx, i: number) => {
+        for (const o of overlays[i]) {
+            c.globalAlpha = o.alpha;
+            drawRaster(c, o.raster, casters[i].x - camera.x, casters[i].y - camera.y);
+        }
+        c.globalAlpha = 1;
+    };
+    // Lantern shadows lie on the floor of the tent and stop at its walls; the part on the back wall is drawn once the wall is.
+    const clipped = (x: number, y: number, w: number, h: number, draw: () => void) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x - camera.x, y - camera.y, w, h);
+        ctx.clip();
+        ctx.globalAlpha = SHADOW_ALPHA + 0.1;
+        draw();
+        ctx.restore();
+    };
+    clipped(ROOM.side, ROOM.wall, ROOM.width - 2 * ROOM.side, ROOM.height - ROOM.wall, () => {
+        for (const surface of surfaces) drawRaster(ctx, surface, -camera.x, -camera.y);
+    });
     if (pulse) {
         ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
         ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
     }
     const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : "canvas";
-    if (tarp) drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).back, -camera.x, -camera.y);
+    if (tarp) {
+        drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).back, -camera.x, -camera.y);
+        clipped(ROOM.side, 0, ROOM.width - 2 * ROOM.side, ROOM.wall, () => {
+            for (const surface of surfaces) drawRaster(ctx, surface, -camera.x, -camera.y);
+        });
+    }
     // Everything that stands is drawn back to front by the line it stands on, so a wall covers a character behind it and a character in
     // front covers the wall. Characters are a tile and a half tall, so they stand 8 px above their tile, and are centred on it.
     const character =
@@ -163,17 +281,26 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             drawRaster(c, at.raster, x - camera.x + at.x, y - camera.y + at.y);
         };
     const things: { sortY: number; draw: (c: Ctx) => void }[] = [
-        ...drawables.standing.map((d) => ({ sortY: d.sortY, draw: (c: Ctx) => drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y) })),
-        ...here(rt).map((m) => ({
+        ...drawables.standing.map((d, i) => ({
+            sortY: d.sortY,
+            draw: (c: Ctx) => {
+                drawRaster(c, d.raster, d.x - camera.x, d.y - camera.y);
+                paintOn(c, i);
+            }
+        })),
+        ...people.map((m, n) => ({
             sortY: m.y + TILE_SIZE,
-            draw: character(
-                lookOf(rt, m),
-                m.facing,
-                m.x,
-                m.y,
-                legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
-                m.def.rest
-            )
+            draw: (c: Ctx) => {
+                character(
+                    lookOf(rt, m),
+                    m.facing,
+                    m.x,
+                    m.y,
+                    legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
+                    m.def.rest
+                )(c);
+                paintOn(c, drawables.standing.length + n);
+            }
         })),
         // A cup of tea in the hand, where the hand is in the pose.
         ...here(rt)
@@ -222,13 +349,9 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                       sortY: hero.y + TILE_SIZE,
                       draw: (c: Ctx) => {
                           const carrying = story.carryingKettle;
-                          const look =
-                              toss.flight?.item === "map"
-                                  ? { ...NOUR_LOOK, emote: "idea" }
-                                  : carrying
-                                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-                                    : NOUR_LOOK;
+                          const look = heroLook;
                           character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
+                          paintOn(c, casters.length - 1);
                           // Huda's kettle in her hand, once it has landed there. From behind (she faces up) the kettle is held in front of her, out
                           // of sight, and so are her hands (the kit draws no hand from behind).
                           if (carrying && toss.flight?.item !== "kettle" && hero.facing !== "up") {
