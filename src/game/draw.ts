@@ -15,11 +15,13 @@ import {
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
-import { ROOM, SALMA, THEME } from "../places/index.ts";
+import { theme } from "../theme.ts";
+import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
+import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
 import { here, inside } from "./rooms.ts";
-import type { Runtime } from "./runtime.ts";
+import { mapSize, type Runtime } from "./runtime.ts";
 import type { Ctx } from "./types.ts";
 
 /** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
@@ -27,9 +29,55 @@ const teaCup = buildHeldObject("cup", THEME);
 /** Huda's kettle at avatar scale, for Nour to carry to Yousef. */
 const carriedKettle = buildHeldObject("kettle", THEME);
 
+/** The camp's door to the family tent: where the opening shot comes to rest. */
+const FAMILY_DOOR = DOORS.find((d) => d.to === "tent")!;
+const FOCUS = { x: FAMILY_DOOR.tile.x * TILE_SIZE, y: (FAMILY_DOOR.tile.y - 1) * TILE_SIZE };
+
+/** One frame: the opening shot while it runs (see `opening.ts`), the room Nour is in after it. */
 export function render(rt: Runtime, ctx: Ctx) {
+    const seconds = rt.story.openingTime;
+    const { view, overlay } = rt;
+    if (seconds === undefined) {
+        if (overlay) overlay.canvas.style.display = "none";
+        return renderRoom(rt, ctx, true);
+    }
+    // The world steps 60 times a second, but the screen may not: slide on from the last step by the time since, so the pan is even.
+    const since = rt.updatedAt > 0 && typeof performance !== "undefined" ? Math.min((performance.now() - rt.updatedAt) / 1000, 1 / 60) : 0;
+    const shot = openingShot(seconds + since, mapSize(rt.maps.camp), FOCUS, view);
+    const target = shot.place === "camp" ? (overlay?.ctx ?? ctx) : ctx;
+    if (overlay) overlay.canvas.style.display = shot.place === "camp" ? "block" : "none";
+    if (shot.place === "camp") {
+        // The camp, seen from above without Nour: the middle of the picture is the shot's point, magnified round it. On the fine canvas the
+        // camera can sit anywhere; on the plain one it moves in whole canvas pixels so the tiles do not snap at different moments.
+        const snap = (v: number) => (overlay ? v : Math.round(v * shot.zoom) / shot.zoom);
+        const camera = { x: snap(shot.x - view.width / 2), y: snap(shot.y - view.height / 2) } as Runtime["camera"];
+        const camp: Runtime = { ...rt, place: "camp", map: rt.maps.camp, camera };
+        target.save();
+        if (overlay) {
+            target.setTransform(overlay.scale, 0, 0, overlay.scale, 0, 0);
+            target.imageSmoothingEnabled = false;
+            target.clearRect(0, 0, view.width, view.height);
+        }
+        target.translate(view.width / 2, view.height / 2);
+        target.scale(shot.zoom, shot.zoom);
+        target.translate(-view.width / 2, -view.height / 2);
+        renderRoom(camp, target, false);
+        target.restore();
+    } else {
+        renderRoom(rt, ctx, true);
+    }
+    if (shot.dark > 0) {
+        target.save();
+        if (overlay && shot.place === "camp") target.setTransform(overlay.scale, 0, 0, overlay.scale, 0, 0);
+        target.fillStyle = `rgba(43, 29, 18, ${Math.min(1, shot.dark)})`;
+        target.fillRect(0, 0, view.width, view.height);
+        target.restore();
+    }
+}
+
+function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
-    ctx.fillStyle = "#d4a972"; // warm clay, round the room
+    ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
     const drawables = mapDrawables(map, THEME, undefined, { edges: "soft" });
     drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
@@ -100,30 +148,34 @@ export function render(rt: Runtime, ctx: Ctx) {
                   }
               ]
             : []),
-        {
-            sortY: hero.y + TILE_SIZE,
-            draw: (c: Ctx) => {
-                const carrying = story.carryingKettle;
-                const look =
-                    toss.flight?.item === "map"
-                        ? { ...NOUR_LOOK, emote: "idea" }
-                        : carrying
-                          ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-                          : NOUR_LOOK;
-                character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
-                // Huda's kettle in her hand, once it has landed there. From behind (she faces up) the kettle is held in front of her, out
-                // of sight, and so are her hands (the kit draws no hand from behind).
-                if (carrying && toss.flight?.item !== "kettle" && hero.facing !== "up") {
-                    const hand = avatarHandPoint(look as AvatarConfig, hero.facing);
-                    drawRaster(
-                        c,
-                        carriedKettle,
-                        hero.x - camera.x + hand.x - Math.floor(carriedKettle.width / 2),
-                        hero.y - camera.y + hand.y - Math.floor(carriedKettle.height / 2)
-                    );
-                }
-            }
-        }
+        ...(!showHero
+            ? []
+            : [
+                  {
+                      sortY: hero.y + TILE_SIZE,
+                      draw: (c: Ctx) => {
+                          const carrying = story.carryingKettle;
+                          const look =
+                              toss.flight?.item === "map"
+                                  ? { ...NOUR_LOOK, emote: "idea" }
+                                  : carrying
+                                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
+                                    : NOUR_LOOK;
+                          character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
+                          // Huda's kettle in her hand, once it has landed there. From behind (she faces up) the kettle is held in front of her, out
+                          // of sight, and so are her hands (the kit draws no hand from behind).
+                          if (carrying && toss.flight?.item !== "kettle" && hero.facing !== "up") {
+                              const hand = avatarHandPoint(look as AvatarConfig, hero.facing);
+                              drawRaster(
+                                  c,
+                                  carriedKettle,
+                                  hero.x - camera.x + hand.x - Math.floor(carriedKettle.width / 2),
+                                  hero.y - camera.y + hand.y - Math.floor(carriedKettle.height / 2)
+                              );
+                          }
+                      }
+                  }
+              ])
     ].sort((a, b) => a.sortY - b.sortY);
     for (const thing of things) thing.draw(ctx);
     if (tarp) drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).front, -camera.x, -camera.y);

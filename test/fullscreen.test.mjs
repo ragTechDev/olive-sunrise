@@ -79,7 +79,7 @@ test("the HUD is translucent paper with olives, not a dark panel", () => {
     assert.match(css, /paper--clear[^}]*fill-opacity: 0\.\d+/);
     for (const name of ["QuestLine", "PartsTracker"])
         assert.match(readFileSync(new URL(`../src/ui/${name}.ts`, import.meta.url), "utf8"), /translucent: true, olives: "corners"/);
-    for (const name of ["QuestLine", "PartsTracker", "ControlsHint"])
+    for (const name of ["QuestLine", "PartsTracker"])
         assert.match(
             readFileSync(new URL(`../src/ui/${name}.css`, import.meta.url), "utf8"),
             /width: max-content/,

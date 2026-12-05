@@ -3,13 +3,21 @@
 import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_PAMPHLET, TENT_TAKE } from "../../../content/ch1/day-1/tent.ts";
 import type { StoryContext } from "../../context.ts";
 
-/** Seconds the tent is shown before the first line is said, so the player can watch the family for a moment. */
-export const OPENING_PAUSE = 4;
+/**
+ * The opening shot, in seconds: a slow pan across the whole camp that comes to rest at Nour's tent, a zoom in to it, then a quiet moment in the tent before the first line
+ * is said, so the player can take it in. Space (A) skips it.
+ */
+export const OPENING_PAN = 14;
+export const OPENING_ZOOM = 1.8;
+export const OPENING_HOLD = 5;
+export const OPENING_PAUSE = OPENING_PAN + OPENING_ZOOM + OPENING_HOLD;
 
 export function tentStep({ s, dialogue, say }: StoryContext) {
     let openingIn: number | undefined = OPENING_PAUSE;
     return {
         quest: () => (s.newspaperWith === "mother" ? QUEST_NEWSPAPER : ""),
+        /** Seconds into the opening shot, or undefined once the first words have begun. */
+        openingTime: () => (openingIn === undefined ? undefined : OPENING_PAUSE - openingIn),
         /** Ends the quiet pause at the start of the day at once, so the first words come now. Does nothing once they have begun. */
         skipOpening() {
             if (openingIn !== undefined) openingIn = 0;

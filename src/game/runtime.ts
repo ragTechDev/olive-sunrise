@@ -32,6 +32,13 @@ export interface Runtime {
     handedOver: boolean;
     /** Going from one place to another fades the screen to a warm dark and back, so the cut is soft. */
     readonly transition: ReturnType<typeof createTransition>;
+    /**
+     * A finer canvas laid over the picture while the opening shot pans over the camp: the main canvas holds one pixel per game pixel, so a
+     * slow pan on it moves in jumps. This one has a pixel for each pixel on screen, so the pan glides. Absent in tests.
+     */
+    overlay: { readonly canvas: HTMLCanvasElement; readonly ctx: CanvasRenderingContext2D; readonly scale: number } | undefined;
+    /** When the world last ran a step, in milliseconds on the page's clock: the picture slides on between steps by the time since. */
+    updatedAt: number;
     /** Seconds the world has been running, for the little things people do while they stand. */
     time: number;
     /** Seconds Nour has spent walking to her mother; if something in the way holds her up, she is put beside her. */
@@ -76,6 +83,8 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         toss: createToss<"map" | "newspaper" | "kettle">({ duration: HANDOFF, arc: 10 }),
         handedOver: false,
         transition: createTransition(),
+        overlay: undefined,
+        updatedAt: 0,
         time: 0,
         toMother: 0
     };

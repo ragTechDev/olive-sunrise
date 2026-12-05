@@ -1,4 +1,5 @@
 // Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `src/content/ch1/day-1/`.
+import { HINT_PARTS, hintClearing, hintMap } from "../../content/ch1/day-1/hints.ts";
 import { createContext } from "../context.ts";
 import type { Story } from "../types.ts";
 import { errandStep } from "./day-1/errand.ts";
@@ -25,6 +26,17 @@ export function createStory(touch: () => boolean = () => false): Story {
                 : s.phase === "walk"
                   ? ""
                   : ruin.quest();
+
+    const hint = () =>
+        s.phase === "errand"
+            ? errand.hint()
+            : s.phase === "map"
+              ? hintMap(touch())
+              : s.phase === "clearing"
+                ? hintClearing(touch())
+                : s.phase === "parts"
+                  ? HINT_PARTS
+                  : "";
 
     return {
         chapter: 1,
@@ -108,6 +120,12 @@ export function createStory(touch: () => boolean = () => false): Story {
         takeTrip: map.takeTrip,
         arrive: ruin.arrive,
         skipOpening: tent.skipOpening,
+        get openingTime() {
+            return tent.openingTime();
+        },
+        get hint() {
+            return hint();
+        },
         speak(speaker, text) {
             if (!dialogue.active) ctx.say([{ speaker, text }]);
         },

@@ -12,3 +12,10 @@
 }
 .quest-line[hidden] { display: none; }
 .quest-line__text { position: relative; }
+.quest-line__text--flash { animation: quest-flash 1.2s ease-out; }
+@keyframes quest-flash {
+  0% { opacity: 0; }
+  20%, 50%, 100% { opacity: 1; }
+  35% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) { .quest-line__text--flash { animation: none; } }

@@ -5,3 +5,5 @@ canvas { display: block; image-rendering: pixelated; }
 /* The words sit over the canvas. --scale is the zoom main.ts picked, so the type grows with the picture. */
 .stage { position: relative; line-height: 0; }
 #hud { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* The finer canvas for the opening pan: over the game canvas, under the words, shown only while the pan runs. */
+.opening-canvas { position: absolute; left: 0; top: 0; display: none; image-rendering: pixelated; }

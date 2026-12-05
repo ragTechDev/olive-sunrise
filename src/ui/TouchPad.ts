@@ -46,7 +46,7 @@ function Key(parent: HTMLElement, input: Input, action: Action, className: strin
 /**
  * Game Boy controls over the picture, for phones and tablets with no keyboard: a cross pad under the left thumb, B and A (tilted) under
  * the right, and START in the middle, as in the pixel-kit studio demo. They hold and release the same actions the keys do (B runs, A
- * speaks or clears, START opens the map). The stylesheet shows them only on touch screens and small windows.
+ * speaks or clears, START opens the map). The stylesheet shows them only on touch devices (a coarse pointer), never on a desktop.
  */
 export function TouchPad(parent: HTMLElement, input: Input): Component {
     const root = el("div", "touch-pad", parent);

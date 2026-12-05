@@ -24,6 +24,8 @@ export interface World {
     readonly canEnter: (tx: number, ty: number) => boolean;
     /** Where the people in the room are, in pixels (their tile's top-left corner), by id. */
     readonly people: () => readonly { readonly id: string; readonly x: number; readonly y: number; readonly facing: Direction }[];
+    /** Gives the game a finer canvas (a pixel for each on-screen pixel, `scale` of them to a canvas pixel) for the opening pan to glide on. */
+    readonly setOverlay: (canvas: HTMLCanvasElement | undefined, scale: number) => void;
     /** Gives the picture another size, for a window that changed: the game goes on where it was. */
     readonly resize: (view: View) => void;
     /** Where the hero is, in pixels and in tiles (the tile their feet are on). */

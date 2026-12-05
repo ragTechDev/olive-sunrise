@@ -128,7 +128,7 @@ export const takeNewspaper = (w) => {
 export const leaveTent = (w) => {
     // The tent is shown quietly for a moment first.
     assert.equal(w.story.busy, false, "nobody speaks yet");
-    for (let i = 0; i < 1200 && !w.story.busy; i += 1) advance(w);
+    for (let i = 0; i < 3000 && !w.story.busy; i += 1) advance(w);
     talk(w);
     assert.equal(w.story.fatherEntering, true, "the father walks in");
     advance(w, 300);

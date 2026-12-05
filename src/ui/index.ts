@@ -3,7 +3,6 @@ import type { Story } from "../story/index.ts";
 import type { Component } from "./dom.ts";
 import "./HudColumn.css";
 import { el } from "./dom.ts";
-import { ControlsHint } from "./ControlsHint.ts";
 import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
 import { MapIcon } from "./MapIcon.ts";
@@ -33,7 +32,6 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
         MapSheet(root),
         PamphletSheet(root),
         MapIcon(root),
-        ControlsHint(root),
         TitleCard(root)
     ];
     if (input) components.push(TouchPad(root, input));

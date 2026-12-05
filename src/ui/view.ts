@@ -60,3 +60,55 @@ export function createNoteTimer(seconds = PAGE_SECONDS) {
 
 /** The line a notebook page is shown as. */
 export const noteText = (text: string): string => `Notebook. ${text}`;
+
+/** How many dialogue boxes carry the line that says which key to press. */
+export const HINT_BOXES = 3;
+
+/**
+ * The line at the foot of the first few dialogue boxes that says what to press, for a player who has never seen the game. It counts each
+ * new line shown, and gives nothing once `boxes` have gone by. `touch` says whether the touch buttons are showing.
+ */
+export function createDialogueHint(boxes = HINT_BOXES) {
+    let seen = 0;
+    let last: unknown;
+    return {
+        text(story: Story, touch: boolean): string {
+            const { dialogue } = story;
+            if (!dialogue.active) {
+                last = undefined;
+                return "";
+            }
+            if (dialogue.line !== last) {
+                last = dialogue.line;
+                seen += 1;
+            }
+            if (seen > boxes) return "";
+            const choosing = (dialogue.line?.choices?.length ?? 0) > 0;
+            if (touch) return choosing ? "Up or down on the pad to choose, then press A" : "Press A";
+            return choosing ? "Up or down to choose, then press Space" : "Press Space";
+        }
+    };
+}
+
+/** Seconds the quest line shows the mission before it shows how to do it, and the other way round. */
+export const QUEST_SECONDS = 5;
+
+/**
+ * What the quest line shows at `now` (milliseconds): the mission, then after a few seconds how to do it, and back again, for as long as
+ * the quest stands. A new quest starts again with the mission. `flash` changes each time the line swaps, so the box can flash.
+ */
+export function createQuestCycle(seconds = QUEST_SECONDS) {
+    let quest = "";
+    let since = 0;
+    return {
+        pick(story: Story, now: number): { text: string; flash: number } {
+            if (story.quest !== quest) {
+                quest = story.quest;
+                since = now;
+            }
+            if (story.hint === "") return { text: story.quest, flash: 0 };
+            const turn = Math.floor((now - since) / (seconds * 1000));
+            return { text: turn % 2 === 0 ? story.quest : story.hint, flash: turn };
+        }
+    };
+}
