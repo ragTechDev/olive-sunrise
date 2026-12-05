@@ -16,10 +16,10 @@ importers:
         version: 5.3.0
       '@ragtechdev/pixel-engine':
         specifier: ^0.5.0
-        version: 0.5.0(@ragtechdev/pixel-sprites@0.25.0)
+        version: 0.5.0(@ragtechdev/pixel-sprites@0.26.0)
       '@ragtechdev/pixel-sprites':
-        specifier: ^0.25.0
-        version: 0.25.0
+        specifier: ^0.26.0
+        version: 0.26.0
     devDependencies:
       prettier:
         specifier: ^3.10.1
@@ -52,8 +52,8 @@ packages:
       react:
         optional: true
 
-  '@ragtechdev/pixel-sprites@0.25.0':
-    resolution: {integrity: sha512-j8/QFHAAvPyFwSoaffYTov8B3u2sgp+DAzwaCTj0Ziv/m7afSNW2V4J9NiB/GMOFY9pHd0+m8Yd5Ati0oALXlQ==}
+  '@ragtechdev/pixel-sprites@0.26.0':
+    resolution: {integrity: sha512-17uF4aUDN3ROXG3g//80SF9sivo0Oy5NBe0mAkTgCbaPTrSkDt5cA0hKNe+XuBxVmyxxJ4PC9yGWYTw5NOo0Gg==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -353,11 +353,11 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@ragtechdev/pixel-engine@0.5.0(@ragtechdev/pixel-sprites@0.25.0)':
+  '@ragtechdev/pixel-engine@0.5.0(@ragtechdev/pixel-sprites@0.26.0)':
     dependencies:
-      '@ragtechdev/pixel-sprites': 0.25.0
+      '@ragtechdev/pixel-sprites': 0.26.0
 
-  '@ragtechdev/pixel-sprites@0.25.0': {}
+  '@ragtechdev/pixel-sprites@0.26.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
