@@ -4,16 +4,21 @@ import {
     avatarHandPoint,
     avatarShadow,
     buildHeldObject,
+    buildDarkness,
+    buildGlow,
     buildIcon,
     buildTentWalls,
     burningObjects,
+    castPointShadow,
     flameAt,
+    lightReach,
     mapDrawables,
     placeAvatar,
     SHADOW_ALPHA,
     setLight,
     TILE_SIZE,
-    type AvatarConfig
+    type AvatarConfig,
+    type Raster
 } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
@@ -21,6 +26,7 @@ import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
+import { ambientAt, flickered, lampsOf } from "./lamps.ts";
 import { sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
@@ -100,6 +106,35 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
         if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
         if (place === "house") cast(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE);
+        ctx.globalAlpha = 1;
+    }
+    // Indoors the lantern is the light: everything that stands throws its shadow away from the flame, fainter the further it is from it.
+    const lamps = inside(place) ? lampsOf(map).map((l) => flickered(l, time)) : [];
+    if (lamps.length > 0) {
+        const cast = (raster: Raster, x: number, y: number, skip?: boolean) => {
+            if (skip) return;
+            for (const lamp of lamps) {
+                const shadow = castPointShadow(raster, { light: lamp, x, y });
+                if (!shadow) continue;
+                ctx.globalAlpha = (SHADOW_ALPHA + 0.1) * Math.max(0.25, lightReach(lamp, x + raster.width / 2, y + raster.height));
+                drawRaster(ctx, shadow.raster, x + shadow.x - camera.x, y + shadow.y - camera.y);
+            }
+        };
+        const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
+        for (const d of drawables.standing) cast(d.raster, d.x, d.y, burning.has(`${d.x},${d.y}`));
+        for (const m of here(rt)) {
+            const at = placeAvatar(
+                lookOf(rt, m) as AvatarConfig,
+                m.facing,
+                legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
+                m.def.rest
+            );
+            cast(at.raster, m.x + at.x, m.y + at.y);
+        }
+        if (showHero) {
+            const at = placeAvatar(NOUR_LOOK as AvatarConfig, hero.facing, legPoseOf(hero));
+            cast(at.raster, hero.x + at.x, hero.y + at.y);
+        }
         ctx.globalAlpha = 1;
     }
     if (pulse) {
@@ -210,12 +245,25 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             flight.y - 8 - camera.y
         );
     }
-    // The light going: from late afternoon the picture warms and darkens toward a deep blue-brown night.
+    // The light going: from late afternoon the street darkens toward a deep blue-brown night. Indoors the lantern's glow warms the room and
+    // the rest of it is as dark as the hour, faint by day and strong at night.
     const hour = story.clock.hour;
-    const dusk = Math.max(0, Math.min(1, (hour - 16) / 3));
-    if (dusk > 0) {
-        ctx.fillStyle = `rgba(36, 28, 58, ${(inside(place) ? 0.3 : 0.5) * dusk})`;
-        ctx.fillRect(0, 0, view.width, view.height);
+    if (lamps.length > 0) {
+        const ambient = ambientAt(hour);
+        for (const lamp of lamps)
+            drawRaster(
+                ctx,
+                buildGlow(lamp, { intensity: 0.4 + ambient * 0.6 }),
+                lamp.x - lamp.radius - camera.x,
+                lamp.y - lamp.radius - camera.y
+            );
+        drawRaster(ctx, buildDarkness(ROOM.width, ROOM.height, lamps, { ambient, color: "#241c3a" }), -camera.x, -camera.y);
+    } else {
+        const dusk = Math.max(0, Math.min(1, (hour - 16) / 3));
+        if (dusk > 0) {
+            ctx.fillStyle = `rgba(36, 28, 58, ${0.5 * dusk})`;
+            ctx.fillRect(0, 0, view.width, view.height);
+        }
     }
     // Going from one place to another: the picture fades to a warm dark and back.
     const dark = rt.transition.alpha;

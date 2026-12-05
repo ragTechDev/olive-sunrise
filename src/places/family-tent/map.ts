@@ -1,12 +1,13 @@
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { at, put } from "../helpers.ts";
 
-/** The family tent: a shelf, a box or two, a kettle and a sleeping mat. */
+/** The family tent: a shelf, a box or two, a lantern, a kettle and a sleeping mat. */
 export const tentInterior = defineMap(
     townTileset,
     ["NNNN", "NNNN", "NNNN"],
     [
         ...at("wall_shelf", [2, 1]),
+        ...put("lantern", { fire: "dim" }, [7, 1]),
         ...at("gas_cylinder", [5, 1]),
         ...at("box", [6, 1]),
         ...at("kettle", [1, 2]),
