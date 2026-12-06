@@ -35,7 +35,7 @@ The whole game is planned in `docs/`, one file per item (character, place, chapt
 
 ### Story and world are the story owner's call
 
-The story owner (see `.github/CODEOWNERS`) has the final say on the pillars and tone, the world, characters, story, Almanac, maps and people. Treat `docs/vision/`, `world/`, `characters/`, `story/`, `almanac/` and `decisions/` as canon. When asked to change or add story, write it as a proposal: on a branch, as a draft PR labelled `proposal`, never straight to `main`. Do not re-propose anything rejected in `docs/decisions/`. Code changes that alter what is said or what the world looks like count as story changes.
+The story owner (Walaa Volidis, asked for review by hand; see `.github/CODEOWNERS`) has the final say on the pillars and tone, the world, characters, story, Almanac, maps and people. Treat `docs/vision/`, `world/`, `characters/`, `story/`, `almanac/` and `decisions/` as canon. When asked to change or add story, write it as a proposal: on a branch, as a draft PR labelled `proposal`, never straight to `main`. Do not re-propose anything rejected in `docs/decisions/`. Code changes that alter what is said or what the world looks like count as story changes.
 
 ### Scope of Chapter 1 (the demo)
 
