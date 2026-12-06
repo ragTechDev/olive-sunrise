@@ -148,6 +148,7 @@ function backdrop(rt: Runtime): CanvasImageSource | undefined {
                 for (const d of [...things.standing].sort((a, b) => a.sortY - b.sortY)) {
                     drawRaster(g as unknown as Ctx, d.raster, (d.x - left) * at, (d.y - top) * at, at);
                 }
+                sepia(g, small.width, small.height);
                 made = small;
             }
         }
@@ -156,6 +157,19 @@ function backdrop(rt: Runtime): CanvasImageSource | undefined {
     }
     backdrops.set(key, made);
     return made ?? undefined;
+}
+
+/** Turns a small picture sepia, in place: the usual brown tint of each pixel's own colour, so the light and dark of it stay. */
+function sepia(g: OffscreenCanvasRenderingContext2D, width: number, height: number) {
+    const image = g.getImageData(0, 0, width, height);
+    const d = image.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const [r, gr, b] = [d[i], d[i + 1], d[i + 2]];
+        d[i] = Math.min(255, 0.393 * r + 0.769 * gr + 0.189 * b);
+        d[i + 1] = Math.min(255, 0.349 * r + 0.686 * gr + 0.168 * b);
+        d[i + 2] = Math.min(255, 0.272 * r + 0.534 * gr + 0.131 * b);
+    }
+    g.putImageData(image, 0, 0);
 }
 
 /** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
@@ -213,14 +227,14 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
-    // Inside a tent the page round the room is the outdoors it stands in, as a mosaic, and as dim as the hour.
+    // Inside a tent the page round the room is the outdoors it stands in, as a sepia mosaic, and as dim as the hour.
     const blurred = inside(place) ? backdrop(rt) : undefined;
     if (blurred) {
         const smoothing = ctx.imageSmoothingEnabled;
         ctx.imageSmoothingEnabled = false; // hard edges: each pixel of the small picture becomes a block
         ctx.drawImage(blurred, 0, 0, view.width, view.height);
         ctx.imageSmoothingEnabled = smoothing;
-        ctx.fillStyle = `rgba(36, 28, 58, ${ambientAt(story.clock.hour) * 0.8})`;
+        ctx.fillStyle = `rgba(43, 29, 18, ${ambientAt(story.clock.hour) * 0.8})`;
         ctx.fillRect(0, 0, view.width, view.height);
     }
     // The sun lights the art (a highlight on the edges that face it) and, outdoors while it is up, throws a shadow from everything that stands.
