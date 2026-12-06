@@ -43,7 +43,7 @@ type Caster = { raster: Raster; x: number; y: number; depth: number; casts: bool
 let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefined;
 
 /** The shadows the people throw: which people they were for, and the two passes, each made on its own turn. */
-let walked: { key: string; parts: (readonly (Raster | undefined)[])[] } | undefined;
+const walked: { size: number; parts: Map<number, Raster>[] } = { size: -1, parts: [new Map(), new Map(), new Map(), new Map()] };
 let walkedTurn = 0;
 
 /**
@@ -103,13 +103,14 @@ function sunShadows(
     // kept while the same people are in view.
     // With a crowd about, working the shadows out takes longer than a frame, so it is done in four parts, one part a frame, each kept until its next
     // turn: the people's shadows on the things and on each other (half of the people casting, then the other half), and the things' shadows on the
-    // people (half of the people receiving, then the other half). The cost is the same every frame, with no frame that waits. Until the same people
-    // are in view again the parts are empty.
-    const walkKey = order.join(",");
-    if (!walked || walked.key !== walkKey) walked = { key: walkKey, parts: [[], [], [], []] };
+    // people (half of the people receiving, then the other half). The cost is the same every frame, with no frame that waits. The parts are kept
+    // by thing, not by who is in view, so a person walking into view or out of it never makes a shadow blink off while the parts catch up.
+    // A different place has different things: start again.
+    if (walked.size !== casters.length) walked.parts = [new Map(), new Map(), new Map(), new Map()];
+    walked.size = casters.length;
     const part = walkedTurn;
     const half = part % 2;
-    walked.parts[part] = buildSceneShadows({
+    const made = buildSceneShadows({
         width,
         height,
         sun: light,
@@ -120,10 +121,15 @@ function sunShadows(
                 : { ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics && n % 2 === half }
         )
     }).onCaster;
+    const kept = (walked.parts[part] = new Map<number, Raster>());
+    order.forEach((i, n) => made[n] && kept.set(i, made[n]!));
     walkedTurn = (walkedTurn + 1) % 4;
-    order.forEach((i, n) => {
-        for (const made of walked!.parts) if (made[n]) overlays[i].push({ raster: made[n]!, alpha });
-    });
+    for (const i of order) {
+        for (const stored of walked.parts) {
+            const r = stored.get(i);
+            if (r) overlays[i].push({ raster: r, alpha });
+        }
+    }
 }
 
 /** The size, in game pixels, of each block of the mosaic of the outdoors behind a tent. */
