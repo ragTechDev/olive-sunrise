@@ -25,6 +25,7 @@ import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
+import { campGround } from "./camp-ground.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
 import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
@@ -142,7 +143,7 @@ function backdrop(rt: Runtime): CanvasImageSource | undefined {
             const small = new OffscreenCanvas(Math.ceil(view.width / BLOCK), Math.ceil(view.height / BLOCK));
             const g = small.getContext("2d");
             if (g) {
-                const things = mapDrawables(campMap, THEME, undefined, { edges: "soft", shore: "auto" });
+                const things = { ...mapDrawables(campMap, THEME, undefined, { edges: "soft" }), ground: campGround(campMap) };
                 const at = 1 / BLOCK;
                 drawRaster(g as unknown as Ctx, things.ground, -left * at, -top * at, at);
                 for (const d of [...things.standing].sort((a, b) => a.sortY - b.sortY)) {
@@ -244,10 +245,9 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // Tent City has a sea down its east side: the kit draws the shore (wet sand, foam, shallows) where the water meets the land.
     const drawables = mapDrawables(map, THEME, undefined, {
         edges: "soft",
-        shore: place === "camp" ? "auto" : "off",
         light: shadowed ? sun.light : undefined
     });
-    drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
+    drawRaster(ctx, place === "camp" ? campGround(map, time) : drawables.ground, -camera.x, -camera.y);
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.
         ctx.globalAlpha = SHADOW_ALPHA;
