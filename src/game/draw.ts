@@ -9,6 +9,7 @@ import {
     buildIcon,
     buildTentWalls,
     burningObjects,
+    tentBox,
     buildSceneShadows,
     flameAt,
     mapDrawables,
@@ -113,6 +114,56 @@ function sunShadows(
     });
 }
 
+/** How many times smaller than the screen the blurred outdoors behind a tent is first drawn: the more, the softer it is. */
+const BLUR = 8;
+const backdrops = new Map<string, CanvasImageSource | null>();
+
+/**
+ * The camp round the tent Nour is in, as seen from above and blurred, for the space round the room. It is drawn small and brought up
+ * through a middle size, so the bright pixels melt into soft colour; it is made once for each tent and window size, and does not show
+ * the people or the sun.
+ */
+function backdrop(rt: Runtime): CanvasImageSource | undefined {
+    const { place, view } = rt;
+    const key = `${place}:${view.width}x${view.height}`;
+    const kept = backdrops.get(key);
+    if (kept !== undefined) return kept ?? undefined;
+    let made: CanvasImageSource | null = null;
+    try {
+        const door = DOORS.find((d) => d.to === place);
+        const campMap = rt.maps.camp;
+        if (door && typeof OffscreenCanvas !== "undefined") {
+            const tent = campMap.tents.find((t) => t.x === door.tent.x && t.y === door.tent.y);
+            const size = tent ? tentBox(tent.config) : { width: 4, height: 3 };
+            const camp = mapSize(campMap);
+            const centre = { x: (door.tent.x + size.width / 2) * TILE_SIZE, y: (door.tent.y + size.height / 2) * TILE_SIZE };
+            const left = Math.max(0, Math.min(centre.x - view.width / 2, camp.width - view.width));
+            const top = Math.max(0, Math.min(centre.y - view.height / 2, camp.height - view.height));
+            const small = new OffscreenCanvas(Math.ceil(view.width / BLUR), Math.ceil(view.height / BLUR));
+            const g = small.getContext("2d");
+            if (g) {
+                const things = mapDrawables(campMap, THEME, undefined, { edges: "soft", shore: "auto" });
+                const at = 1 / BLUR;
+                drawRaster(g as unknown as Ctx, things.ground, -left * at, -top * at, at);
+                for (const d of [...things.standing].sort((a, b) => a.sortY - b.sortY)) {
+                    drawRaster(g as unknown as Ctx, d.raster, (d.x - left) * at, (d.y - top) * at, at);
+                }
+                const middle = new OffscreenCanvas(Math.ceil(view.width / 2), Math.ceil(view.height / 2));
+                const m = middle.getContext("2d");
+                if (m) {
+                    m.imageSmoothingEnabled = true;
+                    m.drawImage(small, 0, 0, middle.width, middle.height);
+                    made = middle;
+                }
+            }
+        }
+    } catch {
+        made = null; // no canvas to make it with (a test's stand-in): the plain page colour shows
+    }
+    backdrops.set(key, made);
+    return made ?? undefined;
+}
+
 /** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
 const teaCup = buildHeldObject("cup", THEME);
 /** Huda's kettle at avatar scale, for Nour to carry to Yousef. */
@@ -168,6 +219,16 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
+    // Inside a tent the page round the room is the outdoors it stands in, blurred, and as dim as the hour.
+    const blurred = inside(place) ? backdrop(rt) : undefined;
+    if (blurred) {
+        const smoothing = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = true; // the game draws sharp, but this is meant to be soft
+        ctx.drawImage(blurred, 0, 0, view.width, view.height);
+        ctx.imageSmoothingEnabled = smoothing;
+        ctx.fillStyle = `rgba(36, 28, 58, ${ambientAt(story.clock.hour) * 0.8})`;
+        ctx.fillRect(0, 0, view.width, view.height);
+    }
     // The sun lights the art (a highlight on the edges that face it) and, outdoors while it is up, throws a shadow from everything that stands.
     const sun = sunAt(story.clock.hour);
     setLight(sun.light);
