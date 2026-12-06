@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
 import { sunAt } from "../src/game/sun.ts";
-import { openingShot, panRoute, panZoom } from "../src/game/opening.ts";
-import { OPENING_HOLD, OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
+import { openingShot, panLegs, panZoom } from "../src/game/opening.ts";
+import { OPENING_HOLD, OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
 import { PAMPHLET } from "../src/content/ch1/day-1/tent.ts";
 import { TILE, advance, tap, rubbleBlocks, open, walk, goTo, faceTile, talk, takeNewspaper, leaveTent, outside } from "./helpers.mjs";
 
@@ -180,28 +180,42 @@ test("the opening shot pans, zooms and fades, then rests in the tent", () => {
     assert.ok(openingShot(1, camp, focus, { width: 480, height: 270 }).zoom > 1);
 });
 
-test("the pan crosses the whole camp before it comes to Nour's tent, on a phone-sized view too", () => {
+test("the opening pans slowly down the shore side of the camp, fades, pans down the other side, fades, then zooms into Nour's tent, on a phone-sized view too", () => {
     const camp = { width: 384, height: 256 };
     const focus = { x: 104, y: 96 };
     const phone = { width: 160, height: 144 };
-    const route = panRoute(camp, focus, phone);
-    assert.equal(panZoom(camp, phone), 1);
-    assert.deepEqual(route.at(-1), focus, "it ends at the tent");
-    const xs = route.map((p) => p.x);
-    const ys = route.map((p) => p.y);
-    // The edges of the camp all go by: the view reaches the left and right sides and the top and bottom.
-    assert.equal(Math.min(...xs) - phone.width / 2, 0);
-    assert.equal(Math.max(...xs) + phone.width / 2, camp.width);
-    assert.equal(Math.min(...ys) - phone.height / 2, 0);
-    assert.equal(Math.max(...ys) + phone.height / 2, camp.height);
+    assert.equal(OPENING_SIDE, 5, "five seconds for each side");
+    const [shore, away] = panLegs(camp, phone);
+    assert.equal(shore.from.x + phone.width / 2, camp.width, "the first pan is on the right, by the shore");
+    assert.equal(away.from.x - phone.width / 2, 0, "the second is on the left");
+    for (const leg of [shore, away]) {
+        assert.equal(leg.from.y - phone.height / 2, 0, "from the top");
+        assert.ok(leg.to.y > leg.from.y, "going down");
+        assert.ok(leg.to.y + phone.height / 2 < camp.height, "but only part of the way: just enough, not all of it");
+    }
+    const at = (t) => openingShot(t, camp, focus, phone);
+    // Each pan comes up out of the dark and goes back into it; between them there is a fade out and a fade in.
+    assert.equal(at(0).dark, 1);
+    assert.equal(at(OPENING_SIDE / 2).dark, 0);
+    assert.equal(at(OPENING_SIDE - 0.01).dark > 0.95, true, "the first pan fades out");
+    assert.equal(at(OPENING_SIDE).dark, 1, "and the second fades in");
+    assert.equal(at(OPENING_SIDE * 1.5).dark, 0);
+    assert.ok(at(OPENING_PAN - 0.01).dark > 0.95, "the second fades out before the zoom");
+    assert.equal(at(OPENING_PAN).x, focus.x, "the zoom is on Nour's tent");
+    assert.equal(at(OPENING_PAN).dark, 1, "and comes up out of the dark");
     // Whole-number magnification, so the pixels do not shimmer.
     for (const view of [phone, { width: 480, height: 270 }, { width: 640, height: 360 }]) assert.equal(panZoom(camp, view) % 1, 0);
-    // The pace is steady and smooth: no frame jumps the picture more than a few pixels.
-    let last = openingShot(0, camp, focus, phone);
-    for (let i = 1; i < 14 * 60; i += 1) {
-        const next = openingShot(i / 60, camp, focus, phone);
-        assert.ok(Math.hypot(next.x - last.x, next.y - last.y) < 3, `frame ${i} moves smoothly`);
-        last = next;
+    // Within each pan the pace is slow and smooth: no frame moves the picture more than a pixel or so.
+    for (const [from, to] of [
+        [0, OPENING_SIDE],
+        [OPENING_SIDE, OPENING_PAN]
+    ]) {
+        let last = at(from);
+        for (let i = 1; i < (to - from) * 60; i += 1) {
+            const next = at(from + i / 60);
+            assert.ok(Math.hypot(next.x - last.x, next.y - last.y) < 1.5, `frame ${i} moves smoothly`);
+            last = next;
+        }
     }
 });
 
