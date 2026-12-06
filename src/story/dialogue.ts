@@ -18,6 +18,38 @@ import { lines as sami } from "../content/characters/sami.ts";
 import { lines as tala } from "../content/characters/tala.ts";
 import { lines as yara } from "../content/characters/yara.ts";
 import { lines as yousef } from "../content/characters/yousef.ts";
+import { lines as amal } from "../content/characters/amal.ts";
+import { lines as aya } from "../content/characters/aya.ts";
+import { lines as zaid } from "../content/characters/zaid.ts";
+import { lines as nada } from "../content/characters/nada.ts";
+import { lines as hadi } from "../content/characters/hadi.ts";
+import { lines as ghada } from "../content/characters/ghada.ts";
+import { lines as bassam } from "../content/characters/bassam.ts";
+import { lines as basel } from "../content/characters/basel.ts";
+import { lines as reem } from "../content/characters/reem.ts";
+import { lines as jad } from "../content/characters/jad.ts";
+import { lines as salim } from "../content/characters/salim.ts";
+import { lines as suha } from "../content/characters/suha.ts";
+import { lines as tariq } from "../content/characters/tariq.ts";
+import { lines as nadia } from "../content/characters/nadia.ts";
+import { lines as dina } from "../content/characters/dina.ts";
+import { lines as fadi } from "../content/characters/fadi.ts";
+import { lines as wardeh } from "../content/characters/wardeh.ts";
+import { lines as walid } from "../content/characters/walid.ts";
+import { lines as ruba } from "../content/characters/ruba.ts";
+import { lines as adam } from "../content/characters/adam.ts";
+import { lines as leen } from "../content/characters/leen.ts";
+import { lines as ibtisam } from "../content/characters/ibtisam.ts";
+import { lines as mazen } from "../content/characters/mazen.ts";
+import { lines as wafa } from "../content/characters/wafa.ts";
+import { lines as nabil } from "../content/characters/nabil.ts";
+import { lines as bilal } from "../content/characters/bilal.ts";
+import { lines as jana } from "../content/characters/jana.ts";
+import { lines as majd } from "../content/characters/majd.ts";
+import { lines as samar } from "../content/characters/samar.ts";
+import { lines as dunya } from "../content/characters/dunya.ts";
+import { lines as fouad } from "../content/characters/fouad.ts";
+import { lines as jamal } from "../content/characters/jamal.ts";
 import { CAMP_TALK } from "../content/ch1/day-1/camp.ts";
 import type { DialogueSet, Phase, When } from "./types.ts";
 
@@ -38,7 +70,39 @@ export const ANYDAY: Readonly<Record<string, readonly string[]>> = {
     tala,
     yara,
     karim,
-    hana
+    hana,
+    amal,
+    aya,
+    zaid,
+    nada,
+    hadi,
+    ghada,
+    bassam,
+    basel,
+    reem,
+    jad,
+    salim,
+    suha,
+    tariq,
+    nadia,
+    dina,
+    fadi,
+    wardeh,
+    walid,
+    ruba,
+    adam,
+    leen,
+    ibtisam,
+    mazen,
+    wafa,
+    nabil,
+    bilal,
+    jana,
+    majd,
+    samar,
+    dunya,
+    fouad,
+    jamal
 };
 
 /** Every set of lines, in the order of the story. A new day's file is added here. */

@@ -1,0 +1,24 @@
+---
+id: C-jana
+type: character
+status: candidate
+---
+
+# Character: Jana
+
+> A proposal for Tent City, added with the rest of the camp's second wave of neighbours. The name, role and words are working names and placeholders for the story owner to change.
+
+- **Name (and whether it is a working name):** Jana (working name).
+- **Age / role in the street:** a child; lane child.
+- **Skill:** Skipping with a rope made of knotted cloth.
+- **Small need:** A longer rope.
+- **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
+- **Opinions:** Says her rope is faster than the wind.
+- **How they speak:** short and plain. "My rope is made of every sleeve that tore. Count with me."
+- **What they say on any day:** see `src/content/characters/jana.ts`.
+- **What they carry or own:** ?
+- **Look:** see `src/characters/jana.ts`: everyday, modest clothes in earthy colours.
+- **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
+- **Relationships:** neighbours in the camp; ?
+- **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
+- **Never:** a victim, a lesson or a prop for Nour's story.
