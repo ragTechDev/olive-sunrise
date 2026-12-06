@@ -21,6 +21,8 @@ const TARGET_HEIGHT = 256;
 const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight }, TARGET_HEIGHT);
 let fit = size();
 const world = createWorld(fit.view, isTouch);
+// The sea's whole loop is drawn now, while the game loads, so the opening's slow pan never waits for a picture.
+world.warmCamp();
 attachKeyboard(window, world.game.input);
 
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.

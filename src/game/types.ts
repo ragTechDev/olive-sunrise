@@ -16,6 +16,8 @@ export interface World {
     readonly story: Story;
     /** The map as it is now: the room Nour is in. The camp's changes as rubble is cleared, and the heap by the wall grows. */
     readonly map: () => TileMap;
+    /** Draws the camp's ground in every moment of the tide now, while the game loads, so nothing waits for it while it plays. */
+    readonly warmCamp: () => void;
     /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
     readonly place: () => PlaceId;
     /** Whether the screen is fading between one place and another. */

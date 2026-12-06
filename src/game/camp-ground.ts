@@ -10,6 +10,7 @@ import {
     type Raster,
     type TileMap
 } from "@ragtechdev/pixel-sprites";
+import { paintRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { camp, THEME } from "../places/index.ts";
 
 /** A terrain block is 2x2 tiles of 16 pixels. */
@@ -114,32 +115,24 @@ function frameOf(p: Prepared, frame: number): Raster {
     return glisten(laid, isWater, shore, { frame, frames: FRAMES, swing: 4, sparkle: 0.02 });
 }
 
-/** Makes the rest of the loop's pictures one at a time between frames, so no single frame of the game waits for one. */
-function warm(p: Prepared) {
-    const next = p.frames.findIndex((f) => f === undefined);
-    if (next < 0) return;
-    const timer = setTimeout(() => {
-        p.frames[next] ??= frameOf(p, next);
-        warm(p);
-    }, 30);
-    (timer as { unref?: () => void }).unref?.();
-}
-
 /**
  * The camp's ground at a moment (`time`, in seconds, as the runtime counts them), as one picture: the land, the sea laid in east of a smooth coast whose waterline
  * comes in and goes out, the shore along it (`paintShore`) and the sea glistening (`tideCoast`, `glisten`). Everything that stands is drawn over it.
- * The first picture of the loop is made at once and the others in the background; until one is ready the last one made is shown.
+ * The whole loop is made the first time the ground is asked for (about a second), so no frame of a slow pan waits for one: building one takes
+ * longer than a frame, and in the background it made the opening shot jerk.
  */
+/** Makes every picture of the loop now, while the game loads, not while it plays. */
+export function warmCampGround(map: TileMap) {
+    const p = prepare(map);
+    for (let f = 0; f < FRAMES; f += 1) {
+        const frame = (p.frames[f] ??= frameOf(p, f));
+        // In a browser each picture is also turned into a canvas now, which is slow enough to be seen the first time one is drawn.
+        if (typeof document !== "undefined" || typeof OffscreenCanvas !== "undefined") paintRaster(frame);
+    }
+}
+
 export function campGround(map: TileMap, time = 0): Raster {
     const p = prepare(map);
-    if (p.frames[0] === undefined) {
-        p.frames[0] = frameOf(p, 0);
-        warm(p);
-    }
     const frame = Math.floor(time * FPS) % FRAMES;
-    for (let f = frame; f >= 0; f -= 1) {
-        const ready = p.frames[f];
-        if (ready) return ready;
-    }
-    return p.frames[0];
+    return (p.frames[frame] ??= frameOf(p, frame));
 }
