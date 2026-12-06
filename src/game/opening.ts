@@ -86,7 +86,16 @@ export function openingShot(seconds: number, camp: View, focus: Point, view: Vie
         const local = t - OPENING_PAN;
         const u = smooth(local / OPENING_ZOOM);
         const dark = Math.max(1 - clamp01(local / FADE_IN), clamp01((u - 0.5) * 2));
-        return { place: "camp", x: focus.x, y: focus.y, zoom: lerp(pan, pan * ZOOM_IN, u), dark };
+        const zoom = lerp(pan, pan * ZOOM_IN, u);
+        // The tent is near the top of the camp, so a tall or wide window looking at it would show the empty space beyond the map: the view is kept inside
+        // the map at every step of the zoom, and reaches the tent itself once it is close enough to fit.
+        return {
+            place: "camp",
+            x: keep(focus.x, camp.width, view.width / zoom),
+            y: keep(focus.y, camp.height, view.height / zoom),
+            zoom,
+            dark
+        };
     }
     const after = t - OPENING_PAN - OPENING_ZOOM;
     return { place: "tent", x: focus.x, y: focus.y, zoom: 1, dark: 1 - clamp01(after / TENT_FADE) };
