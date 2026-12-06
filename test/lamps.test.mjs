@@ -35,5 +35,12 @@ test("the flame of a lantern wanders about its wick and bobs, and burns brighter
         seen.height.add(f.height.toFixed(1));
         seen.level.add(level.toFixed(2));
     }
-    for (const [name, values] of Object.entries(seen)) assert.ok(values.size > 10, `${name} keeps changing`);
+    for (const [name, values] of Object.entries(seen)) assert.ok(values.size >= 3, `${name} keeps changing`);
+    // It moves in whole pixels, a few times a second, like frames of a sprite, and holds still between them.
+    const at = (t) => flickered(lamp, t);
+    assert.ok(Number.isInteger(at(1.3).x) && Number.isInteger(at(1.3).y), "whole pixels");
+    assert.deepEqual(at(2.01), at(2.1), "still within one frame");
+    let jumps = 0;
+    for (let i = 1; i < 400; i += 1) if (at(i / 20).x !== at((i - 1) / 20).x) jumps += 1;
+    assert.ok(jumps > 5 && jumps < 200, `it jumps now and then (${jumps})`);
 });
