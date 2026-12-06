@@ -11,7 +11,6 @@ import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
 import { SunArc } from "./SunArc.ts";
-import { TitleCard } from "./TitleCard.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -31,8 +30,7 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
-        MapIcon(root),
-        TitleCard(root)
+        MapIcon(root)
     ];
     if (input) components.push(TouchPad(root, input));
     let frame = 0;
