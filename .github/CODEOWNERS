@@ -1,14 +1,6 @@
-# Who must approve changes to what. Enforced when branch protection requires
-# code-owner review; until then it routes review requests.
-
-# Story and world: the story owner has the final say.
-/docs/vision/           @Walaa-Volidis
-/docs/world/            @Walaa-Volidis
-/docs/characters/       @Walaa-Volidis
-/docs/story/            @Walaa-Volidis
-/docs/almanac/          @Walaa-Volidis
-/docs/decisions/        @Walaa-Volidis
-/docs/templates/        @Walaa-Volidis
-/src/content/        @Walaa-Volidis
-/src/places/          @Walaa-Volidis
-/src/characters/      @Walaa-Volidis
+# No one is requested for review automatically. The story owner (Walaa Volidis, @Walaa-Volidis) is asked by hand on a pull request that
+# changes the story or the world: docs/vision, world, characters, story, almanac, decisions and templates, and src/content, places and characters.
+#
+# To ask for her review on every such pull request again, add these lines:
+#   /docs/vision/ /docs/world/ /docs/characters/ /docs/story/ /docs/almanac/ /docs/decisions/ /docs/templates/  @Walaa-Volidis
+#   /src/content/ /src/places/ /src/characters/                                                                 @Walaa-Volidis
