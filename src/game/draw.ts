@@ -114,14 +114,14 @@ function sunShadows(
     });
 }
 
-/** How many times smaller than the screen the blurred outdoors behind a tent is first drawn: the more, the softer it is. */
-const BLUR = 8;
+/** The size, in game pixels, of each block of the mosaic of the outdoors behind a tent. */
+const BLOCK = 6;
 const backdrops = new Map<string, CanvasImageSource | null>();
 
 /**
- * The camp round the tent Nour is in, as seen from above and blurred, for the space round the room. It is drawn small and brought up
- * through a middle size, so the bright pixels melt into soft colour; it is made once for each tent and window size, and does not show
- * the people or the sun.
+ * The camp round the tent Nour is in, as seen from above and out of focus, for the space round the room: a mosaic of big hard-edged
+ * blocks, in the camp's own colours (the kit's 2-bit colour turns it grey and the tents unreadable). It is made once for each tent and window size,
+ * and does not show the people or the sun.
  */
 function backdrop(rt: Runtime): CanvasImageSource | undefined {
     const { place, view } = rt;
@@ -139,22 +139,16 @@ function backdrop(rt: Runtime): CanvasImageSource | undefined {
             const centre = { x: (door.tent.x + size.width / 2) * TILE_SIZE, y: (door.tent.y + size.height / 2) * TILE_SIZE };
             const left = Math.max(0, Math.min(centre.x - view.width / 2, camp.width - view.width));
             const top = Math.max(0, Math.min(centre.y - view.height / 2, camp.height - view.height));
-            const small = new OffscreenCanvas(Math.ceil(view.width / BLUR), Math.ceil(view.height / BLUR));
+            const small = new OffscreenCanvas(Math.ceil(view.width / BLOCK), Math.ceil(view.height / BLOCK));
             const g = small.getContext("2d");
             if (g) {
                 const things = mapDrawables(campMap, THEME, undefined, { edges: "soft", shore: "auto" });
-                const at = 1 / BLUR;
+                const at = 1 / BLOCK;
                 drawRaster(g as unknown as Ctx, things.ground, -left * at, -top * at, at);
                 for (const d of [...things.standing].sort((a, b) => a.sortY - b.sortY)) {
                     drawRaster(g as unknown as Ctx, d.raster, (d.x - left) * at, (d.y - top) * at, at);
                 }
-                const middle = new OffscreenCanvas(Math.ceil(view.width / 2), Math.ceil(view.height / 2));
-                const m = middle.getContext("2d");
-                if (m) {
-                    m.imageSmoothingEnabled = true;
-                    m.drawImage(small, 0, 0, middle.width, middle.height);
-                    made = middle;
-                }
+                made = small;
             }
         }
     } catch {
@@ -219,11 +213,11 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
-    // Inside a tent the page round the room is the outdoors it stands in, blurred, and as dim as the hour.
+    // Inside a tent the page round the room is the outdoors it stands in, as a mosaic, and as dim as the hour.
     const blurred = inside(place) ? backdrop(rt) : undefined;
     if (blurred) {
         const smoothing = ctx.imageSmoothingEnabled;
-        ctx.imageSmoothingEnabled = true; // the game draws sharp, but this is meant to be soft
+        ctx.imageSmoothingEnabled = false; // hard edges: each pixel of the small picture becomes a block
         ctx.drawImage(blurred, 0, 0, view.width, view.height);
         ctx.imageSmoothingEnabled = smoothing;
         ctx.fillStyle = `rgba(36, 28, 58, ${ambientAt(story.clock.hour) * 0.8})`;
