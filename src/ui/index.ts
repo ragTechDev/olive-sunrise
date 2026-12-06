@@ -10,8 +10,7 @@ import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
-import { SunArc } from "./SunArc.ts";
-import { TitleCard } from "./TitleCard.ts";
+import { SkipHint } from "./SkipHint.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -26,13 +25,12 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     const column = el("div", "hud-column", root);
     const components: Component[] = [
         PartsTracker(column),
-        SunArc(root),
         DialogueBox(root),
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
         MapIcon(root),
-        TitleCard(root)
+        SkipHint(root)
     ];
     if (input) components.push(TouchPad(root, input));
     let frame = 0;

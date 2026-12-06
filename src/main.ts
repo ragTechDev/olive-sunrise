@@ -21,6 +21,9 @@ const TARGET_HEIGHT = 256;
 const size = () => fitWindow({ width: window.innerWidth, height: window.innerHeight }, TARGET_HEIGHT);
 let fit = size();
 const world = createWorld(fit.view, isTouch);
+// The sea's pictures are made just after the page first appears, not before it: the opening waits, in the dark, until they are all made, so its slow
+// pan never stops for one. (Held now so that it waits from its very first moment.)
+world.holdCamp();
 attachKeyboard(window, world.game.input);
 
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
@@ -43,6 +46,8 @@ const run = () => {
     stop = start(world.game, canvas, { width: fit.view.width, height: fit.view.height, scale: fit.scale });
 };
 run();
+// Once the first (dark) frame is up: the first picture of the sea, and then the rest between the browser's other work.
+requestAnimationFrame(() => setTimeout(() => world.warmCamp(), 0));
 canvas.parentElement?.setAttribute("data-ready", "");
 mountUi(world.story, world.game.input);
 

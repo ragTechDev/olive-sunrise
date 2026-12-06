@@ -196,18 +196,22 @@ export function MapSheet(parent: HTMLElement): Component {
     root.hidden = true;
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-label", "Map");
-    // Painting the whole world takes the better part of a second, and the map is not wanted until Nour has it: it is built when the page is
-    // idle after the first frame, or at once if it is asked for sooner.
+    // Painting the whole world takes the better part of a second or more, and the map is not wanted until Nour has it, so it is not built
+    // while the opening plays (the pan would stall): it is built when the page is idle after the opening, or at once if it is asked for sooner.
     let update: ((story: import("../story/index.ts").Story) => void) | undefined;
+    let scheduled = false;
     const build = (unlocked: readonly Unlock[] = ["start"]) => {
         if (!update) update = buildSheet(root, unlocked);
     };
-    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 2000));
-    idle(() => build(), { timeout: 8000 });
+    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 500));
     return {
         root,
         update(story) {
             if (!update && (story.hasMap || story.mapOpen)) build(story.unlocked);
+            else if (!update && !scheduled && story.openingTime === undefined) {
+                scheduled = true;
+                idle(() => build(), { timeout: 8000 });
+            }
             update?.(story);
         }
     };

@@ -1,0 +1,24 @@
+---
+id: C-bilal
+type: character
+status: candidate
+---
+
+# Character: Bilal
+
+> A proposal for Tent City, added with the rest of the camp's second wave of neighbours. The name, role and words are working names and placeholders for the story owner to change.
+
+- **Name (and whether it is a working name):** Bilal (working name).
+- **Age / role in the street:** a child; lane child.
+- **Skill:** Climbing anything that stays still.
+- **Small need:** A taller thing to climb.
+- **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
+- **Opinions:** Is sure he can see the sea from the top of the crate.
+- **How they speak:** short and plain. "I can see the sea from the crate. If you do not believe me, climb."
+- **What they say on any day:** see `src/content/characters/bilal.ts`.
+- **What they carry or own:** ?
+- **Look:** see `src/characters/bilal.ts`: everyday, modest clothes in earthy colours.
+- **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
+- **Relationships:** neighbours in the camp; ?
+- **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
+- **Never:** a victim, a lesson or a prop for Nour's story.

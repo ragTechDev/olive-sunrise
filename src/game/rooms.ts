@@ -2,7 +2,8 @@
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
 import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
-import { blocker, overlap } from "./constants.ts";
+import { blocker, feetOf, overlap } from "./constants.ts";
+import { waterEdge } from "./camp-ground.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 import { queryCell } from "@ragtechdev/pixel-sprites";
@@ -51,13 +52,32 @@ export const tentsClosed = (map: TileMap): Box[] => {
     return boxes;
 };
 
+/** How far a box's feet stay out of the sea, in pixels, so they stop at the water's edge, not in it. */
+const WATER_GAP = 2;
+/** How far into the sea a box in the camp is, in pixels (0 or less: on land). The edge is where the tide has it now, so it comes and goes. */
+export const intoSea = (rt: Runtime, box: Box): number => {
+    if (rt.place !== "camp") return 0;
+    const edge = waterEdge(rt.time);
+    let limit = Infinity;
+    for (let y = box.y; y < box.y + box.height; y += 1) limit = Math.min(limit, edge(y));
+    return box.x + box.width - (limit - WATER_GAP);
+};
+
+/** The tide has come in over someone's feet: they are moved back to its edge. */
+export const shoreShove = (rt: Runtime) => {
+    const over = Math.ceil(intoSea(rt, rt.hero.feet));
+    if (over > 0) rt.hero.teleport(rt.hero.x - over, rt.hero.y);
+};
+
 export const open = (rt: Runtime, box: Box, except?: Mob) =>
+    intoSea(rt, box) <= 0 &&
     isOpen(rt.map, box, [
         ...(except ? tentsClosed(rt.map) : []),
         ...here(rt)
             .filter((m) => m !== except)
             .map(blocker)
-    ]) && inRoom(rt, box);
+    ]) &&
+    inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
 export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
 export const canEnter = (rt: Runtime, tx: number, ty: number) =>
@@ -77,6 +97,27 @@ export const go = (rt: Runtime, to: PlaceId, x: number, y: number, facing: Direc
     rt.hero = createMover({ x, y, facing, assist: 3 });
     rt.camera = createCamera(rt.view, mapSize(rt.map));
     follow(rt);
+    stepAside(rt);
+};
+
+/** Anyone standing where Nour has just arrived (coming out of a tent, say) is moved to the nearest free ground, so that neither is stuck. */
+const stepAside = (rt: Runtime) => {
+    for (const m of here(rt)) {
+        if (!overlap(blocker(m), rt.hero.feet)) continue;
+        const spots: [number, number][] = [];
+        for (let r = 4; r <= 48; r += 4) {
+            for (let dx = -r; dx <= r; dx += 4)
+                for (let dy = -r; dy <= r; dy += 4) if (Math.max(Math.abs(dx), Math.abs(dy)) === r) spots.push([dx, dy]);
+        }
+        const free = spots.find(([dx, dy]) => {
+            const box = feetOf(m.x + dx, m.y + dy);
+            return open(rt, box, m) && !overlap(box, rt.hero.feet);
+        });
+        if (free) {
+            m.x += free[0];
+            m.y += free[1];
+        }
+    }
 };
 
 /** Fades out, then makes the move. */

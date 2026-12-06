@@ -9,6 +9,7 @@ import {
     buildIcon,
     buildTentWalls,
     burningObjects,
+    tentBox,
     buildSceneShadows,
     flameAt,
     mapDrawables,
@@ -24,9 +25,10 @@ import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
+import { campGround } from "./camp-ground.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
-import { ambientAt, flickered, lampsOf } from "./lamps.ts";
+import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
 import { sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
@@ -45,14 +47,7 @@ let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefine
  * never move are worked out once for each place of the sun; each frame adds only what the people do, and only near them, because the work
  * grows with the pixels to be lit and the things in the way.
  */
-function sunShadows(
-    casters: Caster[],
-    statics: number,
-    light: Light,
-    camera: { x: number; y: number },
-    view: { width: number; height: number },
-    overlays: { raster: Raster; alpha: number }[][]
-) {
+function sunShadows(casters: Caster[], statics: number, light: Light, showHero: boolean, overlays: { raster: Raster; alpha: number }[][]) {
     const alpha = SHADOW_ALPHA + 0.1;
     const width = ROOM.width;
     const height = ROOM.height;
@@ -67,32 +62,21 @@ function sunShadows(
         };
     }
     still!.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha }));
-    // The people in view, and the standing things a shadow of theirs can reach (it is at most about 160 px long).
-    const REACH = 160;
-    const walkers = casters
-        .map((c, i) => i)
-        .filter(
-            (i) =>
-                i >= statics &&
-                casters[i].x + casters[i].raster.width > camera.x - REACH &&
-                casters[i].x < camera.x + view.width + REACH &&
-                casters[i].y + casters[i].raster.height > camera.y - REACH &&
-                casters[i].y < camera.y + view.height + REACH
-        );
-    if (walkers.length === 0) return;
+    // Only Nour (the last of the casters, when she is shown) throws and takes these shadows as she moves: the neighbours have the shadow on the ground
+    // and no more. With a crowd the work grew past a frame, and shadows that came and went on a tent or a pot as people passed it looked like flicker.
+    const hero = casters.length - 1;
+    if (showHero === false || hero < statics) return;
+    const REACH = 120; // a tent's shadow is about this long at the lowest sun
     const near = casters
         .map((c, i) => i)
         .filter(
             (i) =>
                 i < statics &&
-                walkers.some(
-                    (w) =>
-                        Math.abs(casters[w].x - casters[i].x - casters[i].raster.width / 2) < REACH + casters[i].raster.width / 2 &&
-                        Math.abs(casters[w].y - casters[i].y) < REACH + casters[i].raster.height
-                )
+                Math.abs(casters[hero].x - casters[i].x - casters[i].raster.width / 2) < REACH + casters[i].raster.width / 2 &&
+                Math.abs(casters[hero].y - casters[i].y) < REACH + casters[i].raster.height
         );
-    const order = [...near, ...walkers];
-    // The people shade the things and each other; then the things shade the people.
+    const order = [...near, hero];
+    // Nour shades the things and the things shade Nour.
     const first = buildSceneShadows({
         width,
         height,
@@ -111,6 +95,64 @@ function sunShadows(
         if (first[n]) overlays[i].push({ raster: first[n]!, alpha });
         if (second[n]) overlays[i].push({ raster: second[n]!, alpha });
     });
+}
+
+/** The size, in game pixels, of each block of the mosaic of the outdoors behind a tent. */
+const BLOCK = 3;
+const backdrops = new Map<string, CanvasImageSource | null>();
+
+/**
+ * The camp round the tent Nour is in, as seen from above and out of focus, for the space round the room: a mosaic of big hard-edged
+ * blocks, in the camp's own colours (the kit's 2-bit colour turns it grey and the tents unreadable). It is made once for each tent and window size,
+ * and does not show the people or the sun.
+ */
+function backdrop(rt: Runtime): CanvasImageSource | undefined {
+    const { place, view } = rt;
+    const key = `${place}:${view.width}x${view.height}`;
+    const kept = backdrops.get(key);
+    if (kept !== undefined) return kept ?? undefined;
+    let made: CanvasImageSource | null = null;
+    try {
+        const door = DOORS.find((d) => d.to === place);
+        const campMap = rt.maps.camp;
+        if (door && typeof OffscreenCanvas !== "undefined") {
+            const tent = campMap.tents.find((t) => t.x === door.tent.x && t.y === door.tent.y);
+            const size = tent ? tentBox(tent.config) : { width: 4, height: 3 };
+            const camp = mapSize(campMap);
+            const centre = { x: (door.tent.x + size.width / 2) * TILE_SIZE, y: (door.tent.y + size.height / 2) * TILE_SIZE };
+            const left = Math.max(0, Math.min(centre.x - view.width / 2, camp.width - view.width));
+            const top = Math.max(0, Math.min(centre.y - view.height / 2, camp.height - view.height));
+            const small = new OffscreenCanvas(Math.ceil(view.width / BLOCK), Math.ceil(view.height / BLOCK));
+            const g = small.getContext("2d");
+            if (g) {
+                const things = { ...mapDrawables(campMap, THEME, undefined, { edges: "soft" }), ground: campGround(campMap) };
+                const at = 1 / BLOCK;
+                drawRaster(g as unknown as Ctx, things.ground, -left * at, -top * at, at);
+                for (const d of [...things.standing].sort((a, b) => a.sortY - b.sortY)) {
+                    drawRaster(g as unknown as Ctx, d.raster, (d.x - left) * at, (d.y - top) * at, at);
+                }
+                sepia(g, small.width, small.height);
+                made = small;
+            }
+        }
+    } catch {
+        made = null; // no canvas to make it with (a test's stand-in): the plain page colour shows
+    }
+    backdrops.set(key, made);
+    return made ?? undefined;
+}
+
+/** Turns a small picture sepia, in place: the usual brown tint of each pixel's own colour, so the light and dark of it stay. */
+function sepia(g: OffscreenCanvasRenderingContext2D, width: number, height: number) {
+    const image = g.getImageData(0, 0, width, height);
+    const d = image.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const [r, gr, b] = [d[i], d[i + 1], d[i + 2]];
+        d[i] = Math.min(255, 0.393 * r + 0.769 * gr + 0.189 * b);
+        d[i + 1] = Math.min(255, 0.349 * r + 0.686 * gr + 0.168 * b);
+        d[i + 2] = Math.min(255, 0.272 * r + 0.534 * gr + 0.131 * b);
+    }
+    g.putImageData(image, 0, 0);
 }
 
 /** A cup of tea at avatar scale, cut to its own size (the kit's cup at 8 pixels a tile, its empty edge trimmed). */
@@ -135,7 +177,10 @@ export function render(rt: Runtime, ctx: Ctx) {
     const shot = openingShot(seconds + since, mapSize(rt.maps.camp), FOCUS, view);
     const target = shot.place === "camp" ? (overlay?.ctx ?? ctx) : ctx;
     if (overlay) overlay.canvas.style.display = shot.place === "camp" ? "block" : "none";
-    if (shot.place === "camp") {
+    if (shot.place === "camp" && shot.dark >= 1) {
+        // Wholly dark (the opening's first moment, or the wait for the sea's pictures): there is nothing to see, so nothing is drawn but the dark,
+        // and the page can appear at once.
+    } else if (shot.place === "camp") {
         // The camp, seen from above without Nour: the middle of the picture is the shot's point, magnified round it. On the fine canvas the
         // camera can sit anywhere; on the plain one it moves in whole canvas pixels so the tiles do not snap at different moments.
         const snap = (v: number) => (overlay ? v : Math.round(v * shot.zoom) / shot.zoom);
@@ -165,9 +210,20 @@ export function render(rt: Runtime, ctx: Ctx) {
 }
 
 function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
+    // The camera sits on whole pixels, so the people are drawn on them too: a person at a fraction of a pixel would wobble against the ground.
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
+    // Inside a tent the page round the room is the outdoors it stands in, as a slightly blurred sepia mosaic, and as dim as the hour.
+    const blurred = inside(place) ? backdrop(rt) : undefined;
+    if (blurred) {
+        const smoothing = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = true; // a slight blur: the blocks of the mosaic melt a little into each other
+        ctx.drawImage(blurred, 0, 0, view.width, view.height);
+        ctx.imageSmoothingEnabled = smoothing;
+        ctx.fillStyle = `rgba(43, 29, 18, ${ambientAt(story.clock.hour) * 0.8})`;
+        ctx.fillRect(0, 0, view.width, view.height);
+    }
     // The sun lights the art (a highlight on the edges that face it) and, outdoors while it is up, throws a shadow from everything that stands.
     const sun = sunAt(story.clock.hour);
     setLight(sun.light);
@@ -175,17 +231,16 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // Tent City has a sea down its east side: the kit draws the shore (wet sand, foam, shallows) where the water meets the land.
     const drawables = mapDrawables(map, THEME, undefined, {
         edges: "soft",
-        shore: place === "camp" ? "auto" : "off",
         light: shadowed ? sun.light : undefined
     });
-    drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
+    drawRaster(ctx, place === "camp" ? campGround(map, time) : drawables.ground, -camera.x, -camera.y);
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.
         ctx.globalAlpha = SHADOW_ALPHA;
         for (const shadow of drawables.shadows) drawRaster(ctx, shadow.raster, shadow.x - camera.x, shadow.y - camera.y);
         const cast = (look: object, facing: Direction, x: number, y: number, rest?: { x: number; y: number }) => {
             const shadow = avatarShadow(look as AvatarConfig, facing, sun.light, "neutral", rest);
-            if (shadow) drawRaster(ctx, shadow.raster, x - camera.x + shadow.x, y - camera.y + shadow.y);
+            if (shadow) drawRaster(ctx, shadow.raster, Math.floor(x) - camera.x + shadow.x, Math.floor(y) - camera.y + shadow.y);
         };
         for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
         if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
@@ -218,13 +273,13 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                 legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
                 m.def.rest
             );
-            return { raster: at.raster, x: m.x + at.x, y: m.y + at.y, depth: 8, casts: true };
+            return { raster: at.raster, x: Math.floor(m.x) + at.x, y: Math.floor(m.y) + at.y, depth: 8, casts: true };
         }),
         ...(showHero
             ? [
                   (() => {
                       const at = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
-                      return { raster: at.raster, x: hero.x + at.x, y: hero.y + at.y, depth: 8, casts: true };
+                      return { raster: at.raster, x: Math.floor(hero.x) + at.x, y: Math.floor(hero.y) + at.y, depth: 8, casts: true };
                   })()
               ]
             : [])
@@ -239,7 +294,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             set.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha: SHADOW_ALPHA + 0.1 }));
         }
     } else if (shadowed) {
-        sunShadows(casters, drawables.standing.length, sun.light, camera, view, overlays);
+        sunShadows(casters, drawables.standing.length, sun.light, showHero, overlays);
     }
     const paintOn = (c: Ctx, i: number) => {
         for (const o of overlays[i]) {
@@ -278,7 +333,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>, rest?: { x: number; y: number }) =>
         (c: Ctx) => {
             const at = placeAvatar(look as AvatarConfig, facing, legs, rest);
-            drawRaster(c, at.raster, x - camera.x + at.x, y - camera.y + at.y);
+            drawRaster(c, at.raster, Math.floor(x) - camera.x + at.x, Math.floor(y) - camera.y + at.y);
         };
     const things: { sortY: number; draw: (c: Ctx) => void }[] = [
         ...drawables.standing.map((d, i) => ({
@@ -387,9 +442,9 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         for (const lamp of lamps)
             drawRaster(
                 ctx,
-                buildGlow(lamp, { intensity: 0.4 + ambient * 0.6 }),
-                lamp.x - lamp.radius - camera.x,
-                lamp.y - lamp.radius - camera.y
+                buildGlow(lamp, { intensity: (0.4 + ambient * 0.6) * flameLevel(lamp, time) }),
+                Math.round(lamp.x - lamp.radius) - camera.x,
+                Math.round(lamp.y - lamp.radius) - camera.y
             );
         drawRaster(ctx, buildDarkness(ROOM.width, ROOM.height, lamps, { ambient, color: "#241c3a" }), -camera.x, -camera.y);
     } else {
