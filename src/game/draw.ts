@@ -227,11 +227,11 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
-    // Inside a tent the page round the room is the outdoors it stands in, as a sepia mosaic, and as dim as the hour.
+    // Inside a tent the page round the room is the outdoors it stands in, as a slightly blurred sepia mosaic, and as dim as the hour.
     const blurred = inside(place) ? backdrop(rt) : undefined;
     if (blurred) {
         const smoothing = ctx.imageSmoothingEnabled;
-        ctx.imageSmoothingEnabled = false; // hard edges: each pixel of the small picture becomes a block
+        ctx.imageSmoothingEnabled = true; // a slight blur: the blocks of the mosaic melt a little into each other
         ctx.drawImage(blurred, 0, 0, view.width, view.height);
         ctx.imageSmoothingEnabled = smoothing;
         ctx.fillStyle = `rgba(43, 29, 18, ${ambientAt(story.clock.hour) * 0.8})`;
