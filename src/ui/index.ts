@@ -10,6 +10,7 @@ import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
+import { SkipHint } from "./SkipHint.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -28,7 +29,8 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
-        MapIcon(root)
+        MapIcon(root),
+        SkipHint(root)
     ];
     if (input) components.push(TouchPad(root, input));
     let frame = 0;
