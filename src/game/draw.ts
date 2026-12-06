@@ -42,10 +42,9 @@ type Caster = { raster: Raster; x: number; y: number; depth: number; casts: bool
 /** The sun's shadows on the things that stand, kept from one frame to the next while nothing that stands has moved and the sun is where it was. */
 let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefined;
 
-/** The shadows the people throw, kept for a few frames: which people they were for, and the two passes. */
-let walked: { key: string; first: readonly (Raster | undefined)[]; second: readonly (Raster | undefined)[] } | undefined;
-let walkedFrames = 0;
-const WALKED_EVERY = 3;
+/** The shadows the people throw: which people they were for, and the two passes, each made on its own turn. */
+let walked: { key: string; parts: (readonly (Raster | undefined)[])[] } | undefined;
+let walkedTurn = 0;
 
 /**
  * The shadows the sun throws on things (a person on a tent, a tent on a box), added to `overlays`, one list for each caster. The things that
@@ -102,31 +101,28 @@ function sunShadows(
     // The people shade the things and each other; then the things shade the people.
     // With a crowd about, working these out takes longer than a frame, so they are made again every few frames, and until then the last ones are
     // kept while the same people are in view.
+    // With a crowd about, working the shadows out takes longer than a frame, so it is done in four parts, one part a frame, each kept until its next
+    // turn: the people's shadows on the things and on each other (half of the people casting, then the other half), and the things' shadows on the
+    // people (half of the people receiving, then the other half). The cost is the same every frame, with no frame that waits. Until the same people
+    // are in view again the parts are empty.
     const walkKey = order.join(",");
-    if (!walked || walked.key !== walkKey || (walkedFrames += 1) >= WALKED_EVERY) {
-        walkedFrames = 0;
-        walked = {
-            key: walkKey,
-            first: buildSceneShadows({
-                width,
-                height,
-                sun: light,
-                ground: false,
-                casters: order.map((i) => ({ ...casters[i], casts: i >= statics }))
-            }).onCaster,
-            second: buildSceneShadows({
-                width,
-                height,
-                sun: light,
-                ground: false,
-                casters: order.map((i) => ({ ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics }))
-            }).onCaster
-        };
-    }
-    const { first, second } = walked;
+    if (!walked || walked.key !== walkKey) walked = { key: walkKey, parts: [[], [], [], []] };
+    const part = walkedTurn;
+    const half = part % 2;
+    walked.parts[part] = buildSceneShadows({
+        width,
+        height,
+        sun: light,
+        ground: false,
+        casters: order.map((i, n) =>
+            part < 2
+                ? { ...casters[i], casts: i >= statics && n % 2 === half }
+                : { ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics && n % 2 === half }
+        )
+    }).onCaster;
+    walkedTurn = (walkedTurn + 1) % 4;
     order.forEach((i, n) => {
-        if (first[n]) overlays[i].push({ raster: first[n]!, alpha });
-        if (second[n]) overlays[i].push({ raster: second[n]!, alpha });
+        for (const made of walked!.parts) if (made[n]) overlays[i].push({ raster: made[n]!, alpha });
     });
 }
 
