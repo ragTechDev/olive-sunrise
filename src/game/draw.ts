@@ -115,7 +115,7 @@ function sunShadows(
 }
 
 /** The size, in game pixels, of each block of the mosaic of the outdoors behind a tent. */
-const BLOCK = 4;
+const BLOCK = 3;
 const backdrops = new Map<string, CanvasImageSource | null>();
 
 /**
