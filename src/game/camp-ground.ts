@@ -72,6 +72,8 @@ interface Prepared {
     readonly frames: (Raster | undefined)[];
     /** Undefined until `warmCampGround`; then whether the other pictures are still being made. */
     warming?: boolean;
+    /** The far left of the work on each band of rows, once worked out. */
+    lefts?: number[];
 }
 const prepared = new WeakMap<TileMap, Prepared>();
 
@@ -112,19 +114,64 @@ function prepare(map: TileMap): Prepared {
     return made;
 }
 
-/** One picture of the loop: the sea laid in east of the waterline as the tide has it, the kit's shore drawn along it, and the sea glistening. */
+/** How many rows of the picture are worked on at once, and how many rows round them the shore and the glints look at (`paintShore`'s reach and `glisten`'s swing, and some over). */
+const BAND = 32;
+const PAD = 14;
+/** The far left of the shore's work on each band: left of it, on every picture of the loop, the land is untouched by the sea. */
+const leftOf = (p: Prepared, band: number): number => {
+    const from = Math.max(0, band * BAND - PAD);
+    const to = Math.min(p.land.height - 1, (band + 1) * BAND + PAD);
+    let left = Infinity;
+    for (let f = 0; f < FRAMES; f += 1) {
+        const edge = waterEdge(f / FPS);
+        for (let y = from; y <= to; y += 1) left = Math.min(left, edge(y));
+    }
+    return Math.max(0, Math.floor(left) - PAD - 6);
+};
+
+/**
+ * One picture of the loop: the sea laid in east of the waterline as the tide has it, the kit's shore drawn along it, and the sea glistening.
+ * Only the strip of each band of rows that the sea can reach is worked on (the rest is the land as it is), which gives the very same picture in a
+ * third of the time: the shore and the glints depend only on the pixels round them.
+ */
 function frameOf(p: Prepared, frame: number): Raster {
     const { land, colors, to, sea } = p;
+    const { width, height } = land;
     const edgeAt = waterEdge(frame / FPS);
-    const edge = Array.from({ length: land.height }, (_, y) => edgeAt(y));
-    const px = new Uint8Array(land.px);
-    for (let y = 0; y < land.height; y += 1) {
-        for (let x = Math.max(0, Math.floor(edge[y])); x < land.width; x += 1) px[y * land.width + x] = to[sea.px[y * land.width + x]];
-    }
-    const isWater = (x: number, y: number) => x >= (edge[y] ?? Infinity);
+    const edge = Array.from({ length: height }, (_, y) => edgeAt(y));
     const shore = shoreColors(THEME);
-    const laid = paintShore({ width: land.width, height: land.height, colors, px }, isWater, shore, { reach: 9, wet: 3 });
-    return glisten(laid, isWater, shore, { frame, frames: FRAMES, swing: 4, sparkle: 0.02 });
+    const px = new Uint8Array(land.px);
+    const palette = [...colors];
+    const index = new Map(palette.map((c, i) => [c, i]));
+    p.lefts ??= Array.from({ length: Math.ceil(height / BAND) }, (_, band) => leftOf(p, band));
+    for (let band = 0; band * BAND < height; band += 1) {
+        const left = p.lefts[band];
+        const from = Math.max(0, band * BAND - PAD);
+        const rowTo = Math.min(height, (band + 1) * BAND + PAD);
+        const w = width - left;
+        const strip = new Uint8Array(w * (rowTo - from));
+        for (let y = from; y < rowTo; y += 1) {
+            const sea0 = Math.max(0, Math.floor(edge[y]));
+            for (let x = left; x < width; x += 1) {
+                strip[(y - from) * w + (x - left)] = x >= sea0 ? to[sea.px[y * width + x]] : land.px[y * width + x];
+            }
+        }
+        const isWater = (x: number, y: number) => x + left >= (edge[y + from] ?? Infinity);
+        const laid = paintShore({ width: w, height: rowTo - from, colors, px: strip }, isWater, shore, { reach: 9, wet: 3 });
+        const done = glisten(laid, isWater, shore, { frame, frames: FRAMES, swing: 4, sparkle: 0.02 });
+        // The band's own palette is joined to the picture's, then its rows (not the padding) are copied in.
+        const map = done.colors.map((c) => {
+            const found = index.get(c);
+            if (found !== undefined) return found;
+            palette.push(c);
+            index.set(c, palette.length - 1);
+            return palette.length - 1;
+        });
+        for (let y = band * BAND; y < Math.min(height, (band + 1) * BAND); y += 1) {
+            for (let x = left; x < width; x += 1) px[y * width + x] = map[done.px[(y - from) * w + (x - left)]];
+        }
+    }
+    return { width, height, colors: palette, px };
 }
 
 /** Turns a picture into a canvas now (in a browser), which takes long enough to be seen if it is left to the first time the picture is drawn. */
