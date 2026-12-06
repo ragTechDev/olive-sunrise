@@ -27,3 +27,22 @@ test("the pan and the zoom keep the whole picture inside the camp, in a small wi
         }
     }
 });
+
+test("the zoom in on the tent goes in a straight line, not in an L", () => {
+    for (const view of [
+        { width: 160, height: 144 },
+        { width: 288, height: 256 },
+        { width: 576, height: 512 },
+        { width: 800, height: 600 }
+    ]) {
+        const start = openingShot(OPENING_PAN, CAMP, FOCUS, view);
+        const end = openingShot(OPENING_PAN + OPENING_ZOOM - 0.001, CAMP, FOCUS, view);
+        const [dx, dy] = [end.x - start.x, end.y - start.y];
+        for (let t = OPENING_PAN; t < OPENING_PAN + OPENING_ZOOM; t += 0.1) {
+            const shot = openingShot(t, CAMP, FOCUS, view);
+            // Off the line between the first point and the last by the cross product, in pixels of the camp.
+            const off = Math.abs((shot.x - start.x) * dy - (shot.y - start.y) * dx) / Math.max(1, Math.hypot(dx, dy));
+            assert.ok(off < 0.5, `${view.width}x${view.height} at ${t.toFixed(1)} s: ${off.toFixed(2)} px off the line`);
+        }
+    }
+});
