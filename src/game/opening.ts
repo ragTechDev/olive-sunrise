@@ -45,6 +45,8 @@ export const panZoom = (camp: View, view: View): number =>
  * towards its middle the view sits (0 hugs the edge, 1 is the middle), and the stretch of the way down it covers (not the whole of it).
  */
 const INWARD = 0.5;
+/** The first pan, down the shore side, sits closer to the edge, so slightly more of the sea and the beach shows. */
+const INWARD_SHORE = 0.3;
 const DOWN_FROM = 0.12;
 const DOWN_TO = 0.62;
 
@@ -59,9 +61,9 @@ export function panLegs(camp: View, view: View): { from: Point; to: Point }[] {
     const top = keep(0, camp.height, spanY);
     const bottom = keep(camp.height, camp.height, spanY);
     const middle = camp.width / 2;
-    return [camp.width, 0].map((side) => {
+    return [camp.width, 0].map((side, leg) => {
         const edge = keep(side, camp.width, spanX);
-        const x = lerp(edge, keep(middle, camp.width, spanX), INWARD);
+        const x = lerp(edge, keep(middle, camp.width, spanX), leg === 0 ? INWARD_SHORE : INWARD);
         return { from: { x, y: lerp(top, bottom, DOWN_FROM) }, to: { x, y: lerp(top, bottom, DOWN_TO) } };
     });
 }
