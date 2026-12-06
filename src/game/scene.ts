@@ -2,6 +2,7 @@
 import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { CAMP_SPAWN, TENT_START, YARD_SPAWN } from "../places/index.ts";
+import { campWarming } from "./camp-ground.ts";
 import { render } from "./draw.ts";
 import { interact, walkToMother } from "./interact.ts";
 import { createWanderers, fatherWalks, wander } from "./people.ts";
@@ -22,7 +23,8 @@ export function createScene(rt: Runtime) {
             follow(rt);
         },
         update(dt) {
-            story.update(dt);
+            // The opening waits in the dark while the rest of the sea's pictures are made, so its slow pan never stops for one.
+            story.update(story.openingTime !== undefined && campWarming(rt.maps.camp) ? 0 : dt);
             rt.updatedAt = now();
             rt.time += dt;
             // A (Space, Z or the A button) skips the opening shot, and the first words begin.

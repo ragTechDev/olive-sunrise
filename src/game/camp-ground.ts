@@ -70,6 +70,8 @@ interface Prepared {
     readonly sea: Raster;
     readonly coast: (y: number) => number;
     readonly frames: (Raster | undefined)[];
+    /** Undefined until `warmCampGround`; then whether the other pictures are still being made. */
+    warming?: boolean;
 }
 const prepared = new WeakMap<TileMap, Prepared>();
 
@@ -125,24 +127,56 @@ function frameOf(p: Prepared, frame: number): Raster {
     return glisten(laid, isWater, shore, { frame, frames: FRAMES, swing: 4, sparkle: 0.02 });
 }
 
+/** Turns a picture into a canvas now (in a browser), which takes long enough to be seen if it is left to the first time the picture is drawn. */
+const ready = (frame: Raster) => {
+    if (typeof document !== "undefined" || typeof OffscreenCanvas !== "undefined") paintRaster(frame);
+    return frame;
+};
+
+/**
+ * Gets the camp's ground ready while the game loads: the first picture of the tide at once, so the game can show itself, and the other fifteen
+ * one at a time in the background, between the browser's other work (one takes longer than a frame, so all at once during the opening pan
+ * they made it jerk, and all before the first paint they made the page slow to appear). `campWarming` says whether they are still being made.
+ */
+export function warmCampGround(map: TileMap) {
+    const p = prepare(map);
+    if (p.warming !== undefined) return;
+    p.frames[0] ??= ready(frameOf(p, 0));
+    p.warming = true;
+    waiting.delete(map);
+    const next = () => {
+        const f = p.frames.findIndex((frame) => frame === undefined);
+        if (f < 0) {
+            p.warming = false;
+            return;
+        }
+        p.frames[f] = ready(frameOf(p, f));
+        const timer = setTimeout(next, 0);
+        (timer as { unref?: () => void }).unref?.();
+    };
+    const timer = setTimeout(next, 0);
+    (timer as { unref?: () => void }).unref?.();
+}
+
+/** Whether the camp's ground is still being made (after `warmCampGround`, until every picture of the tide is there). */
+export const campWarming = (map: TileMap): boolean => waiting.has(map) || prepared.get(map)?.warming === true;
+
+const waiting = new WeakSet<TileMap>();
+/** Says the camp's ground is about to be made (by `warmCampGround`, a moment later), so the opening waits for it from the start. */
+export const holdCampGround = (map: TileMap) => void waiting.add(map);
+
 /**
  * The camp's ground at a moment (`time`, in seconds, as the runtime counts them), as one picture: the land, the sea laid in east of a smooth coast whose waterline
  * comes in and goes out, the shore along it (`paintShore`) and the sea glistening (`tideCoast`, `glisten`). Everything that stands is drawn over it.
- * The whole loop is made the first time the ground is asked for (about a second), so no frame of a slow pan waits for one: building one takes
- * longer than a frame, and in the background it made the opening shot jerk.
+ * While the loop is still being made, the latest picture before this moment that is ready is shown (the first picture is made when it is first asked for).
  */
-/** Makes every picture of the loop now, while the game loads, not while it plays. */
-export function warmCampGround(map: TileMap) {
-    const p = prepare(map);
-    for (let f = 0; f < FRAMES; f += 1) {
-        const frame = (p.frames[f] ??= frameOf(p, f));
-        // In a browser each picture is also turned into a canvas now, which is slow enough to be seen the first time one is drawn.
-        if (typeof document !== "undefined" || typeof OffscreenCanvas !== "undefined") paintRaster(frame);
-    }
-}
-
 export function campGround(map: TileMap, time = 0): Raster {
     const p = prepare(map);
+    p.frames[0] ??= frameOf(p, 0);
     const frame = Math.floor(time * FPS) % FRAMES;
-    return (p.frames[frame] ??= frameOf(p, frame));
+    for (let f = frame; f >= 0; f -= 1) {
+        const made = p.frames[f];
+        if (made) return made;
+    }
+    return p.frames[0];
 }

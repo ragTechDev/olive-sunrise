@@ -24,9 +24,11 @@ const canvas = new Proxy({}, { get: (t, k) => (k in t ? t[k] : nothing), set: (t
 const { createWorld } = await import("../src/game/index.ts");
 const { goTo, outside } = await import("./helpers.mjs");
 
-test("a frame of the camp, with Nour walking through its people, is drawn well inside the time it has", () => {
+test("a frame of the camp, with Nour walking through its people, is drawn well inside the time it has", async () => {
     const w = createWorld();
     w.warmCamp();
+    // The rest of the sea's pictures are made between the browser's other work, and the opening waits for them.
+    while (!w.campReady()) await new Promise((resolve) => setTimeout(resolve, 5));
     outside(w);
     goTo(w, 20, 8);
     w.game.input.press("right");

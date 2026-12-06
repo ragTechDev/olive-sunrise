@@ -177,7 +177,10 @@ export function render(rt: Runtime, ctx: Ctx) {
     const shot = openingShot(seconds + since, mapSize(rt.maps.camp), FOCUS, view);
     const target = shot.place === "camp" ? (overlay?.ctx ?? ctx) : ctx;
     if (overlay) overlay.canvas.style.display = shot.place === "camp" ? "block" : "none";
-    if (shot.place === "camp") {
+    if (shot.place === "camp" && shot.dark >= 1) {
+        // Wholly dark (the opening's first moment, or the wait for the sea's pictures): there is nothing to see, so nothing is drawn but the dark,
+        // and the page can appear at once.
+    } else if (shot.place === "camp") {
         // The camp, seen from above without Nour: the middle of the picture is the shot's point, magnified round it. On the fine canvas the
         // camera can sit anywhere; on the plain one it moves in whole canvas pixels so the tiles do not snap at different moments.
         const snap = (v: number) => (overlay ? v : Math.round(v * shot.zoom) / shot.zoom);

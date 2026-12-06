@@ -2,7 +2,7 @@
 import { createCamera, createGame } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { VIEW } from "./constants.ts";
-import { warmCampGround } from "./camp-ground.ts";
+import { campWarming, holdCampGround, warmCampGround } from "./camp-ground.ts";
 import { canEnter, follow, here } from "./rooms.ts";
 import { createRuntime, mapSize } from "./runtime.ts";
 import { createScene } from "./scene.ts";
@@ -16,7 +16,9 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         game,
         story: rt.story,
         map: () => rt.map,
+        holdCamp: () => holdCampGround(rt.maps.camp),
         warmCamp: () => warmCampGround(rt.maps.camp),
+        campReady: () => !campWarming(rt.maps.camp),
         place: () => rt.place,
         canEnter: (tx, ty) => canEnter(rt, tx, ty),
         transitioning: () => rt.transition.active,
