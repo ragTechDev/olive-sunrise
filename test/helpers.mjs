@@ -80,7 +80,10 @@ export const goTo = (w, x, y) => {
         const [dx, dy] = STEP[dir];
         // Aim at the next tile's own pixel, not 16 pixels on: over a long way the steps would otherwise add up to a whole tile of drift.
         const pixels = dx ? Math.abs((w.hero.tx + dx) * TILE - w.hero.x) : Math.abs((w.hero.ty + dy) * TILE - w.hero.y);
+        const before = [w.hero.x, w.hero.y];
         walk(w, dir, Math.max(1, pixels));
+        // A neighbour strolling across the way: give them a moment to move on.
+        if (w.hero.x === before[0] && w.hero.y === before[1]) advance(w, 30);
     }
     assert.deepEqual([w.hero.tx, w.hero.ty], [x, y], `got to (${x}, ${y})`);
 };

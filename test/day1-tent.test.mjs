@@ -184,12 +184,15 @@ test("the opening pans slowly down the shore side of the camp, fades, pans down 
     const camp = { width: 384, height: 256 };
     const focus = { x: 104, y: 96 };
     const phone = { width: 160, height: 144 };
-    assert.equal(OPENING_SIDE, 5, "five seconds for each side");
+    assert.equal(OPENING_SIDE, 8, "eight slow seconds for each side");
     const [shore, away] = panLegs(camp, phone);
-    assert.equal(shore.from.x + phone.width / 2, camp.width, "the first pan is on the right, by the shore");
-    assert.equal(away.from.x - phone.width / 2, 0, "the second is on the left");
+    const inside = (x) => x - phone.width / 2 >= 0 && x + phone.width / 2 <= camp.width;
+    assert.ok(shore.from.x > camp.width / 2 && inside(shore.from.x), "the first pan is on the right, by the shore");
+    assert.ok(shore.from.x + phone.width / 2 < camp.width, "a little in from the edge, on the more interesting ground");
+    assert.ok(away.from.x < camp.width / 2 && inside(away.from.x), "the second is on the left");
+    assert.ok(away.from.x - phone.width / 2 > 0, "also in from its edge");
     for (const leg of [shore, away]) {
-        assert.equal(leg.from.y - phone.height / 2, 0, "from the top");
+        assert.ok(leg.from.y - phone.height / 2 > 0, "starting a little below the top");
         assert.ok(leg.to.y > leg.from.y, "going down");
         assert.ok(leg.to.y + phone.height / 2 < camp.height, "but only part of the way: just enough, not all of it");
     }
@@ -266,6 +269,7 @@ test("walking home to the family tent after sunset puts her to bed, and the next
     advance(w, 2);
     talk(w); // the dusk line, said as the light went
     assert.equal(w.place(), "camp");
+    advance(w, 90); // a neighbour who was standing where she came out has time to step aside
     walk(w, "up", 24); // the door of the family tent
     for (let i = 0; i < 400 && w.story.clock.day === 1; i += 1) advance(w);
     for (let i = 0; i < 200 && w.transitioning(); i += 1) advance(w);

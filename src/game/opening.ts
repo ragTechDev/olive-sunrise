@@ -40,12 +40,17 @@ type Point = { x: number; y: number };
 export const panZoom = (camp: View, view: View): number =>
     Math.max(1, Math.ceil(Math.max(view.width / (camp.width * 0.65), view.height / (camp.height * 0.65))));
 
-/** How much of the way down a side of the camp each pan goes: just enough to show it, not all of it. */
-const DROP = 0.55;
+/**
+ * Where on the camp each pan goes, to keep to its more interesting parts and off its empty edges: how far in from the edge of the camp
+ * towards its middle the view sits (0 hugs the edge, 1 is the middle), and the stretch of the way down it covers (not the whole of it).
+ */
+const INWARD = 0.5;
+const DOWN_FROM = 0.12;
+const DOWN_TO = 0.62;
 
 /**
  * The two slow pans down the camp, each as the middle of the picture's start and end: first the right side, with the shore, then the left
- * side. Each keeps the view inside the camp, and goes only part of the way down.
+ * side. Each keeps the view inside the camp, a little in from its edge, and goes only part of the way down.
  */
 export function panLegs(camp: View, view: View): { from: Point; to: Point }[] {
     const zoom = panZoom(camp, view);
@@ -53,10 +58,11 @@ export function panLegs(camp: View, view: View): { from: Point; to: Point }[] {
     const spanY = view.height / zoom;
     const top = keep(0, camp.height, spanY);
     const bottom = keep(camp.height, camp.height, spanY);
-    const down = top + (bottom - top) * DROP;
+    const middle = camp.width / 2;
     return [camp.width, 0].map((side) => {
-        const x = keep(side, camp.width, spanX);
-        return { from: { x, y: top }, to: { x, y: down } };
+        const edge = keep(side, camp.width, spanX);
+        const x = lerp(edge, keep(middle, camp.width, spanX), INWARD);
+        return { from: { x, y: lerp(top, bottom, DOWN_FROM) }, to: { x, y: lerp(top, bottom, DOWN_TO) } };
     });
 }
 

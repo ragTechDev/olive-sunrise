@@ -8,9 +8,9 @@ import type { StoryContext } from "../../context.ts";
  * is said, so the player can take it in. Space (A) skips it.
  */
 /** Each side of the camp gets one slow pan down, this long. */
-export const OPENING_SIDE = 5;
+export const OPENING_SIDE = 8;
 export const OPENING_PAN = 2 * OPENING_SIDE;
-export const OPENING_ZOOM = 1.8;
+export const OPENING_ZOOM = 3.2;
 export const OPENING_HOLD = 5;
 export const OPENING_PAUSE = OPENING_PAN + OPENING_ZOOM + OPENING_HOLD;
 
