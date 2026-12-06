@@ -31,7 +31,13 @@ export const campRows = [
 export const campLandRows: readonly string[] = campRows.map((r) => r.replaceAll("w", "N").replaceAll("a", "p"));
 
 /** Tent City: its tents (with the doors Nour can go into), the classroom and the humanitarian tent, ruins and rubble, a few trees, and the people's things. */
-export const camp = (rows: readonly string[] = campRows) =>
+/**
+ * The camp's rows as the map holds them: the sea turned to sand, so no tile of it blocks. The sea is not a wall of tiles: its edge is a curve that comes
+ * in and goes out, so what keeps people out of it follows that edge (`waterEdge` in `src/game/camp-ground.ts`), and they can walk right up to it.
+ */
+export const campWalkRows: readonly string[] = campRows.map((r) => r.replaceAll("w", "a"));
+
+export const camp = (rows: readonly string[] = campWalkRows) =>
     defineMap(
         townTileset,
         rows,

@@ -11,7 +11,7 @@ import {
     type TileMap
 } from "@ragtechdev/pixel-sprites";
 import { paintRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { camp, THEME } from "../places/index.ts";
+import { camp, campRows, THEME } from "../places/index.ts";
 
 /** A terrain block is 2x2 tiles of 16 pixels. */
 const BLOCK = 32;
@@ -48,6 +48,16 @@ export function coastCurve(rows: readonly string[]): (y: number) => number {
     };
 }
 
+const TIDE = { frames: 16, swing: 4, wavelength: 56 };
+const shore = coastCurve(campRows);
+const edges: ((y: number) => number)[] = [];
+
+/** Where the sea's edge is (x, in pixels, for a row y) at a moment (`time`, in seconds): the same curve the picture is drawn along, so people can walk up to the water. */
+export function waterEdge(time: number): (y: number) => number {
+    const frame = Math.floor(time * 4) % 16;
+    return (edges[frame] ??= tideCoast(shore, frame, TIDE));
+}
+
 /** The pictures of one loop of the tide, and how many a second are shown: the sea comes in and goes out, and glistens, about every four seconds. */
 const FRAMES = 16;
 const FPS = 4;
@@ -67,7 +77,7 @@ const prepared = new WeakMap<TileMap, Prepared>();
 function prepare(map: TileMap): Prepared {
     const kept = prepared.get(map);
     if (kept) return kept;
-    const rows = map.rows;
+    const rows = campRows;
     const landRows = rows.map((r) => r.replaceAll("w", "a"));
     const kindOf = (x: number, y: number): number => KIND[landRows[Math.floor(y / BLOCK)]?.[Math.floor(x / BLOCK)] ?? ""] ?? -1;
     // The ground alone: the terrain and what lies flat on it, without the tents and things that stand (they are drawn over it, sorted).
@@ -103,7 +113,7 @@ function prepare(map: TileMap): Prepared {
 /** One picture of the loop: the sea laid in east of the waterline as the tide has it, the kit's shore drawn along it, and the sea glistening. */
 function frameOf(p: Prepared, frame: number): Raster {
     const { land, colors, to, sea } = p;
-    const edgeAt = tideCoast(p.coast, frame, { frames: FRAMES, swing: 4, wavelength: 56 });
+    const edgeAt = waterEdge(frame / FPS);
     const edge = Array.from({ length: land.height }, (_, y) => edgeAt(y));
     const px = new Uint8Array(land.px);
     for (let y = 0; y < land.height; y += 1) {

@@ -3,6 +3,7 @@ import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/p
 import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
 import { blocker, feetOf, overlap } from "./constants.ts";
+import { waterEdge } from "./camp-ground.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 import { queryCell } from "@ragtechdev/pixel-sprites";
@@ -51,13 +52,32 @@ export const tentsClosed = (map: TileMap): Box[] => {
     return boxes;
 };
 
+/** How far a box's feet stay out of the sea, in pixels, so they stop at the water's edge, not in it. */
+const WATER_GAP = 2;
+/** How far into the sea a box in the camp is, in pixels (0 or less: on land). The edge is where the tide has it now, so it comes and goes. */
+export const intoSea = (rt: Runtime, box: Box): number => {
+    if (rt.place !== "camp") return 0;
+    const edge = waterEdge(rt.time);
+    let limit = Infinity;
+    for (let y = box.y; y < box.y + box.height; y += 1) limit = Math.min(limit, edge(y));
+    return box.x + box.width - (limit - WATER_GAP);
+};
+
+/** The tide has come in over someone's feet: they are moved back to its edge. */
+export const shoreShove = (rt: Runtime) => {
+    const over = Math.ceil(intoSea(rt, rt.hero.feet));
+    if (over > 0) rt.hero.teleport(rt.hero.x - over, rt.hero.y);
+};
+
 export const open = (rt: Runtime, box: Box, except?: Mob) =>
+    intoSea(rt, box) <= 0 &&
     isOpen(rt.map, box, [
         ...(except ? tentsClosed(rt.map) : []),
         ...here(rt)
             .filter((m) => m !== except)
             .map(blocker)
-    ]) && inRoom(rt, box);
+    ]) &&
+    inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
 export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
 export const canEnter = (rt: Runtime, tx: number, ty: number) =>

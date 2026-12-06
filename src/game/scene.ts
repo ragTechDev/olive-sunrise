@@ -5,7 +5,7 @@ import { CAMP_SPAWN, TENT_START, YARD_SPAWN } from "../places/index.ts";
 import { render } from "./draw.ts";
 import { interact, walkToMother } from "./interact.ts";
 import { createWanderers, fatherWalks, wander } from "./people.ts";
-import { checkDoors, follow, go, here, heroOpen, travel } from "./rooms.ts";
+import { checkDoors, follow, go, here, heroOpen, shoreShove, travel } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 import type { Ctx } from "./types.ts";
 
@@ -104,6 +104,7 @@ export function createScene(rt: Runtime) {
                     go(rt, "tent", TENT_START.x, TENT_START.y, "right");
                 });
             }
+            shoreShove(rt);
             follow(rt);
         },
         render(ctx) {

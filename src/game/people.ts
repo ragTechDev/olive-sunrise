@@ -4,7 +4,7 @@ import { createWanderer, stepToward, type Wanderer } from "@ragtechdev/pixel-eng
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH } from "../places/index.ts";
 import { FATHER_SPEED, RUN_SPEED, STROLL_SPEED, feetOf, overlap } from "./constants.ts";
-import { open } from "./rooms.ts";
+import { intoSea, open } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 
@@ -83,7 +83,8 @@ export const wander = (rt: Runtime, wanderers: Map<Mob, Wanderer>, m: Mob, dt: n
         const awayFromHer = overlap(feetOf(m.x, m.y), rt.hero.feet) && apart(next.x, next.y) > apart(m.x, m.y);
         return open(rt, box, m) && (!overlap(box, rt.hero.feet) || awayFromHer);
     });
-    m.x = at.x;
+    // The tide may have come in over their feet: they step back to its edge.
+    m.x = at.x - Math.max(0, Math.ceil(intoSea(rt, feetOf(at.x, at.y))));
     m.y = at.y;
     m.facing = wanderer.facing;
     m.moving = wanderer.moving;
