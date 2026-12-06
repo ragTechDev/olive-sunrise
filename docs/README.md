@@ -43,7 +43,39 @@ pnpm docs:index    # rewrites the index below
 
 | Id | Title | Status |
 |---|---|---|
+| C-adam | [Character: Adam](characters/adam.md) | candidate |
+| C-amal | [Character: Amal](characters/amal.md) | candidate |
+| C-aya | [Character: Aya](characters/aya.md) | candidate |
+| C-basel | [Character: Basel](characters/basel.md) | candidate |
+| C-bassam | [Character: Bassam](characters/bassam.md) | candidate |
+| C-bilal | [Character: Bilal](characters/bilal.md) | candidate |
+| C-dina | [Character: Dina](characters/dina.md) | candidate |
+| C-dunya | [Character: Dunya](characters/dunya.md) | candidate |
+| C-fadi | [Character: Fadi](characters/fadi.md) | candidate |
+| C-fouad | [Character: Fouad](characters/fouad.md) | candidate |
+| C-ghada | [Character: Ghada](characters/ghada.md) | candidate |
+| C-hadi | [Character: Hadi](characters/hadi.md) | candidate |
+| C-ibtisam | [Character: Ibtisam](characters/ibtisam.md) | candidate |
+| C-jad | [Character: Jad](characters/jad.md) | candidate |
+| C-jamal | [Character: Jamal](characters/jamal.md) | candidate |
+| C-jana | [Character: Jana](characters/jana.md) | candidate |
+| C-leen | [Character: Leen](characters/leen.md) | candidate |
+| C-majd | [Character: Majd](characters/majd.md) | candidate |
+| C-mazen | [Character: Mazen](characters/mazen.md) | candidate |
+| C-nabil | [Character: Nabil](characters/nabil.md) | candidate |
+| C-nada | [Character: Nada](characters/nada.md) | candidate |
+| C-nadia | [Character: Nadia](characters/nadia.md) | candidate |
 | C-nour | [Protagonist: Nour (working name)](characters/nour.md) | approved |
+| C-reem | [Character: Reem](characters/reem.md) | candidate |
+| C-ruba | [Character: Ruba](characters/ruba.md) | candidate |
+| C-salim | [Character: Salim](characters/salim.md) | candidate |
+| C-samar | [Character: Samar](characters/samar.md) | candidate |
+| C-suha | [Character: Suha](characters/suha.md) | candidate |
+| C-tariq | [Character: Tariq](characters/tariq.md) | candidate |
+| C-wafa | [Character: Wafa](characters/wafa.md) | candidate |
+| C-walid | [Character: Walid](characters/walid.md) | candidate |
+| C-wardeh | [Character: Teta Wardeh](characters/wardeh.md) | candidate |
+| C-zaid | [Character: Zaid](characters/zaid.md) | candidate |
 
 ### Places
 
