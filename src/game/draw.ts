@@ -115,10 +115,12 @@ function sunShadows(
         height,
         sun: light,
         ground: false,
-        casters: order.map((i, n) =>
+        // Which half a person is in is fixed by who they are (their place in the list of everything), not by who else is in view: if it moved
+        // as people came and went, a shadow of theirs kept from the other half would be drawn on top of the new one.
+        casters: order.map((i) =>
             part < 2
-                ? { ...casters[i], casts: i >= statics && n % 2 === half }
-                : { ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics && n % 2 === half }
+                ? { ...casters[i], casts: i >= statics && i % 2 === half }
+                : { ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics && i % 2 === half }
         )
     }).onCaster;
     const kept = (walked.parts[part] = new Map<number, Raster>());
