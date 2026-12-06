@@ -42,6 +42,11 @@ type Caster = { raster: Raster; x: number; y: number; depth: number; casts: bool
 /** The sun's shadows on the things that stand, kept from one frame to the next while nothing that stands has moved and the sun is where it was. */
 let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefined;
 
+/** The shadows the people throw, kept for a few frames: which people they were for, and the two passes. */
+let walked: { key: string; first: readonly (Raster | undefined)[]; second: readonly (Raster | undefined)[] } | undefined;
+let walkedFrames = 0;
+const WALKED_EVERY = 3;
+
 /**
  * The shadows the sun throws on things (a person on a tent, a tent on a box), added to `overlays`, one list for each caster. The things that
  * never move are worked out once for each place of the sun; each frame adds only what the people do, and only near them, because the work
@@ -69,8 +74,8 @@ function sunShadows(
         };
     }
     still!.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha }));
-    // The people in view, and the standing things a shadow of theirs can reach (it is at most about 160 px long).
-    const REACH = 160;
+    // The people in view, and the standing things a shadow of theirs can reach (a person's is at most about 80 px long).
+    const REACH = 80;
     const walkers = casters
         .map((c, i) => i)
         .filter(
@@ -95,20 +100,30 @@ function sunShadows(
         );
     const order = [...near, ...walkers];
     // The people shade the things and each other; then the things shade the people.
-    const first = buildSceneShadows({
-        width,
-        height,
-        sun: light,
-        ground: false,
-        casters: order.map((i) => ({ ...casters[i], casts: i >= statics }))
-    }).onCaster;
-    const second = buildSceneShadows({
-        width,
-        height,
-        sun: light,
-        ground: false,
-        casters: order.map((i) => ({ ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics }))
-    }).onCaster;
+    // With a crowd about, working these out takes longer than a frame, so they are made again every few frames, and until then the last ones are
+    // kept while the same people are in view.
+    const walkKey = order.join(",");
+    if (!walked || walked.key !== walkKey || (walkedFrames += 1) >= WALKED_EVERY) {
+        walkedFrames = 0;
+        walked = {
+            key: walkKey,
+            first: buildSceneShadows({
+                width,
+                height,
+                sun: light,
+                ground: false,
+                casters: order.map((i) => ({ ...casters[i], casts: i >= statics }))
+            }).onCaster,
+            second: buildSceneShadows({
+                width,
+                height,
+                sun: light,
+                ground: false,
+                casters: order.map((i) => ({ ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics }))
+            }).onCaster
+        };
+    }
+    const { first, second } = walked;
     order.forEach((i, n) => {
         if (first[n]) overlays[i].push({ raster: first[n]!, alpha });
         if (second[n]) overlays[i].push({ raster: second[n]!, alpha });
@@ -225,6 +240,7 @@ export function render(rt: Runtime, ctx: Ctx) {
 }
 
 function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
+    // The camera sits on whole pixels, so the people are drawn on them too: a person at a fraction of a pixel would wobble against the ground.
     const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
@@ -254,7 +270,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         for (const shadow of drawables.shadows) drawRaster(ctx, shadow.raster, shadow.x - camera.x, shadow.y - camera.y);
         const cast = (look: object, facing: Direction, x: number, y: number, rest?: { x: number; y: number }) => {
             const shadow = avatarShadow(look as AvatarConfig, facing, sun.light, "neutral", rest);
-            if (shadow) drawRaster(ctx, shadow.raster, x - camera.x + shadow.x, y - camera.y + shadow.y);
+            if (shadow) drawRaster(ctx, shadow.raster, Math.floor(x) - camera.x + shadow.x, Math.floor(y) - camera.y + shadow.y);
         };
         for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
         if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
@@ -287,13 +303,13 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                 legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
                 m.def.rest
             );
-            return { raster: at.raster, x: m.x + at.x, y: m.y + at.y, depth: 8, casts: true };
+            return { raster: at.raster, x: Math.floor(m.x) + at.x, y: Math.floor(m.y) + at.y, depth: 8, casts: true };
         }),
         ...(showHero
             ? [
                   (() => {
                       const at = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
-                      return { raster: at.raster, x: hero.x + at.x, y: hero.y + at.y, depth: 8, casts: true };
+                      return { raster: at.raster, x: Math.floor(hero.x) + at.x, y: Math.floor(hero.y) + at.y, depth: 8, casts: true };
                   })()
               ]
             : [])
@@ -347,7 +363,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         (look: object, facing: Direction, x: number, y: number, legs: ReturnType<typeof legPoseOf>, rest?: { x: number; y: number }) =>
         (c: Ctx) => {
             const at = placeAvatar(look as AvatarConfig, facing, legs, rest);
-            drawRaster(c, at.raster, x - camera.x + at.x, y - camera.y + at.y);
+            drawRaster(c, at.raster, Math.floor(x) - camera.x + at.x, Math.floor(y) - camera.y + at.y);
         };
     const things: { sortY: number; draw: (c: Ctx) => void }[] = [
         ...drawables.standing.map((d, i) => ({
