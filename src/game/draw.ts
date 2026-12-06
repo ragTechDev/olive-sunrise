@@ -42,23 +42,12 @@ type Caster = { raster: Raster; x: number; y: number; depth: number; casts: bool
 /** The sun's shadows on the things that stand, kept from one frame to the next while nothing that stands has moved and the sun is where it was. */
 let still: { key: string; onCaster: readonly (Raster | undefined)[] } | undefined;
 
-/** The shadows the people throw: which people they were for, and the two passes, each made on its own turn. */
-const walked: { size: number; parts: Map<number, Raster>[] } = { size: -1, parts: [new Map(), new Map(), new Map(), new Map()] };
-let walkedTurn = 0;
-
 /**
  * The shadows the sun throws on things (a person on a tent, a tent on a box), added to `overlays`, one list for each caster. The things that
  * never move are worked out once for each place of the sun; each frame adds only what the people do, and only near them, because the work
  * grows with the pixels to be lit and the things in the way.
  */
-function sunShadows(
-    casters: Caster[],
-    statics: number,
-    light: Light,
-    camera: { x: number; y: number },
-    view: { width: number; height: number },
-    overlays: { raster: Raster; alpha: number }[][]
-) {
+function sunShadows(casters: Caster[], statics: number, light: Light, showHero: boolean, overlays: { raster: Raster; alpha: number }[][]) {
     const alpha = SHADOW_ALPHA + 0.1;
     const width = ROOM.width;
     const height = ROOM.height;
@@ -73,65 +62,39 @@ function sunShadows(
         };
     }
     still!.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha }));
-    // The people in view, and the standing things a shadow of theirs can reach (a person's is at most about 80 px long).
-    const REACH = 80;
-    const walkers = casters
-        .map((c, i) => i)
-        .filter(
-            (i) =>
-                i >= statics &&
-                casters[i].x + casters[i].raster.width > camera.x - REACH &&
-                casters[i].x < camera.x + view.width + REACH &&
-                casters[i].y + casters[i].raster.height > camera.y - REACH &&
-                casters[i].y < camera.y + view.height + REACH
-        );
-    if (walkers.length === 0) return;
+    // Only Nour (the last of the casters, when she is shown) throws and takes these shadows as she moves: the neighbours have the shadow on the ground
+    // and no more. With a crowd the work grew past a frame, and shadows that came and went on a tent or a pot as people passed it looked like flicker.
+    const hero = casters.length - 1;
+    if (showHero === false || hero < statics) return;
+    const REACH = 120; // a tent's shadow is about this long at the lowest sun
     const near = casters
         .map((c, i) => i)
         .filter(
             (i) =>
                 i < statics &&
-                walkers.some(
-                    (w) =>
-                        Math.abs(casters[w].x - casters[i].x - casters[i].raster.width / 2) < REACH + casters[i].raster.width / 2 &&
-                        Math.abs(casters[w].y - casters[i].y) < REACH + casters[i].raster.height
-                )
+                Math.abs(casters[hero].x - casters[i].x - casters[i].raster.width / 2) < REACH + casters[i].raster.width / 2 &&
+                Math.abs(casters[hero].y - casters[i].y) < REACH + casters[i].raster.height
         );
-    const order = [...near, ...walkers];
-    // The people shade the things and each other; then the things shade the people.
-    // With a crowd about, working these out takes longer than a frame, so they are made again every few frames, and until then the last ones are
-    // kept while the same people are in view.
-    // With a crowd about, working the shadows out takes longer than a frame, so it is done in four parts, one part a frame, each kept until its next
-    // turn: the people's shadows on the things and on each other (half of the people casting, then the other half), and the things' shadows on the
-    // people (half of the people receiving, then the other half). The cost is the same every frame, with no frame that waits. The parts are kept
-    // by thing, not by who is in view, so a person walking into view or out of it never makes a shadow blink off while the parts catch up.
-    // A different place has different things: start again.
-    if (walked.size !== casters.length) walked.parts = [new Map(), new Map(), new Map(), new Map()];
-    walked.size = casters.length;
-    const part = walkedTurn;
-    const half = part % 2;
-    const made = buildSceneShadows({
+    const order = [...near, hero];
+    // Nour shades the things and the things shade Nour.
+    const first = buildSceneShadows({
         width,
         height,
         sun: light,
         ground: false,
-        // Which half a person is in is fixed by who they are (their place in the list of everything), not by who else is in view: if it moved
-        // as people came and went, a shadow of theirs kept from the other half would be drawn on top of the new one.
-        casters: order.map((i) =>
-            part < 2
-                ? { ...casters[i], casts: i >= statics && i % 2 === half }
-                : { ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics && i % 2 === half }
-        )
+        casters: order.map((i) => ({ ...casters[i], casts: i >= statics }))
     }).onCaster;
-    const kept = (walked.parts[part] = new Map<number, Raster>());
-    order.forEach((i, n) => made[n] && kept.set(i, made[n]!));
-    walkedTurn = (walkedTurn + 1) % 4;
-    for (const i of order) {
-        for (const stored of walked.parts) {
-            const r = stored.get(i);
-            if (r) overlays[i].push({ raster: r, alpha });
-        }
-    }
+    const second = buildSceneShadows({
+        width,
+        height,
+        sun: light,
+        ground: false,
+        casters: order.map((i) => ({ ...casters[i], casts: i < statics && casters[i].casts, receives: i >= statics }))
+    }).onCaster;
+    order.forEach((i, n) => {
+        if (first[n]) overlays[i].push({ raster: first[n]!, alpha });
+        if (second[n]) overlays[i].push({ raster: second[n]!, alpha });
+    });
 }
 
 /** The size, in game pixels, of each block of the mosaic of the outdoors behind a tent. */
@@ -328,7 +291,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             set.onCaster.forEach((r, i) => r && overlays[i].push({ raster: r, alpha: SHADOW_ALPHA + 0.1 }));
         }
     } else if (shadowed) {
-        sunShadows(casters, drawables.standing.length, sun.light, camera, view, overlays);
+        sunShadows(casters, drawables.standing.length, sun.light, showHero, overlays);
     }
     const paintOn = (c: Ctx, i: number) => {
         for (const o of overlays[i]) {
