@@ -27,7 +27,7 @@ import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { theme } from "../theme.ts";
 import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
 import { PULSE } from "./constants.ts";
-import { ambientAt, flickered, lampsOf } from "./lamps.ts";
+import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
 import { sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
@@ -456,9 +456,9 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         for (const lamp of lamps)
             drawRaster(
                 ctx,
-                buildGlow(lamp, { intensity: 0.4 + ambient * 0.6 }),
-                lamp.x - lamp.radius - camera.x,
-                lamp.y - lamp.radius - camera.y
+                buildGlow(lamp, { intensity: (0.4 + ambient * 0.6) * flameLevel(lamp, time) }),
+                Math.round(lamp.x - lamp.radius) - camera.x,
+                Math.round(lamp.y - lamp.radius) - camera.y
             );
         drawRaster(ctx, buildDarkness(ROOM.width, ROOM.height, lamps, { ambient, color: "#241c3a" }), -camera.x, -camera.y);
     } else {
