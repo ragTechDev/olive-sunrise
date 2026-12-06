@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
 import { DOORS, campRows } from "../src/places/index.ts";
-import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, getMap } from "./helpers.mjs";
+import { feetOf, overlap } from "../src/game/constants.ts";
+import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, leaveTent, getMap } from "./helpers.mjs";
 
 test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
     const w = createWorld();
@@ -216,4 +217,25 @@ test("the ground by the sea is pale sand, with rubble in the earth round the rui
         );
     }
     assert.ok(campRows.join("").includes("Q"), "rubble lies in the earth near the ruins");
+});
+
+test("coming out of the tent, nobody is standing on Nour, whenever she comes out, so neither is ever stuck", () => {
+    for (const wait of [0, 40, 97, 160, 240, 333, 500, 777]) {
+        const w = createWorld();
+        leaveTent(w);
+        advance(w, wait);
+        goTo(w, 3, 4);
+        walk(w, "down", 30);
+        assert.equal(w.place(), "camp");
+        const on = w.people().filter((p) => overlap(feetOf(p.x, p.y), feetOf(w.hero.x, w.hero.y)));
+        assert.deepEqual(
+            on.map((p) => p.id),
+            [],
+            `nobody on her after ${wait} frames`
+        );
+        const at = [w.hero.x, w.hero.y];
+        walk(w, "right", 8);
+        walk(w, "down", 8);
+        assert.ok(w.hero.x !== at[0] || w.hero.y !== at[1], `she can move at once after ${wait} frames`);
+    }
 });

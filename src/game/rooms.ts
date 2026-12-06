@@ -2,7 +2,7 @@
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
 import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
-import { blocker, overlap } from "./constants.ts";
+import { blocker, feetOf, overlap } from "./constants.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 import { queryCell } from "@ragtechdev/pixel-sprites";
@@ -77,6 +77,27 @@ export const go = (rt: Runtime, to: PlaceId, x: number, y: number, facing: Direc
     rt.hero = createMover({ x, y, facing, assist: 3 });
     rt.camera = createCamera(rt.view, mapSize(rt.map));
     follow(rt);
+    stepAside(rt);
+};
+
+/** Anyone standing where Nour has just arrived (coming out of a tent, say) is moved to the nearest free ground, so that neither is stuck. */
+const stepAside = (rt: Runtime) => {
+    for (const m of here(rt)) {
+        if (!overlap(blocker(m), rt.hero.feet)) continue;
+        const spots: [number, number][] = [];
+        for (let r = 4; r <= 48; r += 4) {
+            for (let dx = -r; dx <= r; dx += 4)
+                for (let dy = -r; dy <= r; dy += 4) if (Math.max(Math.abs(dx), Math.abs(dy)) === r) spots.push([dx, dy]);
+        }
+        const free = spots.find(([dx, dy]) => {
+            const box = feetOf(m.x + dx, m.y + dy);
+            return open(rt, box, m) && !overlap(box, rt.hero.feet);
+        });
+        if (free) {
+            m.x += free[0];
+            m.y += free[1];
+        }
+    }
 };
 
 /** Fades out, then makes the move. */
