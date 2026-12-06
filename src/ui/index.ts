@@ -10,7 +10,6 @@ import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
 import { PartsTracker } from "./PartsTracker.ts";
-import { SunArc } from "./SunArc.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -25,7 +24,6 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     const column = el("div", "hud-column", root);
     const components: Component[] = [
         PartsTracker(column),
-        SunArc(root),
         DialogueBox(root),
         NotebookNote(root),
         MapSheet(root),
