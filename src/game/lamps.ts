@@ -28,12 +28,15 @@ export function ambientAt(hour: number): number {
     return Math.round((0.14 + 0.56 * night) * 25) / 25;
 }
 
+/** How fast the flame flickers, as a share of its first pace: lower is slower and calmer. */
+const PACE = 0.45;
+
 /**
  * A flame's flicker: the flame itself wanders a pixel or so about its wick and bobs up and down, so the shadows it throws sway, and its
  * reach and brightness waver with it. A few waves of different speeds, out of step with the next lamp, so it never settles into a rhythm.
  */
 export const flickered = (lamp: PointLight, seconds: number): PointLight => {
-    const t = seconds;
+    const t = seconds * PACE;
     const wave = (speed: number, phase: number) => Math.sin(t * speed + phase);
     return {
         ...lamp,
@@ -46,4 +49,7 @@ export const flickered = (lamp: PointLight, seconds: number): PointLight => {
 
 /** How bright a flame burns now, about 1: it dips and flares as it flickers. */
 export const flameLevel = (lamp: PointLight, seconds: number): number =>
-    1 + Math.sin(seconds * 11 + lamp.x) * 0.05 + Math.sin(seconds * 6.1 + lamp.y) * 0.04 + Math.sin(seconds * 19 + lamp.x * lamp.y) * 0.02;
+    1 +
+    Math.sin(seconds * PACE * 11 + lamp.x) * 0.05 +
+    Math.sin(seconds * PACE * 6.1 + lamp.y) * 0.04 +
+    Math.sin(seconds * PACE * 19 + lamp.x * lamp.y) * 0.02;
