@@ -1,4 +1,4 @@
-// Shared by the Day 1 tests: driving the real world with real input, one 1/60 s frame at a time, and the steps of the day as moves.
+// Shared by the opening tests: driving the real world with real input, one 1/60 s frame at a time, and the steps of the day as moves.
 import { CARDBOARD, HER_PILES, HOME_PILES } from "../src/places/index.ts";
 import assert from "node:assert/strict";
 

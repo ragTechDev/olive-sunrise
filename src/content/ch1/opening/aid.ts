@@ -1,4 +1,4 @@
-// Words and numbers only: the shelter's give-out in the afternoon, the family bag carried home, and the supper that ends Day 1
+// Words and numbers only: the shelter's give-out in the afternoon, the family bag carried home, and the supper that ends the opening
 // (docs/systems/shelter-aid.md, docs/story/chapters/ch1/quests/Q-food-home.md).
 import type { Page, Talk } from "../../types.ts";
 

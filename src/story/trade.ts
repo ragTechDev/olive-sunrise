@@ -13,8 +13,8 @@ import {
     MAZEN_OFFER,
     MAZEN_PAID,
     MAZEN_PAYS
-} from "../content/ch1/day-1/trade.ts";
-import { NEVER_FULL } from "../content/ch1/day-1/aid.ts";
+} from "../content/ch1/opening/trade.ts";
+import { NEVER_FULL } from "../content/ch1/opening/aid.ts";
 import type { StoryContext } from "./context.ts";
 import { add, count, pickUp, scrap, take } from "./items.ts";
 import type { Way } from "./types.ts";

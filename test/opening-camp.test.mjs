@@ -1,4 +1,4 @@
-// Day 1, the camp: the neighbours, the errand for the map and Huda's tent. Plays the real world headlessly (`pnpm test`).
+// The opening, the camp: the neighbours, the errand for the map and Huda's tent. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";

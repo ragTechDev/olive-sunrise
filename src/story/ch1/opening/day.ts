@@ -1,5 +1,5 @@
-// Day 1, the light: dusk, the dark that turns every action down, and sleeping in the family tent. See docs/systems/day-clock.md.
-import { DARK, DUSK_LINES, NOT_SLEEPY, SUNRISE, SUNSET, TOO_DARK } from "../../../content/ch1/day-1/clock.ts";
+// The opening, the light: dusk, the dark that turns every action down, and sleeping in the family tent. See docs/systems/day-clock.md.
+import { DARK, DUSK_LINES, NOT_SLEEPY, SUNRISE, SUNSET, TOO_DARK } from "../../../content/ch1/opening/clock.ts";
 import type { StoryContext } from "../../context.ts";
 
 export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: () => boolean) {

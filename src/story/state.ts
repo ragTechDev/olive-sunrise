@@ -1,8 +1,8 @@
 import type { Travel, Unlock } from "../places/index.ts";
-import { STAMINA_START } from "../content/ch1/day-1/stamina.ts";
+import { STAMINA_START } from "../content/ch1/opening/stamina.ts";
 import type { Errand, HeartPop, PhoneState, Page, Phase, Pick } from "./types.ts";
 
-/** Everything Day 1 remembers. The steps in `ch1/day-1/` read and change it; `createStory` shows it to the rest of the game. */
+/** Everything the opening arc remembers. The steps in `ch1/opening/` read and change it; `createStory` shows it to the rest of the game. */
 export interface StoryState {
     phase: Phase;
     errand: Errand;

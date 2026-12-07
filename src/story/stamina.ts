@@ -1,5 +1,5 @@
 // Stamina, in olives (docs/systems/stamina.md): eating fills it, a little at a time while she chews. Nothing here ever hurts her.
-import { EAT_SECONDS, MAX_STAMINA } from "../content/ch1/day-1/stamina.ts";
+import { EAT_SECONDS, MAX_STAMINA } from "../content/ch1/opening/stamina.ts";
 import type { StoryContext } from "./context.ts";
 
 export function staminaStep({ s }: StoryContext) {

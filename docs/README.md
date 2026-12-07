@@ -33,11 +33,23 @@ pnpm docs:index    # rewrites the index below
 |---|---|---|
 | CH1 | [Chapter 1: the five-day demo](story/chapters/ch1/README.md) | built |
 
-### Days
+### Arcs
 
 | Id | Title | Status |
 |---|---|---|
-| CH1-D1 | [Day 1 Opening Scene (revised)](story/chapters/ch1/day-1-opening.md) | built |
+| CH1-ARC-opening | [Opening arc: the first morning (revised)](story/chapters/ch1/opening.md) | built |
+
+### Events
+
+| Id | Title | Status |
+|---|---|---|
+| E-mazen-battery | [Event: Mazen teaches her to read a battery](story/chapters/ch1/events/E-mazen-battery.md) | built |
+
+### Scheduled
+
+| Id | Title | Status |
+|---|---|---|
+| SCH-shelter-give-out | [Scheduled: the shelter's food give-out](story/chapters/ch1/scheduled/shelter-give-out.md) | built |
 
 ### Quests
 

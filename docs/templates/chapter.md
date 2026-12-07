@@ -7,11 +7,11 @@ order: 0
 
 # Chapter [N]: [title]
 
-> Copy to `docs/story/chapters/ch<N>/README.md`, with `days/`, `scenes/` and `quests/` beside it. Fill in `id` (`CH` plus the number).
+> Copy to `docs/story/chapters/ch<N>/README.md`, with the arc files, `scenes/`, `quests/`, `events/` and `scheduled/` beside it. Fill in `id` (`CH` plus the number).
 
 - **What this chapter is about, in one sentence:**
 - **Feeling at the end:**
-- **Days it covers:** (list day files in `days/`)
+- **Arcs it covers:** (list the arc files; days are only pacing)
 - **New places (`P-`), characters (`C-`) and systems (`S-`) introduced:**
 - **Quests (`Q-`):**
 - **Almanac entries unlocked (`A`):**

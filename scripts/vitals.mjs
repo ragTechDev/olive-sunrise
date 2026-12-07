@@ -44,34 +44,57 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const port = 9200 + Math.floor(Math.random() * 500);
-const chrome = spawn(
-    chromePath,
-    [
-        "--headless=new",
-        "--no-sandbox",
-        "--disable-gpu",
-        `--remote-debugging-port=${port}`,
-        "--window-size=1280,800",
-        `--user-data-dir=${mkdtempSync(join(tmpdir(), "vitals-"))}`,
-        "about:blank"
-    ],
-    { stdio: "ignore" }
-);
+// Chrome is slow to start on a busy CI runner, and sometimes dies at once, so each try waits up to 30 s, a try that exits early is cut short,
+// and up to three tries are made. What Chrome printed is kept, so a failure says why.
+const launch = async () => {
+    const port = 9200 + Math.floor(Math.random() * 500);
+    let exited = false;
+    let said = "";
+    const chrome = spawn(
+        chromePath,
+        [
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-dev-shm-usage",
+            "--no-first-run",
+            "--disable-extensions",
+            "--disable-background-networking",
+            `--remote-debugging-port=${port}`,
+            "--window-size=1280,800",
+            `--user-data-dir=${mkdtempSync(join(tmpdir(), "vitals-"))}`,
+            "about:blank"
+        ],
+        { stdio: ["ignore", "ignore", "pipe"] }
+    );
+    chrome.stderr.on("data", (d) => void (said = (said + d).slice(-1500)));
+    chrome.on("exit", () => void (exited = true));
+    for (let i = 0; i < 150 && !exited; i += 1) {
+        const targets = await fetch(`http://127.0.0.1:${port}/json`).then(
+            (r) => r.json(),
+            () => undefined
+        );
+        if (targets) return { chrome, targets };
+        await new Promise((r) => setTimeout(r, 200));
+    }
+    chrome.kill();
+    return { chrome, said: said.trim() || "(it printed nothing)", exited };
+};
+let chrome = { kill() {} };
 const stop = () => {
     chrome.kill();
     server.close();
 };
 try {
     let targets;
-    for (let i = 0; i < 50 && !targets; i += 1) {
-        targets = await fetch(`http://127.0.0.1:${port}/json`).then(
-            (r) => r.json(),
-            () => undefined
-        );
-        if (!targets) await new Promise((r) => setTimeout(r, 200));
+    const failures = [];
+    for (let attempt = 1; attempt <= 3 && !targets; attempt += 1) {
+        const tried = await launch();
+        chrome = tried.chrome;
+        targets = tried.targets;
+        if (!targets) failures.push(`try ${attempt}: ${tried.exited ? "Chrome exited" : "no answer in 30 s"}: ${tried.said}`);
     }
-    if (!targets) throw new Error("Chrome did not start");
+    if (!targets) throw new Error(`Chrome did not start\n${failures.join("\n")}`);
     const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
     await new Promise((r) => (ws.onopen = r));
     let id = 0;

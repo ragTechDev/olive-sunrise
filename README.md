@@ -5,7 +5,7 @@ A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.
 ```sh
 pnpm install
 pnpm dev            # play it, with live reload
-pnpm test           # plays Day 1 headlessly
+pnpm test           # plays the opening arc headlessly
 pnpm typecheck
 pnpm format         # Prettier; `pnpm format:check` only checks
 pnpm docs:check     # the design docs' ids, statuses and links (`pnpm docs:index` rewrites the index)
@@ -27,12 +27,12 @@ src/
   places/               one folder per place: camp/, house-yard/, family-tent/, huda-tent/, world-map/
   content/              every word: scenes, quest lines, notebook pages, what people say
     characters/         what each person says on any day
-    ch1/day-1/          Day 1's words, by step; add day-2/ and so on
+    ch1/opening/        the opening arc's words, by step; add an arc as its own folder
   story/                the rules of the story: phases, what unlocks what, what a day remembers
   game/                 the world as code: walking, interaction, people moving, drawing
   ui/                   the words on screen (dialogue box, quest line, map, notebook), over the canvas
   theme.ts, main.ts     the fonts and colours; connecting the game to the page
-test/                   Day 1 played headlessly, one file per step, plus the checks on content and docs
+test/                   the opening arc played headlessly, one file per step, plus the checks on content and docs
 scripts/                the docs check and index
 ```
 
@@ -40,10 +40,10 @@ scripts/                the docs check and index
 
 | I want to… | Go to |
 |---|---|
-| Write or change what someone says | `src/content/` (any day: `characters/<id>.ts`; one day: `ch1/day-N/camp.ts`) |
+| Write or change what someone says | `src/content/` (any day: `characters/<id>.ts`; one moment of the story: `ch1/opening/camp.ts`) |
 | Add a person | a file in `src/characters/`, a file in `src/content/characters/`, and `docs/characters/` |
 | Add or change a place | `src/places/<place>/` and `docs/world/places/` |
-| Add a day | `src/content/chN/day-N/`, `src/story/chN/day-N/`, `docs/story/chapters/chN/days/` |
+| Add an arc | `src/content/chN/<arc>/`, `src/story/chN/<arc>/`, `docs/story/chapters/chN/<arc>.md` |
 | Add an idea for the story | `docs/ideas/` |
 | Add a notebook (Almanac) page | `docs/almanac/`, then `src/content/` |
 | Change the pictures, fonts or colours | `src/ui/`, `src/theme.ts` |

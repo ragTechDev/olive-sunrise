@@ -1,4 +1,4 @@
-// Day 1, the old house's yard: clearing rubble, the book and Salma. Plays the real world headlessly (`pnpm test`).
+// The opening, the old house's yard: clearing rubble, the book and Salma. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mapTileSize, tileAt } from "@ragtechdev/pixel-sprites";

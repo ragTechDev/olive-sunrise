@@ -1,12 +1,15 @@
 ---
-id: CH1-D1
-type: day
+id: CH1-ARC-opening
+type: arc
 status: built
 chapter: CH1
-day: 1
 ---
 
-# Day 1 Opening Scene (revised)
+# Opening arc: the first morning (revised)
+
+The arc the player begins in. It is a chain of quests, each unlocking the next, so it plays in order, but it is ordered by what the player has done and not by a day number. It closes when its milestone is met (below). The clock only sets the light and the hour; its times here are where the arc usually sits in the day, not gates.
+
+**Milestone that closes the arc:** the committee's map is in her hands and she has reached her old house in Fig Lane. Quests: [Q-map](quests/Q-map.md), [Q-phone](quests/Q-phone.md), [Q-food-home](quests/Q-food-home.md). Events: [E-mazen-battery](events/E-mazen-battery.md). Scheduled: [SCH-shelter-give-out](scheduled/shelter-give-out.md).
 
 Goal: show she belongs here with her family, teach controls and the map, trigger the story with the book, and set up the laptop build.
 
@@ -24,10 +27,10 @@ The blue tent has a door the player walks into. Inside, a blue tarp room with Hu
 The map is the real world seen from above, drawn from the game's own camp and house maps (tiles, things and tents) at 8 pixels a tile on a bigger sheet with the sea down the east side, all with soft, uneven edges: Tent City and the old house are open, with names on little pieces of paper like the dialogue box; the other places are sepia and fogged over, with no names, until the story opens them. The old house has a ruined building beside it. The player opens it by clicking the icon (or pressing M or Enter) and clicks the house. Nour is taken straight to the old house: Tent City and the house are different worlds, too far apart to walk, and the map is the only way between them (it also takes her back to Tent City). Quest line while the map is unused: "Open the map in the corner (or press M) and choose your old house."
 Arriving: Nour is in Fig Lane, a ruin: see Beat 2 below.
 
-## Day 1 reshaped (in progress: supersedes Beat 1 and extends the day)
-Day 1 becomes a gentle first day in the camp: Nour wins her neighbours' trust (favours, then the map), meets time, food, trade and money one at a time, and ends the day at the family's table. Beats 2 to 5 (the ruin, the book, Salma) stay; they sit in the middle of the day. Quests: [Q-map](quests/Q-map.md), [Q-phone](quests/Q-phone.md), [Q-food-home](quests/Q-food-home.md). Systems: [relationships](../../../systems/relationships.md), [phone](../../../systems/phone.md), [money](../../../systems/money.md), [stamina](../../../systems/stamina.md), [items and trade](../../../systems/items-trade.md), [shelter aid](../../../systems/shelter-aid.md). Most of the camp is indoors at any hour; the few neighbours outside are the ones Nour is meant to get to know.
+## The opening reshaped (supersedes Beat 1 and extends the arc)
+The opening becomes a gentle first day in the camp: Nour wins her neighbours' trust (favours, then the map), meets time, food, trade and money one at a time, and ends the day at the family's table. Beats 2 to 5 (the ruin, the book, Salma) stay; they sit in the middle of the day. Quests: [Q-map](quests/Q-map.md), [Q-phone](quests/Q-phone.md), [Q-food-home](quests/Q-food-home.md). Systems: [relationships](../../../systems/relationships.md), [phone](../../../systems/phone.md), [money](../../../systems/money.md), [stamina](../../../systems/stamina.md), [items and trade](../../../systems/items-trade.md), [shelter aid](../../../systems/shelter-aid.md). Most of the camp is indoors at any hour; the few neighbours outside are the ones Nour is meant to get to know.
 
-### The day, hour by hour (about 15 minutes of play, 06:00 to 19:00)
+### The arc, hour by hour (about 15 minutes of play, 06:00 to 19:00)
 1. **06:00, the tent.** The opening plays as now. After the pamphlet the family tells Nour why she must win her neighbours over first (draft words below). Her mother passes her bread: it flies from her hands to Nour's and Nour eats it by herself, and the meter of olives appears and fills (she began the day hungry). That is the first thing the player learns about stamina.
 2. **Morning, the camp.** The light is rosy and shadows are long. Gossip trail (Dalia, then Maryam, then Huda). Huda's favour: the kettle to Yousef. Yousef thanks her and shares a date; a heart pops over him.
 3. **Late morning, the station.** Sami asks her to take his radio's battery to Mazen at the solar station. Mazen puts it on the station (strong again before dark), teaches her how the station works and hands back her phone from his shelf. The phone's time and battery appear top right, and her coins join the money row.
@@ -104,7 +107,7 @@ At 19:00, alone, a box with her face: the light is going, and the family will wo
 - No player action can break the quest chain.
 
 ## Built so far
-- Beats 0 to 7 are playable: the tent scene, Huda and the map (and the pencil back to Amal), Fig Lane with four houses and their clues, three piles at her door worked at one by one, the book as a held item and its fade, Salma and the keyboard, her old house and three heaps inside, the dead laptop, dusk and the night. `test/day1-*.test.mjs` play all of it with real input.
+- Beats 0 to 7 are playable: the tent scene, Huda and the map (and the pencil back to Amal), Fig Lane with four houses and their clues, three piles at her door worked at one by one, the book as a held item and its fade, Salma and the keyboard, her old house and three heaps inside, the dead laptop, dusk and the night. `test/opening-*.test.mjs` play all of it with real input.
 - Look: the whole game is drawn in the kit's `ash` palette. Tent City is on the right of one map and the old house's yard (the ruin) on the left, joined by a path. The hero walks freely a pixel at a time; tents, panel, box, kettle, dead laptop and uncleared rubble stand in the way.
 - Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, the map icon or M or Enter for the map, F for full screen. There is no controls box; the keys are taught by the dialogue footers and the quest line's how-to turn.
 - Rubble stays put until Nour has reached the house, so the quest chain cannot break.

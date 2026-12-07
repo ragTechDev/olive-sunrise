@@ -1,6 +1,6 @@
 // The sun over the street, from the day's clock: where the light comes from, and whether there is any. Drawing is in `draw.ts`.
 import { quantizeLight, sunLight, type Light } from "@ragtechdev/pixel-sprites";
-import { DARK, SUNRISE, SUNSET } from "../content/ch1/day-1/clock.ts";
+import { DARK, SUNRISE, SUNSET } from "../content/ch1/opening/clock.ts";
 
 export interface Sun {
     /** The light, snapped a little so the shadows already made are reused as it moves. */

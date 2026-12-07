@@ -1,7 +1,7 @@
 // The opening shot of the day, worked out from the seconds since it began: a slow pan down the right side of the camp (the shore), a fade,
 // a slow pan down the left side, a fade, a zoom in on Nour's tent that darkens as it goes, then the tent itself brightening for a quiet moment before anyone speaks. No drawing here:
 // `draw.ts` paints what this says.
-import { OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../story/ch1/day-1/tent.ts";
+import { OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../story/ch1/opening/tent.ts";
 import type { View } from "./types.ts";
 
 export interface Shot {

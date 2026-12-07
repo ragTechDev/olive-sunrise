@@ -1,8 +1,8 @@
-// Day 1, the second copy of the map: Huda cannot give hers away, so cardboard from Tent City, a pencil from Amal at the classroom tent, and an
+// The opening, the second copy of the map: Huda cannot give hers away, so cardboard from Tent City, a pencil from Amal at the classroom tent, and an
 // afternoon at her table. Plays the real world with real input.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COPY_HOURS } from "../src/content/ch1/day-1/copy.ts";
+import { COPY_HOURS } from "../src/content/ch1/opening/copy.ts";
 import { createWorld } from "../src/game/index.ts";
 import { CARDBOARD, COPY_SEATS } from "../src/places/index.ts";
 import {

@@ -1,4 +1,4 @@
-// Day 1, the world itself: walls, walking, collisions and drawing. Plays the real world headlessly (`pnpm test`).
+// The opening, the world itself: walls, walking, collisions and drawing. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";

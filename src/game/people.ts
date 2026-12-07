@@ -2,7 +2,7 @@
 // `docs/characters/`.
 import { createWanderer, stepToward, type Wanderer } from "@ragtechdev/pixel-engine";
 import { editMap, tentBox, tentFootprint, TILE_SIZE } from "@ragtechdev/pixel-sprites";
-import { SUNSET } from "../content/ch1/day-1/clock.ts";
+import { SUNSET } from "../content/ch1/opening/clock.ts";
 import { AID, FATHER_PATH } from "../places/index.ts";
 import { FATHER_SPEED, RUN_SPEED, STROLL_SPEED, feetOf, overlap } from "./constants.ts";
 import { intoSea, open } from "./rooms.ts";

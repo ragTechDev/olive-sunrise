@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { openingShot } from "../src/game/opening.ts";
-import { OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
+import { OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/opening/tent.ts";
 
 const CAMP = { width: 640, height: 512 };
 const FOCUS = { x: 96, y: 96 };

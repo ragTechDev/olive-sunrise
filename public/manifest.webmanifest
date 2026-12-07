@@ -1,0 +1,8 @@
+{
+  "name": "Olive Sunrise",
+  "short_name": "Olive Sunrise",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any"
+}

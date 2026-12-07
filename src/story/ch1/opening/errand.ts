@@ -1,4 +1,4 @@
-// Day 1, in the camp: asking around, then two favours for the camp (Huda's kettle for Yousef, Sami's battery for Mazen's solar station),
+// The opening, in the camp: asking around, then two favours for the camp (Huda's kettle for Yousef, Sami's battery for Mazen's solar station),
 // which earn the trust that gets Nour the map. See docs/story/chapters/ch1/quests/Q-map.md.
 import {
     HUDA_AFTER,
@@ -11,9 +11,9 @@ import {
     QUEST_RETURN,
     QUEST_SAMI,
     YOUSEF_KETTLE
-} from "../../../content/ch1/day-1/errand.ts";
-import { MAZEN_PHONE, MAZEN_STATION, SAMI_BATTERY, SAMI_WAIT } from "../../../content/ch1/day-1/favours.ts";
-import { hintAsk, hintBattery, hintKettle, hintReturn, hintSami } from "../../../content/ch1/day-1/hints.ts";
+} from "../../../content/ch1/opening/errand.ts";
+import { MAZEN_PHONE, MAZEN_STATION, SAMI_BATTERY, SAMI_WAIT } from "../../../content/ch1/opening/favours.ts";
+import { hintAsk, hintBattery, hintKettle, hintReturn, hintSami } from "../../../content/ch1/opening/hints.ts";
 import {
     AMAL_AFTER,
     AMAL_BACK,
@@ -36,9 +36,9 @@ import {
     hintCardboard,
     hintPencil,
     questCardboard
-} from "../../../content/ch1/day-1/copy.ts";
-import { DARK } from "../../../content/ch1/day-1/clock.ts";
-import { MAP_GOT } from "../../../content/ch1/day-1/map.ts";
+} from "../../../content/ch1/opening/copy.ts";
+import { DARK } from "../../../content/ch1/opening/clock.ts";
+import { MAP_GOT } from "../../../content/ch1/opening/map.ts";
 import { count, pickUp, take } from "../../items.ts";
 import type { StoryContext } from "../../context.ts";
 

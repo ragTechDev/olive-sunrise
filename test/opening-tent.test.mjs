@@ -1,4 +1,4 @@
-// Day 1, the family tent: the opening, the pamphlet and the family. Plays the real world headlessly (`pnpm test`).
+// The opening, the family tent: the opening, the pamphlet and the family. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
@@ -6,8 +6,8 @@ import { lineOf } from "../src/game/draw.ts";
 import { dialogueView } from "../src/ui/view.ts";
 import { sunAt } from "../src/game/sun.ts";
 import { openingShot, panLegs, panZoom } from "../src/game/opening.ts";
-import { OPENING_HOLD, OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
-import { PAMPHLET } from "../src/content/ch1/day-1/tent.ts";
+import { OPENING_HOLD, OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../src/story/ch1/opening/tent.ts";
+import { PAMPHLET } from "../src/content/ch1/opening/tent.ts";
 import { TILE, advance, tap, rubbleBlocks, open, walk, goTo, faceTile, talk, takeNewspaper, leaveTent, outside } from "./helpers.mjs";
 
 test("the day opens in the family tent, with the family talking, and nothing to do yet", () => {
