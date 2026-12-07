@@ -212,3 +212,17 @@ test("the phone's date is a day number and a season, not a calendar date", async
     assert.equal(dateText(5), "Day 5 Spring");
     assert.equal(dateText(29), "Day 1 Summer");
 });
+
+test("a phone shows the floating stick unless the arrows were chosen, and the choice is kept", async () => {
+    const { getControls, setControls } = await import("../src/ui/controls.ts");
+    const data = new Map();
+    const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, String(v)) };
+    assert.equal(getControls(store), "stick", "the stick is the default");
+    setControls("pad", store);
+    assert.equal(getControls(store), "pad");
+    setControls("stick", store);
+    assert.equal(getControls(store), "stick");
+    data.set("olive-controls", "junk");
+    assert.equal(getControls(store), "stick", "anything unknown is the stick");
+    assert.equal(getControls(undefined), "stick", "with no storage it is still the stick");
+});
