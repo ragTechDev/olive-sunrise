@@ -21,8 +21,12 @@ if (!canvas) throw new Error("index.html has no #game canvas");
 const TARGET_HEIGHT = 256;
 // The picture is rounded up, not down, so it covers the window: at most one zoomed pixel spills over the edge and is clipped, and no bare strip
 // of page is left beside it. The zoom itself is the same in every room.
+// The size is read from the box the page paints (`main`), not from `window.innerHeight`: on an iPhone the two differ (the toolbars, the notch, the
+// home bar), and a picture sized by the second leaves a strip of page at the top and bottom.
+const page = document.querySelector("main") ?? document.body;
 const size = () => {
-    const win = { width: window.innerWidth, height: window.innerHeight };
+    const box = page.getBoundingClientRect();
+    const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
     const { scale } = fitWindow(win, TARGET_HEIGHT);
     return { scale, view: { width: Math.max(1, Math.ceil(win.width / scale)), height: Math.max(1, Math.ceil(win.height / scale)) } };
 };
@@ -97,8 +101,10 @@ window.addEventListener("resize", () => {
     pending = window.setTimeout(refit, 120);
 });
 window.addEventListener("orientationchange", () => window.setTimeout(refit, 300));
-// A phone must never zoom the page: not by a pinch (iOS Safari ignores the viewport tag for it), and not by a double tap on the pad when a
-// thumb taps up and down quickly. The pad's own pointer events are not touched; only the browser's gestures are cancelled.
+// The toolbars of a phone's browser come and go without a window resize: watch the box itself.
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => refit()).observe(page);
+// A phone must never zoom the page: not by a pinch (iOS Safari ignores the viewport tag for it). The pad cancels the browser's own handling of
+// touches on itself (TouchPad.ts), so tapping its arrows quickly is not a double tap to zoom.
 const never = (event: Event) => event.preventDefault();
 for (const type of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(type, never);
 document.addEventListener("touchmove", never, { passive: false });
@@ -106,16 +112,6 @@ document.addEventListener(
     "touchstart",
     (event) => {
         if (event.touches.length > 1) event.preventDefault();
-    },
-    { passive: false }
-);
-let lastTap = 0;
-document.addEventListener(
-    "touchend",
-    (event) => {
-        const now = event.timeStamp;
-        if (now - lastTap < 350 && (event.target as Element | null)?.closest?.(".touch-pad")) event.preventDefault();
-        lastTap = now;
     },
     { passive: false }
 );

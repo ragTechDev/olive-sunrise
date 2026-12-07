@@ -50,6 +50,10 @@ function Key(parent: HTMLElement, input: Input, action: Action, className: strin
  */
 export function TouchPad(parent: HTMLElement, input: Input): Component {
     const root = el("div", "touch-pad", parent);
+    // Safari zooms the page on a double tap, and quick taps on the arrows are one: the browser is told not to handle any touch on the pad. The
+    // pad itself reads pointer events, which still arrive.
+    for (const type of ["touchstart", "touchmove", "touchend"])
+        root.addEventListener(type, (event) => event.preventDefault(), { passive: false });
     root.setAttribute("role", "group");
     root.setAttribute("aria-label", "Touch controls");
     Cross(root, input);
