@@ -15,8 +15,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@ragtechdev/pixel-engine':
-        specifier: ^0.5.0
-        version: 0.5.0(@ragtechdev/pixel-sprites@0.31.0)
+        specifier: ^0.6.0
+        version: 0.6.0(@ragtechdev/pixel-sprites@0.31.0)
       '@ragtechdev/pixel-sprites':
         specifier: ^0.31.0
         version: 0.31.0
@@ -42,8 +42,8 @@ packages:
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
-  '@ragtechdev/pixel-engine@0.5.0':
-    resolution: {integrity: sha512-E9MD+RbGvwF2SECq5nbPkR8ymmFmXh9TISrpRh3vUSiZSik+DQpkMu6rN0EqXHw+jvsvIRWDmyGvfpREhS2hCw==}
+  '@ragtechdev/pixel-engine@0.6.0':
+    resolution: {integrity: sha512-Xs9pUy0uZ076joOx6ol0nevq9uQI4QOfU+6p6RbhK/n3kfivXpKK85jQwo/qREQlIYI3/Pt87BHNOYGPPuRbow==}
     engines: {node: '>=20'}
     peerDependencies:
       '@ragtechdev/pixel-sprites': '>=0.11.0 <1.0.0'
@@ -353,7 +353,7 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@ragtechdev/pixel-engine@0.5.0(@ragtechdev/pixel-sprites@0.31.0)':
+  '@ragtechdev/pixel-engine@0.6.0(@ragtechdev/pixel-sprites@0.31.0)':
     dependencies:
       '@ragtechdev/pixel-sprites': 0.31.0
 
