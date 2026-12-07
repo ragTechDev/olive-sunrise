@@ -4,7 +4,13 @@ import { FATHER_LOOK } from "./father.ts";
 
 const MUSING: readonly Pose[] = [{}, {}, {}, { emote: "idea" }, {}, {}];
 
-export const SAMI_LOOK: AvatarConfig = { ...FATHER_LOOK, skinTone: "medium", topColor: "green", frontHairStyle: "centerPart" };
+export const SAMI_LOOK: AvatarConfig = {
+    ...FATHER_LOOK,
+    hairColor: "brown",
+    skinTone: "medium",
+    topColor: "green",
+    frontHairStyle: "centerPart"
+};
 
 /** Where Sami is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const SAMI: PersonDef = {
@@ -12,8 +18,8 @@ export const SAMI: PersonDef = {
     name: "Sami",
     look: SAMI_LOOK,
     place: "camp",
-    x: 14,
-    y: 14,
-    facing: "up",
+    x: 27,
+    y: 9,
+    facing: "right",
     idle: { frames: MUSING, ms: 1300 }
 };

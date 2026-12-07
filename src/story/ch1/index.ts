@@ -1,22 +1,43 @@
 // Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `src/content/ch1/day-1/`.
-import { HINT_PARTS, hintClearing, hintMap } from "../../content/ch1/day-1/hints.ts";
+import { HINT_PARTS, hintClearing, hintFind, hintKeepKeyboard, hintMap } from "../../content/ch1/day-1/hints.ts";
+import { MAZEN_BATTERY_EVENT } from "../../content/ch1/day-1/favours.ts";
 import { createContext } from "../context.ts";
+import { createState } from "../state.ts";
+import { settingsStep } from "../settings.ts";
+import { handsStep } from "../hands.ts";
+import { BAG_SLOTS, HAND_SLOTS, bagUsed, kept } from "../items.ts";
+import { relationshipsStep } from "../relationships.ts";
+import { phoneStep } from "../phone.ts";
+import { staminaStep } from "../stamina.ts";
+import { MAX_STAMINA } from "../../content/ch1/day-1/stamina.ts";
 import type { Story } from "../types.ts";
 import { dayStep } from "./day-1/day.ts";
 import { errandStep } from "./day-1/errand.ts";
 import { mapStep } from "./day-1/map.ts";
 import { ruinStep } from "./day-1/ruin.ts";
+import { tradeStep } from "../trade.ts";
+import { aidStep } from "../aid.ts";
+import { HINT_AID, HINT_BAG, HINT_MAZEN } from "../../content/ch1/day-1/aid.ts";
+import { COPY_SECONDS } from "../../content/ch1/day-1/copy.ts";
+import { DARK, TRAVEL_HOURS } from "../../content/ch1/day-1/clock.ts";
 import { tentStep } from "./day-1/tent.ts";
 
 /** `touch` says whether the touch controls are showing right now; it only changes how the map is named in the words. */
 export function createStory(touch: () => boolean = () => false): Story {
     const ctx = createContext(touch);
     const { s, dialogue, clock } = ctx;
-    const tent = tentStep(ctx);
-    const day = dayStep(ctx);
-    const errand = errandStep(ctx);
+    const settings = settingsStep();
+    const stamina = staminaStep(ctx);
+    const phone = phoneStep(ctx);
+    const tent = tentStep(ctx, stamina.eat, phone.receiveCash);
+    const relations = relationshipsStep(ctx, [MAZEN_BATTERY_EVENT]);
+    const hands = handsStep(ctx, () => ruin.tryFit());
+    const day = dayStep(ctx, () => hands.cannotSleep());
+    const errand = errandStep(ctx, relations.gain, phone.receive);
     const map = mapStep(ctx);
-    const ruin = ruinStep(ctx);
+    const ruin = ruinStep(ctx, relations.gain);
+    const aid = aidStep(ctx, stamina.eat);
+    const trading = tradeStep(ctx, stamina.eat, relations.gain, phone.earn, phone.cannotPay);
 
     const quest = () =>
         s.phase === "tent"
@@ -30,17 +51,50 @@ export function createStory(touch: () => boolean = () => false): Story {
                   : ruin.quest();
 
     const hint = () =>
+        s.phase === "tent"
+            ? ""
+            : relations.eventNear("mazen")
+              ? HINT_MAZEN
+              : s.held.includes("keyboard")
+                ? hintKeepKeyboard(touch())
+                : s.held.includes("food-bag")
+                  ? HINT_BAG
+                  : s.aidOpen && !s.aidServed
+                    ? HINT_AID
+                    : baseHint();
+
+    const baseHint = () =>
         s.phase === "errand"
             ? errand.hint()
             : s.phase === "map"
               ? hintMap(touch())
               : s.phase === "clearing"
-                ? hintClearing(touch())
+                ? s.homeFound
+                    ? hintClearing(touch())
+                    : hintFind(touch())
                 : s.phase === "parts"
-                  ? HINT_PARTS
+                  ? ruin.hint(touch()) || HINT_PARTS
                   : "";
 
     return {
+        snapshot: () => ({ state: JSON.parse(JSON.stringify(s)) as Record<string, unknown>, day: clock.day, hour: clock.hour }),
+        restore(save) {
+            // The state is changed in place: every step of the story holds this very object.
+            for (const key of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[key];
+            Object.assign(s, createState(), save.state);
+            clock.set(save.day, save.hour);
+            dialogue.close();
+            tent.endOpening();
+        },
+        get settings() {
+            return settings.view;
+        },
+        toggleSettings: settings.toggle,
+        closeSettings: settings.close,
+        moveSettings: settings.move,
+        chooseSettings: settings.choose,
+        backSettings: settings.back,
+        takeNewGame: settings.takeNewGame,
         chapter: 1,
         day: 1,
         dialogue,
@@ -54,6 +108,196 @@ export function createStory(touch: () => boolean = () => false): Story {
         get carryingKettle() {
             return s.phase === "errand" && s.errand === "kettle";
         },
+        get carrying() {
+            if (s.phoneReceiving) return "phone";
+            if (s.held.includes("food-bag")) return "bag";
+            return s.phase !== "errand" ? undefined : s.errand === "kettle" ? "kettle" : s.errand === "battery" ? "battery" : undefined;
+        },
+        takeBatteryHandoff() {
+            const who = s.batteryHandoff;
+            s.batteryHandoff = undefined;
+            return who;
+        },
+        takeCardboardHandoff() {
+            const i = s.cardboardHandoff;
+            s.cardboardHandoff = undefined;
+            return i;
+        },
+        takePencilHandoff() {
+            const who = s.pencilHandoff;
+            s.pencilHandoff = undefined;
+            return who;
+        },
+        itemArrived(item) {
+            if (item === "cardboard" || item === "pencil") errand.itemArrived(item);
+            else ruin.itemArrived(item);
+        },
+        house: ruin.house,
+        get homeFound() {
+            return s.homeFound;
+        },
+        canClear: ruin.canClear,
+        takeFind: ruin.takeFind,
+        workTime: ruin.workTime,
+        wedged: ruin.wedged,
+        homeEntered: ruin.homeEntered,
+        get doorOpen() {
+            return ruin.doorOpen;
+        },
+        mazenLaptop: ruin.mazenLaptop,
+        samiLaptop: ruin.samiLaptop,
+        takePassage: ruin.takePassage,
+        passed: ruin.passed,
+        get salma() {
+            return s.salma;
+        },
+        salmaWalks: ruin.salmaWalks,
+        salmaHere: ruin.salmaHere,
+        salmaLeft: ruin.salmaLeft,
+        takeKeyboardHandoff: ruin.takeKeyboardHandoff,
+        get laptopFound() {
+            return s.laptopFound;
+        },
+        get contacts() {
+            return s.contacts;
+        },
+        get contactsOpen() {
+            return s.contactsOpen;
+        },
+        toggleContacts: ruin.toggleContacts,
+        closeContacts: ruin.closeContacts,
+        useBox: hands.useBox,
+        stashHint: hands.stashHint,
+        get boxed() {
+            return s.stash;
+        },
+        takeGains() {
+            const items = s.gained;
+            s.gained = [];
+            return items;
+        },
+        takePhoneHandoff() {
+            const who = s.phoneHandoff;
+            s.phoneHandoff = undefined;
+            return who;
+        },
+        phoneArrived: errand.phoneArrived,
+        sami: errand.sami,
+        amal: errand.amal,
+        pickCardboard: errand.pickCardboard,
+        beginCopy: errand.beginCopy,
+        get cardboardTaken() {
+            return s.cardboardTaken;
+        },
+        get copyProgress() {
+            return s.copy?.stage === "work" ? 1 - s.copy.left / COPY_SECONDS : 0;
+        },
+        get copying() {
+            return s.copy?.stage;
+        },
+        mazen: errand.mazen,
+        meet: relations.meet,
+        get relationships() {
+            return relations.relationships();
+        },
+        get heartsShown() {
+            return s.heartsShown;
+        },
+        get heartPop() {
+            return s.heartPop;
+        },
+        get skills() {
+            return s.skills;
+        },
+        get items() {
+            return s.items;
+        },
+        /** What her hands hold, one entry for each thing; and what is kept in the bag, by id, and how many things it holds in all. */
+        get held() {
+            return s.held;
+        },
+        get bag() {
+            return Object.fromEntries(
+                Object.keys(s.items)
+                    .map((id) => [id, kept(s, id)])
+                    .filter(([, n]) => (n as number) > 0)
+            );
+        },
+        bagSize: BAG_SLOTS,
+        handSize: HAND_SLOTS,
+        get bagUsed() {
+            return bagUsed(s);
+        },
+        get keptEver() {
+            return s.keptEver;
+        },
+        /** Her hands are not empty: B keeps what she holds, so she cannot run meanwhile. */
+        get holding() {
+            return s.held.length > 0;
+        },
+        get offering() {
+            return s.offering;
+        },
+        get panel() {
+            return s.panel && { ...s.panel, units: hands.units() };
+        },
+        keepHeld: hands.keepHeld,
+        toggleBag: hands.toggleBag,
+        movePanel: hands.movePanel,
+        choosePanel: hands.choosePanel,
+        closePanel: hands.closePanel,
+        takeGiveHandoff() {
+            const who = s.giveHandoff;
+            s.giveHandoff = undefined;
+            return who;
+        },
+        giveArrived: errand.giveArrived,
+        get stamina() {
+            return s.stamina;
+        },
+        maxStamina: MAX_STAMINA,
+        get staminaShown() {
+            return s.staminaShown;
+        },
+        get eating() {
+            return s.eating !== undefined;
+        },
+        takeBreadHandoff() {
+            const who = s.breadHandoff;
+            s.breadHandoff = undefined;
+            return who;
+        },
+        breadArrived: () => (s.bedStage === "meal" ? aid.bedMealArrived() : tent.breadArrived()),
+        beginBed: aid.beginBed,
+        lieDown: aid.lieDown,
+        get bedStage() {
+            return s.bedStage;
+        },
+        get hasPhone() {
+            return s.phone.state !== "none";
+        },
+        get phoneState() {
+            return s.phone.state;
+        },
+        get phoneCharge() {
+            return s.phone.charge;
+        },
+        get phoneUsable() {
+            return phone.usable();
+        },
+        get coins() {
+            return s.coins;
+        },
+        get cash() {
+            return s.cash;
+        },
+        get cashShown() {
+            return s.cashShown;
+        },
+        station: phone.station,
+        cannotPay: phone.cannotPay,
+        pay: phone.pay,
+        earn: phone.earn,
         takeKettleHandoff() {
             const who = s.kettleHandoff;
             s.kettleHandoff = undefined;
@@ -78,6 +322,9 @@ export function createStory(touch: () => boolean = () => false): Story {
         get busy() {
             return dialogue.active;
         },
+        get nourEmote() {
+            return ctx.emote();
+        },
         get fatherIn() {
             return s.fatherIn;
         },
@@ -93,6 +340,10 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.pamphletOpen;
         },
         closePamphlet: tent.closePamphlet,
+        get bookOpen() {
+            return s.bookOpen;
+        },
+        closeBook: ruin.closeBook,
         get hasMap() {
             return s.phase !== "tent" && s.phase !== "errand";
         },
@@ -126,6 +377,10 @@ export function createStory(touch: () => boolean = () => false): Story {
             return day.night();
         },
         tooDark: day.tooDark,
+        layDown: day.layDown,
+        get bedtime() {
+            return s.bedtime;
+        },
         sleep: day.sleep,
         get openingTime() {
             return tent.openingTime();
@@ -138,13 +393,34 @@ export function createStory(touch: () => boolean = () => false): Story {
         },
         kettle: ruin.kettle,
         rubble: ruin.rubble,
+        tired: ruin.tired,
+        aidServe: aid.serve,
+        deliver: aid.deliver,
+        supper: aid.supper,
+        get aidOpen() {
+            return s.aidOpen;
+        },
+        get tableFilled() {
+            return s.aidDelivered;
+        },
+        trade: trading.trade,
+
+        spendTravel() {
+            if (!day.night()) clock.set(clock.day, Math.min(DARK, clock.hour + TRAVEL_HOURS));
+        },
         update(dt) {
             tent.tick(dt);
+            errand.tickCopy(dt);
+            stamina.tick(dt);
+            ruin.tick();
+            phone.tick();
+            aid.tick();
             // The day runs from sunrise to sunset and then holds there until she sleeps: no timer ends it on her.
             if (!day.night()) clock.update(dt);
+            if (clock.hour > DARK) clock.set(clock.day, DARK);
             day.tick();
             dialogue.update(dt);
-            ctx.afterUpdate();
+            ctx.afterUpdate(dt);
         }
     };
 }

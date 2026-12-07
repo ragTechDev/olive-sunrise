@@ -1,7 +1,19 @@
+import type { Line } from "@ragtechdev/pixel-engine";
+import type { Emote } from "@ragtechdev/pixel-sprites";
+
 // The shapes the words are written in. `src/content/` imports nothing from outside itself, so the words can be edited without reading the rules.
 
-/** How Nour answers Salma. Both are fine: neither is a wrong answer. */
-export type Pick = "warm" | "teach";
+/** The marks Nour answers with, drawn above her head: she never speaks in a box. */
+export type NourEmote = Extract<Emote, "question" | "exclamation" | "idea" | "love" | "sparkle_eyes" | "sleepy" | "gloom">;
+
+/**
+ * One beat of a conversation: a neighbour's words, or Nour's reply. Nour has no words in a box, as in most games: her beat is
+ * `{ speaker: "Nour", text: "", emote }`, which closes the box for a moment and shows the mark over her head. What she thinks goes in her notebook.
+ */
+export type Talk = Line<Pick> & { readonly emote?: NourEmote };
+
+/** What Nour picks at a choice: how she answers Salma ("warm" or "teach", neither a wrong answer), or what she does in a trade. */
+export type Pick = "warm" | "teach" | "swap" | "eat" | "keep" | "sell" | "no" | "open" | "later";
 
 /** Where Day 1 has got to. Each step opens the next, and no action can skip or undo one. */
 export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";
@@ -20,6 +32,26 @@ export interface Page {
  * The committee's pamphlet, as printed. It is friendly to everyone and names no one who gave or took anything: the news is that Oliveland
  * begins to rebuild.
  */
+/** Her old programming book, opened as two facing pages. */
+export interface Book {
+    readonly title: string;
+    readonly chapter: string;
+    readonly heading: string;
+    /** The left page, then the right page. */
+    readonly left: readonly string[];
+    readonly right: readonly string[];
+    /** A systems diagram on the left page: boxes in a row, each pointing to the next, and its caption. */
+    readonly diagram: { readonly nodes: readonly string[]; readonly caption: string };
+    /** A drawing of a computer on the right page, and its caption. */
+    readonly picture: { readonly caption: string };
+    /** In her own pencil, in the margin of each page. */
+    readonly leftNote: string;
+    readonly rightNote: string;
+    /** The page numbers. */
+    readonly leftPage: string;
+    readonly rightPage: string;
+}
+
 export interface Pamphlet {
     readonly masthead: string;
     readonly headline: string;
@@ -44,4 +76,30 @@ export interface DialogueSet {
     readonly who: string;
     readonly when?: When;
     readonly lines: readonly string[];
+}
+
+/** A neighbour Nour builds trust with: the hearts system (docs/systems/relationships.md). */
+export interface Friend {
+    readonly id: string;
+    readonly name: string;
+}
+
+/** What a heart event gives: an item (some of it), a skill, or both. */
+export interface Reward {
+    readonly item?: { readonly id: string; readonly count: number };
+    readonly skill?: string;
+}
+
+/**
+ * A special scene that opens once a neighbour trusts Nour enough: it happens once, the next time she speaks to them after `afterHour`
+ * (so it is never missed, only waited for), and ends with a reward and a notebook page.
+ */
+export interface HeartEvent {
+    readonly id: string;
+    readonly who: string;
+    readonly hearts: number;
+    readonly afterHour: number;
+    readonly lines: Talk[];
+    readonly note: Page;
+    readonly reward: Reward;
 }

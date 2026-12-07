@@ -13,6 +13,7 @@ const CARRYING: readonly Pose[] = [
 /** Tariq: volunteer at the humanitarian tent. */
 export const TARIQ_LOOK: AvatarConfig = {
     ...FATHER_LOOK,
+    hairColor: "auburn",
     frontHairStyle: "sideSwept",
     eyeColor: "brown",
     skinTone: "medium",
@@ -26,6 +27,7 @@ export const TARIQ: PersonDef = {
     name: "Tariq",
     look: TARIQ_LOOK,
     place: "camp",
+    indoors: true,
     x: 29,
     y: 19,
     facing: "down",

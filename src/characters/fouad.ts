@@ -28,6 +28,7 @@ export const FOUAD: PersonDef = {
     name: "Fouad",
     look: FOUAD_LOOK,
     place: "camp",
+    indoors: true,
     x: 4,
     y: 15,
     facing: "down",

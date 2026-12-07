@@ -1,0 +1,50 @@
+/* The bag, as a pixel-game inventory: a chunky stepped frame, square slots, and olive sprigs at two corners. Colours and font come from the
+   theme (src/theme.ts); the pixels are crisp at any zoom. */
+.inventory {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  padding: calc(var(--scale, 4) * 9px) calc(var(--scale, 4) * 10px) calc(var(--scale, 4) * 7px);
+  background: var(--paper);
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 7.5px) / 1.1 var(--font-label);
+  max-width: 94%;
+  /* Stepped corners, like a pixel frame: the notch is two pixels deep. */
+  clip-path: polygon(
+    0 calc(var(--scale, 4) * 4px), calc(var(--scale, 4) * 2px) calc(var(--scale, 4) * 4px), calc(var(--scale, 4) * 2px) calc(var(--scale, 4) * 2px), calc(var(--scale, 4) * 4px) calc(var(--scale, 4) * 2px), calc(var(--scale, 4) * 4px) 0,
+    calc(100% - var(--scale, 4) * 4px) 0, calc(100% - var(--scale, 4) * 4px) calc(var(--scale, 4) * 2px), calc(100% - var(--scale, 4) * 2px) calc(var(--scale, 4) * 2px), calc(100% - var(--scale, 4) * 2px) calc(var(--scale, 4) * 4px), 100% calc(var(--scale, 4) * 4px),
+    100% calc(100% - var(--scale, 4) * 4px), calc(100% - var(--scale, 4) * 2px) calc(100% - var(--scale, 4) * 4px), calc(100% - var(--scale, 4) * 2px) calc(100% - var(--scale, 4) * 2px), calc(100% - var(--scale, 4) * 4px) calc(100% - var(--scale, 4) * 2px), calc(100% - var(--scale, 4) * 4px) 100%,
+    calc(var(--scale, 4) * 4px) 100%, calc(var(--scale, 4) * 4px) calc(100% - var(--scale, 4) * 2px), calc(var(--scale, 4) * 2px) calc(100% - var(--scale, 4) * 2px), calc(var(--scale, 4) * 2px) calc(100% - var(--scale, 4) * 4px), 0 calc(100% - var(--scale, 4) * 4px)
+  );
+  /* The frame: a dark outer line, a lighter inner one. */
+  box-shadow: inset 0 0 0 calc(var(--scale, 4) * 2px) var(--ink), inset 0 0 0 calc(var(--scale, 4) * 3px) var(--paper-edge), inset 0 0 0 calc(var(--scale, 4) * 4px) var(--paper-light);
+}
+.inventory[hidden] { display: none; }
+.inventory__sprig { position: absolute; width: calc(var(--scale, 4) * 24px); height: auto; image-rendering: pixelated; pointer-events: none; }
+.inventory__sprig--top { left: calc(var(--scale, 4) * -1px); top: calc(var(--scale, 4) * -2px); }
+.inventory__sprig--bottom { right: calc(var(--scale, 4) * -1px); bottom: calc(var(--scale, 4) * -2px); transform: rotate(180deg); }
+.inventory__title { text-align: center; font-size: 1.25em; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: calc(var(--scale, 4) * 4px); }
+.inventory__row { margin-bottom: calc(var(--scale, 4) * 4px); }
+.inventory__label { font-size: 0.85em; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: calc(var(--scale, 4) * 1.5px); opacity: 0.8; }
+.inventory__grid { display: grid; grid-template-columns: repeat(5, calc(var(--scale, 4) * 15px)); gap: calc(var(--scale, 4) * 2px); }
+.inventory__slot {
+  box-sizing: border-box;
+  width: calc(var(--scale, 4) * 15px);
+  height: calc(var(--scale, 4) * 15px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-light);
+  /* An inset square: dark on the top and left, light on the bottom and right, like a socket. */
+  box-shadow: inset calc(var(--scale, 4) * 1px) calc(var(--scale, 4) * 1px) 0 var(--ink), inset calc(var(--scale, 4) * -1px) calc(var(--scale, 4) * -1px) 0 var(--paper-edge);
+}
+.inventory__slot--empty { background: var(--paper); opacity: 0.7; }
+.inventory__slot--cursor { outline: calc(var(--scale, 4) * 1.5px) solid var(--red-pen); outline-offset: calc(var(--scale, 4) * 0.5px); }
+.inventory__icon { max-width: calc(var(--scale, 4) * 11px); max-height: calc(var(--scale, 4) * 11px); width: auto; height: auto; image-rendering: pixelated; }
+.inventory__note { margin-bottom: calc(var(--scale, 4) * 3px); font-size: 0.85em; opacity: 0.8; text-align: center; }
+.inventory__keys { font-size: 0.72em; opacity: 0.85; text-align: center; line-height: 1.3; }
+
+/* What the thing under the cursor is: a sentence or two, in the same ink as the rest, at a fixed height so the frame does not jump. */
+.inventory__about { position: relative; min-height: calc(var(--scale, 4) * 9px); margin: calc(var(--scale, 4) * 1.5px) 0 calc(var(--scale, 4) * 1px); color: var(--ink); font-size: calc(var(--scale, 4) * 3.4px); line-height: 1.3; text-align: center; }

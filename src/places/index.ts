@@ -5,12 +5,33 @@ export { THEME } from "./theme.ts";
 export { ROOM, ROOM_ENTRY, TENT_START } from "./tent-room.ts";
 export { campLandRows, campRows, campWalkRows, camp } from "./camp/map.ts";
 export { TENTS } from "./camp/tents.ts";
+export { AID } from "./camp/aid.ts";
 export { CAMP_SPAWN, DOORS } from "./camp/doors.ts";
 export { courtyardRows, courtyard } from "./house-yard/map.ts";
-export { HEAP, PILES, SALMA, YARD_SPAWN } from "./house-yard/spots.ts";
+export {
+    DOOR_PILE,
+    DOOR_STEP,
+    FRONT_PILES,
+    HEAP,
+    HOME_DOOR,
+    HER_PILES,
+    HOME,
+    HOUSES,
+    PILES,
+    SALMA_DOOR,
+    YARD_SPAWN,
+    houseAt,
+    isHerPile
+} from "./house-yard/spots.ts";
+export { ruinedHome, homeRows } from "./ruined-home/map.ts";
+export { HOME_ENTRY, HOME_PILES, HOME_SIZE, isHomePile } from "./ruined-home/spots.ts";
 export { tentInterior } from "./family-tent/map.ts";
-export { BED, FATHER_PATH, FATHER_STARTS } from "./family-tent/spots.ts";
+export { BED, NOUR_BED, FATHER_PATH, FATHER_STARTS } from "./family-tent/spots.ts";
 export { blueInterior } from "./huda-tent/map.ts";
+export { COPY_SEAT_DROP, COPY_SEATS, COPY_WAY } from "./huda-tent/spots.ts";
+export { schoolInterior } from "./school/map.ts";
+export { TEACHER } from "./school/spots.ts";
+export { CARDBOARD, CARDBOARD_NEEDED } from "./camp/cardboard.ts";
 export {
     MAP_AREAS,
     MAP_NODES,

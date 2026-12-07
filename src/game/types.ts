@@ -21,6 +21,12 @@ export interface World {
     readonly warmCamp: () => void;
     /** Whether the camp's ground is all made (it is, unless `warmCamp` has begun it and it is not done). */
     readonly campReady: () => boolean;
+    /** The game as text to keep, or undefined if this is not a quiet moment (mid-sentence, mid-fade, mid-hand-over). */
+    readonly save: () => string | undefined;
+    /** What to do when she chooses to start a new game. */
+    readonly onNewGame: (run: () => void) => void;
+    /** Puts the game back as saved text says; false, with nothing changed, if it is not a save of this version. */
+    readonly load: (text: string) => boolean;
     /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
     readonly place: () => PlaceId;
     /** Whether the screen is fading between one place and another. */
@@ -51,4 +57,6 @@ export interface Mob {
     talkKey: string;
     /** In the middle of a talk: they stand and look at Nour. */
     talking: boolean;
+    /** Gone home to their tent for the night: not drawn, not in the way, not to be talked to, until the morning. */
+    home: boolean;
 }

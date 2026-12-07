@@ -4,6 +4,7 @@ import { SALMA_LOOK } from "./salma.ts";
 
 export const HANA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "auburn",
     growthStage: "teen",
     skinTone: "medium",
     topColor: "teal",

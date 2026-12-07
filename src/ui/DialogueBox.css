@@ -20,13 +20,29 @@
 .dialogue-box__choice--on::before { content: "\25B6"; position: absolute; left: 0; color: var(--ink-accent); }
 .dialogue-box__hint { margin: 0.4em 0 0; color: var(--ink-accent); font-size: 0.7em; text-align: right; }
 .dialogue-box > :not(.paper) { position: relative; }
-.dialogue-box > .dialogue-box__portrait {
+.dialogue-box > .dialogue-box__figure {
   position: absolute;
   left: calc(var(--scale, 4) * 8px);
   bottom: calc(100% - var(--scale, 4) * 1px);
-  image-rendering: pixelated;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--scale, 4) * 3px);
+  pointer-events: none;
 }
-.dialogue-box > .dialogue-box__portrait[hidden] { display: none; }
+.dialogue-box__portrait { image-rendering: pixelated; }
+.dialogue-box__portrait[hidden] { display: none; }
+/* A row of hearts to the right of the portrait, resting on the box's edge, outlined like the other marks on the game. */
+.dialogue-box__hearts {
+  display: flex;
+  gap: calc(var(--scale, 4) * 1.5px);
+  padding-bottom: calc(var(--scale, 4) * 3px);
+}
+.dialogue-box__heart {
+  width: calc(var(--scale, 4) * 9px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+}
 /* Tablet and desktop: the box spans 60% of the screen, centred. */
 @media (min-width: 768px) {
   .dialogue-box {

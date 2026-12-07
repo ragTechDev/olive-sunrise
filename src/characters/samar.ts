@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Samar: keeps a small notebook of the lane's names. */
 export const SAMAR_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "auburn",
     growthStage: "teen",
     eyeColor: "brown",
     skinTone: "deep",
@@ -18,6 +19,7 @@ export const SAMAR: PersonDef = {
     name: "Samar",
     look: SAMAR_LOOK,
     place: "camp",
+    indoors: true,
     x: 11,
     y: 16,
     facing: "down",

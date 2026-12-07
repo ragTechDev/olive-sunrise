@@ -14,7 +14,7 @@ See `docs/characters/`.
 Ruined walls, a tent, a sea edge, one surviving olive tree. Each tile can tell a small story through its objects.
 
 ## Protagonist background (placeholders)
-- She grew up here; her family home, school and favourite spots are within a few blocks.
+- She grew up here; her family home, school and favourite spots are within a few blocks. She was displaced from the house and has lived in Tent City for only the last two to three years, so she knows the camp's faces but not yet its people.
 - She knew the brick maker, farmer and student before the war; the relationships carry history, including old jokes and old disagreements.
 - Her pre-war job or clients may still exist online; remote work is a continuation, not a new start.
 - The surviving olive tree is one she remembers; it ties the grove storyline to her memory.

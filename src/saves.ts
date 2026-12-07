@@ -1,0 +1,56 @@
+// The saved games the page keeps in localStorage: one that is kept as she plays (`auto`, loaded when the page opens) and any number of named ones,
+// made from the console (`oliveSave.save("before-salma")`) to come back to a stage without replaying the day. What a save holds is in
+// `src/game/save.ts`; this only keeps the text.
+import type { World } from "./game/index.ts";
+
+const PREFIX = "olive-sunrise:save:";
+export const AUTO = "auto";
+
+/** The part of the browser's storage this uses, so a test can give it a plain object. */
+export interface Storage {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+    readonly length: number;
+    key(index: number): string | null;
+}
+
+export function createSaves(world: Pick<World, "save" | "load">, storage: Storage) {
+    const keep = (slot: string, text: string): boolean => {
+        try {
+            storage.setItem(PREFIX + slot, text);
+            return true;
+        } catch {
+            // Storage is full or shut (private windows): the game goes on without saving.
+            return false;
+        }
+    };
+    return {
+        /** Keeps the game in a slot. False if this is not a quiet moment (or storage is shut). */
+        save(slot: string = AUTO): boolean {
+            const text = world.save();
+            return text !== undefined && keep(slot, text);
+        },
+        /** Puts the game back from a slot. False if there is none, or it is from another version. */
+        load(slot: string = AUTO): boolean {
+            const text = storage.getItem(PREFIX + slot);
+            return text !== null && world.load(text);
+        },
+        has: (slot: string = AUTO): boolean => storage.getItem(PREFIX + slot) !== null,
+        /** The text of a slot, to copy out and paste in elsewhere. */
+        export: (slot: string = AUTO): string | null => storage.getItem(PREFIX + slot),
+        import: (slot: string, text: string): boolean => keep(slot, text),
+        /** The names of the slots there are. */
+        list(): string[] {
+            const names: string[] = [];
+            for (let i = 0; i < storage.length; i += 1) {
+                const key = storage.key(i);
+                if (key?.startsWith(PREFIX)) names.push(key.slice(PREFIX.length));
+            }
+            return names.sort();
+        },
+        clear(slot: string = AUTO): void {
+            storage.removeItem(PREFIX + slot);
+        }
+    };
+}

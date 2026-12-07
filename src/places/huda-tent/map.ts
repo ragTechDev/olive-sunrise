@@ -8,12 +8,13 @@ export const blueInterior = defineMap(
     [
         ...at("wall_shelf", [5, 1]),
         ...put("lantern", { fire: "dim" }, [4, 1]),
-        ...at("market_table", [1, 2]),
-        ...put("laptop", { state: "on" }, [3, 2]),
-        ...at("tools", [4, 2]),
-        ...at("stool", [1, 3]),
+        // The table stands across the room, so two can sit behind it, facing the front, and write.
+        ...at("market_table", [1, 3]),
+        ...put("laptop", { state: "on" }, [4, 2]),
+        ...at("tools", [5, 2]),
+        ...at("stool", [1, 5]),
         ...at("box", [6, 3], [6, 4]),
-        ...at("sack", [5, 3]),
+        ...at("sack", [6, 2]),
         ...put("rug", { pattern: "stripe", size: "medium" }, [3, 4])
     ]
 );

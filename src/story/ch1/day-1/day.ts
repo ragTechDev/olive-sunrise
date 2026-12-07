@@ -1,14 +1,15 @@
 // Day 1, the light: dusk, the dark that turns every action down, and sleeping in the family tent. See docs/systems/day-clock.md.
-import { DUSK, DUSK_LINES, SUNRISE, SUNSET, TOO_DARK } from "../../../content/ch1/day-1/clock.ts";
+import { DARK, DUSK_LINES, NOT_SLEEPY, SUNRISE, SUNSET, TOO_DARK } from "../../../content/ch1/day-1/clock.ts";
 import type { StoryContext } from "../../context.ts";
 
-export function dayStep({ s, dialogue, clock, say }: StoryContext) {
-    const night = () => clock.hour >= SUNSET;
+export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: () => boolean) {
+    /** Wholly dark: the clock holds, and she can only use the map, walk, and lie down. */
+    const night = () => clock.hour >= DARK;
     return {
         night,
-        /** Run every frame: as the light goes, Nour says it is time to go back (once, and never over the opening scene). */
+        /** Run every frame: as the sun sets, Nour thinks it is time to go back (once, and never over the opening scene). */
         tick() {
-            if (s.duskSaid || s.phase === "tent" || dialogue.active || clock.hour < DUSK) return;
+            if (s.duskSaid || s.phase === "tent" || dialogue.active || clock.hour < SUNSET) return;
             s.duskSaid = true;
             say(DUSK_LINES);
         },
@@ -18,10 +19,20 @@ export function dayStep({ s, dialogue, clock, say }: StoryContext) {
             say(TOO_DARK[s.darkLine % TOO_DARK.length]);
             s.darkLine += 1;
         },
+        /** She lies on the mattress: from sunset on she is ready for bed (after supper, if it is not yet had); before that she says it is early. */
+        layDown() {
+            if (dialogue.active) return;
+            if (clock.hour < SUNSET) return void say(NOT_SLEEPY);
+            // She lies down with empty hands: whatever she holds goes in the box first.
+            if (cannotSleep()) return;
+            s.bedtime = true;
+        },
         /** She sleeps: the next morning begins at sunrise, with everything she did kept. */
         sleep() {
             clock.nextDay(SUNRISE);
             s.duskSaid = false;
+            s.bedtime = false;
+            s.bedStage = undefined;
         }
     };
 }

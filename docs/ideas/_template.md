@@ -32,4 +32,4 @@ Check `docs/assets/asset-engine-checklist.md` and the [pixel-kit guides](https:/
 Public links or general references only. This repo is public: no real people, homes or private experiences, and nothing that could identify them. Change and combine details first.
 
 ## Decision
-Filled in by the story owner: accepted, rejected or parked, with a one-line reason. Then add the line to `docs/decisions/README.md` and, if accepted, write it up with a template in `docs/templates/` and set `status: approved`.
+Filled in once it is discussed: accepted, rejected or parked, with a one-line reason. Then add the line to `docs/decisions/README.md` and, if accepted, write it up with a template in `docs/templates/` and set `status: approved`.

@@ -19,6 +19,7 @@ export const WALID: PersonDef = {
     name: "Walid",
     look: WALID_LOOK,
     place: "camp",
+    indoors: true,
     x: 21,
     y: 29,
     facing: "down",

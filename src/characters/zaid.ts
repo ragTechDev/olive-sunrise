@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Zaid: pupil. */
 export const ZAID_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "brown",
     growthStage: "child",
     frontHairStyle: "bangs",
     eyeColor: "hazel",
@@ -19,8 +20,8 @@ export const ZAID: PersonDef = {
     look: ZAID_LOOK,
     place: "camp",
     x: 23,
-    y: 8,
+    y: 7,
     facing: "down",
     run: true,
-    roam: { x: 21, y: 7, width: 5, height: 4 }
+    roam: { x: 21, y: 6, width: 7, height: 3 }
 };

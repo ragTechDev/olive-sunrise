@@ -30,7 +30,7 @@ test("a frame of the camp, with Nour walking through its people, is drawn well i
     // The rest of the sea's pictures are made between the browser's other work, and the opening waits for them.
     while (!w.campReady()) await new Promise((resolve) => setTimeout(resolve, 5));
     outside(w);
-    goTo(w, 20, 8);
+    goTo(w, 20, 9);
     w.game.input.press("right");
     const times = [];
     for (let i = 0; i < 400; i += 1) {

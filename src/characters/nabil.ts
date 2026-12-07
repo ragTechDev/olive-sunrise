@@ -5,6 +5,7 @@ import { FATHER_LOOK } from "./father.ts";
 /** Nabil: walks the lane with a handcart. */
 export const NABIL_LOOK: AvatarConfig = {
     ...FATHER_LOOK,
+    hairColor: "red",
     frontHairStyle: "sideSwept",
     eyeColor: "brown",
     skinTone: "brown",
@@ -18,6 +19,7 @@ export const NABIL: PersonDef = {
     name: "Nabil",
     look: NABIL_LOOK,
     place: "camp",
+    indoors: true,
     x: 13,
     y: 28,
     facing: "down",

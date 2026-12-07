@@ -4,6 +4,7 @@ import { SALMA_LOOK } from "./salma.ts";
 
 export const YARA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "blonde",
     growthStage: "child",
     skinTone: "light",
     topColor: "purple",
@@ -18,6 +19,7 @@ export const YARA: PersonDef = {
     name: "Yara",
     look: YARA_LOOK,
     place: "camp",
+    indoors: true,
     x: 3,
     y: 10,
     facing: "up",

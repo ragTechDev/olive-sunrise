@@ -34,4 +34,4 @@ In the reply, name what went to the kit (file, commit) and what stayed here and 
 
 ## Not for
 
-Story, characters, places, dialogue, Almanac and anything in `docs/` canon: those stay here and follow the story owner's rules in CLAUDE.md.
+Story, characters, places, dialogue, Almanac and anything in `docs/` canon: those stay here and follow the rules in CLAUDE.md.

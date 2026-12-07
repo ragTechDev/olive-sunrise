@@ -1,16 +1,34 @@
 // Where things can stand and walk, and going from one place to another. Matches `docs/world/places/`.
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
 import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
-import { BED, DOORS, ROOM, ROOM_ENTRY, type PlaceId } from "../places/index.ts";
+import {
+    AID,
+    BED,
+    DOORS,
+    DOOR_STEP,
+    FRONT_PILES,
+    HOME_DOOR,
+    HOME_ENTRY,
+    HOME_SIZE,
+    NOUR_BED,
+    ROOM,
+    ROOM_ENTRY,
+    type PlaceId
+} from "../places/index.ts";
 import { blocker, feetOf, overlap } from "./constants.ts";
 import { waterEdge } from "./camp-ground.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 
-/** The people in the room Nour is in (the father only once he has come in). */
-export const here = (rt: Runtime) => rt.mobs.filter((m) => m.def.place === rt.place && (m !== rt.father || rt.story.fatherIn));
-export const inside = (p: PlaceId) => p === "tent" || p === "blue";
+/** The people in the room Nour is in (the father only once he has come in; neighbours who are indoors are in their tents, out of sight). */
+/** Neighbours who have come out of their tents to queue at the give-out, while it is open. */
+const queuing = (rt: Runtime, m: Mob) => rt.story.aidOpen && AID.queue.some((q) => q.id === m.def.id);
+export const here = (rt: Runtime) =>
+    rt.mobs.filter(
+        (m) => m.def.place === rt.place && (!m.def.indoors || queuing(rt, m)) && (m !== rt.father || rt.story.fatherIn) && !m.home
+    );
+export const inside = (p: PlaceId) => p === "tent" || p === "blue" || p === "school";
 
 /** Inside a tent Nour stays between the tarp walls, and leaves only through the gap in the near wall. */
 const inRoom = (rt: Runtime, box: Box) => {
@@ -69,17 +87,26 @@ export const shoreShove = (rt: Runtime) => {
     if (over > 0) rt.hero.teleport(rt.hero.x - over, rt.hero.y);
 };
 
+/** The piles heaped against her door, while they stand: solid through, so the way to the door is shut. */
+const frontPiles = (rt: Runtime): Box[] =>
+    rt.place !== "house"
+        ? []
+        : rt.map.objects
+              .filter((o) => o.id === "rock_pile" && FRONT_PILES.some(([x, y]) => x === o.x && y === o.y))
+              .map((o) => ({ x: o.x * TILE_SIZE, y: o.y * TILE_SIZE, width: 2 * TILE_SIZE, height: 2 * TILE_SIZE }));
+
 export const open = (rt: Runtime, box: Box, except?: Mob) =>
     intoSea(rt, box) <= 0 &&
     isOpen(rt.map, box, [
         ...(except ? tentsClosed(rt.map) : []),
+        ...frontPiles(rt),
         ...here(rt)
             .filter((m) => m !== except)
             .map(blocker)
     ]) &&
     inRoom(rt, box);
 /** Nour cannot walk across the family's bed. */
-export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && overlap(box, BED));
+export const heroOpen = (rt: Runtime, box: Box) => open(rt, box) && !(rt.place === "tent" && (overlap(box, BED) || overlap(box, NOUR_BED)));
 export const canEnter = (rt: Runtime, tx: number, ty: number) =>
     heroOpen(rt, { x: tx * TILE_SIZE + 3, y: ty * TILE_SIZE + 12, width: 10, height: 4 });
 
@@ -132,6 +159,21 @@ export function checkDoors(rt: Runtime) {
         const cell = queryCell(map, Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE), Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE));
         const door = cell?.door && cell.tent ? DOORS.find((d) => d.tent.x === cell.tent!.x && d.tent.y === cell.tent!.y) : undefined;
         if (door) travel(rt, () => go(rt, door.to, ROOM_ENTRY.x, ROOM_ENTRY.y, "up"));
+    } else if (place === "house") {
+        // Her own front door, once the rubble is cleared from it: in she goes. The other houses' doors are not hers to open.
+        const tx = Math.floor((hero.x + TILE_SIZE / 2) / TILE_SIZE);
+        const ty = Math.floor((hero.y + TILE_SIZE - 2) / TILE_SIZE);
+        if (tx === HOME_DOOR.x && ty === HOME_DOOR.y && rt.story.doorOpen) {
+            travel(rt, () => {
+                go(rt, "home", HOME_ENTRY.x, HOME_ENTRY.y, HOME_ENTRY.facing);
+                rt.story.homeEntered();
+            });
+        }
+    } else if (place === "home") {
+        // Out through the doorway in the near wall, back to the step in front of the door.
+        if (hero.feet.y + hero.feet.height >= HOME_SIZE.height * TILE_SIZE - 1) {
+            travel(rt, () => go(rt, "house", DOOR_STEP.x * TILE_SIZE, (DOOR_STEP.y + 1) * TILE_SIZE, "down"));
+        }
     } else if (inside(place) && hero.feet.y + hero.feet.height >= ROOM.height - 1) {
         const door = DOORS.find((d) => d.to === place)!;
         travel(rt, () => go(rt, "camp", door.tile.x * TILE_SIZE, (door.tile.y + 1) * TILE_SIZE, "down"));

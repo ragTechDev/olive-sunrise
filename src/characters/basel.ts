@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Basel: beach child. */
 export const BASEL_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "brown",
     growthStage: "child",
     frontHairStyle: "centerPart",
     eyeColor: "brown",
@@ -18,6 +19,7 @@ export const BASEL: PersonDef = {
     name: "Basel",
     look: BASEL_LOOK,
     place: "camp",
+    indoors: true,
     x: 28,
     y: 11,
     facing: "down",

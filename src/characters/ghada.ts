@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Ghada: neighbour at the pink tent. */
 export const GHADA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     eyeColor: "dark",
     skinTone: "medium",
     topColor: "pink",

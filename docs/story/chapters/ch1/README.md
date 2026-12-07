@@ -13,7 +13,7 @@ The first chapter, and the first playable demo: a 5 to 10 minute run that shows 
 ## Scope
 - Map: one street, ~24x16 tiles. Ruins left, sea right, one surviving olive tree.
 - Characters: protagonist, brick maker, student, farmer, one neighbour (from Day 2).
-- Resources: rubble, bricks, coins, water, saplings.
+- Resources: rubble, bricks, coins (digital, on the phone), water, saplings, food and stamina.
 - Weather: one rainy day.
 
 ## Day flow
@@ -36,6 +36,8 @@ Note: Day 1 opens in her own space with a short, quiet scene, so the player unde
 6. **The ruin.** The house is a ruin under rubble. Arriving starts the rubble clearance (the first quest line, "Clear pieces of rubble"), and the day continues with the book, the dead laptop and the first parts from neighbours.
 
 Introduces: moving between spaces, talking to neighbours, an item that unlocks a function (the map), and clicking on the map.
+
+**Reshaped (built, slices A to E):** the errand now needs favours from neighbours (the kettle to Yousef, Sami's battery to Mazen's solar station, where Nour retrieves her phone), and Day 1 adds hearts, stamina and food, trade and digital money, and the shelter's food give-out, ending with the family's supper. See [day-1-opening](day-1-opening.md) and the quests in `quests/`.
 
 ## Unprompted moment (Day 5)
 The student teaches another neighbour to code without player input.

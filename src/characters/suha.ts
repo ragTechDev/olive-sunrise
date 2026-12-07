@@ -13,6 +13,7 @@ const CARRYING: readonly Pose[] = [
 /** Suha: volunteer at the humanitarian tent. */
 export const SUHA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     eyeColor: "brown",
     skinTone: "light",
     topColor: "white",
@@ -25,6 +26,7 @@ export const SUHA: PersonDef = {
     name: "Suha",
     look: SUHA_LOOK,
     place: "camp",
+    indoors: true,
     x: 28,
     y: 22,
     facing: "down",

@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Jana: lane child. */
 export const JANA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "red",
     growthStage: "child",
     hairAccessory: undefined,
     headscarfStyle: undefined,
@@ -20,6 +21,7 @@ export const JANA: PersonDef = {
     name: "Jana",
     look: JANA_LOOK,
     place: "camp",
+    indoors: true,
     x: 9,
     y: 24,
     facing: "down",

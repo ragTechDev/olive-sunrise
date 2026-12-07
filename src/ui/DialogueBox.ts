@@ -2,6 +2,7 @@ import { el, type Component } from "./dom.ts";
 import { isTouch } from "../touch.ts";
 import { createDialogueHint, dialogueView } from "./view.ts";
 import { paintPortrait } from "./portraits.ts";
+import { paintHeart } from "./PortraitHeart.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./DialogueBox.css";
@@ -13,9 +14,15 @@ import "./DialogueBox.css";
 export function DialogueBox(parent: HTMLElement): Component {
     const root = el("div", "dialogue-box", parent);
     root.hidden = true;
-    // The speaker's portrait stands on the box, made before the paper so its foot just tucks under the border.
-    const portrait = el("canvas", "dialogue-box__portrait", root);
+    // The speaker's portrait stands on the box with a row of hearts beside it, made before the paper so its foot just tucks under the border.
+    const figure = el("div", "dialogue-box__figure", root);
+    const portrait = el("canvas", "dialogue-box__portrait", figure);
     portrait.setAttribute("aria-hidden", "true");
+    // Hearts to the right of the portrait: one empty heart at the first conversation, then more are added as each fills (five at most).
+    const hearts = el("div", "dialogue-box__hearts", figure);
+    hearts.setAttribute("aria-hidden", "true");
+    const heartCanvases = [0, 1, 2, 3, 4].map(() => el("canvas", "dialogue-box__heart", hearts));
+    let heartShown = "";
     let shown = "";
     fitPaper(createPaper(root, 11, { olives: "corners" }), root);
     const who = el("p", "dialogue-box__who", root);
@@ -37,6 +44,17 @@ export function DialogueBox(parent: HTMLElement): Component {
             if (view.speaker !== shown) {
                 shown = view.speaker;
                 portrait.hidden = !paintPortrait(portrait, view.speaker);
+                heartShown = "";
+            }
+            const wanted = portrait.hidden ? undefined : view.hearts;
+            hearts.hidden = wanted === undefined;
+            const key = wanted ? `${wanted.slots}:${wanted.full}` : "";
+            if (wanted && key !== heartShown) {
+                heartShown = key;
+                heartCanvases.forEach((canvas, i) => {
+                    canvas.hidden = i >= wanted.slots;
+                    paintHeart(canvas, Math.max(0, Math.min(1, wanted.full - i)));
+                });
             }
             said.textContent = view.text;
             choices.hidden = view.choices.length === 0;

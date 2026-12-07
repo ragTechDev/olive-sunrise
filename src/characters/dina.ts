@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Dina: nadia's daughter. */
 export const DINA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     growthStage: "child",
     hairAccessory: undefined,
     headscarfStyle: undefined,
@@ -20,9 +21,9 @@ export const DINA: PersonDef = {
     name: "Dina",
     look: DINA_LOOK,
     place: "camp",
-    x: 30,
-    y: 21,
+    x: 24,
+    y: 8,
     facing: "down",
     run: true,
-    roam: { x: 28, y: 20, width: 5, height: 4 }
+    roam: { x: 21, y: 6, width: 7, height: 3 }
 };

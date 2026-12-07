@@ -14,6 +14,7 @@ const WORKING: readonly Pose[] = [
 /** Mazen: fixes radios and torches. */
 export const MAZEN_LOOK: AvatarConfig = {
     ...FATHER_LOOK,
+    hairColor: "brown",
     frontHairStyle: "centerPart",
     eyeColor: "hazel",
     skinTone: "medium",

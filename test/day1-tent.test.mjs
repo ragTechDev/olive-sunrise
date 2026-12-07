@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
+import { lineOf } from "../src/game/draw.ts";
+import { dialogueView } from "../src/ui/view.ts";
 import { sunAt } from "../src/game/sun.ts";
 import { openingShot, panLegs, panZoom } from "../src/game/opening.ts";
 import { OPENING_HOLD, OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../src/story/ch1/day-1/tent.ts";
@@ -39,7 +41,11 @@ test("the day opens in the family tent, with the family talking, and nothing to 
     assert.equal(w.story.pamphletOpen, true, "the pamphlet opens after Nour takes it from her mother");
     assert.equal(w.story.phase, "tent");
     tap(w, "a");
-    for (let i = 0; i < 2000 && w.story.busy; i += 1) tap(w, "a");
+    // The last words, then the bread flies across and she eats it before she sets out.
+    for (let i = 0; i < 4000 && w.story.phase !== "errand"; i += 1) {
+        if (w.story.busy) tap(w, "a");
+        else advance(w);
+    }
     assert.equal(w.story.phase, "errand");
     assert.match(w.story.quest, /ask around/i);
     assert.doesNotMatch(w.story.quest, /blue/, "the quest does not name the tent: the player asks the neighbours");
@@ -222,62 +228,123 @@ test("the opening pans slowly down the shore side of the camp, fades, pans down 
     }
 });
 
-test("the day's clock runs from sunrise and holds at sunset until Nour sleeps", () => {
+test("the day's clock runs from sunrise through the evening and holds in the dark until Nour sleeps", () => {
     const w = createWorld();
     assert.equal(w.story.clock.hour, 6);
     advance(w, 60 * 60);
     assert.ok(w.story.clock.hour > 6, "time passes");
     for (let i = 0; i < 150; i += 1) advance(w, 600);
-    assert.ok(w.story.clock.hour >= 19 && w.story.clock.hour < 19.1, "it holds at sunset");
+    assert.ok(w.story.clock.hour >= 21 && w.story.clock.hour < 21.1, "it holds in the dark, at nine");
     assert.equal(w.story.clock.day, 1, "no new day begins by itself");
     assert.equal(w.story.night, true);
 });
 
-test("as the light goes Nour says it is time to head back, and after sunset every action is turned down in her own words", () => {
+test("at sunset Nour thinks it is time to head back, in a box with her face; and in the dark every action is turned down in her own words", () => {
     const w = createWorld();
     outside(w);
-    w.story.clock.set(1, 17.6);
+    w.story.clock.set(1, 19);
     advance(w, 3);
-    assert.equal(w.story.busy, true, "the dusk line");
+    assert.equal(w.story.busy, true, "the dusk thought");
     assert.equal(w.story.dialogue.line.speaker, "Nour");
-    assert.match(w.story.dialogue.line.text, /light is going/i);
+    assert.equal(w.story.nourEmote, undefined, "words, not a mark");
+    assert.equal(dialogueView(w.story).active, true, "her own box, alone");
+    assert.match(w.story.dialogue.line.text, /head home|light is going/);
     talk(w);
     advance(w, 3);
     assert.equal(w.story.busy, false, "said once");
-    // After sunset: A turns down talking to a neighbour, in different words each time.
-    w.story.clock.set(1, 19);
+    assert.equal(w.story.night, false, "it is dusk, not yet dark: she can still work");
+    // Wholly dark: A turns down talking to a neighbour, in a different mark each time.
+    w.story.clock.set(1, 21);
     advance(w, 2);
     assert.equal(w.story.night, true);
-    const dalia = w.people().find((p) => p.id === "dalia");
-    faceTile(w, Math.round(dalia.x / 16), Math.round(dalia.y / 16), 1);
+    // By now every neighbour has gone home to their tent: nobody is left on the street.
+    assert.equal(w.people().length, 0, "everyone is in their tent");
     const said = [];
     for (let i = 0; i < 2; i += 1) {
         tap(w, "a");
         assert.equal(w.story.busy, true);
         assert.equal(w.story.dialogue.line.speaker, "Nour", "Nour answers, not the neighbour");
-        assert.match(w.story.dialogue.line.text, /dark/i);
-        said.push(w.story.dialogue.line.text);
+        assert.ok(w.story.nourEmote, "a mark over her head");
+        said.push(w.story.nourEmote);
         talk(w);
     }
-    assert.notEqual(said[0], said[1]);
+    assert.notEqual(said[0], said[1], "a different mark each time");
 });
 
-test("walking home to the family tent after sunset puts her to bed, and the next morning begins with everything kept", () => {
+test("at night she goes home and lies on the mattress: supper, then the next morning begins with everything kept; before sunset the mattress says it is early", () => {
     const w = createWorld();
     outside(w);
-    w.story.clock.set(1, 19);
+    w.story.clock.set(1, 21);
     advance(w, 2);
-    talk(w); // the dusk line, said as the light went
+    talk(w); // the dusk thought
     assert.equal(w.place(), "camp");
     advance(w, 90); // a neighbour who was standing where she came out has time to step aside
     walk(w, "up", 24); // the door of the family tent
-    for (let i = 0; i < 400 && w.story.clock.day === 1; i += 1) advance(w);
+    for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
+    assert.equal(w.place(), "tent");
+    assert.equal(w.story.clock.day, 1, "she does not sleep by herself: the mattress is hers to use");
+    goTo(w, 6, 3);
+    walk(w, "right", 8); // facing her own mattress
+    tap(w, "a");
+    for (let i = 0; i < 1500 && w.story.clock.day === 1; i += 1) {
+        advance(w);
+        if (w.story.busy && w.story.dialogue.complete) talk(w); // the family's supper, said before she sleeps
+    }
     for (let i = 0; i < 200 && w.transitioning(); i += 1) advance(w);
     assert.equal(w.place(), "tent");
     assert.equal(w.story.clock.day, 2, "a new day");
     assert.equal(w.story.clock.hour < 7, true, "at sunrise");
     assert.equal(w.story.night, false);
     assert.equal(w.story.phase, "errand", "what she had done is kept");
+});
+
+test("at bedtime her mother gives her food and she eats it, then she walks to her mattress and lies down, and only then does the night pass", () => {
+    const w = createWorld();
+    outside(w);
+    w.story.clock.set(1, 21);
+    advance(w, 2);
+    talk(w);
+    advance(w, 90);
+    walk(w, "up", 24);
+    for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
+    goTo(w, 6, 3);
+    walk(w, "right", 8);
+    tap(w, "a");
+    const stages = [];
+    let ate = false;
+    let lyingAt;
+    for (let i = 0; i < 4000 && w.story.clock.day === 1; i += 1) {
+        advance(w);
+        if (w.story.busy && w.story.dialogue.complete) talk(w);
+        if (w.story.eating) ate = true;
+        const stage = w.story.bedStage;
+        if (stage && stages[stages.length - 1] !== stage) stages.push(stage);
+        if (stage === "lie" && !lyingAt) lyingAt = [w.hero.x, w.hero.y];
+        if (w.transitioning() && stage === "lie") break;
+    }
+    assert.ok(ate, "she ate what her mother gave her");
+    assert.deepEqual(stages, ["meal", "walk", "lie"], "in order: the food, the walk to bed, lying down");
+    assert.ok(lyingAt, "she lay down");
+    assert.deepEqual(lyingAt, [112, 34], "on her own mattress");
+    for (let i = 0; i < 1500 && w.story.clock.day === 1; i += 1) advance(w);
+    for (let i = 0; i < 400 && w.transitioning(); i += 1) advance(w);
+    assert.equal(w.story.clock.day, 2);
+    assert.equal(w.story.bedStage, undefined, "she wakes up out of bed");
+});
+
+test("lying down in the middle of the day is turned down: it is too early to sleep", () => {
+    const w = createWorld();
+    outside(w);
+    advance(w, 90);
+    walk(w, "up", 24);
+    for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
+    goTo(w, 6, 3);
+    walk(w, "right", 8); // facing her own mattress
+    tap(w, "a");
+    assert.equal(w.story.busy, true);
+    assert.match(w.story.dialogue.line.text, /too early/);
+    talk(w);
+    assert.equal(w.story.clock.day, 1);
 });
 
 test("the sun rises in the east, stands highest and due south at midday, sets in the west, and casts nothing after sunset", () => {
@@ -299,5 +366,74 @@ test("the low sun never lays shadows flat along the ground: it is never due east
         const { azimuth, elevation } = sunAt(hour).light;
         assert.ok(azimuth >= 100 && azimuth <= 260, `${hour}: azimuth ${azimuth}`);
         assert.ok(elevation >= 25, `${hour}: elevation ${elevation}`);
+    }
+});
+
+test("her mother passes her bread, Nour eats it by herself, and the olives fill so she learns what food does", () => {
+    const w = createWorld();
+    assert.equal(w.story.staminaShown, false, "no meter yet");
+    assert.ok(w.story.stamina < w.story.maxStamina, "she starts the day hungry");
+    assert.equal(w.story.stamina, 2, "a fifth of the olives");
+    let shownBeforeEating = false;
+    leaveTent(w, () => {
+        if (w.story.staminaShown && !w.story.eating && w.story.stamina === 2) shownBeforeEating = true;
+    });
+    assert.equal(shownBeforeEating, true, "the olives show at a fifth before she eats");
+    assert.equal(w.story.staminaShown, true, "the olives appear with the first meal");
+    assert.equal(w.story.stamina, 6.5, "and fill to 65%: there is little food, and nobody here is ever quite full");
+    assert.equal(w.story.eating, false);
+    assert.equal(w.story.phase, "errand");
+});
+
+test("while she eats she stays where she is, and the olives rise a little at a time", () => {
+    const w = createWorld();
+    const seen = [];
+    let at;
+    leaveTent(w, () => {
+        if (!w.story.eating) return;
+        at ??= [w.hero.x, w.hero.y];
+        seen.push(w.story.stamina);
+        w.game.input.press("right"); // she cannot be walked off while she eats
+        assert.deepEqual([w.hero.x, w.hero.y], at, "she stays put");
+    });
+    w.game.input.release("right");
+    assert.ok(seen.length > 20, "it takes a few seconds");
+    assert.ok(
+        seen.every((v, i) => i === 0 || v >= seen[i - 1]),
+        "the olives only rise"
+    );
+    assert.ok(new Set(seen).size > 3, "a little at a time, not all at once");
+});
+
+test("Rana, sitting on the rug, can be spoken to from below, from the left and from behind, and Nour never stands over her picture", () => {
+    for (const side of ["below", "left", "behind"]) {
+        const w = createWorld();
+        leaveTent(w);
+        const rana = w.people().find((p) => p.id === "sister");
+        const seat = { x: rana.x + 16, y: rana.y + 22 };
+        if (side === "below") {
+            goTo(w, 5, 4);
+            walk(w, "up", 12);
+        } else if (side === "left") {
+            goTo(w, 4, 4);
+            walk(w, "up", 14);
+            walk(w, "right", 24);
+        } else {
+            goTo(w, 5, 3);
+            walk(w, "down", 12);
+        }
+        // Nour's picture is 16 wide on her tile and Rana's is 16 wide round her seat: they must not overlap sideways while level with each other.
+        const level = w.hero.y + 16 > seat.y - 6 && w.hero.y + 12 < seat.y;
+        if (level) assert.ok(w.hero.x + 16 <= seat.x - 8 || w.hero.x >= seat.x + 8, `${side}: Nour is not on top of her (x = ${w.hero.x})`);
+        // Drawn back to front by the line each stands on: behind her, Nour is drawn first, and below her, after.
+        const line = lineOf({
+            y: rana.y,
+            def: w.mobs?.find?.((m) => m.def.id === "sister")?.def ?? { rest: { y: 22 }, look: { bodyPose: "sitFloor" } }
+        });
+        if (side === "behind") assert.ok(w.hero.y + 16 < line, `behind: Nour (${w.hero.y + 16}) is drawn before Rana (${line})`);
+        if (side === "below") assert.ok(w.hero.y + 16 > line, `below: Nour (${w.hero.y + 16}) is drawn after Rana (${line})`);
+        tap(w, "a");
+        assert.equal(w.story.busy, true, `${side}: Rana answers`);
+        assert.equal(w.story.dialogue.line.speaker, "Rana");
     }
 });

@@ -1,0 +1,60 @@
+/* Her programming book, open: a worn cover round two facing pages and a spine. Colours and font come from the theme (src/theme.ts). */
+.book-sheet {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100% - var(--scale, 4) * 8px);
+  box-sizing: border-box;
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 3.6px) / 1.35 var(--font);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: book-open 0.35s both ease-out;
+}
+.book-sheet[hidden] { display: none; }
+.book-sheet__cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--scale, 4) * 1px);
+  padding: calc(var(--scale, 4) * 2.5px);
+  background: var(--leaf);
+  border-radius: calc(var(--scale, 4) * 2px);
+  box-shadow: 0 0 0 calc(var(--scale, 4) * 0.7px) var(--ink), 0 calc(var(--scale, 4) * 2px) calc(var(--scale, 4) * 5px) var(--shadow);
+}
+.book-sheet__page {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--scale, 4) * 62px);
+  min-height: calc(var(--scale, 4) * 80px);
+  padding: calc(var(--scale, 4) * 6px) calc(var(--scale, 4) * 6px) calc(var(--scale, 4) * 9px);
+  background: var(--paper-light);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--scale, 4) * 2px);
+}
+.book-sheet__page--left { border-radius: calc(var(--scale, 4) * 1.5px) 0 0 calc(var(--scale, 4) * 1.5px); box-shadow: inset calc(var(--scale, 4) * -3px) 0 calc(var(--scale, 4) * 3px) calc(var(--scale, 4) * -2px) var(--paper-edge); }
+.book-sheet__page--right { border-radius: 0 calc(var(--scale, 4) * 1.5px) calc(var(--scale, 4) * 1.5px) 0; box-shadow: inset calc(var(--scale, 4) * 3px) 0 calc(var(--scale, 4) * 3px) calc(var(--scale, 4) * -2px) var(--paper-edge); }
+.book-sheet__spine { position: absolute; top: calc(var(--scale, 4) * 2.5px); bottom: calc(var(--scale, 4) * 2.5px); left: 50%; width: calc(var(--scale, 4) * 0.6px); transform: translateX(-50%); background: var(--sketch); opacity: 0.6; pointer-events: none; }
+.book-sheet__page > * { margin: 0; }
+.book-sheet__chapter { color: var(--ink-accent); letter-spacing: 0.1em; text-transform: uppercase; font-size: calc(var(--scale, 4) * 3px); }
+.book-sheet__heading { font-size: calc(var(--scale, 4) * 6.5px); font-weight: normal; line-height: 1.1; padding-bottom: calc(var(--scale, 4) * 1.5px); border-bottom: calc(var(--scale, 4) * 0.5px) solid var(--sketch); }
+.book-sheet__label { font-size: calc(var(--scale, 4) * 4.4px); color: var(--ink-accent); }
+.book-sheet__margin { margin-top: auto !important; color: var(--red-pen); font-size: calc(var(--scale, 4) * 3.6px); transform: rotate(-2deg); border-bottom: calc(var(--scale, 4) * 0.5px) solid var(--red-pen); align-self: flex-start; }
+.book-sheet__number { position: absolute; bottom: calc(var(--scale, 4) * 3px); left: 0; right: 0; text-align: center; color: var(--ink-accent); font-size: calc(var(--scale, 4) * 3px); }
+.book-sheet__hint { margin: calc(var(--scale, 4) * 2px) 0 0; text-align: center; color: var(--paper-light); font-size: calc(var(--scale, 4) * 3px); text-shadow: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink); }
+@keyframes book-open {
+  from { opacity: 0; transform: scale(0.88) translateY(calc(var(--scale, 4) * 4px)); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .book-sheet { animation: none; } }
+
+.book-sheet__figure { margin: calc(var(--scale, 4) * 1px) 0 0 !important; display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 1px); }
+.book-sheet__svg { width: 100%; height: auto; overflow: visible; }
+.book-sheet__box { fill: none; stroke: var(--ink); stroke-width: 0.7; }
+.book-sheet__label { fill: var(--ink); font: 5px var(--font); }
+.book-sheet__arrow { fill: none; stroke: var(--ink); stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; }
+.book-sheet__picture { width: calc(var(--scale, 4) * 24px); height: auto; image-rendering: pixelated; }
+.book-sheet__caption { color: var(--ink-accent); font-size: calc(var(--scale, 4) * 2.6px); text-align: center; font-style: italic; }

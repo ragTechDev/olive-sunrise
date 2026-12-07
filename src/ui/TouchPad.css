@@ -33,7 +33,7 @@
   justify-content: center;
   border-radius: calc(var(--scale, 4) * 1.5px);
   color: var(--paper);
-  font: calc(var(--scale, 4) * 4px) / 1 var(--font);
+  font: calc(var(--scale, 4) * 5.4px) / 1 var(--font-label);
   pointer-events: none;
 }
 .touch-pad__arm[data-lit] { background: var(--ink-accent); color: var(--paper-light); }
@@ -51,7 +51,7 @@
 .touch-pad__key[data-down] { transform: translateY(calc(var(--scale, 4) * 0.8px)); box-shadow: none; filter: brightness(0.85); }
 .touch-pad__pill[data-down] { transform: rotate(-22deg) translateY(calc(var(--scale, 4) * 0.5px)); }
 .touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
-.touch-pad__caption { color: var(--paper-light); font: calc(var(--scale, 4) * 3px) / 1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 calc(var(--scale, 4) * 1px) var(--ink); }
+.touch-pad__caption { color: var(--paper-light); font: calc(var(--scale, 4) * 4.1px) / 1 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 calc(var(--scale, 4) * 1px) var(--ink); }
 
 /* With the pad up, lift the dialogue above it, hide the floating map icon (START opens the map, as the menu button does on a handheld). */
 @media (pointer: coarse) {

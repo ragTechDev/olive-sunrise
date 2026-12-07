@@ -1,0 +1,20 @@
+/* What Nour carries, in a row under the olives, straight on the game with no panel; the same outline keeps it readable. Colours come from the theme. */
+.bag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--scale, 4) * 3px);
+  padding: calc(var(--scale, 4) * 1px);
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--paper-light);
+  font: calc(var(--scale, 4) * 6.8px) / 1 var(--font-label);
+  text-shadow: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink);
+}
+.bag-row[hidden] { display: none; }
+.bag-row__item { display: flex; align-items: center; gap: calc(var(--scale, 4) * 1px); }
+.bag-row__icon {
+  width: calc(var(--scale, 4) * 6px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+}

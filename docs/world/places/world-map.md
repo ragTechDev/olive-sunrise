@@ -6,9 +6,9 @@ status: idea
 
 # Place: the world map (proposal)
 
-> A proposal for the story owner, not canon. The unlock keys and which ways they open are working names to iterate on.
+> A proposal, not canon. The unlock keys and which ways they open are working names to iterate on.
 
-- **What it was before, and what it is now:** the committee's map Huda gives: the whole neighbourhood from above, Tent City and the old house in the middle, the school, market and orchard around them, the sea down the east side.
+- **What it was before, and what it is now:** the committee's map Huda gives: the whole neighbourhood from above, Tent City and Fig Lane (the old house's street) in the middle, the school, market and orchard around them, the sea down the east side.
 - **Who passes through it, and when:** Nour, from Day 1. Huda's committee marks the safe ways.
 - **Objects on the ground that tell a story:** a lit lantern at the middle of every way the committee has marked safe; rubble, sticks and a jerrycan across the ways that are not; a washed-out bridge over the stream; burnt olive stumps standing in their rows; the market's stalls in two rows with a crate and a jar left on them.
 - **Colours and feel:** one connected world. A place is never locked on its own: it is open when a chain of open ways leads to it. Open ways are solid and lit; locked ways are dashed and broken, with a cross where they are shut, and the land round them stays plainly visible, with no fog.
@@ -21,7 +21,7 @@ status: idea
 
 | Key | Opens | Possible milestone |
 |---|---|---|
-| `start` | house to crossroads, crossroads to camp | Huda gives the map |
+| `start` | house to crossroads, crossroads to camp | Huda gives the map (after the kettle and battery favours) |
 | `school` | house to school, school to well | Salma's arc begins |
 | `market` | crossroads to well, well to market, market to shore | bricks sold or traded |
 | `water` | camp to shore | the still works |

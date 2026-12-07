@@ -5,7 +5,14 @@ import { SALMA_LOOK } from "./salma.ts";
 const WORRYING: readonly Pose[] = [{}, {}, { emote: "sweatdrop" }, {}, {}, {}, {}];
 
 /** Neighbours in the camp: different ages, builds and colours, all in everyday modest clothes. */
-export const DALIA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "tan", topColor: "teal", hairAccessoryColor: "grey", tuck: "onePiece" };
+export const DALIA_LOOK: AvatarConfig = {
+    ...SALMA_LOOK,
+    hairColor: "brown",
+    skinTone: "tan",
+    topColor: "teal",
+    hairAccessoryColor: "grey",
+    tuck: "onePiece"
+};
 
 /** Where Dalia is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const DALIA: PersonDef = {

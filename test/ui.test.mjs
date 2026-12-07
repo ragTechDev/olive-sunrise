@@ -2,8 +2,18 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { applyTheme, contrast, theme, themeVariables } from "../src/theme.ts";
-import { createDialogueHint, sunView, createQuestCycle, createNoteTimer, dialogueView, noteText, partsView } from "../src/ui/view.ts";
-import { PARTS_GOAL } from "../src/story/index.ts";
+import {
+    createDialogueHint,
+    createQuestCycle,
+    heartOf,
+    createNoteTimer,
+    dialogueView,
+    noteText,
+    staminaView,
+    formatTime,
+    phoneView,
+    purseView
+} from "../src/ui/view.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const cssFiles = readdirSync(new URL("../src/ui", import.meta.url))
@@ -87,6 +97,7 @@ const story = (over = {}) => ({
     parts: [],
     dialogue: { active: false, line: undefined, shown: "", complete: false, choice: 0 },
     pages: [],
+    relationships: [],
     quest: "",
     ...over
 });
@@ -105,18 +116,6 @@ test("the dialogue box shows the speaker and the words typed so far, and the ans
         story({ dialogue: { active: true, line: { speaker: "Nour", text: "Tea." }, shown: "Tea.", complete: true, choice: 0 } })
     );
     assert.deepEqual(plain.choices, []);
-});
-
-test("the parts tracker has a slot for every part, shows only in the parts phase and fills in order", () => {
-    assert.equal(partsView(story()).visible, false);
-    const view = partsView(story({ phase: "parts", parts: ["keyboard", "battery"] }));
-    assert.equal(view.visible, true);
-    assert.equal(view.slots.length, PARTS_GOAL);
-    assert.deepEqual(
-        view.slots.map((s) => s.have),
-        [true, true, false, false, false]
-    );
-    assert.equal(view.summary, `2 of ${PARTS_GOAL}`);
 });
 
 test("a notebook page shows for seven seconds after it is added, then waits for the next", () => {
@@ -162,17 +161,54 @@ test("the quest line flashes the mission, then after a few seconds how to do it,
     assert.equal(cycle.pick(story("Find parts.", ""), 40000).text, "Find parts.");
 });
 
-test("the sun arc rises in the morning, peaks at midday and sets in the evening, and waits until Nour has set out", () => {
-    const at = (hour, phase = "errand", openingTime = undefined) => sunView({ clock: { hour }, phase, openingTime });
-    assert.equal(at(6).along, 0);
-    assert.equal(at(6).label, "Morning");
-    assert.ok(Math.abs(at(12.5).along - 0.5) < 1e-9, "highest at the middle of the day");
-    assert.equal(at(12.5).label, "Midday");
-    assert.equal(at(16).label, "Afternoon");
-    assert.equal(at(19).along, 1);
-    assert.equal(at(23).along, 1, "it stays set");
-    assert.equal(at(23).label, "Evening");
-    assert.equal(at(7, "tent").visible, false, "hidden in the tent scene");
-    assert.equal(at(7, "errand", 3).visible, false, "hidden during the opening shot");
-    assert.equal(at(7).visible, true);
+test("beside each neighbour's portrait the hearts begin as one empty heart and grow, five at most; the family have none", () => {
+    const story = (points) => ({
+        relationships: points === undefined ? [] : [{ id: "yousef", name: "Yousef", points, hearts: Math.floor(points / 3) }]
+    });
+    assert.deepEqual(heartOf(story(), "Yousef"), { slots: 1, full: 0 }, "one empty heart at the first conversation");
+    assert.deepEqual(heartOf(story(1), "Yousef"), { slots: 1, full: 1 / 3 }, "a first chat: a third of the heart");
+    assert.deepEqual(heartOf(story(2), "Yousef"), { slots: 1, full: 2 / 3 }, "two thirds full");
+    assert.deepEqual(heartOf(story(3), "Yousef"), { slots: 2, full: 1 }, "a favour fills one, and a new empty one is added");
+    assert.deepEqual(heartOf(story(10.5), "Yousef"), { slots: 4, full: 3.5 });
+    assert.deepEqual(heartOf(story(15), "Yousef"), { slots: 5, full: 5 }, "five at most");
+    assert.deepEqual(heartOf(story(80), "Yousef"), { slots: 5, full: 5 });
+    assert.deepEqual(heartOf(story(3), "Maryam"), { slots: 1, full: 0 }, "a neighbour she has done nothing for");
+    for (const family of ["Mother", "Father", "Rana", "Lina", "Nour", ""]) assert.equal(heartOf(story(3), family), undefined);
+});
+
+test("the olives wait for the first meal, then show how full she is", () => {
+    assert.equal(staminaView({ staminaShown: false, stamina: 4, maxStamina: 10 }).visible, false);
+    const view = staminaView({ staminaShown: true, stamina: 7, maxStamina: 10 });
+    assert.deepEqual([view.visible, view.full, view.total], [true, 7, 10]);
+    assert.match(view.summary, /7 of 10/);
+});
+
+test("the phone shows the time as numbers, the battery and the coins, and goes quiet when flat", () => {
+    assert.equal(formatTime(6), "06:00");
+    assert.equal(formatTime(12.5), "12:30");
+    assert.equal(formatTime(18.75), "18:45");
+    assert.equal(formatTime(24), "23:59", "never past the end of the day");
+    const phone = (state, charge, coins = 3) => phoneView({ phoneState: state, phoneCharge: charge, coins, clock: { hour: 9.5 } });
+    assert.equal(phone("none", 100).visible, false, "not hers yet");
+    assert.equal(phone("station", 40).visible, false, "on the shelf, so not in her hand");
+    const held = phone("held", 64.4);
+    assert.deepEqual([held.visible, held.time, held.battery, held.coins, held.flat], [true, "09:30", 64, 3, false]);
+    const flat = phone("held", 0);
+    assert.deepEqual([flat.time, flat.coins, flat.flat], ["--:--", undefined, true]);
+    assert.match(flat.summary, /flat/);
+});
+
+test("the purse shows from the first notes and counts them", () => {
+    assert.equal(purseView({ cashShown: false, cash: 0 }).visible, false);
+    const one = purseView({ cashShown: true, cash: 1 });
+    assert.deepEqual([one.visible, one.cash], [true, 1]);
+    assert.match(one.summary, /1 note\./);
+    assert.match(purseView({ cashShown: true, cash: 3 }).summary, /3 notes/);
+});
+
+test("the phone's date is a day number and a season, not a calendar date", async () => {
+    const { dateText } = await import("../src/ui/view.ts");
+    assert.equal(dateText(1), "Day 1 Spring");
+    assert.equal(dateText(5), "Day 5 Spring");
+    assert.equal(dateText(29), "Day 1 Summer");
 });

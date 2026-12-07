@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Adam: grove child. */
 export const ADAM_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "red",
     growthStage: "child",
     frontHairStyle: "centerPart",
     eyeColor: "brown",
@@ -18,6 +19,7 @@ export const ADAM: PersonDef = {
     name: "Adam",
     look: ADAM_LOOK,
     place: "camp",
+    indoors: true,
     x: 15,
     y: 26,
     facing: "down",

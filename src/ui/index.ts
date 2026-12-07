@@ -9,12 +9,21 @@ import { MapIcon } from "./MapIcon.ts";
 import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
 import { PamphletSheet } from "./PamphletSheet.ts";
-import { PartsTracker } from "./PartsTracker.ts";
+import { BookSheet } from "./BookSheet.ts";
+import { ContactsSheet } from "./ContactsSheet.ts";
+import { PhonePanel } from "./PhonePanel.ts";
+import { WalletRow } from "./WalletRow.ts";
+import { BagRow } from "./BagRow.ts";
+import { InventoryPanel } from "./InventoryPanel.ts";
+import { KeepTip } from "./KeepTip.ts";
+import { SettingsIcon } from "./SettingsIcon.ts";
+import { SettingsSheet } from "./SettingsSheet.ts";
 import { SkipHint } from "./SkipHint.ts";
+import { StaminaMeter } from "./StaminaMeter.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
- * The words on screen, as one component each over the canvas: the quest line, the parts tracker, the dialogue box and a notebook page.
+ * The words on screen, as one component each over the canvas: the quest line, the dialogue box and a notebook page.
  * They are HTML, not drawn on the canvas, so the text stays sharp at any zoom and a screen reader can read it. They only read the story,
  * and take their font and colours from the theme (src/theme.ts). Given the game's input, it also adds the touch buttons for phones and
  * tablets. Returns a function that stops them.
@@ -24,12 +33,21 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     mountPaperFilters();
     const column = el("div", "hud-column", root);
     const components: Component[] = [
-        PartsTracker(column),
+        StaminaMeter(column),
+        BagRow(column),
         DialogueBox(root),
+        PhonePanel(root),
+        WalletRow(root),
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
+        BookSheet(root),
+        ContactsSheet(root),
+        SettingsIcon(root),
+        SettingsSheet(root),
         MapIcon(root),
+        InventoryPanel(root),
+        KeepTip(root),
         SkipHint(root)
     ];
     if (input) components.push(TouchPad(root, input));

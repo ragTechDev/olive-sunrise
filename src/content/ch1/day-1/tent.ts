@@ -1,6 +1,6 @@
 // Words only: what people say, what the quest line says, what is printed. Edit freely; the rules that use these live in `src/story/`.
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Pamphlet, Pick } from "../../types.ts";
+import type { Pamphlet, Pick, Talk } from "../../types.ts";
 
 export const PAMPHLET: Pamphlet = {
     masthead: "The Olive Leaf",
@@ -34,24 +34,49 @@ export const TENT_PAMPHLET: Line<Pick>[] = [
 ];
 
 /** Nour takes the newspaper from her mother; when this is said it opens on screen (`pamphletOpen`). */
-export const TENT_TAKE: Line<Pick>[] = [
+export const TENT_TAKE: Talk[] = [
     { speaker: "Mother", text: "Here. Mind the corners. It is precious." },
-    { speaker: "Nour", text: "Thank you, Mother. Let me read it to you." }
+    { speaker: "Nour", text: "", emote: "love" }
 ];
 
 /** After the pamphlet is read. */
-export const TENT_AFTER: Line<Pick>[] = [
-    { speaker: "Nour", text: '"Bring a scarf, a kettle and a neighbour." That is us, all of us. We are ready.' },
-    { speaker: "Mother", text: "Friendly words, and true ones. Now we rebuild!" },
+export const TENT_AFTER: Talk[] = [
+    { speaker: "Nour", text: "", emote: "exclamation" },
+    { speaker: "Mother", text: "A scarf, a kettle and a neighbour: that is us, all of us. Friendly words, and true ones. Now we rebuild!" },
     { speaker: "Father", text: "Our street, our house. It is safe to go back, Nour!" },
     { speaker: "Lina", text: "Bring me something from the house! Anything at all!" },
     { speaker: "Rana", text: "Can I come too?" },
     { speaker: "Mother", text: "Not yet, little one. The paths are only just marked, so one of us walks them first." },
     { speaker: "Mother", text: "Nour, go to the old house. See what is standing, and come back and tell us. Then we will all come." },
+    { speaker: "Nour", text: "", emote: "question" },
     {
-        speaker: "Nour",
-        text: "Everything in Tent City has moved since I last walked it. I will need the committee's map, the one with the safe paths."
+        speaker: "Mother",
+        text: "They did not leave it in an office, Nour. They left it with a neighbour, and a neighbour only hands it to someone they trust."
     },
-    { speaker: "Mother", text: "They gave one to a neighbour to keep for everyone. Ask around, someone will know who." },
-    { speaker: "Nour", text: "Then I will ask around. I will be back soon, I promise." }
+    { speaker: "Father", text: "This camp fed us when we had nothing. They need to know who you are, not only whose daughter." },
+    {
+        speaker: "Mother",
+        text: "So ask around. Do what they ask of you. Let them get to know you. When they trust you, the map and the help will follow."
+    },
+    { speaker: "Nour", text: "", emote: "idea" },
+    {
+        speaker: "Mother",
+        text: "We were lucky at the shelter's table this morning, so there is bread today. Eat this. You walk first, you eat first."
+    },
+    { speaker: "Nour", text: "", emote: "exclamation" },
+    {
+        speaker: "Mother",
+        text: "They have theirs. Eat. And remember, Nour: food is not always there. Find it when you can, and eat when you can."
+    }
+];
+
+/** After Nour has eaten the bread her mother passed her: the meter of olives is full, and she sets out. */
+export const TENT_FED: Talk[] = [
+    { speaker: "Nour", text: "", emote: "sparkle_eyes" },
+    {
+        speaker: "Mother",
+        text: "Ready for anything is a lot. Start with the old house. And if you find something for tonight's table, bring it."
+    },
+    { speaker: "Mother", text: "Take these too, from the family tin. Paper does not go far these days, but it is still paper." },
+    { speaker: "Nour", text: "", emote: "love" }
 ];

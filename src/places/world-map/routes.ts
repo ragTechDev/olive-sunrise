@@ -33,7 +33,7 @@ export interface MapRoute {
 }
 
 export const MAP_NODES: readonly MapNode[] = [
-    { id: "house", kind: "place", x: 22, y: 24 },
+    { id: "house", kind: "place", x: 26, y: 24 },
     { id: "camp", kind: "place", x: 42, y: 24 },
     { id: "school", kind: "place", x: 12, y: 10 },
     { id: "market", kind: "place", x: 40, y: 11 },

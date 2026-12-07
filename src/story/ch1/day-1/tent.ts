@@ -1,6 +1,7 @@
 // Day 1, in the family tent: the quiet opening, the father coming in with the pamphlet, and Nour taking it. See
 // docs/story/chapters/ch1/day-1-opening.md.
-import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_PAMPHLET, TENT_TAKE } from "../../../content/ch1/day-1/tent.ts";
+import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_FED, TENT_PAMPHLET, TENT_TAKE } from "../../../content/ch1/day-1/tent.ts";
+import { FIRST_MEAL } from "../../../content/ch1/day-1/stamina.ts";
 import type { StoryContext } from "../../context.ts";
 
 /**
@@ -14,7 +15,7 @@ export const OPENING_ZOOM = 3.2;
 export const OPENING_HOLD = 5;
 export const OPENING_PAUSE = OPENING_PAN + OPENING_ZOOM + OPENING_HOLD;
 
-export function tentStep({ s, dialogue, say }: StoryContext) {
+export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, done?: () => void) => void, receiveCash: () => void) {
     let openingIn: number | undefined = OPENING_PAUSE;
     return {
         quest: () => (s.newspaperWith === "mother" ? QUEST_NEWSPAPER : ""),
@@ -23,6 +24,10 @@ export function tentStep({ s, dialogue, say }: StoryContext) {
         /** Ends the quiet pause at the start of the day at once, so the first words come now. Does nothing once they have begun. */
         skipOpening() {
             if (openingIn !== undefined) openingIn = 0;
+        },
+        /** A saved game picks up after the opening: it has been seen. */
+        endOpening() {
+            openingIn = undefined;
         },
         /** Run every frame: after the pause, the family speaks and the father comes in. */
         tick(dt: number) {
@@ -58,8 +63,21 @@ export function tentStep({ s, dialogue, say }: StoryContext) {
         closePamphlet() {
             if (!s.pamphletOpen) return;
             s.pamphletOpen = false;
+            // Her mother passes her bread: the game draws it flying across, and `breadArrived` follows when it lands.
             say(TENT_AFTER, () => {
-                s.phase = "errand";
+                // The olives show now, at a fifth, before the bread comes: the player sees what is about to fill.
+                s.staminaShown = true;
+                s.breadHandoff = "mother";
+            });
+        },
+        /** The bread has landed in Nour's hands: she eats it by herself, the olives fill, and she sets out. */
+        breadArrived() {
+            eat(FIRST_MEAL, () => {
+                say(TENT_FED, () => {
+                    // The notes from the family tin: the purse appears.
+                    receiveCash();
+                    s.phase = "errand";
+                });
             });
         }
     };

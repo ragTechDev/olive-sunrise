@@ -20,5 +20,5 @@ body:
       value: |
         - [ ] Scene written in docs/story/chapters/chN/scenes/ using the template
         - [ ] A neighbour acts, chooses or teaches
-        - [ ] Story owner approved
+        - [ ] Discussed and agreed on the issue or pull request
     validations: { required: true }

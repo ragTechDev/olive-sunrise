@@ -2,7 +2,13 @@ import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PersonDef } from "./types.ts";
 import { SALMA_LOOK } from "./salma.ts";
 
-export const LAYLA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "pink", hairAccessoryColor: "purple" };
+export const LAYLA_LOOK: AvatarConfig = {
+    ...SALMA_LOOK,
+    hairColor: "auburn",
+    skinTone: "light",
+    topColor: "pink",
+    hairAccessoryColor: "purple"
+};
 
 /** Where Layla is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const LAYLA: PersonDef = {
