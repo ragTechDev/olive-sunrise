@@ -8,3 +8,6 @@ export const SETTINGS_YES = "Yes, start again";
 export const SETTINGS_NO = "No, keep playing";
 export const SETTINGS_KEYS = "Arrows or WASD: move · Space or Z: choose · Esc or X: close";
 export const SETTINGS_OPEN_LABEL = "Settings";
+/** On a phone: which controls to show, and the button that swaps them. */
+export const CONTROLS_STICK = "Controls: stick (tap for arrows)";
+export const CONTROLS_PAD = "Controls: arrows (tap for stick)";

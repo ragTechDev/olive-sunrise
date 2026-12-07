@@ -25,6 +25,8 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         },
         campReady: () => !campWarming(rt.maps.camp) && !roomsWarming(),
         place: () => rt.place,
+        canAct: () => rt.actAt !== undefined,
+        actAt: () => rt.actAt && { x: (rt.actAt.x - rt.camera.x) / rt.view.width, y: (rt.actAt.y - rt.camera.y) / rt.view.height },
         save: () => saveGame(rt),
         onNewGame(run) {
             rt.newGame = run;

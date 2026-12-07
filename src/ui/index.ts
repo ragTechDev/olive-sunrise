@@ -28,7 +28,12 @@ import { TouchPad } from "./TouchPad.ts";
  * and take their font and colours from the theme (src/theme.ts). Given the game's input, it also adds the touch buttons for phones and
  * tablets. Returns a function that stops them.
  */
-export function mountUi(story: Story, input?: Input, root = document.querySelector<HTMLElement>("#hud")): () => void {
+export function mountUi(
+    story: Story,
+    input?: Input,
+    root = document.querySelector<HTMLElement>("#hud"),
+    actAt?: () => { x: number; y: number } | undefined
+): () => void {
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
     const column = el("div", "hud-column", root);
@@ -50,7 +55,7 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
         KeepTip(root),
         SkipHint(root)
     ];
-    if (input) components.push(TouchPad(root, input));
+    if (input) components.push(TouchPad(root, input, actAt));
     let frame = 0;
     const draw = (now: number) => {
         for (const component of components) component.update(story, now);

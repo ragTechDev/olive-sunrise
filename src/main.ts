@@ -86,7 +86,7 @@ run();
 // Once the first (dark) frame is up: the first picture of the sea, and then the rest between the browser's other work.
 requestAnimationFrame(() => setTimeout(() => world.warmCamp(), 0));
 canvas.parentElement?.setAttribute("data-ready", "");
-mountUi(world.story, world.game.input);
+mountUi(world.story, world.game.input, undefined, world.actAt);
 
 const refit = () => {
     const next = size();

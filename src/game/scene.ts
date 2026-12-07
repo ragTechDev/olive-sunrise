@@ -9,7 +9,7 @@ import { render, roomsWarming } from "./draw.ts";
 import { copyScene } from "./copy.ts";
 import { pileCentre, working } from "./work.ts";
 import { salmaScene } from "./salma.ts";
-import { interact, walkToBed, walkToMother } from "./interact.ts";
+import { actTarget, interact, walkToBed, walkToMother } from "./interact.ts";
 import { arrangeAid, createWanderers, evening, fatherWalks, layTable, wander } from "./people.ts";
 import { checkDoors, follow, go, here, heroOpen, shoreShove, travel } from "./rooms.ts";
 import type { HeldThing, Runtime } from "./runtime.ts";
@@ -34,6 +34,7 @@ export function createScene(rt: Runtime) {
             follow(rt);
         },
         update(dt) {
+            rt.actAt = undefined;
             // The opening waits in the dark while the rest of the sea's pictures are made, so its slow pan never stops for one.
             story.update(story.openingTime !== undefined && (campWarming(rt.maps.camp) || roomsWarming()) ? 0 : dt);
             rt.updatedAt = now();
@@ -240,6 +241,7 @@ export function createScene(rt: Runtime) {
                 rt.hero.step(dt, game.input.heldDirection(), walkable, game.input.isDown("b") && !story.holding ? 2 : 1);
                 // After sunset she can walk (and open the map) but not do anything: she says it is too dark.
                 if (game.input.wasPressed("a")) story.night && rt.place !== "tent" ? story.tooDark() : interact(rt);
+                rt.actAt = actTarget(rt);
             }
             checkDoors(rt);
             // Night, and she is home in the family tent: she sleeps, and the next morning begins.

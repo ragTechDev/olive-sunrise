@@ -1,3 +1,6 @@
+import { CONTROLS_PAD, CONTROLS_STICK } from "../content/settings.ts";
+import { isTouch } from "../touch.ts";
+import { getControls, setControls } from "./controls.ts";
 import { el, type Component } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import { settingsView } from "./view.ts";
@@ -34,6 +37,17 @@ export function SettingsSheet(parent: HTMLElement): Component {
                 button.classList.toggle("settings-sheet__option--on", option.on);
                 button.addEventListener("click", () => story.chooseSettings(i));
             });
+            // On a phone: swap the floating stick for the arrow pad and back.
+            if (isTouch()) {
+                const controls = el("button", "settings-sheet__option", body);
+                controls.type = "button";
+                const label = () => (controls.textContent = getControls() === "stick" ? CONTROLS_STICK : CONTROLS_PAD);
+                label();
+                controls.addEventListener("click", () => {
+                    setControls(getControls() === "stick" ? "pad" : "stick");
+                    label();
+                });
+            }
             el("p", "settings-sheet__keys", body).textContent = view.keys;
         }
     };

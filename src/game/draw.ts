@@ -296,7 +296,7 @@ function groundBeyond(ctx: Ctx, ground: Raster, camera: { x: number; y: number }
 function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // The camera sits on whole pixels, so the people are drawn on them too: a person at a fraction of a pixel would wobble against the ground.
     const { story, toss, hero, camera, view, place, map, time } = rt;
-    ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
+    ctx.fillStyle = theme.page; // earth brown, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
     // Inside a tent the page round the room is the outdoors it stands in, as a slightly blurred sepia mosaic, and as dim as the hour.
     const blurred = inside(place) ? backdrop(rt) : undefined;

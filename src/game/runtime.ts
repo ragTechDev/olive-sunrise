@@ -41,6 +41,8 @@ export interface Runtime {
     view: View;
     camera: Camera;
     /** A pile of rubble she is clearing: she works at it while it shrinks (`shown` pieces of it are left), and it goes into the heap when done. */
+    /** Where the thing A would act on is (in pixels of the map), worked out each frame she walks; the touch button floats over it. */
+    actAt: { x: number; y: number } | undefined;
     work: { x: number; y: number; mine: boolean; left: number; shown: number } | undefined;
     /** Salma, once she has climbed out of her rubble: where she stands, which way she faces, and how long she has been out. */
     salma: { x: number; y: number; facing: Direction; t: number; moving: boolean } | undefined;
@@ -126,6 +128,7 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         fatherStep: 0,
         view: initial,
         camera: createCamera(initial, mapSize(map)),
+        actAt: undefined,
         work: undefined,
         salma: undefined,
         toss: createToss<"map" | "newspaper" | "kettle" | "battery" | "bread" | "phone" | "bundle" | HeldThing>({

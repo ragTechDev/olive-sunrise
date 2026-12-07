@@ -109,6 +109,33 @@ export const interact = (rt: Runtime) => {
     }
 };
 
+/** Where the thing A would act on is, in pixels: the middle of its top edge (a person's head, a pile's top). */
+export interface ActTarget {
+    readonly x: number;
+    readonly y: number;
+}
+
+/** The thing in front of the hero for A to do something with: a person, the kettle, the bed, a box, the station, a door, a pile or a piece of cardboard. */
+export const actTarget = (rt: Runtime): ActTarget | undefined => {
+    const { map } = rt;
+    const tile = (tx: number, ty: number) => ({ x: tx * TILE_SIZE + TILE_SIZE / 2, y: ty * TILE_SIZE });
+    for (const reach of REACH) {
+        const point = rt.hero.ahead(reach);
+        const who = personAt(rt, point.x, point.y);
+        if (who) return { x: who.x + TILE_SIZE / 2, y: who.y };
+        const tx = Math.floor(point.x / TILE_SIZE);
+        const ty = Math.floor(point.y / TILE_SIZE);
+        if (cardboardAt(rt, tx, ty) >= 0) return tile(tx, ty);
+        const object = queryCell(map, tx, ty)?.object;
+        if (object === "kettle" || object === "solar_panel_hub") return tile(tx, ty);
+        if (rt.place === "tent" && (object === "mattress" || object === "box")) return tile(tx, ty);
+        if (rt.place === "house" && houseAt(tx, ty) >= 0) return tile(tx, ty);
+        const pile = pileAt(rt, tx, ty);
+        if (pile) return { x: pile.x * TILE_SIZE + TILE_SIZE, y: pile.y * TILE_SIZE };
+    }
+    return undefined;
+};
+
 /** Where she climbs onto her mattress, and the spot on it where she lies (in pixels). */
 const BED_FOOT = { x: 112, y: 70 };
 const BED_LIE = { x: 112, y: 34 };
