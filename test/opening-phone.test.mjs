@@ -1,4 +1,4 @@
-// Day 1, the phone and the money: the notes from the family tin, the phone from Mazen's shelf, its clock and battery, the solar station,
+// The opening, the phone and the money: the notes from the family tin, the phone from Mazen's shelf, its clock and battery, the solar station,
 // and the two kinds of money. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";

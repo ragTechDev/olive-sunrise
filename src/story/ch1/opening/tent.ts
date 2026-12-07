@@ -1,7 +1,7 @@
-// Day 1, in the family tent: the quiet opening, the father coming in with the pamphlet, and Nour taking it. See
-// docs/story/chapters/ch1/day-1-opening.md.
-import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_FED, TENT_PAMPHLET, TENT_TAKE } from "../../../content/ch1/day-1/tent.ts";
-import { FIRST_MEAL } from "../../../content/ch1/day-1/stamina.ts";
+// The opening, in the family tent: the quiet opening, the father coming in with the pamphlet, and Nour taking it. See
+// docs/story/chapters/ch1/opening.md.
+import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_FED, TENT_PAMPHLET, TENT_TAKE } from "../../../content/ch1/opening/tent.ts";
+import { FIRST_MEAL } from "../../../content/ch1/opening/stamina.ts";
 import type { StoryContext } from "../../context.ts";
 
 /**

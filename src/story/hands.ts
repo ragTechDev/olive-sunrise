@@ -1,7 +1,7 @@
 // What Nour holds and what she keeps (docs/systems/items-trade.md): a thing she picks up is in her hands; B (or E) keeps it in her pockets, which
 // hold five things. The pockets panel (I, or a tap on the row under the olives) lets her take things out again. A neighbour she hands things to
 // is given everything in her hands. Nothing is ever lost: full pockets leave things in her hands.
-import { CANNOT_SLEEP_BAG, CANNOT_SLEEP_HOLDING, POCKETS_FULL, STASH_FULL, STASH_HINTS } from "../content/ch1/day-1/ruin.ts";
+import { CANNOT_SLEEP_BAG, CANNOT_SLEEP_HOLDING, POCKETS_FULL, STASH_FULL, STASH_HINTS } from "../content/ch1/opening/ruin.ts";
 import { BAG_SLOTS, HAND_SLOTS, bagSpace, handSpace, keep, kept, pickUp, putAway, take, takeOut } from "./items.ts";
 import type { StoryContext } from "./context.ts";
 

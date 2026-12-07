@@ -12,7 +12,7 @@ One template per kind of item. Copy it, rename it, fill in the header (`id`, `st
 | `scheduled.md` | something the clock or weather triggers | `docs/story/chapters/chN/scheduled/` |
 | `day.md` | the pacing of one day, when a day is worth describing | `docs/story/chapters/chN/days/` |
 | `scene.md` | a scripted scene | `docs/story/chapters/chN/scenes/` |
-| `dialogue-set.md` | what someone says when spoken to, by conditions | `docs/story/chapters/chN/days/` |
+| `dialogue-set.md` | what someone says when spoken to, by conditions | `docs/story/chapters/chN/` |
 | `quest.md` | a quest | `docs/story/chapters/chN/quests/` |
 | `system.md` | a game system | `docs/systems/` |
 | `asset-request.md` | art or engine needs | `docs/assets/requests/` |

@@ -30,7 +30,7 @@ Short, self-contained issues and small PRs, merged often. Avoid long-lived branc
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev        # play it
-pnpm test       # plays Day 1 headlessly
+pnpm test       # plays the opening arc headlessly
 pnpm typecheck
 ```
 

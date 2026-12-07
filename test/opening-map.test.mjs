@@ -1,10 +1,10 @@
-// Day 1, the map and travelling between the camp and the house. Plays the real world headlessly (`pnpm test`).
+// The opening, the map and travelling between the camp and the house. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
 import { PILES } from "../src/places/index.ts";
 import { advance, settle, tap, rubbleBlocks, walk, goTo, talk, outside, getMap, faceTile } from "./helpers.mjs";
-import { TRAVEL_HOURS } from "../src/content/ch1/day-1/clock.ts";
+import { TRAVEL_HOURS } from "../src/content/ch1/opening/clock.ts";
 
 test("choosing the house on the map takes her there at once, from inside a tent, and the clearing begins", () => {
     const w = createWorld();

@@ -53,7 +53,12 @@ const speakTo = (rt: Runtime, m: Mob) => {
     if (m.def.id === "amal" && story.amal()) return;
     // A neighbour who will swap what she carries for food or coins.
     if (story.trade(m.def.id)) return;
-    const { key, lines } = linesFor(m.def.id, { chapter: story.chapter, day: story.day, phase: story.phase });
+    const { key, lines } = linesFor(m.def.id, {
+        chapter: story.chapter,
+        phase: story.phase,
+        hour: story.clock.hour,
+        hearts: Object.fromEntries(story.relationships.map((r) => [r.id, r.hearts]))
+    });
     if (m.talkKey !== key) {
         m.talkKey = key;
         m.next = 0;

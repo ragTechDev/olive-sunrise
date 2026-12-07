@@ -1,4 +1,4 @@
-// Words and numbers only: how long Day 1 lasts, when the light goes, and what Nour says about it. The rules that use them are in `src/story/`.
+// Words and numbers only: how long the first day lasts, when the light goes, and what Nour says about it. The rules that use them are in `src/story/`.
 import type { Talk } from "../../types.ts";
 
 /** The hour the day starts at, the hour the sun sets, and the hour it is wholly dark. The clock runs through the dusk and holds in the dark until Nour sleeps: no timer ends the day on her. */

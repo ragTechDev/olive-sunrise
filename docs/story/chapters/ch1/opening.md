@@ -107,7 +107,7 @@ At 19:00, alone, a box with her face: the light is going, and the family will wo
 - No player action can break the quest chain.
 
 ## Built so far
-- Beats 0 to 7 are playable: the tent scene, Huda and the map (and the pencil back to Amal), Fig Lane with four houses and their clues, three piles at her door worked at one by one, the book as a held item and its fade, Salma and the keyboard, her old house and three heaps inside, the dead laptop, dusk and the night. `test/day1-*.test.mjs` play all of it with real input.
+- Beats 0 to 7 are playable: the tent scene, Huda and the map (and the pencil back to Amal), Fig Lane with four houses and their clues, three piles at her door worked at one by one, the book as a held item and its fade, Salma and the keyboard, her old house and three heaps inside, the dead laptop, dusk and the night. `test/opening-*.test.mjs` play all of it with real input.
 - Look: the whole game is drawn in the kit's `ash` palette. Tent City is on the right of one map and the old house's yard (the ruin) on the left, joined by a path. The hero walks freely a pixel at a time; tents, panel, box, kettle, dead laptop and uncleared rubble stand in the way.
 - Controls: arrows or WASD to walk, Z or Space (A) to speak or clear, X to run, the map icon or M or Enter for the map, F for full screen. There is no controls box; the keys are taught by the dialogue footers and the quest line's how-to turn.
 - Rubble stays put until Nour has reached the house, so the quest chain cannot break.

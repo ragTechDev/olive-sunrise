@@ -8,7 +8,7 @@ day: 0
 
 # Talk: [who, and when]
 
-> Copy to `docs/story/chapters/ch<N>/days/day-<N>-talk.md`, then write the same lines in `src/content/ch<N>/day-<N>/` (the words) with the condition in `when`. Fill in `id` (`CH1-D2-T01`). This is for what people say when Nour walks up and speaks to them, not for a scripted scene (use `scene.md`).
+> Copy to `docs/story/chapters/ch<N>/<arc>-talk.md`, then write the same lines in `src/content/ch<N>/<arc>/` (the words) with the condition in `when`. Fill in `id` (`CH1-D2-T01`). This is for what people say when Nour walks up and speaks to them, not for a scripted scene (use `scene.md`).
 
 - **Who** (`C-` id):
 - **When it applies:** chapter, day and phase of the day (for example "Day 2, while the laptop is being assembled"). Leave a part out and it applies to any.

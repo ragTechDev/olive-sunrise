@@ -1,4 +1,4 @@
-import { BOOK } from "../content/ch1/day-1/ruin.ts";
+import { BOOK } from "../content/ch1/opening/ruin.ts";
 import { isTouch } from "../touch.ts";
 import { trimRaster } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";

@@ -8,7 +8,7 @@ import { createState } from "../src/story/state.ts";
 import { keepTipShown, panelView } from "../src/ui/view.ts";
 import { advance, faceTile, gatherCardboard, getPencil, goTo, keep, leaveBlue, talk, tap, toGather, walk } from "./helpers.mjs";
 
-/** A world with Day 1 at the cardboard stage, none picked up yet. */
+/** A world with the opening at the cardboard stage, none picked up yet. */
 const atGather = () => {
     const w = createWorld();
     toGather(w);

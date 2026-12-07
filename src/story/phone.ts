@@ -12,7 +12,7 @@ import {
     STATION_NONE,
     STATION_TAKE,
     WHY_NOT
-} from "../content/ch1/day-1/phone.ts";
+} from "../content/ch1/opening/phone.ts";
 import type { StoryContext } from "./context.ts";
 import type { Way } from "./types.ts";
 

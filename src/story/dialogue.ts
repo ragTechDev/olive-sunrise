@@ -1,5 +1,5 @@
 // What people say when Nour talks to them. The words are in `src/content/`; this picks which of them apply right now.
-//   - `src/content/ch1/day-1/camp.ts` (and the days after): sets of lines for a moment of the story.
+//   - `src/content/ch1/opening/camp.ts` (and the arcs after): sets of lines for a moment of the story, by phase, hearts or hour.
 //   - `src/content/characters/<id>.ts`: what each person says on any day.
 // The sets that match are heard first, most specific first, then what the person says on any day.
 import { lines as dalia } from "../content/characters/dalia.ts";
@@ -50,7 +50,7 @@ import { lines as samar } from "../content/characters/samar.ts";
 import { lines as dunya } from "../content/characters/dunya.ts";
 import { lines as fouad } from "../content/characters/fouad.ts";
 import { lines as jamal } from "../content/characters/jamal.ts";
-import { CAMP_TALK } from "../content/ch1/day-1/camp.ts";
+import { CAMP_TALK } from "../content/ch1/opening/camp.ts";
 import type { DialogueSet, Phase, When } from "./types.ts";
 
 /** What each person says on any day, by `PersonDef.id` (Rana's id is "sister"). */
@@ -105,20 +105,27 @@ export const ANYDAY: Readonly<Record<string, readonly string[]>> = {
     jamal
 };
 
-/** Every set of lines, in the order of the story. A new day's file is added here. */
+/** Every set of lines, in the order of the story. A new arc's file is added here. */
 export const SETS: readonly DialogueSet[] = [...CAMP_TALK];
 
 /** Where the story is, as far as talk is concerned. */
 export interface Moment {
     readonly chapter: number;
-    readonly day: number;
     readonly phase: Phase;
+    /** The day count, for what the calendar schedules. */
+    readonly day?: number;
+    /** The hour of the clock. */
+    readonly hour?: number;
+    /** Hearts with each neighbour, by id. */
+    readonly hearts?: Readonly<Record<string, number>>;
 }
 
-const matches = (when: When | undefined, at: Moment): boolean => {
+const matches = (who: string, when: When | undefined, at: Moment): boolean => {
     if (!when) return true;
     if (when.chapter !== undefined && when.chapter !== at.chapter) return false;
     if (when.day !== undefined && when.day !== at.day) return false;
+    if (when.hearts !== undefined && (at.hearts?.[who] ?? 0) < when.hearts) return false;
+    if (when.hours !== undefined && !(at.hour !== undefined && at.hour >= when.hours[0] && at.hour < when.hours[1])) return false;
     if (when.phase !== undefined) {
         const phases: readonly Phase[] = Array.isArray(when.phase) ? when.phase : [when.phase as Phase];
         if (!phases.includes(at.phase)) return false;
@@ -140,7 +147,7 @@ export function linesFor(
 ): { readonly key: string; readonly lines: readonly string[] } {
     const mine = sets
         .map((set, index) => ({ set, index }))
-        .filter(({ set }) => set.who === who && matches(set.when, at))
+        .filter(({ set }) => set.who === who && matches(who, set.when, at))
         .sort((a, b) => specificity(b.set.when) - specificity(a.set.when) || a.index - b.index);
     return {
         key: mine.map(({ index }) => index).join(","),

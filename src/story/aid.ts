@@ -16,8 +16,8 @@ import {
     NOTE_RATIONS,
     SUPPER,
     SUPPER_BROUGHT
-} from "../content/ch1/day-1/aid.ts";
-import { MAX_STAMINA } from "../content/ch1/day-1/stamina.ts";
+} from "../content/ch1/opening/aid.ts";
+import { MAX_STAMINA } from "../content/ch1/opening/stamina.ts";
 import type { StoryContext } from "./context.ts";
 import { add, count, take } from "./items.ts";
 

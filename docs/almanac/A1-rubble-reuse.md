@@ -19,4 +19,4 @@ Gaza is covered in tens of millions of tonnes of rubble; only part of it can be 
 ## Assets and engine actions needed
 None beyond a notebook page (the `almanac` icon and the notebook already exist in the game).
 
-In the game already as notebook page A1 (`src/content/ch1/day-1/ruin.ts`).
+In the game already as notebook page A1 (`src/content/ch1/opening/ruin.ts`).

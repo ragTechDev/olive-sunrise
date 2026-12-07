@@ -15,7 +15,7 @@ export type Talk = Line<Pick> & { readonly emote?: NourEmote };
 /** What Nour picks at a choice: how she answers Salma ("warm" or "teach", neither a wrong answer), or what she does in a trade. */
 export type Pick = "warm" | "teach" | "swap" | "eat" | "keep" | "sell" | "no" | "open" | "later";
 
-/** Where Day 1 has got to. Each step opens the next, and no action can skip or undo one. */
+/** Where the opening arc has got to. Each step opens the next, and no action can skip or undo one. */
 export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";
 
 /**
@@ -65,9 +65,14 @@ export interface Pamphlet {
 /** When a set of lines applies. Leave a key out and it applies to any value of it; a set with more keys is more specific and is heard first. */
 export interface When {
     readonly chapter?: number;
+    /** A day count: only for what the calendar schedules, never to gate the story (the player sets the pace). */
     readonly day?: number;
-    /** One phase of the day, or several. */
+    /** One step of the arc, or several. */
     readonly phase?: Phase | readonly Phase[];
+    /** At least this many hearts with the person speaking. */
+    readonly hearts?: number;
+    /** The hours it applies in, from the first (included) to the second (excluded). */
+    readonly hours?: readonly [number, number];
 }
 
 /** What one person says in turn when `when` holds, on top of what they say on any day (`src/content/characters/`). */

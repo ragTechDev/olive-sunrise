@@ -1,9 +1,9 @@
-// Day 1, what the rubble gives and what neighbours give for it: scrap, a bag, flatbread from Maryam, coins from Mazen. Plays the real world.
+// The opening, what the rubble gives and what neighbours give for it: scrap, a bag, flatbread from Maryam, coins from Mazen. Plays the real world.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
 import { createContext } from "../src/story/context.ts";
-import { ruinStep } from "../src/story/ch1/day-1/ruin.ts";
+import { ruinStep } from "../src/story/ch1/opening/ruin.ts";
 import { bagView } from "../src/ui/view.ts";
 import { advance, clearOne, play, faceTile, goTo, reachYard, findHome, settle, tap, talk, toStation } from "./helpers.mjs";
 

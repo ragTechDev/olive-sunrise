@@ -1,4 +1,4 @@
-// Day 1, Fig Lane: finding her house, clearing the rubble about it, the book, Salma's keyboard and her old laptop. See docs/story/chapters/ch1/day-1-opening.md.
+// The opening, Fig Lane: finding her house, clearing the rubble about it, the book, Salma's keyboard and her old laptop. See docs/story/chapters/ch1/opening.md.
 import { HOUSES, HOME } from "../../../places/index.ts";
 import {
     ARRIVE,
@@ -43,10 +43,10 @@ import {
     STAMINA_LOW,
     TIRED,
     questClearing
-} from "../../../content/ch1/day-1/ruin.ts";
-import { SCRAP_DROPS } from "../../../content/ch1/day-1/trade.ts";
-import { RUBBLE_COST } from "../../../content/ch1/day-1/stamina.ts";
-import { DARK } from "../../../content/ch1/day-1/clock.ts";
+} from "../../../content/ch1/opening/ruin.ts";
+import { SCRAP_DROPS } from "../../../content/ch1/opening/trade.ts";
+import { RUBBLE_COST } from "../../../content/ch1/opening/stamina.ts";
+import { DARK } from "../../../content/ch1/opening/clock.ts";
 import type { StoryContext } from "../../context.ts";
 import { add, count, pickUp, take } from "../../items.ts";
 import type { Outcome } from "../../types.ts";

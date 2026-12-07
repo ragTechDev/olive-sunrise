@@ -1,4 +1,4 @@
-import { KEEP_TIP } from "../content/ch1/day-1/bag.ts";
+import { KEEP_TIP } from "../content/ch1/opening/bag.ts";
 import { el, type Component } from "./dom.ts";
 import { keepTipShown } from "./view.ts";
 import "./SkipHint.css";

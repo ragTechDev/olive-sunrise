@@ -1,5 +1,5 @@
-// Day 1, the map: opening it, choosing the house or the camp, and being taken there. See docs/story/chapters/ch1/README.md, "Day 1 flow".
-import { questMap } from "../../../content/ch1/day-1/map.ts";
+// The opening, the map: opening it, choosing the house or the camp, and being taken there. See docs/story/chapters/ch1/README.md, "Opening flow".
+import { questMap } from "../../../content/ch1/opening/map.ts";
 import { nextPlace, reachable, type Travel, type Unlock } from "../../../places/index.ts";
 import type { StoryContext } from "../../context.ts";
 

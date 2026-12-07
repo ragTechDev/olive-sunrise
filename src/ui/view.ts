@@ -1,7 +1,7 @@
 import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
 import type { Story } from "../story/index.ts";
 import { STASH_SLOTS } from "../story/hands.ts";
-import { ITEM_ABOUT, ITEM_NAMES } from "../content/ch1/day-1/trade.ts";
+import { ITEM_ABOUT, ITEM_NAMES } from "../content/ch1/opening/trade.ts";
 import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../content/settings.ts";
 import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE } from "../content/friends.ts";
 

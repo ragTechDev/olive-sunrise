@@ -1,18 +1,18 @@
-// Day 1, what she holds and where she puts it: full pockets, the box in the tent, sleeping with empty hands, the family's hints, tiredness and the
+// The opening, what she holds and where she puts it: full pockets, the box in the tent, sleeping with empty hands, the family's hints, tiredness and the
 // words for each thing in the pockets. The rules are played in a story context, and the box and the bed in the real world.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createContext } from "../src/story/context.ts";
 import { handsStep } from "../src/story/hands.ts";
-import { dayStep } from "../src/story/ch1/day-1/day.ts";
-import { ruinStep } from "../src/story/ch1/day-1/ruin.ts";
+import { dayStep } from "../src/story/ch1/opening/day.ts";
+import { ruinStep } from "../src/story/ch1/opening/ruin.ts";
 import { createWorld } from "../src/game/index.ts";
 import { panelView } from "../src/ui/view.ts";
 import { thingRaster } from "../src/ui/thing.ts";
 import { trimRaster } from "@ragtechdev/pixel-sprites";
-import { ITEM_ABOUT } from "../src/content/ch1/day-1/trade.ts";
+import { ITEM_ABOUT } from "../src/content/ch1/opening/trade.ts";
 import { advance, faceTile, leaveTent, talk, tap } from "./helpers.mjs";
-import { POCKETS_FULL, STAMINA_LOW } from "../src/content/ch1/day-1/ruin.ts";
+import { POCKETS_FULL, STAMINA_LOW } from "../src/content/ch1/opening/ruin.ts";
 
 /** Reads whatever is being said to its end. */
 const finish = (ctx) => {

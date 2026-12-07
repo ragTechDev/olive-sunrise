@@ -27,7 +27,7 @@ import {
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
-import { DUSK } from "../content/ch1/day-1/clock.ts";
+import { DUSK } from "../content/ch1/opening/clock.ts";
 import { theme } from "../theme.ts";
 import { inHand, small, whole } from "./item-art.ts";
 import { campGround } from "./camp-ground.ts";

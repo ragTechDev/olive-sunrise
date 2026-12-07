@@ -2,4 +2,4 @@
 export * from "./types.ts";
 export { createStory } from "./ch1/index.ts";
 export { linesFor } from "./dialogue.ts";
-export { BOOK_AT, HOME_GOAL, LAPTOP_AT, PARTS_GOAL, RUBBLE_GOAL } from "./ch1/day-1/ruin.ts";
+export { BOOK_AT, HOME_GOAL, LAPTOP_AT, PARTS_GOAL, RUBBLE_GOAL } from "./ch1/opening/ruin.ts";

@@ -1,4 +1,4 @@
-// Puts the pieces together: the world Day 1 is played in. The hero walks freely; A speaks to, or clears, what is in front of them.
+// Puts the pieces together: the world the opening is played in. The hero walks freely; A speaks to, or clears, what is in front of them.
 import { createCamera, createGame } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { VIEW } from "./constants.ts";

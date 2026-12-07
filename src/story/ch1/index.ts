@@ -1,6 +1,6 @@
-// Chapter 1: Day 1 as a story. The steps in `day-1/` hold the rules; the words are in `src/content/ch1/day-1/`.
-import { HINT_PARTS, hintClearing, hintFind, hintKeepKeyboard, hintMap } from "../../content/ch1/day-1/hints.ts";
-import { MAZEN_BATTERY_EVENT } from "../../content/ch1/day-1/favours.ts";
+// Chapter 1: the opening arc as a story. The steps in `opening/` hold the rules; the words are in `src/content/ch1/opening/`.
+import { HINT_PARTS, hintClearing, hintFind, hintKeepKeyboard, hintMap } from "../../content/ch1/opening/hints.ts";
+import { MAZEN_BATTERY_EVENT } from "../../content/ch1/opening/favours.ts";
 import { createContext } from "../context.ts";
 import { createState } from "../state.ts";
 import { settingsStep } from "../settings.ts";
@@ -9,18 +9,18 @@ import { BAG_SLOTS, HAND_SLOTS, bagUsed, kept } from "../items.ts";
 import { relationshipsStep } from "../relationships.ts";
 import { phoneStep } from "../phone.ts";
 import { staminaStep } from "../stamina.ts";
-import { MAX_STAMINA } from "../../content/ch1/day-1/stamina.ts";
+import { MAX_STAMINA } from "../../content/ch1/opening/stamina.ts";
 import type { Story } from "../types.ts";
-import { dayStep } from "./day-1/day.ts";
-import { errandStep } from "./day-1/errand.ts";
-import { mapStep } from "./day-1/map.ts";
-import { ruinStep } from "./day-1/ruin.ts";
+import { dayStep } from "./opening/day.ts";
+import { errandStep } from "./opening/errand.ts";
+import { mapStep } from "./opening/map.ts";
+import { ruinStep } from "./opening/ruin.ts";
 import { tradeStep } from "../trade.ts";
 import { aidStep } from "../aid.ts";
-import { HINT_AID, HINT_BAG, HINT_MAZEN } from "../../content/ch1/day-1/aid.ts";
-import { COPY_SECONDS } from "../../content/ch1/day-1/copy.ts";
-import { DARK, TRAVEL_HOURS } from "../../content/ch1/day-1/clock.ts";
-import { tentStep } from "./day-1/tent.ts";
+import { HINT_AID, HINT_BAG, HINT_MAZEN } from "../../content/ch1/opening/aid.ts";
+import { COPY_SECONDS } from "../../content/ch1/opening/copy.ts";
+import { DARK, TRAVEL_HOURS } from "../../content/ch1/opening/clock.ts";
+import { tentStep } from "./opening/tent.ts";
 
 /** `touch` says whether the touch controls are showing right now; it only changes how the map is named in the words. */
 export function createStory(touch: () => boolean = () => false): Story {
