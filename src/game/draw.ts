@@ -24,7 +24,7 @@ import {
     type Light,
     type Raster
 } from "@ragtechdev/pixel-sprites";
-import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
+import { drawRaster, paintRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
 import { DUSK } from "../content/ch1/opening/clock.ts";
@@ -269,6 +269,30 @@ export function warmRooms(rt: Runtime) {
 export const lineOf = (m: { y: number; def: { rest?: { y: number }; look: object } }): number =>
     standing(m.def.look) || !m.def.rest ? m.y + TILE_SIZE : m.y + m.def.rest.y;
 
+/**
+ * Where the picture is larger than the room (a tall phone in the yard, a wide window), the ground carries on past the edge as its own mirror image,
+ * so the edge melts into more of the same ground, and no bare olive shows. The mirror meets the real ground seamlessly along the edge.
+ */
+function groundBeyond(ctx: Ctx, ground: Raster, camera: { x: number; y: number }, view: { width: number; height: number }) {
+    const { width: w, height: h } = ground;
+    if (camera.x >= 0 && camera.y >= 0 && camera.x + view.width <= w && camera.y + view.height <= h) return;
+    const image = paintRaster(ground);
+    ctx.imageSmoothingEnabled = false;
+    for (let ky = Math.floor(camera.y / h); ky <= Math.floor((camera.y + view.height - 1) / h); ky += 1) {
+        for (let kx = Math.floor(camera.x / w); kx <= Math.floor((camera.x + view.width - 1) / w); kx += 1) {
+            if (kx === 0 && ky === 0) continue;
+            const flipX = Math.abs(kx) % 2 === 1;
+            const flipY = Math.abs(ky) % 2 === 1;
+            const c = ctx as unknown as CanvasRenderingContext2D;
+            c.save();
+            c.translate(kx * w - camera.x + (flipX ? w : 0), ky * h - camera.y + (flipY ? h : 0));
+            c.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+            c.drawImage(image as CanvasImageSource, 0, 0, w, h);
+            c.restore();
+        }
+    }
+}
+
 function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // The camera sits on whole pixels, so the people are drawn on them too: a person at a fraction of a pixel would wobble against the ground.
     const { story, toss, hero, camera, view, place, map, time } = rt;
@@ -293,7 +317,9 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         edges: "soft",
         light: shadowed ? sun.light : undefined
     });
-    drawRaster(ctx, place === "camp" ? campGround(map, time) : drawables.ground, -camera.x, -camera.y);
+    const ground = place === "camp" ? campGround(map, time) : drawables.ground;
+    if (!inside(place)) groundBeyond(ctx, ground, camera, view);
+    drawRaster(ctx, ground, -camera.x, -camera.y);
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.
         ctx.globalAlpha = SHADOW_ALPHA;

@@ -1,5 +1,4 @@
 import { fitWindow } from "@ragtechdev/pixel-engine";
-import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./game/index.ts";
@@ -20,27 +19,15 @@ if (!canvas) throw new Error("index.html has no #game canvas");
 
 // Zoomed out so the world and its people are drawn about as small as in the studio demo: the picture is about sixteen tiles tall.
 const TARGET_HEIGHT = 256;
-// A room shorter than the picture would leave bands of bare ground above and below it, as a tall phone does in the yard. So the zoom grows until
-// the picture is no taller than the room, as long as the picture stays this many pixels wide (about six tiles).
-const MIN_VIEW_WIDTH = 96;
-let world: ReturnType<typeof createWorld>;
 // The picture is rounded up, not down, so it covers the window: at most one zoomed pixel spills over the edge and is clipped, and no bare strip
-// of page is left beside it.
-const cover = (win: { width: number; height: number }, scale: number) => ({
-    scale,
-    view: { width: Math.max(1, Math.ceil(win.width / scale)), height: Math.max(1, Math.ceil(win.height / scale)) }
-});
+// of page is left beside it. The zoom itself is the same in every room.
 const size = () => {
     const win = { width: window.innerWidth, height: window.innerHeight };
-    const base = fitWindow(win, TARGET_HEIGHT);
-    if (!world) return cover(win, base.scale);
-    const room = mapTileSize(world.map()).height * TILE_SIZE;
-    let { scale } = base;
-    while (Math.ceil(win.height / scale) > room && Math.floor(win.width / (scale + 1)) >= MIN_VIEW_WIDTH) scale += 1;
-    return cover(win, scale);
+    const { scale } = fitWindow(win, TARGET_HEIGHT);
+    return { scale, view: { width: Math.max(1, Math.ceil(win.width / scale)), height: Math.max(1, Math.ceil(win.height / scale)) } };
 };
 let fit = size();
-world = createWorld(fit.view, isTouch);
+const world = createWorld(fit.view, isTouch);
 // The sea's pictures are made just after the page first appears, not before it: the opening waits, in the dark, until they are all made, so its slow
 // pan never stops for one. (Held now so that it waits from its very first moment.)
 world.holdCamp();
@@ -75,9 +62,6 @@ world.onNewGame(() => {
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
 // While the opening pans over the camp, a finer canvas lies over the game's own, with a pixel for each on-screen pixel, so the pan glides
 // instead of moving a whole game pixel at a time. It is hidden the rest of the time.
-// A saved game may open in a room of another size than the first one.
-fit = size();
-world.resize(fit.view);
 const overlay = document.createElement("canvas");
 overlay.className = "opening-canvas";
 overlay.setAttribute("aria-hidden", "true");
@@ -113,17 +97,6 @@ window.addEventListener("resize", () => {
     pending = window.setTimeout(refit, 120);
 });
 window.addEventListener("orientationchange", () => window.setTimeout(refit, 300));
-// Going through a door brings a room of another size: refit to it.
-let room = world.place();
-const watchRoom = () => {
-    if (world.place() !== room) {
-        room = world.place();
-        refit();
-    }
-    requestAnimationFrame(watchRoom);
-};
-requestAnimationFrame(watchRoom);
-
 // A phone must never zoom the page: not by a pinch (iOS Safari ignores the viewport tag for it), and not by a double tap on the pad when a
 // thumb taps up and down quickly. The pad's own pointer events are not touched; only the browser's gestures are cancelled.
 const never = (event: Event) => event.preventDefault();
