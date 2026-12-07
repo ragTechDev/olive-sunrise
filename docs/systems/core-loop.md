@@ -19,6 +19,10 @@ status: built
 - Power is shared between the hub and the still (tradeoff).
 - Water -> watering saplings; saplings -> orchard -> harvest and income.
 - Neighbours -> new skills and tasks -> faster loops.
+- Favours -> hearts -> heart events -> items and skills ([S-relationships](relationships.md)).
+- Food (from neighbours, trade and the shelter's give-outs) -> stamina -> work; scrap and goods -> trade or coins on the phone ([S-stamina](stamina.md), [S-items-trade](items-trade.md), [S-money](money.md), [S-shelter-aid](shelter-aid.md)).
+- Food that keeps can be stored at home for a few days, so the days between the shelter's give-outs are covered ([S-food-storage](food-storage.md)).
+- The phone needs the solar station's charge to show the time and hold coins ([S-phone](phone.md)).
 
 ## Seasonal tension (full game)
 - Winter: rain plentiful, sun low; ration power.

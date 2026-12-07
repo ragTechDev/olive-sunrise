@@ -2,19 +2,19 @@
 
 Where the game is planned. Start with `vision/`, then look at the index below for what exists and how far along it is.
 
-| Folder | What lives there | Decided by |
-|---|---|---|
-| `vision/` | one-pager, pillars | story owner |
-| `world/` | bible, places, glossary | story owner |
-| `characters/` | cast and one file per person | story owner |
-| `story/` | arc, motifs, chapters with days, scenes and quests | story owner |
-| `almanac/` | approved notebook entries | story owner |
-| `systems/` | core loop and rule specs | code owner |
-| `assets/` | asset checklist and requests | code owner |
-| `roadmap/` | what each chapter must ship | both |
-| `ideas/` | the idea pool; nothing there is canon | anyone adds |
-| `decisions/` | accepted and rejected, one line each | story owner |
-| `templates/` | one template per item type | story owner |
+| Folder | What lives there |
+|---|---|
+| `vision/` | one-pager, pillars |
+| `world/` | bible, places, glossary |
+| `characters/` | cast and one file per person |
+| `story/` | arc, motifs, chapters with days, scenes and quests |
+| `almanac/` | approved notebook entries |
+| `systems/` | core loop and rule specs |
+| `assets/` | asset checklist and requests |
+| `roadmap/` | what each chapter must ship |
+| `ideas/` | the idea pool; nothing there is canon |
+| `decisions/` | accepted and rejected, one line each |
+| `templates/` | one template per item type |
 
 Every item has a header with `id` and `status` (`idea → candidate → approved → specced → built → shipped`, or `cut`). See `templates/README.md`.
 
@@ -39,6 +39,14 @@ pnpm docs:index    # rewrites the index below
 |---|---|---|
 | CH1-D1 | [Day 1 Opening Scene (revised)](story/chapters/ch1/day-1-opening.md) | built |
 
+### Quests
+
+| Id | Title | Status |
+|---|---|---|
+| Q-food-home | [Quest: Bring food home](story/chapters/ch1/quests/Q-food-home.md) | built |
+| Q-map | [Quest: Win the camp's trust, get the map](story/chapters/ch1/quests/Q-map.md) | built |
+| Q-phone | [Quest: Get Nour's phone from the station](story/chapters/ch1/quests/Q-phone.md) | built |
+
 ### Characters
 
 | Id | Title | Status |
@@ -55,6 +63,7 @@ pnpm docs:index    # rewrites the index below
 | C-fouad | [Character: Fouad](characters/fouad.md) | candidate |
 | C-ghada | [Character: Ghada](characters/ghada.md) | candidate |
 | C-hadi | [Character: Hadi](characters/hadi.md) | candidate |
+| C-huda | [Character: Huda](characters/huda.md) | candidate |
 | C-ibtisam | [Character: Ibtisam](characters/ibtisam.md) | candidate |
 | C-jad | [Character: Jad](characters/jad.md) | candidate |
 | C-jamal | [Character: Jamal](characters/jamal.md) | candidate |
@@ -81,6 +90,8 @@ pnpm docs:index    # rewrites the index below
 
 | Id | Title | Status |
 |---|---|---|
+| P-fig-lane | [Place: Fig Lane (proposal)](world/places/fig-lane.md) | idea |
+| P-ruined-home | [Place: The ruined house (Nour's old home)](world/places/ruined-home.md) | built |
 | P-tent-city | [Place: Tent City (proposal)](world/places/tent-city.md) | idea |
 | P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea |
 
@@ -89,9 +100,16 @@ pnpm docs:index    # rewrites the index below
 | Id | Title | Status |
 |---|---|---|
 | S-core-loop | [Core Loop](systems/core-loop.md) | built |
-| S-day-clock | [System: Day Clock and the Sun Arc](systems/day-clock.md) | built |
+| S-day-clock | [System: Day Clock, light and shadow](systems/day-clock.md) | built |
+| S-food-storage | [System: Storing food at home](systems/food-storage.md) | idea |
+| S-items-trade | [System: Items and trade](systems/items-trade.md) | built |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | built |
+| S-money | [System: Money (cash and digital coins)](systems/money.md) | built |
+| S-phone | [System: Phone (the clock and the wallet)](systems/phone.md) | built |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced |
+| S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built |
+| S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | built |
+| S-stamina | [System: Stamina (olives) and food](systems/stamina.md) | built |
 
 ### Almanac entries
 
@@ -102,4 +120,5 @@ pnpm docs:index    # rewrites the index below
 | A3 | [A3: Water and power are linked](ideas/A3-water-power.md) | candidate |
 | A4 | [A4: Most olive trees were lost](ideas/A4-olive-trees.md) | candidate |
 | A5 | [A5: Replanting and seed banks](ideas/A5-seed-banks.md) | candidate |
+| A6 | [A6: Rations are counted for a household](almanac/A6-food-rations.md) | candidate |
 <!-- index:end -->

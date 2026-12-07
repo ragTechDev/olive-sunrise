@@ -14,9 +14,14 @@ status: built
 |---|---|---|
 | Keyboard | Salma | Her old machine; she wants to learn how it works |
 | Screen | Market stall or neighbour | Cracked corner, still readable |
-| Main board | Nour's old laptop | Her own history |
+| Main board | Nour's old laptop, found under the last pile of her own rubble (its keyboard is missing, which Salma's fits) | Her own history |
 | Battery cells | Solar light from the street | Brick maker's suggestion |
 | Case or frame | Salvaged tray or crate | Abu Hani's offer to shape it |
+
+## How it begins
+- Salma's keyboard gives Nour the idea; she needs help with the electronics.
+- Her laptop is found dead, under the fallen ceiling inside her old house. A good battery cell is 8 coins at Sami's bench, which sets up the missions that earn coins and fetch the other parts.
+- The arc starts when she shows the laptop to Sami (Mazen only points the way). Sami teaches; he does not build it for her.
 
 ## Rules
 - Parts come from dialogue, trade, or occasional rubble finds.

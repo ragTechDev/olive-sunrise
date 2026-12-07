@@ -1,6 +1,6 @@
 # Olive Sunrise
 
-A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: arrow keys or WASD to walk, Z or Space to speak or clear.
+A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: arrow keys or WASD to walk, Z or Space to speak or clear. The game saves itself in the browser (localStorage) and picks up where you left off; press Esc (or click the cog) for Settings, where you can start a new game, or open the page with `?new`.
 
 ```sh
 pnpm install
@@ -16,16 +16,16 @@ The project uses [pnpm](https://pnpm.io), pinned in `package.json` (`corepack en
 
 ## How the repo is organised
 
-The design docs and the code are split the same way, so each person can work in their own folder. Folders marked ★ are the story owner's, and the code owner reviews the rest (see `.github/CODEOWNERS`).
+The design docs and the code are split the same way, so each person can work in their own folder.
 
 ```
 docs/                   the game's plan: vision, world, characters, story, systems, ideas (docs/README.md)
   ideas/                a pool of ideas, nothing there is canon until approved
   templates/            one template per kind of item
 src/
-  characters/ ★         one file per person: look, room, where they stand, how they idle (no words)
-  places/ ★             one folder per place: camp/, house-yard/, family-tent/, huda-tent/, world-map/
-  content/ ★            every word: scenes, quest lines, notebook pages, what people say
+  characters/           one file per person: look, room, where they stand, how they idle (no words)
+  places/               one folder per place: camp/, house-yard/, family-tent/, huda-tent/, world-map/
+  content/              every word: scenes, quest lines, notebook pages, what people say
     characters/         what each person says on any day
     ch1/day-1/          Day 1's words, by step; add day-2/ and so on
   story/                the rules of the story: phases, what unlocks what, what a day remembers
@@ -52,11 +52,11 @@ The guides for the kit are at <https://ragtechdev.github.io/pixel-kit/#/docs/sta
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): who decides what, how issues and pull requests work, the design docs in [docs/](docs/README.md), and the templates in `docs/templates/` for characters, places, chapters, days, scenes, quests, systems, assets and Almanac entries.
+See [CONTRIBUTING.md](CONTRIBUTING.md): how we work together, how issues and pull requests work, the design docs in [docs/](docs/README.md), and the templates in `docs/templates/` for characters, places, chapters, days, scenes, quests, systems, assets and Almanac entries.
 
 ## Working with a coding agent
 
-`CLAUDE.md` tells an agent how this project is set up, where each kind of thing goes, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings, story changes as proposals).
+`CLAUDE.md` tells an agent how this project is set up, where each kind of thing goes, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings).
 
 ## Credits
 

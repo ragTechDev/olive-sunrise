@@ -11,7 +11,7 @@ Full seasons, tech tree, life cycle, save system, audio polish.
 
 ## How a chapter is planned
 1. Ideas gather in `docs/ideas/`.
-2. The story owner approves a shape and the chapter file is written.
+2. A shape is agreed and the chapter file is written.
 3. Days, scenes and quests are written from the templates.
 4. Systems and assets it needs are specced (`docs/systems/`, `docs/assets/requests/`).
 5. A GitHub epic is created for the chapter, with one issue per day, scene, system and asset.

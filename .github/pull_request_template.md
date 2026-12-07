@@ -5,7 +5,7 @@
 ## Kind of change
 
 - [ ] Code
-- [ ] Story or world (needs the story owner's approval)
+- [ ] Story or world
 - [ ] Proposal / prototype only (draft; not for merging yet)
 
 ## Checks

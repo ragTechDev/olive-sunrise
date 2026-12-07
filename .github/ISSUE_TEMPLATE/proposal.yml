@@ -1,5 +1,5 @@
 name: Propose a story or world change
-description: Suggest something for the story owner to accept or reject. A prototype can come as a draft PR.
+description: Suggest something to discuss, then accept or reject. A prototype can come as a draft PR.
 title: "proposal: "
 labels: ["proposal"]
 body:

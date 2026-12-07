@@ -17,4 +17,4 @@ body:
       value: |
         - [ ] docs/characters/<name>.md filled in from the template
         - [ ] Row added or updated in docs/characters/README.md
-        - [ ] Story owner approved
+        - [ ] Discussed and agreed on the issue or pull request

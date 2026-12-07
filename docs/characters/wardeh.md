@@ -6,7 +6,7 @@ status: candidate
 
 # Character: Teta Wardeh
 
-> A proposal for Tent City, added with the rest of the camp's second wave of neighbours. The name, role and words are working names and placeholders for the story owner to change.
+> A proposal for Tent City, added with the rest of the camp's second wave of neighbours. The name, role and words are working names and placeholders to change.
 
 - **Name (and whether it is a working name):** Teta Wardeh (working name).
 - **Age / role in the street:** elderly; oldest on the lane, rests under the palms.

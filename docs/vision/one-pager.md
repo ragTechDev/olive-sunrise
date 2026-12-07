@@ -1,7 +1,7 @@
 # [Working title: Olive Sunrise] — One-Pager
 
 ## Premise
-A cozy rebuilding game set. You play a software engineer who has always lived on this street. When the war leaves it in ruins, she stays and starts rebuilding with what she has: a laptop, a broken solar panel and a neighbourhood that knows her. By turning rubble into bricks, power into work, seawater into drinking water, and one surviving tree into an orchard, she helps her neighbours bring the street back to life.
+A cozy rebuilding game set. You play a software engineer who grew up on this street and was displaced from it into a tent camp a few years ago. When the war leaves it in ruins, she goes back and starts rebuilding with what she has: a laptop, a broken solar panel and a neighbourhood that knows her. By turning rubble into bricks, power into work, seawater into drinking water, and one surviving tree into an orchard, she helps her neighbours bring the street back to life.
 
 ## Audience
 - Players who enjoy cozy sims (Harvest Moon, Stardew-style routines), survival-restoration games (Wildmender, Graveyard Keeper) and village sims (Virtual Villagers).
