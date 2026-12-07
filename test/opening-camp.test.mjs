@@ -130,11 +130,11 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
     assert.match(w.story.quest, /cardboard/);
 });
 
-test("on a touch screen the map is the Start button on the controls, not M or a corner icon", () => {
+test("on a touch screen the map is a button on the controls, not M or a corner icon", () => {
     let touch = true;
     const w = createWorld(undefined, () => touch);
     getMap(w);
-    assert.equal(w.story.quest, "Press the Start button on the controls and choose Fig Lane.");
+    assert.equal(w.story.quest, "Tap the map button on the controls and choose Fig Lane.");
     touch = false;
     assert.match(w.story.quest, /press M/, "the words follow the window as it changes");
 });

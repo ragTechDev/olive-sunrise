@@ -29,6 +29,10 @@ export interface World {
     readonly load: (text: string) => boolean;
     /** Which world Nour is in: the camp, the old house, the family tent or the blue tent. */
     readonly place: () => PlaceId;
+    /** Whether A has something to do where she stands: someone, a door, a pile, the kettle. The touch button shows only then. */
+    readonly canAct: () => boolean;
+    /** Where that thing is on the picture, as a fraction of its width and height from the top-left (the touch button floats there). */
+    readonly actAt: () => { readonly x: number; readonly y: number } | undefined;
     /** Whether the screen is fading between one place and another. */
     readonly transitioning: () => boolean;
     /** Whether the hero's feet fit on a tile right now. */

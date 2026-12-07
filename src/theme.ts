@@ -46,7 +46,7 @@ export const theme: Theme = {
     font: '"Macondo", Georgia, "Times New Roman", serif',
     fontLabel: '"VT323", "Courier New", monospace',
     fontPhone: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    page: "#4a5722",
+    page: "#3f2e20",
     pageInk: "#fffaf0",
     frame: "#5b4632",
     paper: "#f6ecd2",

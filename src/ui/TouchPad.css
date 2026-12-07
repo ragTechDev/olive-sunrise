@@ -21,11 +21,10 @@
 /* The floating stick (the default): the left side of the picture is its zone, from the middle of the screen down. It shows a faint ring until a
    thumb lands, then a base where it landed and the thumb on it. The cross pad is for those who choose it. */
 .touch-pad[data-mode="stick"] { inset: 0; padding-bottom: calc(var(--scale, 4) * 3px); grid-template-rows: 1fr; }
-.touch-pad[data-mode="stick"] > .touch-pad__center,
 .touch-pad[data-mode="stick"] > .touch-pad__buttons { grid-row: 1; align-self: end; }
 .touch-pad[data-mode="stick"] .touch-pad__cross,
 .touch-pad[data-mode="pad"] .touch-pad__zone { display: none; }
-.touch-pad__zone { position: relative; grid-column: 1; grid-row: 1; align-self: end; justify-self: stretch; height: 60%; touch-action: none; overflow: hidden; }
+.touch-pad__zone { position: relative; grid-column: 1; grid-row: 1; align-self: end; justify-self: stretch; height: 60%; touch-action: none; }
 .touch-pad__zone::before { content: ""; position: absolute; left: calc(var(--scale, 4) * 4px); bottom: calc(var(--scale, 4) * 4px); width: calc(var(--scale, 4) * 26px); height: calc(var(--scale, 4) * 26px); border: calc(var(--scale, 4) * 1px) solid var(--ink); border-radius: 50%; opacity: 0.35; }
 .touch-pad__zone[data-active]::before { display: none; }
 .touch-pad__base,
@@ -59,21 +58,22 @@
 .touch-pad__arm--left { left: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
 .touch-pad__arm--right { right: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
 
-.touch-pad__center { justify-self: center; }
-.touch-pad__buttons { justify-self: end; display: flex; gap: calc(var(--scale, 4) * 3.5px); align-items: flex-start; transform: rotate(-22deg); margin-bottom: calc(var(--scale, 4) * 3px); }
-.touch-pad__wrap { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 1px); }
-.touch-pad__key { padding: 0; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); cursor: pointer; touch-action: none; }
-.touch-pad__round { width: calc(var(--scale, 4) * 15px); height: calc(var(--scale, 4) * 15px); border-radius: 50%; background: var(--ink-accent); box-shadow: 0 calc(var(--scale, 4) * 1px) 0 var(--ink); }
-.touch-pad__pill { width: calc(var(--scale, 4) * 16px); height: calc(var(--scale, 4) * 5px); border-radius: calc(var(--scale, 4) * 2.5px); background: var(--ink); transform: rotate(-22deg); }
+/* The action buttons sit in an arc under the right thumb, biggest nearest the corner: speak or clear, run, map. */
+.touch-pad__buttons { grid-column: 3; justify-self: end; position: relative; width: calc(var(--scale, 4) * 44px); height: calc(var(--scale, 4) * 40px); margin-bottom: calc(var(--scale, 4) * 2px); }
+.touch-pad__key { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); border-radius: 50%; background: var(--paper); box-shadow: 0 calc(var(--scale, 4) * 1px) 0 var(--ink); cursor: pointer; touch-action: none; }
+.touch-pad__big { width: calc(var(--scale, 4) * 20px); height: calc(var(--scale, 4) * 20px); right: 0; bottom: 0; background: var(--ink-accent); }
+.touch-pad__mid { width: calc(var(--scale, 4) * 15px); height: calc(var(--scale, 4) * 15px); right: calc(var(--scale, 4) * 22px); bottom: calc(var(--scale, 4) * 3px); }
+.touch-pad__small { width: calc(var(--scale, 4) * 12px); height: calc(var(--scale, 4) * 12px); right: calc(var(--scale, 4) * 15px); bottom: calc(var(--scale, 4) * 24px); }
+.touch-pad__float { right: auto; bottom: auto; width: calc(var(--scale, 4) * 16px); height: calc(var(--scale, 4) * 16px); animation: touch-pad-pop 0.18s both ease-out; }
+@keyframes touch-pad-pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .touch-pad__float { animation: none; } }
+.touch-pad__key[hidden] { display: none; }
+.touch-pad__icon { width: 60%; height: 60%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
 .touch-pad__key[data-down] { transform: translateY(calc(var(--scale, 4) * 0.8px)); box-shadow: none; filter: brightness(0.85); }
-.touch-pad__pill[data-down] { transform: rotate(-22deg) translateY(calc(var(--scale, 4) * 0.5px)); }
 .touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
-.touch-pad__caption { color: var(--paper-light); font: calc(var(--scale, 4) * 4.1px) / 1 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 calc(var(--scale, 4) * 1px) var(--ink); }
 
-/* With the pad up, lift the dialogue above it, hide the floating map icon (START opens the map, as the menu button does on a handheld). */
+/* With the pad up, lift the dialogue above it, hide the floating map icon (the map button opens the map). */
 @media (pointer: coarse) {
   .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
   .map-icon { display: none; }
 }
-/* The pill is tilted, so its lower end dips below its box: leave room so the label stays clear of it. */
-.touch-pad__pill + .touch-pad__caption { margin-top: calc(var(--scale, 4) * 3.5px); }
