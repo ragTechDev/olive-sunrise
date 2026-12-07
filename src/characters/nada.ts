@@ -12,6 +12,7 @@ const READING: readonly Pose[] = [
 /** Nada: amal's helper. */
 export const NADA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "blonde",
     growthStage: "teen",
     eyeColor: "brown",
     skinTone: "light",
@@ -25,6 +26,7 @@ export const NADA: PersonDef = {
     name: "Nada",
     look: NADA_LOOK,
     place: "camp",
+    indoors: true,
     x: 27,
     y: 8,
     facing: "down",

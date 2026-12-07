@@ -1,5 +1,9 @@
-import { SUNRISE, SUNSET } from "../content/ch1/day-1/clock.ts";
-import { PARTS_GOAL, type Story } from "../story/index.ts";
+import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
+import type { Story } from "../story/index.ts";
+import { STASH_SLOTS } from "../story/hands.ts";
+import { ITEM_ABOUT, ITEM_NAMES } from "../content/ch1/day-1/trade.ts";
+import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../content/settings.ts";
+import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE } from "../content/friends.ts";
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;
@@ -9,35 +13,23 @@ export interface DialogueView {
     readonly active: boolean;
     readonly speaker: string;
     readonly text: string;
+    /** The row of hearts beside the speaker's portrait: how many are shown, and how full they are together; undefined when they have none. */
+    readonly hearts: HeartRow | undefined;
     /** Only once the line has finished typing. */
     readonly choices: readonly { readonly label: string; readonly on: boolean }[];
 }
 
 export function dialogueView(story: Story): DialogueView {
     const { dialogue } = story;
-    if (!dialogue.active) return { active: false, speaker: "", text: "", choices: [] };
+    // Nour's beats are a mark over her head: the box is shut for them.
+    if (!dialogue.active || story.nourEmote) return { active: false, speaker: "", text: "", hearts: undefined, choices: [] };
     const list = dialogue.line?.choices ?? [];
     return {
         active: true,
         speaker: dialogue.line?.speaker ?? "",
         text: dialogue.shown,
+        hearts: heartOf(story, dialogue.line?.speaker ?? ""),
         choices: dialogue.complete ? list.map((choice, i) => ({ label: choice.label, on: i === dialogue.choice })) : []
-    };
-}
-
-/** The parts tracker: a slot for each part the computer needs, filled in as they are found. */
-export interface PartsView {
-    readonly visible: boolean;
-    readonly slots: readonly { readonly text: string; readonly have: boolean }[];
-    /** For a screen reader. */
-    readonly summary: string;
-}
-
-export function partsView(story: Story): PartsView {
-    return {
-        visible: story.phase === "parts",
-        slots: Array.from({ length: PARTS_GOAL }, (_, i) => ({ text: story.parts[i] ?? "", have: story.parts[i] !== undefined })),
-        summary: `${story.parts.length} of ${PARTS_GOAL}`
     };
 }
 
@@ -114,17 +106,216 @@ export function createQuestCycle(seconds = QUEST_SECONDS) {
     };
 }
 
-/** The sun arc: where the sun is along its way, from 0 at sunrise to 1 at sunset, and the part of the day in words. */
-export interface SunView {
-    readonly visible: boolean;
-    readonly along: number;
-    readonly label: "Morning" | "Midday" | "Afternoon" | "Evening";
+/** Two points of trust fill a heart, and five hearts is the most. */
+const HEART_POINTS = 3;
+const HEART_COUNT = 5;
+/** The people who have no hearts beside their portrait: the family, and Nour herself. */
+const NO_HEART = new Set(["Nour", "Mother", "Father", "Rana", "Lina"]);
+
+/** The hearts beside a portrait: `slots` of them are shown (one more is added as each fills), and `full` of them are full (a part of a heart while one is filling). */
+export interface HeartRow {
+    readonly slots: number;
+    readonly full: number;
 }
 
-export function sunView(story: Story): SunView {
-    const hour = story.clock.hour;
-    const along = Math.max(0, Math.min(1, (hour - SUNRISE) / (SUNSET - SUNRISE)));
-    const label = hour < 11 ? "Morning" : hour < 14 ? "Midday" : hour < 18 ? "Afternoon" : "Evening";
-    // Like the parts tracker, it waits until Nour has set out, so the first scene has nothing over it.
-    return { visible: story.phase !== "tent" && story.openingTime === undefined, along, label };
+/**
+ * The row of hearts for a speaker, or undefined for the family. It begins as one empty heart at the first conversation and grows: as each
+ * heart fills, another empty one is added after it, up to five. Favours, trades and frequent conversations add the trust that fills them.
+ */
+export function heartOf(story: Story, speaker: string): HeartRow | undefined {
+    if (!speaker || NO_HEART.has(speaker)) return undefined;
+    const trust = story.relationships.find((r) => r.name === speaker)?.points ?? 0;
+    const full = Math.min(HEART_COUNT, trust / HEART_POINTS);
+    return { slots: Math.min(HEART_COUNT, Math.floor(full) + 1), full };
+}
+
+/** The meter of olives: one for each point of stamina, full or faded. It shows from the first time Nour eats. */
+export interface StaminaView {
+    readonly visible: boolean;
+    readonly full: number;
+    readonly total: number;
+    /** For a screen reader. */
+    readonly summary: string;
+}
+
+export function staminaView(story: Story): StaminaView {
+    return {
+        visible: story.staminaShown,
+        full: story.stamina,
+        total: story.maxStamina,
+        summary: `Stamina: ${story.stamina} of ${story.maxStamina}`
+    };
+}
+
+/** The time of day as the phone shows it: `06:00` at sunrise, `12:30` at half past noon. */
+export function formatTime(hour: number): string {
+    const total = Math.min(23 * 60 + 59, Math.max(0, Math.floor(hour * 60)));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** The phone panel: the real time, the battery and the coins. It shows while the phone is in Nour's hand. */
+export interface PhoneView {
+    readonly visible: boolean;
+    /** `--:--` when the phone is flat: the light and the shadows still tell the time. */
+    readonly time: string;
+    /** Charge in percent, whole. */
+    readonly battery: number;
+    readonly flat: boolean;
+    /** The date as a phone shows it, with a season in place of the month: `Day 1 Spring`. */
+    readonly date: string;
+    /** Coins in the wallet, or undefined while the phone is flat (the wallet is frozen until it is charged). */
+    readonly coins: number | undefined;
+    /** For a screen reader. */
+    readonly summary: string;
+}
+
+/** `Day 1 Spring`: the day counts on through the seasons, and the season changes every DAYS_PER_SEASON days. */
+export function dateText(day: number): string {
+    const index = Math.max(0, day - 1);
+    const season = SEASONS[Math.floor(index / DAYS_PER_SEASON) % SEASONS.length]!;
+    return `Day ${(index % DAYS_PER_SEASON) + 1} ${season}`;
+}
+
+export function phoneView(story: Story): PhoneView {
+    const visible = story.phoneState === "held";
+    const battery = Math.round(story.phoneCharge);
+    const flat = battery <= 0;
+    const time = flat ? "--:--" : formatTime(story.clock.hour);
+    const coins = flat ? undefined : story.coins;
+    return {
+        visible,
+        time,
+        battery,
+        flat,
+        date: dateText(story.clock.day),
+        coins,
+        summary: flat
+            ? "Phone: flat. Charge it at the station."
+            : `Phone: ${dateText(story.clock.day)}, ${time}, battery ${battery} percent, ${story.coins} coins.`
+    };
+}
+
+/** The purse of paper notes: it shows from the moment she is first given any. */
+export interface PurseView {
+    readonly visible: boolean;
+    readonly cash: number;
+    readonly summary: string;
+}
+
+export function purseView(story: Story): PurseView {
+    return { visible: story.cashShown, cash: story.cash, summary: `Purse: ${story.cash} ${story.cash === 1 ? "note" : "notes"}.` };
+}
+
+/** Her pockets: what Nour keeps, in a row, shown once she has something kept. Bread (to take home) is told apart from scrap and wire. */
+export interface BagView {
+    readonly visible: boolean;
+    readonly things: readonly { readonly id: string; readonly count: number; readonly name: string }[];
+    readonly summary: string;
+}
+
+export function bagView(story: Story): BagView {
+    const things = Object.entries(story.bag)
+        .filter(([, count]) => count > 0)
+        .map(([id, count]) => ({ id, count, name: ITEM_NAMES[id] ?? id }));
+    const used = story.bagUsed;
+    return {
+        visible: things.length > 0,
+        things,
+        summary: things.length
+            ? `Pockets, ${used} of ${story.bagSize}: ${things.map((t) => `${t.count} ${t.name}`).join(", ")}.`
+            : "Pockets: empty."
+    };
+}
+
+/** One square of the pockets panel: a thing or an empty frame, and whether the cursor is on it. */
+export interface SlotView {
+    readonly id: string | undefined;
+    readonly name: string;
+    readonly cursor: boolean;
+}
+
+/** The pockets panel: five squares for her pockets and five for her hands, empty frames where nothing is. */
+export interface PanelView {
+    readonly open: boolean;
+    readonly bag: readonly SlotView[];
+    readonly hands: readonly SlotView[];
+    /** The box in the tent, while it is open (empty frames where nothing is); no squares at all when it is shut. */
+    readonly box: readonly SlotView[];
+    /** What the thing under the cursor is, in a sentence or two (empty while the cursor is on nothing). */
+    readonly about: string;
+}
+
+const NONE: SlotView = { id: undefined, name: "", cursor: false };
+
+export function panelView(story: Story): PanelView {
+    const panel = story.panel;
+    if (!panel) return { open: false, bag: [], hands: [], box: [], about: "" };
+    const bag: SlotView[] = [];
+    const hands: SlotView[] = [];
+    const box: SlotView[] = [];
+    panel.units.forEach((u, i) =>
+        (u.boxed ? box : u.held ? hands : bag).push({ id: u.id, name: ITEM_NAMES[u.id] ?? u.id, cursor: panel.cursor === i })
+    );
+    const fill = (slots: SlotView[], n: number) => Array.from({ length: n }, (_, i) => slots[i] ?? NONE);
+    const under = panel.units[panel.cursor];
+    return {
+        open: true,
+        bag: fill(bag, story.bagSize),
+        hands: fill(hands, story.handSize),
+        box: panel.box ? fill(box, STASH_SLOTS) : [],
+        about: under ? (ITEM_ABOUT[under.id] ?? "") : ""
+    };
+}
+
+/** The tip about keeping: shown while her hands hold something and she has never kept anything. */
+export const keepTipShown = (story: Story): boolean => story.holding && !story.keptEver && !story.busy && !story.panel;
+
+/** The settings sheet: its words and which option the cursor is on. */
+export interface SettingsSheetView {
+    readonly open: boolean;
+    readonly title: string;
+    /** The question, while it asks if she is sure. */
+    readonly question: string;
+    readonly options: readonly { readonly label: string; readonly on: boolean }[];
+    readonly keys: string;
+}
+
+export function settingsView(story: Story): SettingsSheetView {
+    const s = story.settings;
+    return {
+        open: s.open,
+        title: SETTINGS_TITLE,
+        question: s.confirming ? SETTINGS_SURE : "",
+        options: s.options.map((label, i) => ({ label, on: i === s.cursor })),
+        keys: SETTINGS_KEYS
+    };
+}
+
+/** The contact book: who is in Nour's phone, and what it says. */
+export interface ContactsView {
+    readonly open: boolean;
+    readonly title: string;
+    readonly time: string;
+    readonly battery: number;
+    readonly entries: readonly { readonly name: string; readonly number: string; readonly note: string }[];
+    readonly empty: string;
+    readonly call: string;
+    readonly keys: string;
+}
+
+export function contactsView(story: Story): ContactsView {
+    const entries = story.contacts.flatMap((id) => (CONTACT_BOOK[id] ? [CONTACT_BOOK[id]!] : []));
+    const flat = Math.round(story.phoneCharge) <= 0;
+    return {
+        open: story.contactsOpen,
+        title: CONTACTS_TITLE,
+        time: flat ? "--:--" : formatTime(story.clock.hour),
+        battery: Math.round(story.phoneCharge),
+        entries,
+        empty: CONTACTS_EMPTY,
+        call: CONTACTS_CALL,
+        keys: CONTACTS_KEYS
+    };
 }

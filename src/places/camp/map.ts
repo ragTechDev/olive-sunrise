@@ -1,5 +1,6 @@
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { at, put } from "../helpers.ts";
+import { AID } from "./aid.ts";
 import { TENTS } from "./tents.ts";
 
 /**
@@ -59,6 +60,10 @@ export const camp = (rows: readonly string[] = campWalkRows) =>
             ...at("pail", [3, 7], [15, 13]),
             ...at("water_jug", [6, 11], [15, 14]),
             ...at("jerrycan", [1, 7]),
+            // The water line on the east side of the camp, which Sami minds: a pail, a jug and a can in a row.
+            ...at("pail", [28, 8]),
+            ...at("water_jug", [28, 9]),
+            ...at("jerrycan", [28, 10]),
             ...at("gas_cylinder", [6, 12]),
             ...at("sack", [2, 7]),
             ...put("lantern", { fire: "dim" }, [11, 8]),
@@ -79,6 +84,14 @@ export const camp = (rows: readonly string[] = campWalkRows) =>
             ...at("rain_barrel", [21, 22], [23, 23]),
             ...at("jerrycan", [25, 23], [26, 23]),
             ...put("lantern", { fire: "dim" }, [21, 21]),
+            // The shelter's distribution table, where the give-out is set up in the afternoon, with a sack and a crate beside it.
+            ...put("camp_table", { style: "folding" }, [AID.table.x, AID.table.y]),
+            ...at("sack", [AID.table.x - 1, AID.table.y]),
+            ...at("crate", [AID.table.x - 1, AID.table.y + 1]),
+            // Mazen's solar station south of the orange tent: a hub of panels and batteries, with a shelf of things left to charge.
+            ...at("solar_panel_hub", [11, 18]),
+            ...at("battery", [10, 20], [12, 20]),
+            ...at("workbench", [9, 19]),
             // Rubble and stones where houses fell, and sticks and stones along the beach.
             ...at("rock_heap", [7, 24], [11, 21], [25, 28]),
             ...at("rock_heap", [18, 20], [9, 30]),

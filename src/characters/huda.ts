@@ -3,7 +3,13 @@ import type { PersonDef } from "./types.ts";
 import { SALMA_LOOK } from "./salma.ts";
 
 /** Huda, the neighbour with the map, in a blue dress and a white scarf. */
-export const HUDA_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "light", topColor: "blue", hairAccessoryColor: "white" };
+export const HUDA_LOOK: AvatarConfig = {
+    ...SALMA_LOOK,
+    hairColor: "brown",
+    skinTone: "light",
+    topColor: "blue",
+    hairAccessoryColor: "white"
+};
 
 /** Where Huda is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const HUDA: PersonDef = {

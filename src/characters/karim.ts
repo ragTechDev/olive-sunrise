@@ -4,6 +4,7 @@ import { RAMI_LOOK } from "./rami.ts";
 
 export const KARIM_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "blonde",
     growthStage: "teen",
     skinTone: "tan",
     topColor: "blue",

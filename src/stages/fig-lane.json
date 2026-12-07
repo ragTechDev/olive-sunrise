@@ -1,0 +1,164 @@
+{
+  "version": 2,
+  "story": {
+    "state": {
+      "phase": "clearing",
+      "errand": "gather",
+      "phoneReceiving": false,
+      "hearts": {
+        "huda": 3,
+        "yousef": 3,
+        "sami": 3,
+        "mazen": 1,
+        "amal": 3
+      },
+      "chatDay": {
+        "huda": 1,
+        "yousef": 1,
+        "sami": 1,
+        "mazen": 1,
+        "amal": 1
+      },
+      "heartPop": {
+        "id": "amal",
+        "name": "Amal",
+        "hearts": 1,
+        "seq": 4
+      },
+      "heartsShown": true,
+      "eventsDone": [],
+      "skills": [],
+      "items": {
+        "cardboard": 0,
+        "pencil": 0
+      },
+      "phone": {
+        "state": "held",
+        "charge": 81.39530685918339
+      },
+      "coins": 0,
+      "cash": 3,
+      "cashShown": true,
+      "lowSaid": false,
+      "flatSaid": false,
+      "stamina": 6.5,
+      "staminaShown": true,
+      "aidOpen": false,
+      "aidDay": 0,
+      "aidServed": false,
+      "aidDelivered": false,
+      "supperDay": 0,
+      "cardboardTaken": [
+        0,
+        1,
+        2
+      ],
+      "pencilOwed": false,
+      "gained": [],
+      "held": [],
+      "offering": [],
+      "keptEver": false,
+      "mapOpen": false,
+      "here": "house",
+      "cursor": "house",
+      "unlocked": [
+        "start"
+      ],
+      "fatherEntering": false,
+      "fatherIn": true,
+      "pamphletOpen": false,
+      "bookOpen": false,
+      "duskSaid": false,
+      "bedtime": false,
+      "darkLine": 0,
+      "newspaperWith": "nour",
+      "marked": true,
+      "cleared": 0,
+      "homeFound": false,
+      "finds": [],
+      "stash": {},
+      "contacts": [],
+      "contactsOpen": false,
+      "tiredSaid": false,
+      "keyboardHandoff": false,
+      "laptopFound": false,
+      "laptopChecked": false,
+      "enteredHome": false,
+      "buildArc": false,
+      "parts": [],
+      "pages": []
+    },
+    "day": 1,
+    "hour": 10.778700361016698
+  },
+  "place": "house",
+  "hero": {
+    "x": 144,
+    "y": 208,
+    "facing": "up"
+  },
+  "yard": [
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 4,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 8,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 13,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 17,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 21,
+      "y": 10
+    }
+  ],
+  "inside": [
+    {
+      "id": "rock_pile",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 8
+    },
+    {
+      "id": "rock_pile",
+      "x": 6,
+      "y": 5
+    }
+  ]
+}

@@ -2,7 +2,13 @@ import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PersonDef } from "./types.ts";
 import { SALMA_LOOK } from "./salma.ts";
 
-export const MARYAM_LOOK: AvatarConfig = { ...SALMA_LOOK, skinTone: "deep", topColor: "yellow", hairAccessoryColor: "white" };
+export const MARYAM_LOOK: AvatarConfig = {
+    ...SALMA_LOOK,
+    hairColor: "brown",
+    skinTone: "deep",
+    topColor: "yellow",
+    hairAccessoryColor: "white"
+};
 
 /** Where Maryam is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const MARYAM: PersonDef = {

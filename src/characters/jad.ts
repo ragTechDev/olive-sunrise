@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Jad: fisherman's apprentice. */
 export const JAD_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "brown",
     growthStage: "teen",
     frontHairStyle: "sideSwept",
     eyeColor: "dark",
@@ -20,6 +21,7 @@ export const JAD: PersonDef = {
     name: "Jad",
     look: JAD_LOOK,
     place: "camp",
+    indoors: true,
     x: 31,
     y: 10,
     facing: "down",

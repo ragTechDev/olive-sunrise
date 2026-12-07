@@ -13,6 +13,7 @@ const CARRYING: readonly Pose[] = [
 /** Nadia: fills the water jugs. */
 export const NADIA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "auburn",
     eyeColor: "dark",
     skinTone: "brown",
     topColor: "green",
@@ -25,6 +26,7 @@ export const NADIA: PersonDef = {
     name: "Nadia",
     look: NADIA_LOOK,
     place: "camp",
+    indoors: true,
     x: 22,
     y: 24,
     facing: "down",

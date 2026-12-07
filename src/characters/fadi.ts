@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Fadi: runs between the tent and the lorry road. */
 export const FADI_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "blonde",
     growthStage: "teen",
     frontHairStyle: "sideSwept",
     eyeColor: "brown",
@@ -20,6 +21,7 @@ export const FADI: PersonDef = {
     name: "Fadi",
     look: FADI_LOOK,
     place: "camp",
+    indoors: true,
     x: 19,
     y: 19,
     facing: "down",

@@ -2,6 +2,7 @@ import { fitWindow } from "@ragtechdev/pixel-engine";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./game/index.ts";
+import { AUTO, createSaves } from "./saves.ts";
 import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
@@ -25,6 +26,32 @@ const world = createWorld(fit.view, isTouch);
 // pan never stops for one. (Held now so that it waits from its very first moment.)
 world.holdCamp();
 attachKeyboard(window, world.game.input);
+
+// Saved games (src/saves.ts): the game is kept as she plays and comes back where she left it. `?new` starts again; `?slot=name` opens a slot made
+// from the console (`oliveSave.save("name")`), to test a stage without replaying the day.
+const saves = createSaves(world, window.localStorage);
+const params = new URLSearchParams(window.location.search);
+// Ready-made stages (src/stages/*.json, made by `pnpm stages`): `?stage=fig-lane` opens the game as Nour arrives in Fig Lane.
+const stages = import.meta.glob("./stages/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const stage = params.get("stage");
+const stageText = stage ? stages[`./stages/${stage}.json`] : undefined;
+if (params.has("new")) saves.clear();
+else if (stageText) world.load(stageText);
+else saves.load(params.get("slot") ?? AUTO);
+let saveOff = false;
+const keepSaved = () => void (saveOff || saves.save());
+window.setInterval(keepSaved, 4000);
+window.addEventListener("pagehide", keepSaved);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") keepSaved();
+});
+(window as unknown as { oliveSave: typeof saves }).oliveSave = saves;
+// A new game from the settings: the save is erased, nothing saves again on the way out, and the page opens afresh.
+world.onNewGame(() => {
+    saveOff = true;
+    saves.clear();
+    window.location.assign(window.location.pathname);
+});
 
 // The game fills the window like a PC game: a whole-number zoom, and a view as large as the window holds at that zoom.
 // While the opening pans over the camp, a finer canvas lies over the game's own, with a pixel for each on-screen pixel, so the pan glides
@@ -61,9 +88,14 @@ window.addEventListener("resize", () => {
     }, 120);
 });
 
-// M opens and closes the map once Nour has it.
+// M opens and closes the map once Nour has it; E keeps what she holds in her bag (B on the pad); I opens and closes the bag.
 window.addEventListener("keydown", (event) => {
-    if (event.code === "KeyM" && !event.repeat) world.story.toggleMap();
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === "KeyM") world.story.toggleMap();
+    else if (event.code === "KeyE") world.story.keepHeld();
+    else if (event.code === "KeyI") world.story.toggleBag();
+    else if (event.code === "KeyC") world.story.toggleContacts();
+    else if (event.code === "Escape") world.story.settings.open ? world.story.backSettings() : world.story.toggleSettings();
 });
 
 // F toggles full screen, as in most PC games. The browser only allows it from a key press.

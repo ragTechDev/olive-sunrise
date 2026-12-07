@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Aya: pupil. */
 export const AYA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "blonde",
     growthStage: "child",
     hairAccessory: undefined,
     headscarfStyle: undefined,
@@ -20,6 +21,7 @@ export const AYA: PersonDef = {
     name: "Aya",
     look: AYA_LOOK,
     place: "camp",
+    indoors: true,
     x: 21,
     y: 6,
     facing: "down",

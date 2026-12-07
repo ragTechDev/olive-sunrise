@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Bilal: lane child. */
 export const BILAL_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "auburn",
     growthStage: "child",
     frontHairStyle: "centerPart",
     eyeColor: "dark",
@@ -18,6 +19,7 @@ export const BILAL: PersonDef = {
     name: "Bilal",
     look: BILAL_LOOK,
     place: "camp",
+    indoors: true,
     x: 11,
     y: 30,
     facing: "down",

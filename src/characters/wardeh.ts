@@ -28,6 +28,7 @@ export const WARDEH: PersonDef = {
     name: "Teta Wardeh",
     look: WARDEH_LOOK,
     place: "camp",
+    indoors: true,
     x: 24,
     y: 29,
     facing: "down",

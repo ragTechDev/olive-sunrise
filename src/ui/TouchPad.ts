@@ -56,7 +56,7 @@ export function TouchPad(parent: HTMLElement, input: Input): Component {
     const center = el("div", "touch-pad__center", root);
     Key(center, input, "start", "touch-pad__pill", "Start: open the map", "Start");
     const buttons = el("div", "touch-pad__buttons", root);
-    Key(buttons, input, "b", "touch-pad__round", "B: hold to run", "B");
+    Key(buttons, input, "b", "touch-pad__round", "B: keep what you hold; hold to run", "B");
     Key(buttons, input, "a", "touch-pad__round", "A: speak or clear", "A");
     return { root, update() {} };
 }

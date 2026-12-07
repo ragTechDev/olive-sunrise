@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Majd: runs errands for the south lane. */
 export const MAJD_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "auburn",
     growthStage: "teen",
     frontHairStyle: "sideSwept",
     eyeColor: "brown",
@@ -20,6 +21,7 @@ export const MAJD: PersonDef = {
     name: "Majd",
     look: MAJD_LOOK,
     place: "camp",
+    indoors: true,
     x: 7,
     y: 30,
     facing: "down",

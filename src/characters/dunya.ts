@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Dunya: sews at the southern edge of the camp. */
 export const DUNYA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "auburn",
     eyeColor: "dark",
     skinTone: "medium",
     topColor: "orange",
@@ -17,6 +18,7 @@ export const DUNYA: PersonDef = {
     name: "Dunya",
     look: DUNYA_LOOK,
     place: "camp",
+    indoors: true,
     x: 6,
     y: 18,
     facing: "down",

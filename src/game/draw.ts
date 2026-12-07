@@ -1,6 +1,7 @@
 // What is drawn each frame, back to front: the ground, the tent walls, everything that stands (sorted by the line it stands on), the
 // hand-overs and the fade.
 import {
+    avatarEatCycle,
     avatarHandPoint,
     avatarShadow,
     buildHeldObject,
@@ -17,6 +18,8 @@ import {
     SHADOW_ALPHA,
     setLight,
     TILE_SIZE,
+    toVariant,
+    trimRaster,
     type AvatarConfig,
     type Light,
     type Raster
@@ -24,12 +27,15 @@ import {
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { NOUR_LOOK, SALMA_LOOK } from "../characters/index.ts";
+import { DUSK } from "../content/ch1/day-1/clock.ts";
 import { theme } from "../theme.ts";
+import { inHand, small, whole } from "./item-art.ts";
 import { campGround } from "./camp-ground.ts";
-import { DOORS, ROOM, SALMA, THEME } from "../places/index.ts";
-import { PULSE } from "./constants.ts";
+import { CARDBOARD, DOORS, ROOM, THEME } from "../places/index.ts";
+import { GAIN_SECONDS, standing } from "./constants.ts";
+import { markOf } from "./marks.ts";
 import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
-import { sunAt } from "./sun.ts";
+import { skyTint, sunAt } from "./sun.ts";
 import { openingShot } from "./opening.ts";
 import { lookOf } from "./people.ts";
 import { here, inside } from "./rooms.ts";
@@ -159,6 +165,25 @@ function sepia(g: OffscreenCanvasRenderingContext2D, width: number, height: numb
 const teaCup = buildHeldObject("cup", THEME);
 /** Huda's kettle at avatar scale, for Nour to carry to Yousef. */
 const carriedKettle = buildHeldObject("kettle", THEME);
+/** Sami's battery, for Nour to carry to Mazen's station. */
+const carriedBattery = buildHeldObject("battery", THEME);
+/** Her phone, small enough for a hand: the kit's smartphone icon at avatar scale. */
+const carriedPhone = trimRaster(toVariant(buildIcon("smartphone"), { size: 8 }));
+/** The bread her mother passes Nour in the morning, in the air and in her hands while she eats. */
+const carriedBread = buildHeldObject("bread", THEME);
+const carriedBag = buildHeldObject("sack", THEME);
+/** A piece of cardboard lying on the ground, to be found, and the pencil Amal lends. */
+const groundCardboard = whole("cardboard");
+const heldPencil = whole("pencil");
+
+/**
+ * Nour at work on the rubble: her hands go out and back, over and over, and her eyes close and open with the effort (a sweatdrop shows over
+ * her head). A stroke takes 0.9 of a second: hands out for the first half, back for the rest, the eyes shut at the end of each stroke.
+ */
+const workLook = (time: number) => {
+    const phase = (time % 0.9) / 0.9;
+    return { ...NOUR_LOOK, armPose: phase < 0.5 ? "work" : "reach", eyePose: phase > 0.55 && phase < 0.85 ? "closed" : "open" };
+};
 
 /** The camp's door to the family tent: where the opening shot comes to rest. */
 const FAMILY_DOOR = DOORS.find((d) => d.to === "tent")!;
@@ -209,9 +234,44 @@ export function render(rt: Runtime, ctx: Ctx) {
     }
 }
 
+/** How many rooms are still being drawn once, ahead of time (see `warmRooms`). */
+let warming = 0;
+
+/** Whether the rooms are still being drawn ahead of time: the opening waits for them, like it does for the sea. */
+export const roomsWarming = (): boolean => warming > 0;
+
+/**
+ * Draws each tent once off-screen while the game loads, one a turn between the browser's other work. The first time a tent is drawn it makes
+ * the blurred camp behind it, the lantern's glow and darkness and every shadow, which takes long enough to be seen as a stall: when the
+ * opening was skipped it came just as Lina began to speak, and her words stopped after the first for a second or two. Done now, in the dark,
+ * the first real picture of the tent is as quick as any other.
+ */
+export function warmRooms(rt: Runtime) {
+    if (typeof OffscreenCanvas === "undefined") return;
+    const { view } = rt;
+    for (const place of ["tent", "blue", "school"] as const) {
+        warming += 1;
+        const timer = setTimeout(() => {
+            try {
+                const g = new OffscreenCanvas(view.width, view.height).getContext("2d");
+                if (g) renderRoom({ ...rt, place, map: rt.maps[place], view }, g as unknown as Ctx, true);
+            } catch {
+                // no canvas to draw on (a test's stand-in): nothing to warm
+            } finally {
+                warming -= 1;
+            }
+        }, 0);
+        (timer as { unref?: () => void }).unref?.();
+    }
+}
+
+/** The line someone stands on, for drawing back to front: their feet, or, sitting or lying, the place they rest on (Nour behind Rana is drawn behind her). */
+export const lineOf = (m: { y: number; def: { rest?: { y: number }; look: object } }): number =>
+    standing(m.def.look) || !m.def.rest ? m.y + TILE_SIZE : m.y + m.def.rest.y;
+
 function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     // The camera sits on whole pixels, so the people are drawn on them too: a person at a fraction of a pixel would wobble against the ground.
-    const { story, toss, hero, camera, view, place, map, pulse, time } = rt;
+    const { story, toss, hero, camera, view, place, map, time } = rt;
     ctx.fillStyle = theme.page; // olive green, round the room, the same as the page
     ctx.fillRect(0, 0, view.width, view.height);
     // Inside a tent the page round the room is the outdoors it stands in, as a slightly blurred sepia mosaic, and as dim as the hour.
@@ -244,18 +304,26 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         };
         for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
         if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
-        if (place === "house") cast(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE);
+        if (place === "house" && rt.salma) cast(SALMA_LOOK, rt.salma.facing, rt.salma.x, rt.salma.y);
         ctx.globalAlpha = 1;
     }
     // Everything that stands, and walks, as a cut-out with a place on the floor: it throws its shadow on the ground, on the wall behind it and
     // on whatever stands near it. Outdoors the sun throws it (the ground already has its own); indoors each lantern does.
     const heroLook = !showHero
         ? NOUR_LOOK
-        : toss.flight?.item === "map"
-          ? { ...NOUR_LOOK, emote: "idea" }
-          : story.carryingKettle
-            ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-            : NOUR_LOOK;
+        : story.bedStage === "lie"
+          ? { ...NOUR_LOOK, bodyPose: "lie", lieSide: "left", eyePose: "closed" }
+          : rt.work
+            ? workLook(rt.time)
+            : toss.flight?.item === "map"
+              ? { ...NOUR_LOOK, emote: "idea" }
+              : story.copying === "work"
+                ? { ...NOUR_LOOK, armPose: "work" }
+                : story.eating
+                  ? { ...NOUR_LOOK, ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length], armPose: "carry", armSide: "right" }
+                  : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
+                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
+                    : NOUR_LOOK;
     const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
     const people = here(rt);
     const casters: Caster[] = [
@@ -316,11 +384,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     clipped(ROOM.side, ROOM.wall, ROOM.width - 2 * ROOM.side, ROOM.height - ROOM.wall, () => {
         for (const surface of surfaces) drawRaster(ctx, surface, -camera.x, -camera.y);
     });
-    if (pulse) {
-        ctx.fillStyle = `rgba(255, 244, 200, ${(pulse.left / PULSE) * 0.7})`;
-        ctx.fillRect(pulse.x * TILE_SIZE - camera.x, pulse.y * TILE_SIZE - camera.y, 2 * TILE_SIZE, 2 * TILE_SIZE);
-    }
-    const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : "canvas";
+    const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : place === "school" ? "green" : "canvas";
     if (tarp) {
         drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).back, -camera.x, -camera.y);
         clipped(ROOM.side, 0, ROOM.width - 2 * ROOM.side, ROOM.wall, () => {
@@ -344,24 +408,31 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             }
         })),
         ...people.map((m, n) => ({
-            sortY: m.y + TILE_SIZE,
+            sortY: lineOf(m),
             draw: (c: Ctx) => {
-                character(
-                    lookOf(rt, m),
-                    m.facing,
-                    m.x,
-                    m.y,
-                    legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving }),
-                    m.def.rest
-                )(c);
+                // An emote over a head is the haloed mark, drawn the same as Nour's, not the small one built into the avatar.
+                const { emote, ...look } = lookOf(rt, m) as { emote?: string };
+                const pose = legPoseOf({ x: m.x, y: m.y, facing: m.facing, moving: m.moving });
+                const mark = emote ? markOf(emote) : undefined;
+                character(mark || !emote ? look : { ...look, emote }, m.facing, m.x, m.y, pose, m.def.rest)(c);
                 paintOn(c, drawables.standing.length + n);
+                if (mark) {
+                    const body = placeAvatar(look as AvatarConfig, m.facing, pose, m.def.rest);
+                    const bob = Math.round(Math.sin(rt.time * 6));
+                    drawRaster(
+                        c,
+                        mark,
+                        Math.floor(m.x) + TILE_SIZE / 2 - Math.floor(mark.width / 2) - camera.x,
+                        Math.floor(m.y) + body.y - mark.height - 1 + bob - camera.y
+                    );
+                }
             }
         })),
         // A cup of tea in the hand, where the hand is in the pose.
         ...here(rt)
             .filter((m) => m.def.idle?.cup)
             .map((m) => ({
-                sortY: m.y + TILE_SIZE + 1,
+                sortY: lineOf(m) + 1,
                 draw: (c: Ctx) => {
                     const hand = avatarHandPoint(lookOf(rt, m) as AvatarConfig, m.facing, m.def.rest);
                     drawRaster(
@@ -372,12 +443,31 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                     );
                 }
             })),
+        // Cardboard lying about Tent City while Nour is looking for it, each piece until she picks it up.
+        ...(place === "camp" && story.phase === "errand" && story.errand === "gather"
+            ? CARDBOARD.flatMap((c, i) =>
+                  story.cardboardTaken.includes(i)
+                      ? []
+                      : [
+                            {
+                                sortY: c.y * TILE_SIZE + TILE_SIZE - 2,
+                                draw: (g: Ctx) =>
+                                    drawRaster(
+                                        g,
+                                        groundCardboard,
+                                        c.x * TILE_SIZE + Math.floor((TILE_SIZE - groundCardboard.width) / 2) - camera.x,
+                                        c.y * TILE_SIZE + TILE_SIZE - groundCardboard.height - 1 - camera.y
+                                    )
+                            }
+                        ]
+              )
+            : []),
         // The newspaper in her mother's hands, until Nour takes it.
         ...(story.newspaperWith === "mother"
             ? here(rt)
                   .filter((m) => m.def.id === "mother")
                   .map((m) => ({
-                      sortY: m.y + TILE_SIZE + 1,
+                      sortY: lineOf(m) + 1,
                       draw: (c: Ctx) => {
                           const hand = avatarHandPoint(lookOf(rt, m) as AvatarConfig, m.facing, m.def.rest);
                           drawRaster(c, buildIcon("newspaper"), m.x - camera.x + hand.x - 8, m.y - camera.y + hand.y - 11);
@@ -389,11 +479,11 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             const flame = flameAt(o, time, THEME)!;
             return { sortY: flame.sortY, draw: (c: Ctx) => drawRaster(c, flame.raster, flame.x - camera.x, flame.y - camera.y) };
         }),
-        ...(place === "house"
+        ...(place === "house" && rt.salma
             ? [
                   {
-                      sortY: (SALMA.y + 1) * TILE_SIZE,
-                      draw: character(SALMA_LOOK, "down", SALMA.x * TILE_SIZE, SALMA.y * TILE_SIZE, "neutral")
+                      sortY: rt.salma.y + TILE_SIZE,
+                      draw: character(SALMA_LOOK, rt.salma.facing, rt.salma.x, rt.salma.y, legPoseOf(rt.salma))
                   }
               ]
             : []),
@@ -403,19 +493,77 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                   {
                       sortY: hero.y + TILE_SIZE,
                       draw: (c: Ctx) => {
-                          const carrying = story.carryingKettle;
+                          const carrying = story.carrying;
+                          // What is in her hands: one carried thing, or the things she holds (or has chosen to give) overlapped in a fan.
+                          const fan: Raster[] = story.eating
+                              ? [carriedBread]
+                              : carrying === "battery"
+                                ? [carriedBattery]
+                                : carrying === "phone"
+                                  ? [carriedPhone]
+                                  : carrying === "kettle"
+                                    ? [carriedKettle]
+                                    : (story.offering.length ? story.offering : story.held).map(inHand);
                           const look = heroLook;
                           character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
                           paintOn(c, casters.length - 1);
-                          // Huda's kettle in her hand, once it has landed there. From behind (she faces up) the kettle is held in front of her, out
-                          // of sight, and so are her hands (the kit draws no hand from behind).
-                          if (carrying && toss.flight?.item !== "kettle" && hero.facing !== "up") {
-                              const hand = avatarHandPoint(look as AvatarConfig, hero.facing);
+                          // Her answer without words: a mark over her head, bobbing a little, with a halo so it reads on any ground.
+                          const mark = rt.work ? markOf("sweatdrop") : story.nourEmote ? markOf(story.nourEmote) : undefined;
+                          if (mark) {
+                              const body = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                              const bob = Math.round(Math.sin(rt.time * 6));
                               drawRaster(
                                   c,
-                                  carriedKettle,
-                                  hero.x - camera.x + hand.x - Math.floor(carriedKettle.width / 2),
-                                  hero.y - camera.y + hand.y - Math.floor(carriedKettle.height / 2)
+                                  mark,
+                                  Math.floor(hero.x) + TILE_SIZE / 2 - Math.floor(mark.width / 2) - camera.x,
+                                  Math.floor(hero.y) + body.y - mark.height - 1 + bob - camera.y
+                              );
+                          }
+                          // Something joins her bag: a + and its picture float up over her head, then fade.
+                          if (rt.gain) {
+                              const body = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                              const age = 1 - rt.gain.left / GAIN_SECONDS;
+                              const pics = rt.gain.items.slice(0, 5).map(small);
+                              const tall = Math.max(...pics.map((p) => p.height));
+                              const wide = 6 + pics.reduce((a, p) => a + p.width + 1, 0);
+                              const x = Math.floor(hero.x) + TILE_SIZE / 2 - Math.floor(wide / 2) - camera.x;
+                              const y = Math.floor(hero.y) + body.y - tall - 4 - Math.round(age * 8) - camera.y;
+                              c.save();
+                              c.globalAlpha = age > 0.7 ? Math.max(0, 1 - (age - 0.7) / 0.3) : 1;
+                              // A small + with a pale halo, then the small pictures of what she kept.
+                              const mid = y + Math.floor(tall / 2);
+                              c.fillStyle = theme.paperLight;
+                              c.fillRect(x, mid - 2, 5, 3);
+                              c.fillRect(x + 1, mid - 3, 3, 5);
+                              c.fillStyle = theme.ink;
+                              c.fillRect(x + 1, mid - 1, 3, 1);
+                              c.fillRect(x + 2, mid - 2, 1, 3);
+                              let at = x + 6;
+                              for (const pic of pics) {
+                                  drawRaster(c, pic, at, y + tall - pic.height);
+                                  at += pic.width + 1;
+                              }
+                              c.restore();
+                          }
+                          // Huda's kettle in her hand, once it has landed there. From behind (she faces up) the kettle is held in front of her, out
+                          // of sight, and so are her hands (the kit draws no hand from behind).
+                          // Facing away, the kit draws no hand and a carried kettle is out of sight in front of her; but what she has picked up must show, so it is
+                          // drawn at her side, on the arm she carries with.
+                          const sideways = hero.facing === "up" && !story.eating && !carrying;
+                          if (
+                              fan.length &&
+                              (!carrying || toss.flight?.item !== carrying) &&
+                              toss.flight?.item !== "bundle" &&
+                              (hero.facing !== "up" || sideways)
+                          ) {
+                              const hand = avatarHandPoint(look as AvatarConfig, sideways ? "right" : hero.facing);
+                              fan.forEach((held, k) =>
+                                  drawRaster(
+                                      c,
+                                      held,
+                                      hero.x - camera.x + hand.x - Math.floor(held.width / 2) + k * 3,
+                                      hero.y - camera.y + hand.y - Math.floor(held.height / 2) - k * 2
+                                  )
                               );
                           }
                       }
@@ -426,10 +574,34 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     if (tarp) drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).front, -camera.x, -camera.y);
     // A thing on its way from one pair of hands to another.
     const flight = toss.flight;
-    if (flight) {
+    if (flight?.item === "bundle") {
+        story.offering.map(inHand).forEach((r, k) => drawRaster(ctx, r, flight.x - camera.x + k * 3, flight.y - 8 - camera.y - k * 2));
+    } else if (
+        flight &&
+        flight.item !== "kettle" &&
+        flight.item !== "bread" &&
+        flight.item !== "phone" &&
+        flight.item !== "battery" &&
+        flight.item !== "map" &&
+        flight.item !== "newspaper"
+    ) {
+        // Passed to her: it comes to rest over her hand at the size it will have there, centred, so it seems to stop in her hands.
+        const r = inHand(flight.item);
+        drawRaster(ctx, r, Math.round(flight.x - r.width / 2) - camera.x, Math.round(flight.y - r.height / 2) - camera.y);
+    } else if (flight) {
         drawRaster(
             ctx,
-            flight.item === "kettle" ? carriedKettle : flight.item === "map" ? buildIcon("willage_map") : buildIcon("newspaper"),
+            flight.item === "kettle"
+                ? carriedKettle
+                : flight.item === "bread"
+                  ? carriedBread
+                  : flight.item === "phone"
+                    ? carriedPhone
+                    : flight.item === "battery"
+                      ? carriedBattery
+                      : flight.item === "map"
+                        ? buildIcon("willage_map")
+                        : buildIcon("newspaper"),
             flight.x - camera.x,
             flight.y - 8 - camera.y
         );
@@ -448,14 +620,26 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             );
         drawRaster(ctx, buildDarkness(ROOM.width, ROOM.height, lamps, { ambient, color: "#241c3a" }), -camera.x, -camera.y);
     } else {
-        const dusk = Math.max(0, Math.min(1, (hour - 16) / 3));
-        if (dusk > 0) {
-            ctx.fillStyle = `rgba(36, 28, 58, ${0.5 * dusk})`;
+        // Outdoors the hour is read in the light: one colour over everything, from dawn gold to the blue of night.
+        const sky = skyTint(hour);
+        if (sky.a > 0) {
+            ctx.fillStyle = `rgba(${sky.r}, ${sky.g}, ${sky.b}, ${sky.a})`;
             ctx.fillRect(0, 0, view.width, view.height);
+        }
+        // The few lights of Tent City (the stove, the lanterns) stay lit as the dark comes on, to guide her back to her tent.
+        if (place === "camp" && hour >= DUSK) {
+            const glowing = Math.min(1, (hour - DUSK) / 2.5);
+            for (const lamp of lampsOf(map).map((l) => flickered(l, time)))
+                drawRaster(
+                    ctx,
+                    buildGlow({ ...lamp, radius: lamp.radius * 0.8 }, { intensity: glowing * 0.9 * flameLevel(lamp, time) }),
+                    Math.round(lamp.x - lamp.radius * 0.8) - camera.x,
+                    Math.round(lamp.y - lamp.radius * 0.8) - camera.y
+                );
         }
     }
     // Going from one place to another: the picture fades to a warm dark and back.
-    const dark = rt.transition.alpha;
+    const dark = Math.max(rt.transition.alpha, rt.passage.alpha, rt.night.alpha);
     if (dark > 0) {
         ctx.fillStyle = `rgba(43, 29, 18, ${Math.min(1, dark)})`;
         ctx.fillRect(0, 0, view.width, view.height);

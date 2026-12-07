@@ -63,6 +63,11 @@ export const CAMP_TALK: readonly DialogueSet[] = [
         lines: ["Safe paths? Huda has the map. East of here, then up, to the blue tent."]
     },
     {
+        who: "mazen",
+        when: { ...DAY },
+        lines: ["The station is free to anyone with something to charge. The sun does not send a bill."]
+    },
+    {
         who: "maryam",
         when: { ...DAY, phase: "errand" },
         lines: [

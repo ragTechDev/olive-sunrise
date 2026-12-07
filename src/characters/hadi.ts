@@ -5,6 +5,7 @@ import { RAMI_LOOK } from "./rami.ts";
 /** Hadi: amal's helper. */
 export const HADI_LOOK: AvatarConfig = {
     ...RAMI_LOOK,
+    hairColor: "red",
     growthStage: "teen",
     frontHairStyle: "centerPart",
     eyeColor: "brown",
@@ -20,6 +21,7 @@ export const HADI: PersonDef = {
     name: "Hadi",
     look: HADI_LOOK,
     place: "camp",
+    indoors: true,
     x: 28,
     y: 7,
     facing: "right",

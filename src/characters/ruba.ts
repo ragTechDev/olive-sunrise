@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Ruba: walid's helper. */
 export const RUBA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     growthStage: "teen",
     eyeColor: "hazel",
     skinTone: "medium",
@@ -18,6 +19,7 @@ export const RUBA: PersonDef = {
     name: "Ruba",
     look: RUBA_LOOK,
     place: "camp",
+    indoors: true,
     x: 18,
     y: 26,
     facing: "down",

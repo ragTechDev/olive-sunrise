@@ -3,8 +3,10 @@ import { createCamera, createGame } from "@ragtechdev/pixel-engine";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { VIEW } from "./constants.ts";
 import { campWarming, holdCampGround, warmCampGround } from "./camp-ground.ts";
+import { roomsWarming, warmRooms } from "./draw.ts";
 import { canEnter, follow, here } from "./rooms.ts";
 import { createRuntime, mapSize } from "./runtime.ts";
+import { loadGame, saveGame } from "./save.ts";
 import { createScene } from "./scene.ts";
 import type { Ctx, View, World } from "./types.ts";
 
@@ -17,11 +19,19 @@ export function createWorld(initial: View = VIEW, touch?: () => boolean): World 
         story: rt.story,
         map: () => rt.map,
         holdCamp: () => holdCampGround(rt.maps.camp),
-        warmCamp: () => warmCampGround(rt.maps.camp),
-        campReady: () => !campWarming(rt.maps.camp),
+        warmCamp: () => {
+            warmCampGround(rt.maps.camp);
+            warmRooms(rt);
+        },
+        campReady: () => !campWarming(rt.maps.camp) && !roomsWarming(),
         place: () => rt.place,
+        save: () => saveGame(rt),
+        onNewGame(run) {
+            rt.newGame = run;
+        },
+        load: (text) => loadGame(rt, text),
         canEnter: (tx, ty) => canEnter(rt, tx, ty),
-        transitioning: () => rt.transition.active,
+        transitioning: () => rt.transition.active || rt.passage.active || rt.night.active,
         people: () => here(rt).map((m) => ({ id: m.def.id, x: m.x, y: m.y, facing: m.facing })),
         setOverlay(canvas, scale) {
             const ctx = canvas?.getContext("2d");

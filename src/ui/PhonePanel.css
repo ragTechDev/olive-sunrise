@@ -1,0 +1,29 @@
+/* The phone, top right under the money, straight on the game with no panel: the time and the battery, outlined like the other marks. Colours come from the theme (src/theme.ts). */
+.phone-panel {
+  position: absolute;
+  top: calc(var(--scale, 4) * 15px); /* below the row of money */
+  right: calc(var(--scale, 4) * 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--scale, 4) * 0.5px);
+  box-sizing: border-box;
+  padding: calc(var(--scale, 4) * 1px);
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--paper-light);
+  font: calc(var(--scale, 4) * 6.5px) / 1 var(--font-label);
+  text-shadow: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink);
+}
+.phone-panel[hidden] { display: none; }
+.phone-panel__time { letter-spacing: 0.04em; font-size: calc(var(--scale, 4) * 9px); }
+.phone-panel__row { display: flex; align-items: center; gap: calc(var(--scale, 4) * 1.5px); }
+.phone-panel__icon {
+  width: calc(var(--scale, 4) * 5px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+}
+.phone-panel__date { font-size: calc(var(--scale, 4) * 6px); letter-spacing: 0.04em; }
+.phone-panel--flat .phone-panel__time { opacity: 0.5; }
+.phone-panel--flat .phone-panel__charge { color: var(--red-pen); }

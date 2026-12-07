@@ -34,7 +34,7 @@ export interface MapArea {
     readonly height: number;
 }
 const NAMES = {
-    house: "Your house",
+    house: "Fig Lane",
     camp: "Tent City",
     school: "The school",
     market: "The market",

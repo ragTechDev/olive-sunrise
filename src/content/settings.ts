@@ -1,0 +1,10 @@
+// The words of the settings sheet: what it offers, and how it asks before starting again. Words only.
+export const SETTINGS_TITLE = "Settings";
+export const SETTINGS_RESUME = "Back to the game";
+export const SETTINGS_NEW = "Start a new game";
+/** Asked before anything is erased. */
+export const SETTINGS_SURE = "Start again from the very beginning? The game you have saved will be erased.";
+export const SETTINGS_YES = "Yes, start again";
+export const SETTINGS_NO = "No, keep playing";
+export const SETTINGS_KEYS = "Arrows or WASD: move · Space or Z: choose · Esc or X: close";
+export const SETTINGS_OPEN_LABEL = "Settings";

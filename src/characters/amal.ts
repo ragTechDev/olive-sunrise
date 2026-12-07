@@ -11,17 +11,24 @@ const EXPLAINING: readonly Pose[] = [
     { armPose: "work" }
 ];
 
-/** Amal: teacher in the classroom tent. */
-export const AMAL_LOOK: AvatarConfig = { ...SALMA_LOOK, eyeColor: "brown", skinTone: "tan", topColor: "teal", hairAccessoryColor: "white" };
+/** Amal: teacher in the classroom tent, where she stands among the benches. */
+export const AMAL_LOOK: AvatarConfig = {
+    ...SALMA_LOOK,
+    hairColor: "brown",
+    eyeColor: "brown",
+    skinTone: "tan",
+    topColor: "teal",
+    hairAccessoryColor: "white"
+};
 
 /** Where Amal is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const AMAL: PersonDef = {
     id: "amal",
     name: "Amal",
     look: AMAL_LOOK,
-    place: "camp",
-    x: 25,
-    y: 6,
-    facing: "down",
+    place: "school",
+    x: 5,
+    y: 3,
+    facing: "left",
     idle: { frames: EXPLAINING, ms: 800 }
 };

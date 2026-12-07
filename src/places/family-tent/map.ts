@@ -12,6 +12,8 @@ export const tentInterior = defineMap(
         ...at("box", [6, 1]),
         ...at("kettle", [1, 2]),
         ...put("mattress", { size: "double" }, [1, 3]),
+        // Nour's own, by the lantern: she lies on it to sleep.
+        ...put("mattress", { size: "single" }, [7, 2]),
         ...at("teapot", [5, 2]),
         ...at("pail", [1, 1]),
         ...at("water_jug", [2, 2]),

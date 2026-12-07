@@ -14,6 +14,8 @@ export interface Theme {
      * this repository by `@fontsource/vt323`, so a name is as many pixels wide as its letters and sits on the ribbon without a gap.
      */
     readonly fontLabel: string;
+    /** The phone's screens: the system's own sans, the face a smartphone uses (nothing to download). */
+    readonly fontPhone: string;
     /** The page behind the game, and the type on it. */
     readonly page: string;
     readonly pageInk: string;
@@ -43,6 +45,7 @@ export interface Theme {
 export const theme: Theme = {
     font: '"Macondo", Georgia, "Times New Roman", serif',
     fontLabel: '"VT323", "Courier New", monospace',
+    fontPhone: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     page: "#4a5722",
     pageInk: "#fffaf0",
     frame: "#5b4632",
@@ -65,6 +68,7 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
     return {
         "--font": t.font,
         "--font-label": t.fontLabel,
+        "--font-phone": t.fontPhone,
         "--page": t.page,
         "--page-ink": t.pageInk,
         "--frame": t.frame,

@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Reem: beach child. */
 export const REEM_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "blonde",
     growthStage: "child",
     hairAccessory: undefined,
     headscarfStyle: undefined,
@@ -21,8 +22,8 @@ export const REEM: PersonDef = {
     look: REEM_LOOK,
     place: "camp",
     x: 25,
-    y: 12,
+    y: 7,
     facing: "down",
     run: true,
-    roam: { x: 23, y: 11, width: 5, height: 4 }
+    roam: { x: 22, y: 6, width: 6, height: 3 }
 };

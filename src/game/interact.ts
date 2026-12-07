@@ -1,10 +1,11 @@
 // What A does: speak to someone, speak to the kettle, or clear a pile of rubble; and Nour walking to her mother to take the newspaper.
 import { stepToward, createMover } from "@ragtechdev/pixel-engine";
-import { editMap, queryCell, TILE_SIZE, type PlacedObject } from "@ragtechdev/pixel-sprites";
-import { HEAP } from "../places/index.ts";
+import { queryCell, TILE_SIZE, type PlacedObject } from "@ragtechdev/pixel-sprites";
+import { CARDBOARD, DOOR_PILE, houseAt, isHerPile, isHomePile } from "../places/index.ts";
 import { linesFor } from "../story/index.ts";
-import { PULSE, REACH, turnedAway } from "./constants.ts";
-import { here, heroOpen, setMap } from "./rooms.ts";
+import { REACH, blocker, standing, turnedAway } from "./constants.ts";
+import { here, heroOpen } from "./rooms.ts";
+import { startWork } from "./work.ts";
 import type { Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 
@@ -12,26 +13,17 @@ import type { Mob } from "./types.ts";
 const pileAt = (rt: Runtime, tx: number, ty: number): PlacedObject | undefined =>
     rt.map.objects.find((o) => o.id === "rock_pile" && tx >= o.x && tx < o.x + 2 && ty >= o.y && ty < o.y + 2);
 
-/** Clears the pile of rubble that covers a tile, if there is one: the pile goes, and one piece joins the sorted heap by the wall. */
-const clear = (rt: Runtime, tx: number, ty: number): boolean => {
-    const pile = pileAt(rt, tx, ty);
-    if (!pile) return false;
-    const { map } = rt;
-    const heap = map.objects.find((o) => o.id === "rock_heap" && o.x === HEAP.x && o.y === HEAP.y);
-    setMap(
-        rt,
-        editMap(map, {
-            remove: [{ id: "rock_pile", x: pile.x, y: pile.y }, ...(heap ? [{ id: "rock_heap" as const, x: HEAP.x, y: HEAP.y }] : [])],
-            add: [{ id: "rock_heap", x: HEAP.x, y: HEAP.y, count: (heap?.count ?? 0) + 1 }]
-        })
-    );
-    rt.pulse = { x: pile.x, y: pile.y, left: PULSE };
-    return true;
-};
-
-/** The person whose tile covers a point, if anyone. */
+/**
+ * The person whose tile covers a point, if anyone. Someone sitting or lying is drawn where they rest, not on their tile, so the box round
+ * the place they rest on (and the body above it) answers too: she is found from every side.
+ */
 const personAt = (rt: Runtime, px: number, py: number): Mob | undefined =>
-    here(rt).find((m) => px >= m.x && px < m.x + TILE_SIZE && py >= m.y + 2 && py < m.y + TILE_SIZE + 2);
+    here(rt).find((m) => {
+        if (px >= m.x && px < m.x + TILE_SIZE && py >= m.y + 2 && py < m.y + TILE_SIZE + 2) return true;
+        if (standing(m.def.look) || !m.def.rest) return false;
+        const seat = blocker(m);
+        return px >= seat.x - 2 && px < seat.x + seat.width + 2 && py >= seat.y - 12 && py < seat.y + seat.height + 3;
+    });
 
 const speakTo = (rt: Runtime, m: Mob) => {
     const { story, toss, hero } = rt;
@@ -40,9 +32,27 @@ const speakTo = (rt: Runtime, m: Mob) => {
     if (m.def.id === "huda" && story.phase === "errand") return void story.huda();
     // Yousef is handed Huda's kettle: it flies from Nour to him.
     if (m.def.id === "yousef" && story.yousef()) return void toss.start("kettle", { x: hero.x, y: hero.y }, { x: m.x, y: m.y });
+    // Sami gives Nour his battery for Mazen once he has told her; Mazen is handed it, and it flies from Nour to him.
+    if (m.def.id === "sami" && story.sami()) return;
+    if (m.def.id === "mazen" && story.mazen()) return void toss.start("battery", { x: hero.x, y: hero.y }, { x: m.x, y: m.y });
+    // Her laptop: Mazen looks it over and says what it needs.
+    if (m.def.id === "mazen" && story.mazenLaptop()) return;
+    // Sami is the one who knows electronics: the building begins.
+    if (m.def.id === "sami" && story.samiLaptop()) return;
     // Her mother holds out the newspaper: it flies from her hands to Nour's.
     if (m.def.id === "mother" && story.takePamphlet())
         return void toss.start("newspaper", { x: m.x, y: m.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
+    // Dalia ladles a bowl at the give-out; her mother takes the bag and the bread she has brought home.
+    if (m.def.id === "dalia" && story.aidServe()) return;
+    if (m.def.id === "mother" && story.deliver()) return;
+    // Her family sees her hands full and her pockets full too: they say where to put it.
+    if (story.stashHint(m.def.id)) return;
+    // A neighbour she trusts: the first chat of the day earns a little more, and a heart event may be due.
+    if (story.meet(m.def.id)) return;
+    // The teacher lends a pencil for the copy of the map.
+    if (m.def.id === "amal" && story.amal()) return;
+    // A neighbour who will swap what she carries for food or coins.
+    if (story.trade(m.def.id)) return;
     const { key, lines } = linesFor(m.def.id, { chapter: story.chapter, day: story.day, phase: story.phase });
     if (m.talkKey !== key) {
         m.talkKey = key;
@@ -53,6 +63,12 @@ const speakTo = (rt: Runtime, m: Mob) => {
     m.next += 1;
 };
 
+/** A piece of cardboard lying on a tile Nour is facing, while she is looking for them: its place in `CARDBOARD`, or -1. */
+export const cardboardAt = (rt: Runtime, tx: number, ty: number): number =>
+    rt.place === "camp" && rt.story.phase === "errand" && rt.story.errand === "gather"
+        ? CARDBOARD.findIndex((c, i) => c.x === tx && c.y === ty && !rt.story.cardboardTaken.includes(i))
+        : -1;
+
 /** What A does: someone in front of the hero, the kettle, or a pile of rubble. */
 export const interact = (rt: Runtime) => {
     const { story, hero, map } = rt;
@@ -62,13 +78,51 @@ export const interact = (rt: Runtime) => {
         if (who) return void speakTo(rt, who);
         const tx = Math.floor(point.x / TILE_SIZE);
         const ty = Math.floor(point.y / TILE_SIZE);
+        const board = cardboardAt(rt, tx, ty);
+        if (board >= 0) return void story.pickCardboard(board);
         if (queryCell(map, tx, ty)?.object === "kettle") return void story.kettle();
-        if (pileAt(rt, tx, ty)) {
-            if (story.phase !== "clearing" && story.phase !== "parts") return void story.rubble();
-            if (clear(rt, tx, ty)) story.rubble();
-            return;
+        // The family's mattress: she lies down to sleep (supper first, once it is evening).
+        if (rt.place === "tent" && queryCell(map, tx, ty)?.object === "mattress") return void story.layDown();
+        // The box in the family tent: put what she holds in it, or take it out.
+        if (rt.place === "tent" && queryCell(map, tx, ty)?.object === "box") return void story.useBox();
+        // Mazen's solar station: leave the phone to charge, or take it back.
+        if (queryCell(map, tx, ty)?.object === "solar_panel_hub") return void story.station();
+        // A house on Fig Lane: its door tells her whose it is.
+        if (rt.place === "house") {
+            const house = houseAt(tx, ty);
+            if (house >= 0) return void story.house(house);
+        }
+        const pile = pileAt(rt, tx, ty);
+        if (pile) {
+            // Her own: the piles about her door, and the fallen ceiling inside. The one wedged in the doorway waits for the sides.
+            const mine = rt.place === "home" ? isHomePile(pile.x, pile.y) : isHerPile(pile.x, pile.y);
+            if (rt.place === "house" && mine && pile.x === DOOR_PILE[0] && pile.y === DOOR_PILE[1] && story.wedged()) return;
+            if (!story.canClear(mine) || story.tired()) return;
+            // She works at it: the pile shrinks as she goes, and the story hears of it when it is done.
+            return void startWork(rt, pile.x, pile.y, mine);
         }
     }
+};
+
+/** Where she climbs onto her mattress, and the spot on it where she lies (in pixels). */
+const BED_FOOT = { x: 112, y: 70 };
+const BED_LIE = { x: 112, y: 34 };
+
+/**
+ * After her bread at bedtime, Nour goes to her mattress by herself, up to its foot, then climbs on and lies down. If something in the way
+ * holds her up for too long, she is put on it.
+ */
+export const walkToBed = (rt: Runtime, dt: number) => {
+    rt.bedTime += dt;
+    const { hero } = rt;
+    const toward = stepToward(hero, BED_FOOT, 1, hero.facing);
+    if (rt.bedTime < 6 && !toward.arrived) {
+        hero.step(dt, toward.facing, (box) => heroOpen(rt, box));
+        return;
+    }
+    rt.hero = createMover({ x: BED_LIE.x, y: BED_LIE.y, facing: "up", assist: 3 });
+    rt.bedTime = 0;
+    rt.story.lieDown();
 };
 
 /**

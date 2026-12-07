@@ -8,5 +8,7 @@ export const CAMP_SPAWN = { x: 6, y: 8, facing: "down" } as const;
  */
 export const DOORS = [
     { tent: { x: 4, y: 5 }, tile: { x: 6, y: 7 }, to: "tent" },
-    { tent: { x: 12, y: 9 }, tile: { x: 14, y: 11 }, to: "blue" }
+    { tent: { x: 12, y: 9 }, tile: { x: 14, y: 11 }, to: "blue" },
+    // The classroom: a long tent with a doorway one tile wide, between the stools.
+    { tent: { x: 21, y: 1 }, tile: { x: 23, y: 4 }, to: "school" }
 ] as const;

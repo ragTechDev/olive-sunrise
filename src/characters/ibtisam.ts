@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Ibtisam: neighbour at the orange tent. */
 export const IBTISAM_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     eyeColor: "dark",
     skinTone: "tan",
     topColor: "red",
@@ -17,6 +18,7 @@ export const IBTISAM: PersonDef = {
     name: "Ibtisam",
     look: IBTISAM_LOOK,
     place: "camp",
+    indoors: true,
     x: 3,
     y: 22,
     facing: "down",

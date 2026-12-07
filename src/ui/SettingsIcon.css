@@ -1,0 +1,18 @@
+/* Just a cog, top-left, drawn faint so it does not pull the eye from the game. */
+.settings-icon {
+  position: absolute;
+  left: calc(var(--scale, 4) * 2px);
+  top: calc(var(--scale, 4) * 2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.55;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+}
+.settings-icon[hidden] { display: none; }
+.settings-icon:hover,
+.settings-icon:focus-visible { outline: none; opacity: 1; }
+.settings-icon__image { width: calc(var(--scale, 4) * 6px); height: auto; image-rendering: pixelated; }

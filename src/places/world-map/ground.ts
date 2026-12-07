@@ -17,7 +17,7 @@ interface Rect {
  * landmarks feel far from each other and the way between them is a walk.
  */
 export const AREA_RECTS = {
-    house: { x: 2, y: 16, width: 20, height: 16 },
+    house: { x: 2, y: 16, width: 24, height: 16 },
     camp: { x: 42, y: 16, width: 20, height: 16 },
     school: { x: 2, y: 0, width: 20, height: 10 },
     market: { x: 30, y: 0, width: 22, height: 11 },

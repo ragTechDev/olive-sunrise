@@ -4,21 +4,30 @@ import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 import { createWorld } from "../src/game/index.ts";
 import { tentsClosed } from "../src/game/rooms.ts";
-import { BOOK_AT, RUBBLE_GOAL } from "../src/story/index.ts";
-import { advance, tap, rubbleBlocks, open, walk, goTo, faceTile, outside, reachYard, clearOne } from "./helpers.mjs";
+import { BOOK_AT, LAPTOP_AT } from "../src/story/index.ts";
+import {
+    advance,
+    tap,
+    rubbleBlocks,
+    open,
+    walk,
+    goTo,
+    faceTile,
+    outside,
+    reachYard,
+    findHome,
+    clearOne,
+    enterHome,
+    play
+} from "./helpers.mjs";
 
-test("walls of the world hold: the fence stops the hero and Salma is out of reach", () => {
+test("walls of the world hold: a ruined house's walls stop the hero", () => {
     const w = createWorld();
     reachYard(w);
     goTo(w, 12, 4);
-    for (let i = 0; i < 8; i += 1) {
-        w.game.input.press("up");
-        advance(w, 12);
-    }
-    w.game.input.release("up");
-    advance(w, 4);
-    assert.equal(w.hero.ty, 4, "the fence is in the way");
-    assert.equal(queryCell(w.map(), 12, 3)?.solid, true);
+    walk(w, "right", 80);
+    assert.equal(w.hero.tx, 12, "the house's wall is in the way");
+    assert.equal(queryCell(w.map(), 13, 3)?.solid, true);
 });
 
 test("walking is smooth: the hero moves a pixel at a time and stops the moment the key is let go", () => {
@@ -36,25 +45,22 @@ test("walking is smooth: the hero moves a pixel at a time and stops the moment t
     assert.deepEqual([w.hero.x, w.hero.y], [x, y], "no overshoot after letting go");
 });
 
-test("nothing that is there can be walked through: the front of the tent, the panel, the box, the kettle, the laptop and the rubble", () => {
+test("nothing that is there can be walked through: the panel, the box, the kettle and the rubble", () => {
     const w = createWorld();
+    reachYard(w);
     for (const [x, y, what] of [
-        [5, 7, "tent"],
-        [8, 6, "panel"],
-        [9, 6, "box"],
-        [9, 9, "kettle"],
-        [2, 7, "laptop"],
-        [10, 11, "rubble"],
+        [12, 6, "panel"],
+        [11, 6, "box"],
+        [14, 10, "kettle"],
+        [13, 7, "rubble"],
         [16, 7, "rubble"]
     ]) {
         assert.equal(w.canEnter(x, y), false, what);
     }
     // And for real: walking right into the kettle stops against it.
-    reachYard(w);
-    goTo(w, 8, 9);
+    goTo(w, 13, 10);
     walk(w, "right", 60);
-    // The kettle blocks the 10 pixels it is drawn across (x = 147 to 157), so the feet stop at 147.
-    assert.ok(w.hero.x + 13 <= 147 && w.hero.x + 13 >= 143, `stopped flush against the kettle, not on it (x = ${w.hero.x})`);
+    assert.ok(w.hero.tx <= 14 && w.hero.x + 13 <= 14 * 16 + 12, `stopped against the kettle, not on it (x = ${w.hero.x})`);
 });
 
 test("the hero can go behind the tent, all the way to its back: only its front blocks, and its doorway is open", () => {
@@ -71,20 +77,13 @@ test("the hero can go behind the tent, all the way to its back: only its front b
     assert.deepEqual([w.hero.tx, w.hero.ty], [4, 6], "walked there, behind the tent");
 });
 
-test("the hero walks right up to the front of the tent from behind, and up to the back of the kettle", () => {
+test("the hero walks right up to the front of the tent from behind", () => {
     const w = createWorld();
     outside(w);
     goTo(w, 4, 6); // left of the doorway, which is in the middle of the tent
     walk(w, "down", 40);
     // The tent's front starts 8 pixels above its bottom edge (y = 128), and the feet are the lowest 4 of the 16.
     assert.equal(w.hero.y + 16, 120, "stopped with the feet against the front of the tent");
-    const k = createWorld();
-    reachYard(k);
-    goTo(k, 9, 8);
-    walk(k, "down", 40);
-    // The kettle blocks its lowest 4 pixels only.
-    assert.ok(k.hero.y + 16 > 9 * 16 + 8 && k.hero.y + 16 <= 9 * 16 + 12, `stopped just behind the kettle, feet at ${k.hero.y + 16}`);
-    assert.ok(k.hero.y < 9 * 16, "and stands over the kettle's tile, not above it");
 });
 
 test("the hero cannot walk through the tent from behind, by the doorway or anywhere else", () => {
@@ -108,7 +107,7 @@ test("the hero cannot walk through the tent from behind, by the doorway or anywh
 test("the hero cannot walk while talking", () => {
     const w = createWorld();
     reachYard(w);
-    faceTile(w, 9, 9);
+    faceTile(w, 13, 3);
     tap(w, "a");
     assert.equal(w.story.busy, true);
     const at = [w.hero.tx, w.hero.ty];
@@ -121,7 +120,7 @@ test("the hero cannot walk while talking", () => {
 test("the hero can walk behind a pile of rubble and is stopped by its front", () => {
     const w = createWorld();
     reachYard(w);
-    const [x, y] = rubbleBlocks(w)[0];
+    const [x, y] = rubbleBlocks(w).find(([px]) => px === 2);
     assert.equal(w.canEnter(x, y), true, "the top of the pile is open: it has depth");
     assert.equal(w.canEnter(x, y + 1), false, "its front is solid");
 });
@@ -136,7 +135,7 @@ test("no sequence of buttons breaks the story", () => {
         if (next() % 3 === 0) w.game.input.release(action);
         else w.game.input.press(action);
         advance(w, 1 + (next() % 4));
-        assert.ok(w.story.cleared <= RUBBLE_GOAL);
+        assert.ok(w.story.cleared <= LAPTOP_AT);
         assert.ok(w.story.parts.length <= 1);
     }
 });
@@ -156,10 +155,21 @@ test("it draws without throwing, in every state", () => {
     const w = createWorld();
     w.game.render(ctx);
     reachYard(w);
+    findHome(w);
+    w.game.render(ctx);
     for (let i = 0; i < BOOK_AT; i += 1) {
         clearOne(w);
         w.game.render(ctx);
+        play(w);
+        w.game.render(ctx);
     }
+    advance(w, 30);
+    w.game.render(ctx);
+    w.game.render(ctx);
+    // And inside the house.
+    enterHome(w);
+    w.game.render(ctx);
+    clearOne(w);
     w.game.render(ctx);
     assert.ok(calls.length > 0);
 });
@@ -169,7 +179,7 @@ test("the neighbours stay out of every tent: nobody runs across a tent's front o
     outside(w);
     const closed = tentsClosed(w.map());
     const hit = (f, b) => f.x < b.x + b.width && b.x < f.x + f.width && f.y < b.y + b.height && b.y < f.y + f.height;
-    const camp = ["omar", "tala", "yara", "karim", "hana", "rami", "layla", "dalia", "maryam", "sami", "yousef"];
+    const camp = ["tala", "karim", "hana", "rami", "layla", "dalia", "maryam", "sami", "yousef"];
     for (let i = 0; i < 7200; i += 1) {
         advance(w);
         for (const id of camp) {

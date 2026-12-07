@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Wafa: keeps the lane's herbs in tins. */
 export const WAFA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "blonde",
     eyeColor: "brown",
     skinTone: "light",
     topColor: "pink",
@@ -17,6 +18,7 @@ export const WAFA: PersonDef = {
     name: "Wafa",
     look: WAFA_LOOK,
     place: "camp",
+    indoors: true,
     x: 12,
     y: 20,
     facing: "down",

@@ -11,6 +11,7 @@ export const OMAR: PersonDef = {
     name: "Omar",
     look: OMAR_LOOK,
     place: "camp",
+    indoors: true,
     x: 3,
     y: 8,
     facing: "right",

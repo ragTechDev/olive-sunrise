@@ -19,6 +19,11 @@ export interface PersonDef {
     readonly name: string;
     readonly look: AvatarConfig;
     readonly place: PlaceId;
+    /**
+     * In their own tent, not out in the camp: they are not drawn, do not stroll and cannot be talked to until a scene brings them out
+     * (a give-out, a queue). Most of the camp is indoors at any hour, so the few who are out are the ones Nour is meant to get to know.
+     */
+    readonly indoors?: true;
     readonly x: number;
     readonly y: number;
     readonly facing: Direction;

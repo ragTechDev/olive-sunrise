@@ -2,6 +2,10 @@ import { DAY_SECONDS, SUNRISE } from "../content/ch1/day-1/clock.ts";
 import { createClock, createDialogue, type Clock, type Dialogue, type Line } from "@ragtechdev/pixel-engine";
 import { createState, type StoryState } from "./state.ts";
 import type { Page, Pick } from "./types.ts";
+import type { NourEmote, Talk } from "../content/types.ts";
+
+/** Seconds a mark of Nour's stays over her head before the talk moves on by itself (A moves it on sooner). */
+export const EMOTE_SECONDS = 1.2;
 
 /** What every step of a day shares: the state, the dialogue, the clock, and how to say lines and add a notebook page. */
 export interface StoryContext {
@@ -11,11 +15,13 @@ export interface StoryContext {
     /** Whether the touch controls are showing right now; it only changes how the map is named in the words. */
     readonly touch: () => boolean;
     /** Says the lines, and runs `then` when the last one is finished. */
-    say(lines: Line<Pick>[], then?: () => void): void;
+    say(lines: readonly Talk[], then?: () => void): void;
+    /** The mark Nour is showing now, while her beat of a conversation lasts. */
+    emote(): NourEmote | undefined;
     /** Adds a page to the notebook, once. */
     note(page: Page): void;
     /** Run once a frame after the dialogue has updated: a line finishing is what moves the story on. */
-    afterUpdate(): void;
+    afterUpdate(dt: number): void;
 }
 
 export function createContext(touch: () => boolean): StoryContext {
@@ -25,6 +31,8 @@ export function createContext(touch: () => boolean): StoryContext {
     // What happens when the line being said is finished, in order.
     let after: (() => void)[] = [];
     let wasActive = false;
+    let shown = 0;
+    let beat: unknown;
     return {
         s,
         dialogue,
@@ -32,12 +40,25 @@ export function createContext(touch: () => boolean): StoryContext {
         touch,
         say(lines, then) {
             after = then ? [then] : [];
-            dialogue.start(lines);
+            dialogue.start(lines as Line<Pick>[]);
+        },
+        emote() {
+            return dialogue.active ? (dialogue.line as Talk | undefined)?.emote : undefined;
         },
         note(page) {
             if (!s.pages.some((p) => p.id === page.id)) s.pages = [...s.pages, page];
         },
-        afterUpdate() {
+        afterUpdate(dt) {
+            // Her mark stays a moment, then the talk goes on without her pressing anything.
+            const line = dialogue.active ? dialogue.line : undefined;
+            if (line !== beat) {
+                beat = line;
+                shown = 0;
+            }
+            if (line && (line as Talk).emote) {
+                shown += dt;
+                if (shown >= EMOTE_SECONDS) dialogue.advance();
+            }
             if (wasActive && !dialogue.active) {
                 const next = after;
                 after = [];

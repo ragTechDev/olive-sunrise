@@ -4,6 +4,7 @@ import { SALMA_LOOK } from "./salma.ts";
 
 export const TALA_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "red",
     growthStage: "child",
     skinTone: "deep",
     topColor: "orange",

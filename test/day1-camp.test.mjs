@@ -4,7 +4,23 @@ import test from "node:test";
 import { createWorld } from "../src/game/index.ts";
 import { DOORS, campRows } from "../src/places/index.ts";
 import { feetOf, overlap } from "../src/game/constants.ts";
-import { advance, tap, open, walk, goTo, faceTile, talk, outside, leaveBlue, leaveTent, getMap } from "./helpers.mjs";
+import {
+    advance,
+    askHuda,
+    tap,
+    open,
+    walk,
+    goTo,
+    faceTile,
+    talk,
+    outside,
+    leaveBlue,
+    leaveTent,
+    getMap,
+    speakTo,
+    toHuda,
+    toStation
+} from "./helpers.mjs";
 
 test("the camp is full of tents of every colour and people, some standing and some strolling about", () => {
     const w = createWorld();
@@ -87,24 +103,38 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
     tap(w, "a");
     assert.equal(w.story.dialogue.line.speaker, "Nour");
     talk(w);
-    assert.equal(w.story.errand, "return");
+    assert.equal(w.story.errand, "sami", "Yousef sends her on to Sami");
     assert.equal(w.story.carryingKettle, false);
+    assert.match(w.story.quest, /Sami/);
+    // Huda still holds the map: the camp has not vouched for her yet.
+    toHuda(w);
+    assert.equal(w.story.hasMap, false, "one favour is not enough");
+    leaveBlue(w);
+    // Sami gives her his battery for Mazen, and Mazen shows her the station and gives back her phone.
+    speakTo(w, "sami");
+    assert.equal(w.story.errand, "battery");
+    assert.equal(w.story.carrying, "battery");
+    assert.match(w.story.quest, /Mazen/);
+    toStation(w);
+    speakTo(w, "mazen");
+    assert.equal(w.story.errand, "return");
+    assert.equal(w.story.carrying, undefined);
+    assert.equal(w.story.hasPhone, true, "the phone comes back from Mazen's shelf");
     assert.match(w.story.quest, /back to Huda/);
     // And back to Huda for the map.
-    goTo(w, 14, 12);
-    walk(w, "up", 24);
-    faceTile(w, 3, 3, 1);
-    tap(w, "a");
-    talk(w);
-    assert.equal(w.story.hasMap, true);
-    assert.equal(w.story.phase, "map");
+    toStation(w);
+    toHuda(w);
+    // She will show the map but cannot give hers away: another copy is needed first (cardboard, a pencil, an afternoon at her table).
+    assert.equal(w.story.hasMap, false);
+    assert.equal(w.story.errand, "gather");
+    assert.match(w.story.quest, /cardboard/);
 });
 
 test("on a touch screen the map is the Start button on the controls, not M or a corner icon", () => {
     let touch = true;
     const w = createWorld(undefined, () => touch);
     getMap(w);
-    assert.equal(w.story.quest, "Press the Start button on the controls and choose your old house.");
+    assert.equal(w.story.quest, "Press the Start button on the controls and choose Fig Lane.");
     touch = false;
     assert.match(w.story.quest, /press M/, "the words follow the window as it changes");
 });
@@ -118,7 +148,7 @@ test("the blue tent has Huda inside: she gives the map, and it becomes an icon t
         ["huda"]
     );
     assert.equal(w.story.hasMap, true);
-    assert.equal(w.story.quest, "Open the map in the corner (or press M) and choose your old house.");
+    assert.equal(w.story.quest, "Open the map in the corner (or press M) and choose Fig Lane.");
     tap(w, "start");
     assert.equal(w.story.mapOpen, true, "the map opens");
     const at = [w.hero.x, w.hero.y];
@@ -144,10 +174,10 @@ test("the blue tent can be entered from either side of its drawn doorway, not on
     }
 });
 
-test("the children and teenagers of the camp run about, and Yousef faces the player", () => {
+test("the few children and teenagers who are out run about, and Yousef faces the player", () => {
     const w = createWorld();
     outside(w);
-    const runners = ["omar", "tala", "yara", "karim", "hana"];
+    const runners = ["tala", "karim", "hana"];
     const at = (id) => w.people().find((p) => p.id === id);
     for (const id of runners) assert.ok(at(id), `${id} is in the camp`);
     assert.equal(at("yousef").facing, "down", "Yousef faces forwards");
@@ -193,11 +223,11 @@ test("Tent City is by the sea: Nour can walk down the beach road to the water's 
     for (const x of [36, 38, 39]) assert.equal(w.canEnter(x, 9), false, `water at ${x}`);
 });
 
-test("the classroom and humanitarian tents are exteriors only for now: only the family's and Huda's tents have doors", () => {
-    assert.deepEqual(DOORS.map((d) => d.to).sort(), ["blue", "tent"]);
+test("the humanitarian tent is an exterior only for now: the family's, Huda's and the classroom tents have doors, and it has none", () => {
+    assert.deepEqual(DOORS.map((d) => d.to).sort(), ["blue", "school", "tent"]);
     const w = createWorld();
     outside(w);
-    for (const t of w.map().tents.filter((t) => t.config.size === 5)) {
+    for (const t of w.map().tents.filter((t) => t.config.size === 5 && t.config.color === "white")) {
         assert.ok(!DOORS.some((d) => d.tent.x === t.x && d.tent.y === t.y), `no door at (${t.x}, ${t.y})`);
     }
 });
@@ -238,4 +268,78 @@ test("coming out of the tent, nobody is standing on Nour, whenever she comes out
         walk(w, "down", 8);
         assert.ok(w.hero.x !== at[0] || w.hero.y !== at[1], `she can move at once after ${wait} frames`);
     }
+});
+
+test("hearts: favours earn trust that only rises, the panel waits for the station, and a heart appears for each new one", () => {
+    const w = createWorld();
+    assert.deepEqual(w.story.relationships, [], "no one trusts her yet");
+    assert.equal(w.story.heartsShown, false);
+    assert.equal(w.story.heartPop, undefined);
+    getMap(w);
+    const by = Object.fromEntries(w.story.relationships.map((r) => [r.id, r]));
+    assert.equal(by.yousef.hearts, 1, "the kettle earned Yousef's trust: a favour fills a heart");
+    assert.equal(by.mazen.hearts, 0, "Mazen only talked with her: no favour, so a heart only begins to fill");
+    assert.equal(by.mazen.points, 1, "a third of a heart, from a first chat");
+    assert.equal(by.sami.hearts, 1, "but Sami's battery was a favour: his heart is full");
+    assert.deepEqual([by.huda.hearts, by.huda.points], [1, 3], "and copying the map beside Huda filled hers, no more");
+    assert.equal(w.story.heartsShown, true);
+    assert.ok(w.story.heartPop, "a heart has just grown");
+    const seq = w.story.heartPop.seq;
+    advance(w, 600);
+    assert.deepEqual(
+        w.story.relationships.filter((r) => by[r.id]).map((r) => r.points),
+        w.story.relationships.filter((r) => by[r.id]).map((r) => by[r.id].points),
+        "trust never falls"
+    );
+    assert.equal(by.amal.hearts, 0, "the teacher's first chat only began her heart");
+    assert.equal(by.amal.points, 1);
+    assert.equal(w.story.heartPop.seq, seq, "nothing new is shown until another heart grows");
+});
+
+test("a heart event waits for trust: talking at the station only begins Mazen's heart, and the event needs a little more", () => {
+    const w = createWorld();
+    getMap(w);
+    leaveBlue(w);
+    toStation(w);
+    speakTo(w, "mazen");
+    const mazen = w.story.relationships.find((r) => r.id === "mazen");
+    assert.equal(mazen.hearts, 0, "talking is not a favour: the heart is a third full");
+    assert.equal(mazen.points, 1);
+    w.story.clock.set(1, 16.5);
+    advance(w, 2);
+    speakTo(w, "mazen");
+    assert.deepEqual(w.story.skills, [], "not enough trust yet: the event waits");
+});
+
+test("no order of asking breaks the errand: Sami and Mazen only answer the favour when it is theirs to answer", () => {
+    const w = createWorld();
+    outside(w);
+    goTo(w, 14, 12);
+    speakTo(w, "sami");
+    assert.equal(w.story.errand, "ask", "Sami has nothing to give before Yousef has spoken");
+    assert.equal(w.story.carrying, undefined);
+    toStation(w);
+    speakTo(w, "mazen");
+    assert.equal(w.story.hasPhone, false, "and Mazen keeps the phone until the battery arrives");
+    assert.equal(w.story.errand, "ask");
+});
+
+test("the first talk with Huda fills a third of a heart", () => {
+    const w = createWorld();
+    askHuda(w);
+    const first = w.story.relationships.find((r) => r.id === "huda");
+    assert.deepEqual([first.hearts, first.points], [0, 1]);
+});
+
+test("talking to any neighbour gives a third of a heart; a favour fills it to exactly one, with no extra third", () => {
+    const w = createWorld();
+    getMap(w);
+    const by = Object.fromEntries(w.story.relationships.map((r) => [r.id, r]));
+    assert.deepEqual([by.yousef.hearts, by.yousef.points], [1, 3], "the kettle filled Yousef's heart, no more");
+    assert.deepEqual([by.sami.hearts, by.sami.points], [1, 3], "and Sami's");
+    assert.equal(by.amal.points, 1, "the teacher: a chat");
+    leaveBlue(w);
+    speakTo(w, "maryam");
+    const maryam = w.story.relationships.find((r) => r.id === "maryam");
+    assert.deepEqual([maryam.hearts, maryam.points], [0, 1], "any neighbour she talks to starts a third");
 });

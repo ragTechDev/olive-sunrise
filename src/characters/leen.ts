@@ -5,6 +5,7 @@ import { SALMA_LOOK } from "./salma.ts";
 /** Leen: walks the beach path at dusk. */
 export const LEEN_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
+    hairColor: "brown",
     growthStage: "teen",
     eyeColor: "brown",
     skinTone: "tan",
@@ -18,6 +19,7 @@ export const LEEN: PersonDef = {
     name: "Leen",
     look: LEEN_LOOK,
     place: "camp",
+    indoors: true,
     x: 30,
     y: 23,
     facing: "down",
