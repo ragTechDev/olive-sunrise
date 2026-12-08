@@ -18,6 +18,7 @@
 .settings-sheet > :not(.paper) { position: relative; }
 .settings-sheet__body { position: relative; display: flex; flex-direction: column; gap: calc(var(--scale, 4) * 1.5px); }
 .settings-sheet__title { margin: 0; font-size: calc(var(--scale, 4) * 6.5px); font-weight: normal; text-align: center; color: var(--ink-accent); border-bottom: calc(var(--scale, 4) * 0.5px) solid var(--sketch); padding-bottom: calc(var(--scale, 4) * 1px); }
+.settings-sheet__note { margin: 0; text-align: center; font-size: calc(var(--scale, 4) * 3px); font-style: italic; color: var(--ink-accent); }
 .settings-sheet__question { margin: 0; text-align: center; max-width: calc(var(--scale, 4) * 80px); }
 .settings-sheet__option { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: calc(var(--scale, 4) * 1px) calc(var(--scale, 4) * 3px); border: calc(var(--scale, 4) * 0.4px) solid transparent; color: var(--ink); font: inherit; }
 .settings-sheet__option--on,

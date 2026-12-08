@@ -1,5 +1,7 @@
 // The words of the settings sheet: what it offers, and how it asks before starting again. Words only.
 export const SETTINGS_TITLE = "Settings";
+/** Shown on the sheet while it is open: the game stands still behind it. */
+export const SETTINGS_PAUSED = "The game is paused while this page is open.";
 export const SETTINGS_RESUME = "Back to the game";
 export const SETTINGS_NEW = "Start a new game";
 /** Asked before anything is erased. */
