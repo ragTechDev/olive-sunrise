@@ -1,3 +1,4 @@
+import { filled } from "./text.ts";
 import { DAY_SECONDS, SUNRISE } from "../content/ch1/opening/clock.ts";
 import { createClock, createDialogue, type Clock, type Dialogue, type Line } from "@ragtechdev/pixel-engine";
 import { createState, type StoryState } from "./state.ts";
@@ -40,7 +41,7 @@ export function createContext(touch: () => boolean): StoryContext {
         touch,
         say(lines, then) {
             after = then ? [then] : [];
-            dialogue.start(lines as Line<Pick>[]);
+            dialogue.start((lines as Line<Pick>[]).map((line) => filled(line)));
         },
         emote() {
             return dialogue.active ? (dialogue.line as Talk | undefined)?.emote : undefined;

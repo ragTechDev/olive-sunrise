@@ -49,7 +49,7 @@ export const MAZEN_BATTERY_EVENT: HeartEvent = {
     hearts: 0.5,
     afterHour: 16,
     lines: [
-        { speaker: "mazen", text: "Come here, Nour. You carry batteries about like loaves. Let me show you how to read one." },
+        { speaker: "mazen", text: "Come here, {player}. You carry batteries about like loaves. Let me show you how to read one." },
         { speaker: "nour", text: "", emote: "question" },
         {
             speaker: "mazen",

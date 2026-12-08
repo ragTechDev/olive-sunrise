@@ -8,6 +8,6 @@ export const moments: readonly DialogueSet[] = [
     {
         who: "layla",
         when: { ...ARC, phase: "errand" },
-        lines: ["The safe paths? Huda has the real one. Colours, Nour: blue, yellow, red. Find the blue tent and you are there."]
+        lines: ["The safe paths? Huda has the real one. Colours, {player}: blue, yellow, red. Find the blue tent and you are there."]
     }
 ];

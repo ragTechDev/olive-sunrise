@@ -119,7 +119,7 @@ export const hintPencil = (touch: boolean): string =>
 export const AMAL_PENCIL: Talk[] = [
     {
         speaker: "amal",
-        text: "Nour! Mind the benches. You have caught me alone: the children are out on their play break, and lessons begin again soon."
+        text: "{player}! Mind the benches. You have caught me alone: the children are out on their play break, and lessons begin again soon."
     },
     { speaker: "nour", text: "", emote: "question" },
     {

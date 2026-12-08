@@ -147,7 +147,7 @@ export const READ_HOURS = 1;
 
 /** Salma walks up and they find each other: two friends who were sent to different tent cities, and the keyboard she offers. */
 export const SALMA: Talk[] = [
-    { speaker: "salma", text: "Nour? Nour! Is that really you?" },
+    { speaker: "salma", text: "{player}? {player}! Is that really you?" },
     { speaker: "nour", text: "", emote: "exclamation" },
     {
         speaker: "salma",

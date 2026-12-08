@@ -30,7 +30,7 @@ export const TENT_PAMPHLET: Line<Pick>[] = [
     { speaker: "father", text: "Good news, all of you! The committee has printed it. It is real, it is here, in black and white!" },
     { speaker: "lina", text: "Read it! Read it out loud!" },
     { speaker: "sister", text: "Is it about the house? Is it about the house?" },
-    { speaker: "mother", text: "Let me see. ... Oh, my eyes are slow this early. Nour, come and take it. You read it for us." }
+    { speaker: "mother", text: "Let me see. ... Oh, my eyes are slow this early. {player}, come and take it. You read it for us." }
 ];
 
 /** Nour takes the newspaper from her mother; when this is said it opens on screen (`pamphletOpen`). */
@@ -43,15 +43,15 @@ export const TENT_TAKE: Talk[] = [
 export const TENT_AFTER: Talk[] = [
     { speaker: "nour", text: "", emote: "exclamation" },
     { speaker: "mother", text: "A scarf, a kettle and a neighbour: that is us, all of us. Friendly words, and true ones. Now we rebuild!" },
-    { speaker: "father", text: "Our street, our house. It is safe to go back, Nour!" },
+    { speaker: "father", text: "Our street, our house. It is safe to go back, {player}!" },
     { speaker: "lina", text: "Bring me something from the house! Anything at all!" },
     { speaker: "sister", text: "Can I come too?" },
     { speaker: "mother", text: "Not yet, little one. The paths are only just marked, so one of us walks them first." },
-    { speaker: "mother", text: "Nour, go to the old house. See what is standing, and come back and tell us. Then we will all come." },
+    { speaker: "mother", text: "{player}, go to the old house. See what is standing, and come back and tell us. Then we will all come." },
     { speaker: "nour", text: "", emote: "question" },
     {
         speaker: "mother",
-        text: "They did not leave it in an office, Nour. They left it with a neighbour, and a neighbour only hands it to someone they trust."
+        text: "They did not leave it in an office, {player}. They left it with a neighbour, and a neighbour only hands it to someone they trust."
     },
     { speaker: "father", text: "This camp fed us when we had nothing. They need to know who you are, not only whose daughter." },
     {
@@ -66,7 +66,7 @@ export const TENT_AFTER: Talk[] = [
     { speaker: "nour", text: "", emote: "exclamation" },
     {
         speaker: "mother",
-        text: "They have theirs. Eat. And remember, Nour: food is not always there. Find it when you can, and eat when you can."
+        text: "They have theirs. Eat. And remember, {player}: food is not always there. Find it when you can, and eat when you can."
     }
 ];
 

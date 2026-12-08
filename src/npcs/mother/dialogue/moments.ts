@@ -8,6 +8,6 @@ export const moments: readonly DialogueSet[] = [
     {
         who: "mother",
         when: { ...ARC, phase: "errand" },
-        lines: ["Ask the neighbours, Nour. Someone is keeping the committee's map."]
+        lines: ["Ask the neighbours, {player}. Someone is keeping the committee's map."]
     }
 ];

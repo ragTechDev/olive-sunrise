@@ -4,7 +4,7 @@ import type { Pick, Talk } from "../../types.ts";
 
 /** Huda has the map, but her arms are full: she asks for one small favour first. */
 export const HUDA_ASK: Talk[] = [
-    { speaker: "huda", text: "Nour! You look like someone with an errand." },
+    { speaker: "huda", text: "{player}! You look like someone with an errand." },
     { speaker: "nour", text: "", emote: "question" },
     {
         speaker: "huda",

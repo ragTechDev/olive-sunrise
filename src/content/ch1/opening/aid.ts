@@ -19,7 +19,7 @@ export const HINT_MAZEN = "Mazen is waving you over to the solar station.";
 
 /** Dalia, ladling, with the queue behind. */
 export const DALIA_SERVE: Talk[] = [
-    { speaker: "dalia", text: "Nour! Right on time. There is warm lentil soup today, and the bag is for your family." },
+    { speaker: "dalia", text: "{player}! Right on time. There is warm lentil soup today, and the bag is for your family." },
     { speaker: "nour", text: "", emote: "love" },
     { speaker: "dalia", text: "The bowl is yours, here and now. Eat it while it is hot. Everyone eats first, then we count the rest." }
 ];
