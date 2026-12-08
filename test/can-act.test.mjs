@@ -20,7 +20,7 @@ test("it is off while the words are up", () => {
     const w = createWorld();
     outside(w);
     advance(w, 2);
-    w.story.speak("Huda", "Hello.");
+    w.story.speak("huda", "Hello.");
     advance(w, 2);
     assert.equal(w.canAct(), false);
 });

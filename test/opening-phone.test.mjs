@@ -84,7 +84,7 @@ test("the station does nothing for someone with no phone, and says what she sees
     toStation(w);
     faceTile(w, 11, 18, 2);
     tap(w, "a");
-    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    assert.equal(w.story.dialogue.line.speaker, "nour");
     talk(w);
     assert.equal(w.story.phoneState, "none", "no phone to leave");
 });

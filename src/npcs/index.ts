@@ -3,7 +3,7 @@
 // `src/player/`. A new person is a new folder and one line in each list below.
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PlaceId } from "../places/types.ts";
-import { NOUR_LOOK } from "../player/index.ts";
+import { NOUR_LOOK, NOUR_NAME } from "../player/index.ts";
 import { MOTHER } from "./mother/profile.ts";
 import { LINA } from "./lina/profile.ts";
 import { RANA } from "./rana/profile.ts";
@@ -213,12 +213,22 @@ export const PEOPLE: readonly PersonDef[] = [
 
 export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter((p) => p.place === place);
 
-/** Who looks like what, by the name a line of dialogue gives its speaker: the dialogue box shows them above it. */
+/** Who looks like what, by person id (`PersonDef.id`, "nour" and "salma" too): the dialogue box shows them above it. */
 export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
-    Nour: NOUR_LOOK,
-    Salma: SALMA_LOOK,
-    ...Object.fromEntries(PEOPLE.map((p) => [p.name, p.look]))
+    nour: NOUR_LOOK,
+    salma: SALMA_LOOK,
+    ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.look]))
 };
+
+/** The name each speaker is shown under, by person id. Today it is English; a language will bring its own. */
+export const NAME_OF: Readonly<Record<string, string>> = {
+    nour: NOUR_NAME,
+    salma: "Salma",
+    ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.name]))
+};
+
+/** The name to show for a speaker id; an unknown one is shown as it is. */
+export const nameOf = (speaker: string): string => NAME_OF[speaker] ?? speaker;
 
 /** What each person says on any day, by `PersonDef.id` (their `anyday.ts`). */
 export const ANYDAY: Readonly<Record<string, readonly string[]>> = {

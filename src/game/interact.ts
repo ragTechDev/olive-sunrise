@@ -66,7 +66,7 @@ const speakTo = (rt: Runtime, m: Mob) => {
         m.next = 0;
     }
     if (!lines.length) return;
-    story.speak(m.def.name, lines[m.next % lines.length]!);
+    story.speak(m.def.id, lines[m.next % lines.length]!);
     m.next += 1;
 };
 

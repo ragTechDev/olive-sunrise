@@ -2,7 +2,7 @@
 import type { Talk } from "../../types.ts";
 
 /** Nour is glad of the map. How to open it is on the quest line, which knows whether the screen is a touch one. */
-export const MAP_GOT: Talk[] = [{ speaker: "Nour", text: "", emote: "love" }];
+export const MAP_GOT: Talk[] = [{ speaker: "nour", text: "", emote: "love" }];
 
 /** What the quest line says once Nour has the map: on a touch screen the map is a button on the controls. */
 export const questMap = (touch: boolean): string =>

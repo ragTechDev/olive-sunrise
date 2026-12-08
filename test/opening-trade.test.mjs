@@ -22,13 +22,12 @@ const talkPicking = (w, picks) => {
 };
 const speakPicking = (w, id, picks) => {
     // Neighbours stroll, so face them again if one has moved on by the time she gets there, and hear out anyone else who answers instead.
-    const name = id[0].toUpperCase() + id.slice(1);
     for (let tries = 0; tries < 12; tries += 1) {
         const p = w.people().find((q) => q.id === id);
         faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
         tap(w, "a");
         if (!w.story.busy) continue;
-        if (w.story.dialogue.line?.speaker === name) return talkPicking(w, picks);
+        if (w.story.dialogue.line?.speaker === id) return talkPicking(w, picks);
         talk(w);
     }
     assert.fail(`${id} answers`);

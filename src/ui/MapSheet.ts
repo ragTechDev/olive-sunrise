@@ -267,7 +267,7 @@ function buildSheet(root: HTMLElement, unlocked: readonly Unlock[]): (story: imp
     const head = el("div", "map-sheet__head", world);
     head.setAttribute("aria-hidden", "true");
     const face = el("canvas", "map-sheet__face", head);
-    if (paintPortrait(face, "Nour")) {
+    if (paintPortrait(face, "nour")) {
         // One screen pixel to a map pixel, so the head is about the size of a tent.
         face.style.width = `calc(var(--scale, 4) * ${face.width * 0.65}px)`;
         face.style.height = `calc(var(--scale, 4) * ${face.height * 0.65}px)`;

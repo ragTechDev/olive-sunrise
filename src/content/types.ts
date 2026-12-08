@@ -8,7 +8,7 @@ export type NourEmote = Extract<Emote, "question" | "exclamation" | "idea" | "lo
 
 /**
  * One beat of a conversation: a neighbour's words, or Nour's reply. Nour has no words in a box, as in most games: her beat is
- * `{ speaker: "Nour", text: "", emote }`, which closes the box for a moment and shows the mark over her head. What she thinks goes in her notebook.
+ * `{ speaker: "nour", text: "", emote }`, which closes the box for a moment and shows the mark over her head. What she thinks goes in her notebook.
  */
 export type Talk = Line<Pick> & { readonly emote?: NourEmote };
 
