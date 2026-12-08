@@ -2,7 +2,6 @@
 import { createCamera, createMover, isOpen, type Direction } from "@ragtechdev/pixel-engine";
 import { OBJECT_FOOT, tentBox, tentFootprint, TILE_SIZE, type Box, type TileMap } from "@ragtechdev/pixel-sprites";
 import {
-    AID,
     BED,
     DOORS,
     DOOR_STEP,
@@ -23,13 +22,8 @@ import type { Mob } from "./types.ts";
 import { queryCell } from "@ragtechdev/pixel-sprites";
 
 /** The people in the room Nour is in (the father only once he has come in; neighbours who are indoors are in their tents, out of sight). */
-/** Neighbours who have come out of their tents to queue at the give-out, while it is open. */
-const queuing = (rt: Runtime, m: Mob) => rt.story.aidOpen && AID.queue.some((q) => q.id === m.def.id);
 export const here = (rt: Runtime) =>
-    rt.mobs.filter(
-        (m) =>
-            m.def.place === rt.place && (!planOf(rt, m.def).indoors || queuing(rt, m)) && (m !== rt.father || rt.story.fatherIn) && !m.home
-    );
+    rt.mobs.filter((m) => m.def.place === rt.place && !planOf(rt, m.def).indoors && (m !== rt.father || rt.story.fatherIn) && !m.home);
 export const inside = (p: PlaceId) => p === "tent" || p === "blue" || p === "school";
 
 /** Inside a tent Nour stays between the tarp walls, and leaves only through the gap in the near wall. */

@@ -53,3 +53,19 @@ test("flags are worked out from what the story remembers", () => {
     assert.deepEqual([...flags].sort(), ["aid-open", "copying-work", "father-in", "newspaper-with-mother"]);
     assert.equal(flagsOf({ aidOpen: false, tableFilled: false, fatherIn: false, newspaperWith: undefined, copying: undefined }).size, 0);
 });
+
+test("the give-out, Mother's newspaper and Huda's copying are schedule rules, not code", () => {
+    const person = (id) => PEOPLE.find((p) => p.id === id);
+    const plan = (id, flags) => planAt(person(id).schedule, at(flags), id);
+    // While the give-out is open Dalia is behind the table, and each of the queue is out of their tent, standing in line.
+    assert.equal(plan("dalia", ["aid-open"]).at.facing, "right");
+    assert.equal(plan("dalia", []).at, undefined);
+    for (const id of ["adam", "bilal", "aya", "basel"]) {
+        assert.equal(plan(id, []).indoors, true);
+        assert.equal(plan(id, ["aid-open"]).indoors, false);
+        assert.equal(plan(id, ["aid-open"]).at.facing, "left");
+    }
+    assert.equal(plan("mother", ["newspaper-with-mother"]).pose.armPose, "reach");
+    assert.equal(plan("mother", []).pose, undefined);
+    assert.equal(plan("huda", ["copying-work"]).pose.armPose, "work");
+});

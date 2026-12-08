@@ -154,6 +154,7 @@ import { moments as zaidMoments } from "./zaid/dialogue/moments.ts";
 
 export type { PersonDef, Pose, Roam } from "./types.ts";
 export type { Plan, Rule, Schedule } from "./schedule.ts";
+export { atTheAid } from "./aid.ts";
 export { planAt, homeFrom, routine, EVENING_FROM } from "./schedule.ts";
 export { SALMA_LOOK } from "./salma/profile.ts";
 export { STATESMEN } from "./statesmen.ts";

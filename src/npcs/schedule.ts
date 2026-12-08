@@ -1,9 +1,10 @@
 // Where a person is through the day, as data. Each person has a `schedule.ts` beside their profile: a default plan and rules that change it.
 // The rules that match the moment (the hour, the phase of the story) are laid over the default, most specific last, so a person with no rules
 // is simply where their default says. No timer here threatens anything: a schedule only says where people are, never what Nour loses.
+import type { Direction } from "@ragtechdev/pixel-engine";
 import type { When } from "../content/types.ts";
 import { matches, specificity, type Moment } from "../story/when.ts";
-import type { Roam } from "./types.ts";
+import type { Pose, Roam } from "./types.ts";
 
 /** What a person is doing with their time. Fields left out keep what the default (or a less specific rule) says. */
 export interface Plan {
@@ -11,6 +12,10 @@ export interface Plan {
     readonly indoors?: boolean;
     /** The area they stroll in, in tiles; without one they stand where their profile puts them. */
     readonly roam?: Roam;
+    /** Standing at this tile, facing this way, instead of where their profile puts them (the give-out's table and queue). */
+    readonly at?: { readonly x: number; readonly y: number; readonly facing: Direction };
+    /** A pose laid over their look and idle for as long as the rule holds (Mother holding out the newspaper, Huda's hands at work). */
+    readonly pose?: Partial<Pose>;
     /** Walking home to their tent, one after another, so that by sunset the camp is empty of them. */
     readonly home?: boolean;
 }

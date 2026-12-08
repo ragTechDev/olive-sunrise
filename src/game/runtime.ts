@@ -51,8 +51,6 @@ export interface Runtime {
     handedOver: boolean;
     /** The bread her mother passed her is in the air: Nour waits for it. */
     breadFlying: boolean;
-    /** The give-out's people have been set out at the table (Dalia behind it, the queue in front), or sent back. */
-    aidSet: boolean;
     /** The tent's table has been laid with the food Nour brought. */
     tableSet: boolean;
     /** Her phone is in the air between Mazen and Nour. */
@@ -137,7 +135,6 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         }),
         handedOver: false,
         breadFlying: false,
-        aidSet: false,
         tableSet: false,
         phoneFlying: false,
         itemFlying: undefined,
