@@ -1,7 +1,7 @@
 // The saved games the page keeps in localStorage: one that is kept as she plays (`auto`, loaded when the page opens) and any number of named ones,
 // made from the console (`oliveSave.save("before-salma")`) to come back to a stage without replaying the day. What a save holds is in
-// `src/game/save.ts`; this only keeps the text.
-import type { World } from "./game/index.ts";
+// `src/world/save.ts`; this only keeps the text.
+import type { World } from "./world/index.ts";
 
 const PREFIX = "olive-sunrise:save:";
 export const AUTO = "auto";

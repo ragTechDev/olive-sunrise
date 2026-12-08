@@ -2,7 +2,7 @@
 // and the two kinds of money. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
+import { createWorld } from "../src/world/index.ts";
 import { advance, askHuda, faceTile, getMap, goTo, leaveBlue, leaveTent, outside, speakTo, tap, talk, toStation } from "./helpers.mjs";
 
 /** The hero beside the solar station, facing it. */

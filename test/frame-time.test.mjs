@@ -21,7 +21,7 @@ globalThis.OffscreenCanvas = class {
 const nothing = () => {};
 const canvas = new Proxy({}, { get: (t, k) => (k in t ? t[k] : nothing), set: (t, k, v) => ((t[k] = v), true) });
 
-const { createWorld } = await import("../src/game/index.ts");
+const { createWorld } = await import("../src/world/index.ts");
 const { goTo, outside } = await import("./helpers.mjs");
 
 test("a frame of the camp, with Nour walking through its people, is drawn well inside the time it has", async () => {

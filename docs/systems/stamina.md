@@ -6,7 +6,7 @@ status: built
 
 # System: Stamina (olives) and food
 
-- **Where:** (`src/story/stamina.ts`).
+- **Where:** (`src/systems/stamina/`).
 - **Player-facing goal (one sentence):** Nour does heavy work on a full stomach, so she looks for food, shares it, and brings some home.
 - **Pillars served:** 1 (eating visibly restores her); 2 (food comes from neighbours and the shelter, and she brings it home to her family); 5 (nothing bad happens at zero: she rests).
 - **Rules:**

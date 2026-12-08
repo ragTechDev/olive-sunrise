@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { queryCell } from "@ragtechdev/pixel-sprites";
-import { createWorld } from "../src/game/index.ts";
-import { tentsClosed } from "../src/game/rooms.ts";
+import { createWorld } from "../src/world/index.ts";
+import { tentsClosed } from "../src/world/rooms.ts";
 import { BOOK_AT, LAPTOP_AT } from "../src/story/index.ts";
 import {
     advance,

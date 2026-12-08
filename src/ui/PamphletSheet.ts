@@ -1,4 +1,4 @@
-import { PAMPHLET } from "../content/ch1/opening/tent.ts";
+import { PAMPHLET } from "../chapters/ch1/opening/tent/text.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
 import { handshakePicture } from "./Handshake.ts";

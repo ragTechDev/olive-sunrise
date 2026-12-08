@@ -1,6 +1,6 @@
 import { buildIcon, buildLeaf, stampRasters, trimRaster, type Raster } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { BAG_EMPTY, BAG_KEYS_KEYBOARD, BAG_KEYS_PAD, BAG_TITLE, ROW_BAG, ROW_BOX, ROW_HANDS } from "../content/ch1/opening/bag.ts";
+import { BAG_EMPTY, BAG_KEYS_KEYBOARD, BAG_KEYS_PAD, BAG_TITLE, ROW_BAG, ROW_BOX, ROW_HANDS } from "../systems/items/text.ts";
 import { el, type Component } from "./dom.ts";
 import { thingRaster } from "./thing.ts";
 import { panelView, type SlotView } from "./view.ts";

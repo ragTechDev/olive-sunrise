@@ -6,7 +6,7 @@ status: built
 
 # System: Items and trade
 
-- **Where:** (`src/story/items.ts`, `src/story/trade.ts`).
+- **Where:** (`src/systems/items/`, `src/systems/trade/`).
 - **Player-facing goal (one sentence):** What Nour finds in the rubble has value: neighbours will swap it for food and other things.
 - **Pillars served:** 1 (her pockets fill; trades change what she carries); 2 (a neighbour makes the offer and says what they need); 4 (what things are worth is learned from the neighbour, not a tooltip).
 - **Rules:**

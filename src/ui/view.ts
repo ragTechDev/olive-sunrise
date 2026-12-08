@@ -1,10 +1,10 @@
 import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
 import type { Story } from "../story/index.ts";
-import { STASH_SLOTS } from "../story/hands.ts";
-import { ITEM_ABOUT, ITEM_NAMES } from "../content/ch1/opening/trade.ts";
-import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../content/settings.ts";
+import { STASH_SLOTS } from "../systems/hands/rules.ts";
+import { ITEM_ABOUT, ITEM_NAMES } from "../systems/trade/text.ts";
+import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../systems/settings/text.ts";
 import { nameOf } from "../npcs/index.ts";
-import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE, FAMILY } from "../content/friends.ts";
+import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE, FAMILY } from "../systems/relationships/text.ts";
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;

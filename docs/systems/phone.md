@@ -6,7 +6,7 @@ status: built
 
 # System: Phone (the clock and the wallet)
 
-- **Where:** (`src/story/phone.ts`).
+- **Where:** (`src/systems/phone/rules.ts`).
 - **Player-facing goal (one sentence):** Nour's phone tells her the real time and holds her money, but it needs charging at the solar station now and then.
 - **Pillars served:** 1 (charging is a visible wait in which the light moves); 2 (Mazen runs the station and teaches how it works); 5 (a flat phone costs nothing, it only waits to be charged).
 - **Rules:**
@@ -17,7 +17,7 @@ status: built
   - The phone is in Nour's hand, or on the station: A at Mazen's hub leaves it there to charge and A again takes it back. A night away from the station costs 8%; on the station it is full by morning. She says once when it is nearly flat, and once when it is flat.
   - The station is a shared solar charger. Neighbours' devices sit on it; Mazen minds it and the queue.
 - **Inputs and actions used:** A at the station to leave or collect the phone.
-- **Data needed:** `phone: { state: none | held | station, charge }` in the story state (`src/story/phone.ts`); the numbers and words are in `src/content/ch1/opening/phone.ts`.
+- **Data needed:** `phone: { state: none | held | station, charge }` in the story state (`src/systems/phone/rules.ts`); the numbers are in `src/systems/phone/tuning.ts` and the words in `text.ts`.
 - **Edge cases:** leaving the phone and walking away must be safe; collecting it before it is full is fine; sleeping drains it a little.
 - **Definition of done:** she collects the phone, sees the time, lets it run down on Day 1, and charges it again.
 - **Out of scope:** phone calls, messages, apps, a fixed wage for Mazen.

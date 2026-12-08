@@ -1,6 +1,6 @@
 import { buildIcon } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { SETTINGS_OPEN_LABEL } from "../content/settings.ts";
+import { SETTINGS_OPEN_LABEL } from "../systems/settings/text.ts";
 import type { Story } from "../story/index.ts";
 import { el, type Component } from "./dom.ts";
 import "./SettingsIcon.css";

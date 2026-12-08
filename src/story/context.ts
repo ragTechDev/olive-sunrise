@@ -1,5 +1,5 @@
-import { filled } from "./text.ts";
-import { DAY_SECONDS, SUNRISE } from "../content/ch1/opening/clock.ts";
+import { filled } from "./tokens.ts";
+import { DAY_SECONDS, SUNRISE } from "../systems/day-clock/tuning.ts";
 import { createClock, createDialogue, type Clock, type Dialogue, type Line } from "@ragtechdev/pixel-engine";
 import { createState, type StoryState } from "./state.ts";
 import type { Page, Pick } from "./types.ts";

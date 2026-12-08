@@ -1,7 +1,7 @@
 import { fitWindow } from "@ragtechdev/pixel-engine";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
-import { createWorld } from "./game/index.ts";
+import { createWorld } from "./world/index.ts";
 import { AUTO, createSaves } from "./saves.ts";
 import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
@@ -41,10 +41,13 @@ attachKeyboard(window, world.game.input);
 // from the console (`oliveSave.save("name")`), to test a stage without replaying the day.
 const saves = createSaves(world, window.localStorage);
 const params = new URLSearchParams(window.location.search);
-// Ready-made stages (src/stages/*.json, made by `pnpm stages`): `?stage=fig-lane` opens the game as Nour arrives in Fig Lane.
-const stages = import.meta.glob("./stages/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+// Ready-made stages (dev/stages/*.json, made by `pnpm stages`): `?stage=fig-lane` opens the game as Nour arrives in Fig Lane. Dev only: the
+// build leaves them out.
+const stages = (
+    import.meta.env.DEV ? import.meta.glob("../dev/stages/*.json", { query: "?raw", import: "default", eager: true }) : {}
+) as Record<string, string>;
 const stage = params.get("stage");
-const stageText = stage ? stages[`./stages/${stage}.json`] : undefined;
+const stageText = stage ? stages[`../dev/stages/${stage}.json`] : undefined;
 if (params.has("new")) saves.clear();
 else if (stageText) world.load(stageText);
 else saves.load(params.get("slot") ?? AUTO);

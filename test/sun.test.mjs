@@ -1,7 +1,7 @@
 // The colour of the light over the street, by the hour: morning, midday, afternoon, evening and night read at a glance.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { skyTint } from "../src/game/sun.ts";
+import { skyTint } from "../src/render/sun.ts";
 
 test("midday is plain light and every other hour has a colour", () => {
     assert.equal(skyTint(12).a, 0, "no tint at noon");

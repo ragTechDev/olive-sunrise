@@ -6,7 +6,7 @@ Welcome. This is a small project, with room for more.
 
 Anyone who contributes can change anything here, story and world included: the pillars and tone, characters, the narrative bible, the Almanac, each day's beats, the maps and the people, and the code. Talk it through in an issue or on the pull request, and keep the change small.
 
-- **Story and world in code** live in their own folders so they can be edited alone: `src/characters/` (one file per person), `src/places/` (one folder per place) and `src/content/` (the words). They match `docs/characters/`, `docs/world/places/` and `docs/story/`.
+- **Story and world in code** live in their own folders so they can be edited alone: `src/npcs/` (one folder per person, with their words), `src/places/` (one folder per place), `src/systems/` (one folder per system) and `src/chapters/` (one folder per step of the story). They match `docs/characters/`, `docs/world/places/` and `docs/story/`.
 - The pillars in `docs/vision/pillars.md` settle arguments. If something fails one, change or cut it.
 
 ## Where ideas start

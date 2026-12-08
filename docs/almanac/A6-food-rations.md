@@ -19,4 +19,4 @@ Dalia ladles the bowl and hands over the family bag. The note arrives in the not
 ## Assets and engine actions needed
 None beyond a notebook page.
 
-In the game as notebook page A6 (`src/content/ch1/opening/aid.ts`).
+In the game as notebook page A6 (`src/systems/aid/text.ts`).

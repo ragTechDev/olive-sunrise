@@ -44,7 +44,7 @@ export interface StorySave {
 
 export interface Story {
     /** The settings sheet: Esc or the cog opens it, the game waits, and it offers a new game (after asking). */
-    readonly settings: import("./settings.ts").SettingsView;
+    readonly settings: import("../systems/settings/rules.ts").SettingsView;
     toggleSettings(): void;
     closeSettings(): void;
     moveSettings(way: "up" | "down" | "left" | "right"): void;

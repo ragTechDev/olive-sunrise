@@ -2,8 +2,8 @@
 // afternoon at her table. Plays the real world with real input.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COPY_HOURS } from "../src/content/ch1/opening/copy.ts";
-import { createWorld } from "../src/game/index.ts";
+import { COPY_HOURS } from "../src/chapters/ch1/opening/copy/tuning.ts";
+import { createWorld } from "../src/world/index.ts";
 import { CARDBOARD, COPY_SEATS } from "../src/places/index.ts";
 import {
     advance,

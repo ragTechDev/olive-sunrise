@@ -6,7 +6,7 @@ status: built
 
 # System: Day Clock, light and shadow
 
-- **Where:** (the words and numbers are in `src/content/ch1/opening/clock.ts`).
+- **Where:** (the words and numbers are in `src/systems/day-clock/`: `tuning.ts` and `text.ts`).
 - **Player-facing goal (one sentence):** Daylight is the working day: with no artificial light, the sun decides how long Nour can be out doing things (and, later, how long the solar panel charges), and when it sets she makes her way back to the tent to sleep.
 - **Pillars served:** 5 (cozy rhythm: nothing is lost when the sun sets, and she is turned down in her own gentle words); 1 (the light and shadows show time, never only a number).
 - **Rules:**

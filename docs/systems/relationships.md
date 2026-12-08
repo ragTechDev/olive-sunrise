@@ -8,7 +8,7 @@ status: built
 
 > Co-created with the team; numbers are working numbers to tune in play.
 
-- **Where:** the rules in `src/story/relationships.ts`; the words of every event are in `src/content/`.
+- **Where:** the rules in `src/systems/relationships/rules.ts`; the words are in `text.ts` beside it and in each person's `src/npcs/<id>/dialogue/`.
 - **Player-facing goal (one sentence):** Neighbours come to trust Nour as she helps and listens, and the people she trusts most open doors: special events that give her an item or a skill.
 - **Pillars served:** 2 (a neighbour acts, chooses or teaches in every favour and event); 5 (hearts only rise: no decay, no penalty, no neighbour harmed by a mistake); 1 (a heart fills beside their portrait when trust grows).
 - **Rules:**
