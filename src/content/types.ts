@@ -73,6 +73,8 @@ export interface When {
     readonly hearts?: number;
     /** The hours it applies in, from the first (included) to the second (excluded). */
     readonly hours?: readonly [number, number];
+    /** What must be the case in the story (`FLAGS` in `src/story/flags.ts`, for example "aid-open"); a name with a leading "!" must not be. */
+    readonly state?: readonly string[];
 }
 
 /** What one person says in turn when `when` holds, on top of what they say on any day (`dialogue/anyday.ts` in their folder under `src/npcs/`). */
@@ -80,6 +82,8 @@ export interface DialogueSet {
     /** The person's id (`PersonDef.id`). */
     readonly who: string;
     readonly when?: When;
+    /** Which is heard first when several sets apply: higher first, whatever their `when` asks for (default 0). Equal ones go by how specific `when` is, then by the order written. */
+    readonly priority?: number;
     readonly lines: readonly string[];
 }
 
