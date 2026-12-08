@@ -76,7 +76,7 @@ test("her family tell her where to put it when her pockets and her hands are bot
     const ctx = full();
     const hands = handsStep(ctx);
     assert.equal(hands.stashHint("mother"), true);
-    assert.equal(ctx.dialogue.line.speaker, "Mother");
+    assert.equal(ctx.dialogue.line.speaker, "Hala");
     assert.match(ctx.dialogue.line.text, /box/);
     const roomy = createContext(() => false);
     roomy.s.held = ["book"];

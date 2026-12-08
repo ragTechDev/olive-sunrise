@@ -288,13 +288,11 @@ export const STASH_FULL: Talk[] = [{ speaker: "Nour", text: "The box is full to 
 export const STASH_HINTS: Readonly<Record<string, Talk[]>> = {
     mother: [
         {
-            speaker: "Mother",
+            speaker: "Hala",
             text: "Habibti, your pockets are bursting and your hands are full too. Put something in the box by the shelf before you drop it."
         }
     ],
-    father: [
-        { speaker: "Father", text: "You are carrying half the street. The box by the shelf is for exactly that. Put something away." }
-    ],
+    father: [{ speaker: "Munir", text: "You are carrying half the street. The box by the shelf is for exactly that. Put something away." }],
     lina: [{ speaker: "Lina", text: "You have so much! Put it in the box, then show me." }],
     rana: [{ speaker: "Rana", text: "Your hands are all full. The box is over there. It has a lid." }]
 };

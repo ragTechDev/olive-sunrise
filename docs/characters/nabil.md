@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Says the squeak keeps people out of his way.
 - **How they speak:** short and plain. "Mind the cart. The squeak is on purpose. It is a horn."
-- **What they say on any day:** see `src/content/characters/nabil.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/nabil.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/nabil/` (look, place, schedule) and `src/content/npcs/nabil/` (what they say). Shipped lines live only there.

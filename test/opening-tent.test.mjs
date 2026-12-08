@@ -26,7 +26,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
-    assert.ok(!speakers.has("Father"), "the father has not spoken: he is still outside");
+    assert.ok(!speakers.has("Munir"), "the father has not spoken: he is still outside");
     assert.equal(w.story.fatherEntering, true);
     assert.equal(w.story.busy, false);
     advance(w, 300);
@@ -34,7 +34,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
-    for (const who of ["Lina", "Mother", "Father"]) assert.ok(speakers.has(who), who);
+    for (const who of ["Lina", "Hala", "Munir"]) assert.ok(speakers.has(who), who);
     assert.equal(w.story.newspaperWith, "mother", "the father gave it to her mother");
     assert.equal(w.story.pamphletOpen, false, "it does not open until Nour has taken it");
     takeNewspaper(w);

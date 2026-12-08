@@ -14,11 +14,11 @@ status: idea
 - **Small need:** one concrete thing they want right now.
 - **Arc:** where they start, and where they are by the end of each chapter they appear in.
 - **Opinions:** one thing they disagree with Nour about.
-- **How they speak:** a few words and one sample line.
-- **What they say on any day:** two or three lines that fit every day, for `src/content/characters/<id>.ts`. Day-specific talk goes in a dialogue set (`templates/dialogue-set.md`).
+- **How they speak:** a few words and one sample line, as a voice note. The lines the game says live only in `src/content/npcs/<id>/` (`anyday.ts` for any day, `moments.ts` for a moment of the story; see `templates/dialogue-set.md`).
 - **What they carry or own:** objects that tell their story without saying it.
-- **Look:** clothes, colours, one detail (for the character's file in `src/characters/`).
-- **Where they are:** places (`P-` ids), standing or strolling.
+- **Look:** clothes, colours, one detail: the intent, built in `src/npcs/<id>/profile.ts`.
+- **Where they are:** places (`P-` ids), standing or strolling, and what changes it by hour or step of the story (built in `src/npcs/<id>/schedule.ts`).
 - **Relationships:** other characters (`C-` ids) and the history.
 - **Pillar check:** how they act, choose or teach so Nour does not fix everything (pillar 2).
 - **Never:** anything this character must not be made into.
+- **Implementation:** `src/npcs/<id>/` (look, place, schedule) and `src/content/npcs/<id>/` (what they say). Fill in once built; `pnpm docs:check` requires both once the status is `built` or `shipped`.

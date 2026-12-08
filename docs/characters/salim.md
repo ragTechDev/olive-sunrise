@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Says walking is faster than any signal.
 - **How they speak:** short and plain. "Message for the blue tent? I am going that way. I am always going that way."
-- **What they say on any day:** see `src/content/characters/salim.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/salim.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/salim/` (look, place, schedule) and `src/content/npcs/salim/` (what they say). Shipped lines live only there.

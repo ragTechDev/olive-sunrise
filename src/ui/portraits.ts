@@ -1,6 +1,6 @@
 import { avatarPortrait, type Raster } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { LOOK_OF } from "../characters/index.ts";
+import { LOOK_OF } from "../npcs/index.ts";
 
 const cache = new Map<string, Raster | undefined>();
 

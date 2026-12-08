@@ -1,7 +1,7 @@
 // One frame of the game: the story, the people, the hand-overs, the map, the doors, and what the buttons do.
 import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { avatarHandPoint, TILE_SIZE, type AvatarConfig } from "@ragtechdev/pixel-sprites";
-import { NOUR_LOOK } from "../characters/index.ts";
+import { NOUR_LOOK } from "../player/index.ts";
 import { CAMP_SPAWN, CARDBOARD, TENT_START, YARD_SPAWN } from "../places/index.ts";
 import { GAIN_SECONDS } from "./constants.ts";
 import { campWarming } from "./camp-ground.ts";

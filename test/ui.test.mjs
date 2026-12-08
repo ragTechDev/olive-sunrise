@@ -173,7 +173,7 @@ test("beside each neighbour's portrait the hearts begin as one empty heart and g
     assert.deepEqual(heartOf(story(15), "Yousef"), { slots: 5, full: 5 }, "five at most");
     assert.deepEqual(heartOf(story(80), "Yousef"), { slots: 5, full: 5 });
     assert.deepEqual(heartOf(story(3), "Maryam"), { slots: 1, full: 0 }, "a neighbour she has done nothing for");
-    for (const family of ["Mother", "Father", "Rana", "Lina", "Nour", ""]) assert.equal(heartOf(story(3), family), undefined);
+    for (const family of ["Hala", "Munir", "Rana", "Lina", "Nour", ""]) assert.equal(heartOf(story(3), family), undefined);
 });
 
 test("the olives wait for the first meal, then show how full she is", () => {

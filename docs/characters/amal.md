@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** on Day 1 she lends Nour a pencil for the copy of the map ([Q-map](../story/chapters/ch1/quests/Q-map.md)), on a promise Nour chooses how to make; she has hearts like the other friends.
 - **Opinions:** Thinks Nour should teach the children to code before the bricks are done, and says so.
 - **How they speak:** short and plain. "Come at ten. The board is free and so is the lesson."
-- **What they say on any day:** see `src/content/characters/amal.ts`.
 - **What they carry or own:** four pencils for eleven children, counted each evening; chalk (never enough).
-- **Look:** see `src/characters/amal.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), inside the classroom tent (the long green one) among the benches, so Nour goes in to see her.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/amal/` (look, place, schedule) and `src/content/npcs/amal/` (what they say). Shipped lines live only there.

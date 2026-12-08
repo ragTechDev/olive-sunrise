@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Says nothing is straight until you give it a reason.
 - **How they speak:** short and plain. "A crate is a shelf waiting for a reason. Come and hold the board."
-- **What they say on any day:** see `src/content/characters/fouad.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/fouad.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), standing near where they work.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/fouad/` (look, place, schedule) and `src/content/npcs/fouad/` (what they say). Shipped lines live only there.

@@ -75,7 +75,7 @@ export interface When {
     readonly hours?: readonly [number, number];
 }
 
-/** What one person says in turn when `when` holds, on top of what they say on any day (`src/content/characters/`). */
+/** What one person says in turn when `when` holds, on top of what they say on any day (`src/content/npcs/<id>/`). */
 export interface DialogueSet {
     /** The person's id (`PersonDef.id`). */
     readonly who: string;
