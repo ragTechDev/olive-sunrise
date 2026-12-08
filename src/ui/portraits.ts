@@ -6,12 +6,12 @@ const cache = new Map<string, Raster | undefined>();
 
 /**
  * The speaker's head and the top of the body, facing us (the kit's `avatarPortrait`), or undefined for a voice with no look (nothing is
- * shown).
+ * shown). Whatever they are doing in the world (sitting on the floor, lying down), the portrait stands neutral.
  */
 export const portraitOf = (speaker: string): Raster | undefined => {
     if (!cache.has(speaker)) {
         const look = LOOK_OF[speaker];
-        cache.set(speaker, look ? avatarPortrait(look) : undefined);
+        cache.set(speaker, look ? avatarPortrait({ ...look, bodyPose: "stand", legs: undefined, lieSide: undefined }) : undefined);
     }
     return cache.get(speaker);
 };
