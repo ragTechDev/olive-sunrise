@@ -11,14 +11,35 @@ const files = walk(root);
 
 test("content has files", () => assert.ok(files.length >= 4));
 
-test("content imports nothing from outside src/content, except types", () => {
+test("content imports only types, and nothing from outside src/content", () => {
     for (const file of files) {
         const text = readFileSync(file, "utf8");
         for (const m of text.matchAll(/^import\s+(.*?)\s+from\s+"([^"]+)"/gms)) {
-            // Within src/content a file may import values (the registry gathers each person's folder); outside it, only types.
-            const inside = m[2].startsWith(".") && resolve(dirname(file), m[2]).startsWith(root);
-            if (!inside) assert.match(m[1], /^type\b/, `${file}: "${m[0]}" must be a type-only import`);
-            if (m[2].startsWith(".")) assert.ok(inside, `${file}: ${m[2]} reaches outside src/content`);
+            assert.match(m[1], /^type\b/, `${file}: "${m[0]}" must be a type-only import`);
+            if (m[2].startsWith("."))
+                assert.ok(resolve(dirname(file), m[2]).startsWith(root), `${file}: ${m[2]} reaches outside src/content`);
+        }
+    }
+});
+
+// A person's words sit in their own folder (`src/npcs/<id>/anyday.ts`, `moments.ts`, and a file per language later), beside their look and schedule.
+// Those files are words only: type-only imports, and only from src/content/types.ts.
+const npcs = new URL("../src/npcs", import.meta.url).pathname;
+const words = readdirSync(npcs)
+    .filter((n) => statSync(join(npcs, n)).isDirectory())
+    .flatMap((n) =>
+        readdirSync(join(npcs, n))
+            .filter((f) => /^(anyday|moments|[a-z]{2}(-[A-Z]{2})?)\.ts$/.test(f))
+            .map((f) => join(npcs, n, f))
+    );
+
+test("each person's words are type-only and read only src/content/types.ts", () => {
+    assert.ok(words.length >= 90);
+    const types = join(root, "types.ts");
+    for (const file of words) {
+        for (const m of readFileSync(file, "utf8").matchAll(/^import\s+(.*?)\s+from\s+"([^"]+)"/gms)) {
+            assert.match(m[1], /^type\b/, `${file}: "${m[0]}" must be a type-only import`);
+            assert.equal(resolve(dirname(file), m[2]), types.replace(/\.ts$/, "") + ".ts", `${file}: ${m[2]} must be src/content/types.ts`);
         }
     }
 });

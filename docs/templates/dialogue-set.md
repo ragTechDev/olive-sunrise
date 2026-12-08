@@ -20,4 +20,4 @@ day: 0
 - **Pillar check:** a neighbour acts, chooses or teaches (pillar 2).
 
 ## What they say on any day
-Lines that fit every day go in the character's `src/content/npcs/<id>/anyday.ts`, not here. Write them in the character's file under "How they speak".
+Lines that fit every day go in the character's `src/npcs/<id>/anyday.ts`, not here. Write them in the character's file under "How they speak".

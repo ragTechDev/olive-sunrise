@@ -82,14 +82,14 @@ for (const it of items) {
         problems.push(`${it.rel}: chapter ${it.chapter} does not exist`);
 }
 
-// A character that is built or shipped has its folders in the code: `src/npcs/<name>/` and `src/content/npcs/<name>/` (Nour, the player, is `src/player/`).
+// A character that is built or shipped has its folders in the code: `src/npcs/<name>/` (look, schedule and words) (Nour, the player, is `src/player/`).
 const SRC = resolve(import.meta.dirname, "..", "src");
 const BUILT = ["built", "shipped"];
 for (const it of items) {
     if (it.type !== "character" || !BUILT.includes(it.status) || !it.rel.startsWith("characters/")) continue;
     const name = it.rel.replace(/^characters\//, "").replace(/\.md$/, "");
     if (name === "README") continue;
-    const needs = name === "nour" ? ["player"] : [`npcs/${name}`, `content/npcs/${name}`];
+    const needs = name === "nour" ? ["player"] : [`npcs/${name}`];
     for (const dir of needs)
         if (!existsSync(join(SRC, dir))) problems.push(`${it.rel}: status is ${it.status} but src/${dir}/ does not exist`);
 }
