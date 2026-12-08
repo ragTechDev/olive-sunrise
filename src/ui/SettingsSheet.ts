@@ -29,6 +29,7 @@ export function SettingsSheet(parent: HTMLElement): Component {
             root.setAttribute("aria-label", view.title);
             body.replaceChildren();
             el("h2", "settings-sheet__title", body).textContent = view.title;
+            el("p", "settings-sheet__note", body).textContent = view.note;
             if (view.question) el("p", "settings-sheet__question", body).textContent = view.question;
             view.options.forEach((option, i) => {
                 const button = el("button", "settings-sheet__option", body);

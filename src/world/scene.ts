@@ -35,12 +35,20 @@ export function createScene(rt: Runtime) {
         },
         update(dt) {
             rt.actAt = undefined;
+            if (story.settings.open) {
+                // The settings sheet is open: the game is paused. The clock, the neighbours and the animations all stand still; only the
+                // sheet answers (the arrows move, A chooses, B goes back).
+                for (const way of ["up", "down", "left", "right"] as const) if (game.input.wasPressed(way)) story.moveSettings(way);
+                if (game.input.wasPressed("a")) story.chooseSettings();
+                if (game.input.wasPressed("b")) story.backSettings();
+                return;
+            }
             // The opening waits in the dark while the rest of the sea's pictures are made, so its slow pan never stops for one.
             story.update(story.openingTime !== undefined && (campWarming(rt.maps.camp) || roomsWarming()) ? 0 : dt);
             rt.updatedAt = now();
             rt.time += dt;
             // A (Space, Z or the A button) skips the opening shot, and the first words begin.
-            if (game.input.wasPressed("a") && !story.settings.open) story.skipOpening();
+            if (game.input.wasPressed("a")) story.skipOpening();
             transition.update(dt);
             rt.passage.update(dt);
             rt.night.update(dt);
@@ -173,14 +181,8 @@ export function createScene(rt: Runtime) {
                 });
             }
             if (story.takeNewGame()) rt.newGame?.();
-            if (game.input.wasPressed("start") && !story.settings.open) story.toggleMap();
-            if (story.settings.open) {
-                // The settings sheet is open: everything waits; the arrows move, A chooses, B goes back.
-                rt.hero.step(dt, null, walkable);
-                for (const way of ["up", "down", "left", "right"] as const) if (game.input.wasPressed(way)) story.moveSettings(way);
-                if (game.input.wasPressed("a")) story.chooseSettings();
-                if (game.input.wasPressed("b")) story.backSettings();
-            } else if (transition.leaving || rt.passage.active || rt.night.active) {
+            if (game.input.wasPressed("start")) story.toggleMap();
+            if (transition.leaving || rt.passage.active || rt.night.active) {
                 // The screen is darkening: she waits for the other side.
                 rt.hero.step(dt, null, walkable);
             } else if (story.openingTime !== undefined) {

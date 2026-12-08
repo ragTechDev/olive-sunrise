@@ -48,12 +48,14 @@ test("the sheet's words come from the content, and while it is open the world wa
     const view = settingsView(w.story);
     assert.equal(view.open, true);
     assert.ok(view.options.some((o) => o.label === SETTINGS_NEW));
+    assert.ok(view.note.length > 0, "it says the game is paused");
     const hour = w.story.clock.hour;
     const [x, y] = [w.hero.x, w.hero.y];
     w.game.input.press("right");
     advance(w, 60);
     w.game.input.release("right");
     assert.deepEqual([w.hero.x, w.hero.y], [x, y], "she does not walk");
+    assert.equal(w.story.clock.hour, hour, "the clock stands still");
     w.story.chooseSettings(1);
     assert.equal(settingsView(w.story).question, SETTINGS_SURE);
     w.story.chooseSettings(1);

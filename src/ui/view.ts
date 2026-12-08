@@ -2,7 +2,7 @@ import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
 import type { Story } from "../story/index.ts";
 import { STASH_SLOTS } from "../systems/hands/rules.ts";
 import { ITEM_ABOUT, ITEM_NAMES } from "../systems/trade/text.ts";
-import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../systems/settings/text.ts";
+import { SETTINGS_KEYS, SETTINGS_PAUSED, SETTINGS_SURE, SETTINGS_TITLE } from "../systems/settings/text.ts";
 import { nameOf } from "../npcs/index.ts";
 import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE, FAMILY } from "../systems/relationships/text.ts";
 
@@ -282,6 +282,8 @@ export interface SettingsSheetView {
     readonly title: string;
     /** The question, while it asks if she is sure. */
     readonly question: string;
+    /** Says the game is paused while the sheet is open. */
+    readonly note: string;
     readonly options: readonly { readonly label: string; readonly on: boolean }[];
     readonly keys: string;
 }
@@ -292,6 +294,7 @@ export function settingsView(story: Story): SettingsSheetView {
         open: s.open,
         title: SETTINGS_TITLE,
         question: s.confirming ? SETTINGS_SURE : "",
+        note: SETTINGS_PAUSED,
         options: s.options.map((label, i) => ({ label, on: i === s.cursor })),
         keys: SETTINGS_KEYS
     };
