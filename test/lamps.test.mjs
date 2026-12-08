@@ -1,7 +1,7 @@
 // The light indoors: every tent has a lantern that lights it, faint by day and strong at night.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ambientAt, flameLevel, flickered, lampsOf } from "../src/game/lamps.ts";
+import { ambientAt, flameLevel, flickered, lampsOf } from "../src/render/lamps.ts";
 import { tentInterior, blueInterior, schoolInterior } from "../src/places/index.ts";
 
 test("every indoor place has a lantern, and its lamp hangs inside the room", () => {

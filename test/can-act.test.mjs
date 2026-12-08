@@ -1,7 +1,7 @@
 // The touch button for A shows only when there is something in front of Nour to act on.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
+import { createWorld } from "../src/world/index.ts";
 import { advance, faceTile, outside, reachYard } from "./helpers.mjs";
 
 test("A has something to do facing a pile of rubble", () => {

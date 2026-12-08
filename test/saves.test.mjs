@@ -1,7 +1,7 @@
 // Saving and loading: a game kept at a quiet moment comes back as it was (story, time, place, the rubble left in the lane), and never mid-sentence.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
+import { createWorld } from "../src/world/index.ts";
 import { createSaves, AUTO } from "../src/saves.ts";
 import { advance, clearOne, enterHome, findHome, heapCount, play, reachYard, rubbleBlocks, tap } from "./helpers.mjs";
 
@@ -124,7 +124,7 @@ test("slots are named, listed and cleared; a broken or old save is refused and c
 
 test("the ready-made Fig Lane stage opens at the arrival, with every pile still there and her house not yet found", async () => {
     const { readFileSync } = await import("node:fs");
-    const text = readFileSync(new URL("../src/stages/fig-lane.json", import.meta.url), "utf8");
+    const text = readFileSync(new URL("../dev/stages/fig-lane.json", import.meta.url), "utf8");
     const w = createWorld();
     assert.equal(w.load(text), true, "run `pnpm stages` if the saved shape changed");
     assert.equal(w.place(), "house");

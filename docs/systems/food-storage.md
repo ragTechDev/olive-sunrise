@@ -8,7 +8,7 @@ status: idea
 
 > A note for a later build, not in Day 1. Written down now so the Day 1 food, bag and give-out work does not make it harder.
 
-- **Where:** (`src/story/`, later), with the words co-written.
+- **Where:** (`src/systems/food-storage/`, later), with the words co-written.
 - **Player-facing goal (one sentence):** The family can keep food at home for a few days, so the days between the shelter's give-outs are covered, but food does not keep for ever.
 - **Pillars served:** 1 (the shelf in the tent visibly fills, and a spoiling item visibly changes); 2 (the family decides what to eat and keep, and teaches what keeps; Nour does not feed everyone alone); 5 (a setback is gentle: nothing harms anyone, and spoiled food is only lost, never a punishment).
 - **Rules (working numbers to tune in play):**

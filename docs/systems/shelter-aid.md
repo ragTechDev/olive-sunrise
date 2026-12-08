@@ -6,7 +6,7 @@ status: built
 
 # System: The shelter and its food give-outs
 
-- **Where:** the schedule is in `src/story/aid.ts`; the words are in `src/content/ch1/opening/aid.ts`.
+- **Where:** the schedule is in `src/systems/aid/rules.ts`; the words are in `text.ts` and the hours in `tuning.ts` beside it.
 - **Player-facing goal (one sentence):** The humanitarian shelter gives out food now and then, and the camp organises itself round the queue.
 - **Pillars served:** 3 (dignity: the aid is part of the day, not a spectacle; no one is shown pleading or ashamed); 2 (neighbours run the queue and look after each other); 4 (rations are explained through an Almanac entry, never a lecture).
 - **Rules:**

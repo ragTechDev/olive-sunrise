@@ -1,8 +1,8 @@
 // The opening shot never shows the empty space beyond the camp, in a window of any size.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openingShot } from "../src/game/opening.ts";
-import { OPENING_PAN, OPENING_ZOOM } from "../src/story/ch1/opening/tent.ts";
+import { openingShot } from "../src/chapters/ch1/opening/tent/choreography.ts";
+import { OPENING_PAN, OPENING_ZOOM } from "../src/chapters/ch1/opening/tent/rules.ts";
 
 const CAMP = { width: 640, height: 512 };
 const FOCUS = { x: 96, y: 96 };

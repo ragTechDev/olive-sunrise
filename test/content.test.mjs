@@ -1,45 +1,42 @@
-// `src/content/` is words only, and depends on nothing outside itself, so whoever writes the story never has to read rules to edit it.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const root = new URL("../src/content", import.meta.url).pathname;
+// Words are kept apart from rules so whoever writes the story never has to read rules to edit it. A words file is `text.ts` or `*.text.ts`
+// (in a system's or a chapter step's folder), anything in `src/content/`, or a person's `dialogue/` files. Each imports only types.
+const src = new URL("../src", import.meta.url).pathname;
 const walk = (dir) =>
     readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : n.endsWith(".ts") ? [join(dir, n)] : []));
-const files = walk(root);
+const all = walk(src);
+const isWords = (f) =>
+    /(^|\/)(text|[\w-]+\.text)\.ts$/.test(f) || f.startsWith(join(src, "content") + "/") || /\/npcs\/[^/]+\/dialogue\/[^/]+\.ts$/.test(f);
+const files = all.filter(isWords);
+const contentTypes = join(src, "content", "types.ts");
 
-test("content has files", () => assert.ok(files.length >= 4));
+test("words files exist in every place they belong", () => {
+    assert.ok(files.length >= 100, `found ${files.length}`);
+    for (const dir of ["systems", "chapters", "npcs", "content"])
+        assert.ok(
+            files.some((f) => f.startsWith(join(src, dir))),
+            dir
+        );
+});
 
-test("content imports only types, and nothing from outside src/content", () => {
+test("a words file imports only types, and only from src/content/types.ts, the engine's types or another words file", () => {
     for (const file of files) {
         const text = readFileSync(file, "utf8");
         for (const m of text.matchAll(/^import\s+(.*?)\s+from\s+"([^"]+)"/gms)) {
             assert.match(m[1], /^type\b/, `${file}: "${m[0]}" must be a type-only import`);
-            if (m[2].startsWith("."))
-                assert.ok(resolve(dirname(file), m[2]).startsWith(root), `${file}: ${m[2]} reaches outside src/content`);
+            if (!m[2].startsWith(".")) continue;
+            const target = resolve(dirname(file), m[2]);
+            assert.ok(target === contentTypes || isWords(target), `${file}: ${m[2]} must be src/content/types.ts or a words file`);
         }
     }
 });
 
-// A person's words sit in their own folder (`src/npcs/<id>/dialogue/`: `anyday.ts`, `moments.ts`, and a file per language later), beside their look and schedule.
-// Those files are words only: type-only imports, and only from src/content/types.ts.
-const npcs = new URL("../src/npcs", import.meta.url).pathname;
-const words = readdirSync(npcs)
-    .filter((n) => existsSync(join(npcs, n, "dialogue")))
-    .flatMap((n) =>
-        readdirSync(join(npcs, n, "dialogue"))
-            .filter((f) => f.endsWith(".ts"))
-            .map((f) => join(npcs, n, "dialogue", f))
-    );
-
-test("each person's words are type-only and read only src/content/types.ts", () => {
-    assert.ok(words.length >= 90);
-    const types = join(root, "types.ts");
-    for (const file of words) {
-        for (const m of readFileSync(file, "utf8").matchAll(/^import\s+(.*?)\s+from\s+"([^"]+)"/gms)) {
-            assert.match(m[1], /^type\b/, `${file}: "${m[0]}" must be a type-only import`);
-            assert.equal(resolve(dirname(file), m[2]), types.replace(/\.ts$/, "") + ".ts", `${file}: ${m[2]} must be src/content/types.ts`);
-        }
+test("rules files hold no dialogue: the words live in words files", () => {
+    for (const file of all.filter((f) => /\/rules\.ts$/.test(f))) {
+        assert.doesNotMatch(readFileSync(file, "utf8"), /speaker:\s*"/, `${file}: a spoken line belongs in a text.ts`);
     }
 });

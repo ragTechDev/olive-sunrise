@@ -1,7 +1,7 @@
 // The opening, the shelter's give-out and the family's supper: the queue forms at 13:00, a bowl and a bag, the bag taken home, the table filled.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
+import { createWorld } from "../src/world/index.ts";
 import { AID } from "../src/places/index.ts";
 import { advance, faceTile, goTo, outside, tap, talk, walk } from "./helpers.mjs";
 

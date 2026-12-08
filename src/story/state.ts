@@ -1,5 +1,5 @@
 import type { Travel, Unlock } from "../places/index.ts";
-import { STAMINA_START } from "../content/ch1/opening/stamina.ts";
+import { STAMINA_START } from "../systems/stamina/tuning.ts";
 import type { Errand, HeartPop, PhoneState, Page, Phase, Pick } from "./types.ts";
 
 /** Everything the opening arc remembers. The steps in `ch1/opening/` read and change it; `createStory` shows it to the rest of the game. */

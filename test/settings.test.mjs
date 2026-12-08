@@ -1,10 +1,10 @@
 // The settings sheet: it opens, the game waits, and a new game is asked about before anything is erased.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
-import { settingsStep } from "../src/story/settings.ts";
+import { createWorld } from "../src/world/index.ts";
+import { settingsStep } from "../src/systems/settings/rules.ts";
 import { settingsView } from "../src/ui/view.ts";
-import { SETTINGS_NEW, SETTINGS_SURE } from "../src/content/settings.ts";
+import { SETTINGS_NEW, SETTINGS_SURE } from "../src/systems/settings/text.ts";
 import { advance, tap } from "./helpers.mjs";
 
 test("it opens and shuts, and the arrows move between the two choices", () => {

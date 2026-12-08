@@ -1,4 +1,4 @@
-import { CONTROLS_PAD, CONTROLS_STICK } from "../content/settings.ts";
+import { CONTROLS_PAD, CONTROLS_STICK } from "../systems/settings/text.ts";
 import { isTouch } from "../touch.ts";
 import { getControls, setControls } from "./controls.ts";
 import { el, type Component } from "./dom.ts";

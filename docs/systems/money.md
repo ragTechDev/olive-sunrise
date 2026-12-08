@@ -6,7 +6,7 @@ status: built
 
 # System: Money (cash and digital coins)
 
-- **Where:** (`src/story/money.ts`, with the phone's wallet in `src/story/phone.ts`).
+- **Where:** (`src/systems/phone/rules.ts`).
 - **Player-facing goal (one sentence):** Nour pays and gets paid in two kinds of money, scarce paper and plentiful digital coins, and learns which one a neighbour can take.
 - **Pillars served:** 1 (the purse or the phone's coin count changes at every sale); 2 (a neighbour names the price and says how they like to be paid); 4 (why the camp uses both is told through details, such as worn notes, never a lecture); 5 (nothing is stolen or lost, a flat phone only waits).
 - **The two kinds:**
@@ -23,7 +23,7 @@ status: built
   - The first purse is a few notes from the family tin (working number: 3), which her mother presses into her hand. The purse appears on screen then. The wallet on the phone starts at 0 when Mazen gives the phone back; the first sale is copper scrap to Mazen, paid in digital coins.
 - **Teaching order (one idea at a time):** cash first, in the tent, since everyone understands it; digital money at the station, when the phone comes back; the choice of how to pay at the first trade; "some places take only one kind" at the second.
 - **Inputs and actions used:** a pay-or-be-paid choice in a trade dialogue.
-- **Data needed:** `cash` and `coins` (counts) in the story state; the rules (`pay`, `earn`, `cannotPay`) are in `src/story/phone.ts`.
+- **Data needed:** `cash` and `coins` (counts) in the story state; the rules (`pay`, `earn`, `cannotPay`) are in `src/systems/phone/rules.ts`.
 - **Built so far:** the notes from the family tin, the purse, the phone's wallet, and the rules for paying and being paid with each. The first sale itself comes with trade (see [S-items-trade](items-trade.md)).
 - **Edge cases:** the phone left on the station cannot pay (she can still barter or use cash); zero cash and a flat phone is never a dead end on Day 1 (the give-out feeds the family and barter still works); prices are whole numbers.
 - **Definition of done:** on Day 1 she is given notes, sees the purse, collects the phone, sells scrap for coins, and once cannot pay with the phone because it is flat (or at a cash-only place) and finds another way.

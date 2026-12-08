@@ -2,8 +2,8 @@
 // give-to-Huda panel chooses several things to hand over together.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
-import { BAG_SLOTS, add, bagUsed, bagSpace, keep as keepItems, pickUp } from "../src/story/items.ts";
+import { createWorld } from "../src/world/index.ts";
+import { BAG_SLOTS, add, bagUsed, bagSpace, keep as keepItems, pickUp } from "../src/systems/items/rules.ts";
 import { createState } from "../src/story/state.ts";
 import { keepTipShown, panelView } from "../src/ui/view.ts";
 import { advance, faceTile, gatherCardboard, getPencil, goTo, keep, leaveBlue, talk, tap, toGather, walk } from "./helpers.mjs";

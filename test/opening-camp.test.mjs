@@ -1,9 +1,9 @@
 // The opening, the camp: the neighbours, the errand for the map and Huda's tent. Plays the real world headlessly (`pnpm test`).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWorld } from "../src/game/index.ts";
+import { createWorld } from "../src/world/index.ts";
 import { DOORS, campRows } from "../src/places/index.ts";
-import { feetOf, overlap } from "../src/game/constants.ts";
+import { feetOf, overlap } from "../src/world/constants.ts";
 import {
     advance,
     askHuda,

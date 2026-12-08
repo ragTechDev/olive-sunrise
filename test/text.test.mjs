@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { PLAYER_TOKEN, fill, filled } from "../src/story/text.ts";
+import { PLAYER_TOKEN, fill, filled } from "../src/story/tokens.ts";
 
 test("the token is replaced everywhere in a line, by her name or by one given", () => {
     assert.equal(fill("{player}? {player}! Is that you?"), "Nour? Nour! Is that you?");
@@ -18,7 +18,7 @@ test("the only token in the words is {player} (a typo would be shown as it is wr
     const src = new URL("../src", import.meta.url).pathname;
     let uses = 0;
     for (const file of walk(src)) {
-        if (file.endsWith("text.ts")) continue;
+        if (file.endsWith("story/tokens.ts")) continue;
         for (const m of readFileSync(file, "utf8").matchAll(/"[^"\n]*(\{[A-Za-z_]+\})[^"\n]*"/g)) {
             // template placeholders in code (`${x}`) are not words
             if (m[0].includes("${")) continue;

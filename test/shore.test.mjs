@@ -1,8 +1,8 @@
 // The sea is not a wall of tiles: its edge comes in and goes out, and Nour can walk right up to it wherever it is.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { waterEdge } from "../src/game/camp-ground.ts";
-import { createWorld } from "../src/game/index.ts";
+import { waterEdge } from "../src/render/camp-ground.ts";
+import { createWorld } from "../src/world/index.ts";
 import { goTo, outside, walk } from "./helpers.mjs";
 
 /** The water's edge at a row of pixels, nearest and furthest from the land over the tide's loop (a quarter second a picture). */

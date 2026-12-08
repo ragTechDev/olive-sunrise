@@ -23,15 +23,18 @@ docs/                   the game's plan: vision, world, characters, story, syste
   ideas/                a pool of ideas, nothing there is canon until approved
   templates/            one template per kind of item
 src/
-  characters/           one file per person: look, room, where they stand, how they idle (no words)
+  npcs/                 one folder per neighbour: profile, schedule and dialogue/ (their words)
+  player/               Nour, the player: her look, and later avatar customization
   places/               one folder per place: camp/, house-yard/, family-tent/, huda-tent/, world-map/
-  content/              every word: scenes, quest lines, notebook pages, what people say
-    characters/         what each person says on any day
-    ch1/opening/        the opening arc's words, by step; add an arc as its own folder
-  story/                the rules of the story: phases, what unlocks what, what a day remembers
-  game/                 the world as code: walking, interaction, people moving, drawing
+  systems/              one folder per system (stamina, phone, aid, trade, ...): rules.ts, tuning.ts (numbers), text.ts (words)
+  chapters/ch1/         the story as it is played: opening/<step>/ with rules.ts, text.ts, tuning.ts and the step's choreography
+  story/                the small core every chapter uses: state, context, the matcher, flags, dialogue picking
+  content/              the shapes the words are written in, and the calendar
+  world/                the world as code: walking, interaction, people moving, saves
+  render/               the picture: ground, sun, lamps, marks, item art
   ui/                   the words on screen (dialogue box, quest line, map, notebook), over the canvas
   theme.ts, main.ts     the fonts and colours; connecting the game to the page
+dev/stages/            ready-made saved games for testing (`pnpm stages`); not part of the build
 test/                   the opening arc played headlessly, one file per step, plus the checks on content and docs
 scripts/                the docs check and index
 ```
@@ -40,12 +43,12 @@ scripts/                the docs check and index
 
 | I want to… | Go to |
 |---|---|
-| Write or change what someone says | `src/content/` (any day: `characters/<id>.ts`; one moment of the story: `ch1/opening/camp.ts`) |
-| Add a person | a file in `src/characters/`, a file in `src/content/characters/`, and `docs/characters/` |
+| Write or change what someone says | `src/npcs/<id>/dialogue/` (`anyday.ts`; one moment of the story: `moments.ts`) |
+| Add a person | a folder `src/npcs/<id>/` (profile, schedule, dialogue), and `docs/characters/` |
 | Add or change a place | `src/places/<place>/` and `docs/world/places/` |
-| Add an arc | `src/content/chN/<arc>/`, `src/story/chN/<arc>/`, `docs/story/chapters/chN/<arc>.md` |
+| Add an arc | `src/chapters/chN/<arc>/<step>/` (`rules.ts`, `text.ts`), `docs/story/chapters/chN/<arc>.md` |
 | Add an idea for the story | `docs/ideas/` |
-| Add a notebook (Almanac) page | `docs/almanac/`, then `src/content/` |
+| Add a notebook (Almanac) page | `docs/almanac/`, then the `text.ts` of the step or system that unlocks it |
 | Change the pictures, fonts or colours | `src/ui/`, `src/theme.ts` |
 
 The guides for the kit are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).
