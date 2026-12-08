@@ -47,7 +47,7 @@ test("everyone has a schedule, a profile and a folder of their own, and their wo
     for (const f of folders) assert.ok(existsSync(new URL(`../src/npcs/${f}/profile.ts`, import.meta.url)), `${f} has no profile.ts`);
     // Everyone who can be talked to has their words and their schedule in the same folder (Salma is only a look).
     for (const f of folders.filter((n) => n !== "salma"))
-        for (const file of ["anyday.ts", "moments.ts", "schedule.ts"])
+        for (const file of ["dialogue/anyday.ts", "dialogue/moments.ts", "schedule.ts"])
             assert.ok(existsSync(new URL(`../src/npcs/${f}/${file}`, import.meta.url)), `${f} has no ${file}`);
     const ids = new Set(PEOPLE.map((p) => p.id));
     for (const id of Object.keys(ANYDAY)) assert.ok(ids.has(id), `${id} says things but is not in PEOPLE`);

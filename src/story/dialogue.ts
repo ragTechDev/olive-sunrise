@@ -1,6 +1,6 @@
 // What people say when Nour talks to them. The words are in each person's folder, `src/npcs/<id>/`; this picks which of them apply right now.
-//   - `moments.ts`: sets of lines for a moment of the story, by chapter, phase, hearts or hour.
-//   - `anyday.ts`: what each person says on any day.
+//   - `dialogue/moments.ts` (in each person's folder): sets of lines for a moment of the story, by chapter, phase, hearts or hour.
+//   - `dialogue/anyday.ts`: what each person says on any day.
 // The sets that match are heard first, most specific first, then what the person says on any day.
 import { ANYDAY, MOMENTS } from "../npcs/index.ts";
 import type { DialogueSet, Phase, When } from "./types.ts";
