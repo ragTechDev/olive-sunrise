@@ -2,7 +2,7 @@
 // hand-overs and the fade.
 import { createCamera, createMover, createToss, createTransition, type Direction } from "@ragtechdev/pixel-engine";
 import { mapTileSize, TILE_SIZE, type TileMap } from "@ragtechdev/pixel-sprites";
-import { PEOPLE } from "../characters/index.ts";
+import { PEOPLE } from "../npcs/index.ts";
 import {
     blueInterior,
     camp,

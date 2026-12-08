@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Says the grove was greener, and then says it will be again.
 - **How they speak:** short and plain. "Sit. The shade is for everyone, and there is a cup for you."
-- **What they say on any day:** see `src/content/characters/wardeh.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/wardeh.ts`: everyday, modest clothes in earthy colours, white hair.
+- **Look:** everyday, modest clothes in earthy colours, white hair.
 - **Where they are:** [Tent City](../world/places/tent-city.md), standing near where they work.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/wardeh/` (look, place, schedule) and `src/content/npcs/wardeh/` (what they say). Shipped lines live only there.

@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** shows the map only to someone the camp trusts, but cannot give hers away: it is the only copy the committee left. She and Nour copy it side by side at her table, and that afternoon's work earns Nour her heart.
 - **Opinions:** A map is only as safe as the hands it is in.
 - **How they speak:** warm, direct, brisk. "First, a small thing. Then we talk."
-- **What they say on any day:** see `src/content/characters/huda.ts`.
 - **What they carry or own:** blankets, a kettle, the committee's map (the one copy), a table with a laptop and tools.
-- **Look:** see `src/characters/huda.ts`.
+- **Look:** see Implementation below.
 - **Where they are:** the blue tent in [Tent City](../world/places/tent-city.md).
 - **Relationships:** neighbours of the camp; Yousef (sends the kettle to him).
 - **Pillar check:** she decides when she trusts Nour; Nour does not fix her day for her (pillar 2).
 - **Never:** a gatekeeper who is cruel, or a prop.
+- **Implementation:** `src/npcs/huda/` (look, place, schedule) and `src/content/npcs/huda/` (what they say). Shipped lines live only there.

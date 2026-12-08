@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAvatar, resolveAvatarConfig } from "@ragtechdev/pixel-sprites";
-import { NOUR_LOOK, SALMA_LOOK } from "../src/characters/index.ts";
+import { SALMA_LOOK } from "../src/npcs/index.ts";
+import { NOUR_LOOK } from "../src/player/index.ts";
 
 const faces = ["front", "back", "left", "right"];
 const poses = ["neutral", "left", "right"];

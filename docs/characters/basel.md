@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Insists the biggest shell is a trumpet.
 - **How they speak:** short and plain. "That shell is a trumpet. Put it to your ear. Not that ear."
-- **What they say on any day:** see `src/content/characters/basel.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/basel.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/basel/` (look, place, schedule) and `src/content/npcs/basel/` (what they say). Shipped lines live only there.

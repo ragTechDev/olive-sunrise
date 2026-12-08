@@ -1,10 +1,12 @@
 // The people of the world: how each looks right now, the father's walk into the tent, and the neighbours' strolling. Matches
-// `docs/characters/`.
+// `docs/characters/`, and the schedules in `src/npcs/`.
 import { createWanderer, stepToward, type Wanderer } from "@ragtechdev/pixel-engine";
 import { editMap, tentBox, tentFootprint, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { SUNSET } from "../content/ch1/opening/clock.ts";
+import { homeFrom, type Roam } from "../npcs/index.ts";
 import { AID, FATHER_PATH } from "../places/index.ts";
 import { FATHER_SPEED, RUN_SPEED, STROLL_SPEED, feetOf, overlap } from "./constants.ts";
+import { planOf } from "./plan.ts";
 import { intoSea, open } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
@@ -45,25 +47,31 @@ export const fatherWalks = (rt: Runtime, dt: number) => {
     father.y = next.y;
 };
 
-/** The people of the camp: a stroll (or a run) for those with an area to keep to, standing still for the rest. */
+/** The area each wanderer keeps to now, to notice when a rule of the schedule moves them to another. */
+const keeping = new WeakMap<Wanderer, Roam>();
+
+const wandererFor = (rt: Runtime, m: Mob, roam: Roam): Wanderer => {
+    const { run } = m.def;
+    const wanderer = createWanderer({
+        area: roam,
+        cell: TILE_SIZE,
+        speed: run ? RUN_SPEED : STROLL_SPEED,
+        random: rt.chance,
+        wait: m.wait,
+        facing: m.facing,
+        rest: run ? [0.2, 1] : [1.5, 5.5],
+        bump: run ? [0.2, 0.6] : [0.6, 1.6]
+    });
+    keeping.set(wanderer, roam);
+    return wanderer;
+};
+
+/** The people of the camp: a stroll (or a run) for those whose schedule gives them an area to keep to, standing still for the rest. */
 export function createWanderers(rt: Runtime): Map<Mob, Wanderer> {
     const wanderers = new Map<Mob, Wanderer>();
     for (const m of rt.mobs) {
-        const { roam, run } = m.def;
-        if (!roam) continue;
-        wanderers.set(
-            m,
-            createWanderer({
-                area: roam,
-                cell: TILE_SIZE,
-                speed: run ? RUN_SPEED : STROLL_SPEED,
-                random: rt.chance,
-                wait: m.wait,
-                facing: m.facing,
-                rest: run ? [0.2, 1] : [1.5, 5.5],
-                bump: run ? [0.2, 0.6] : [0.6, 1.6]
-            })
-        );
+        const { roam } = planOf(rt, m.def);
+        if (roam) wanderers.set(m, wandererFor(rt, m, roam));
     }
     return wanderers;
 }
@@ -113,9 +121,7 @@ export const arrangeAid = (rt: Runtime) => {
     }
 };
 
-/** From this hour the neighbours begin to go home to their tents, one after another, so that by sunset the camp is empty of them. */
-const GO_HOME_FROM = 18;
-/** How long after that the last of them sets out, in hours. */
+/** How long after their schedule's first hour for going home the last of them sets out, in hours. */
 const GO_HOME_SPREAD = 0.45;
 /** How fast they walk home, in pixels a second: a little quicker than a stroll. */
 const HOME_SPEED = 24;
@@ -124,7 +130,7 @@ const HOME_SPEED = 24;
 const leavesAt = (m: Mob): number => {
     let h = 0;
     for (const c of m.def.id) h = (h * 31 + c.charCodeAt(0)) % 97;
-    return GO_HOME_FROM + (h / 97) * GO_HOME_SPREAD;
+    return homeFrom(m.def.schedule) + (h / 97) * GO_HOME_SPREAD;
 };
 
 /** The tent each person goes home to (the one nearest where they live), as the point in front of its door and the doorway itself. */
@@ -158,7 +164,7 @@ const reached = new WeakSet<Mob>();
 
 /** Whether this person is on the way home now (so they do not stroll). */
 export const goingHome = (rt: Runtime, m: Mob): boolean =>
-    m.def.place === "camp" && !m.home && rt.story.clock.hour >= leavesAt(m) && rt.story.phase !== "tent";
+    m.def.place === "camp" && !m.home && !!planOf(rt, m.def).home && rt.story.clock.hour >= leavesAt(m);
 
 /**
  * The evening: from six the people of the camp go home to their tents one by one, walking to the front of the tent and in at its door, and by
@@ -168,8 +174,8 @@ export const evening = (rt: Runtime, dt: number) => {
     const hour = rt.story.clock.hour;
     for (const m of rt.mobs) {
         if (m.def.place !== "camp") continue;
-        const out = !m.def.indoors || rt.story.aidOpen;
-        if (hour < GO_HOME_FROM - 0.1) {
+        const out = !planOf(rt, m.def).indoors || rt.story.aidOpen;
+        if (hour < homeFrom(m.def.schedule) - 0.1) {
             // A new day: they are out again where they live.
             reached.delete(m);
             if (m.home) {
@@ -208,8 +214,12 @@ export const evening = (rt: Runtime, dt: number) => {
 
 /** One frame of a neighbour's stroll, always facing Nour while she talks to them. */
 export const wander = (rt: Runtime, wanderers: Map<Mob, Wanderer>, m: Mob, dt: number) => {
-    const wanderer = wanderers.get(m);
-    if (!wanderer || rt.place !== "camp" || goingHome(rt, m)) return;
+    const roam = planOf(rt, m.def).roam;
+    let wanderer = wanderers.get(m);
+    // A rule of the schedule gives them somewhere else to keep to: they take it up from where they stand.
+    if (roam && (!wanderer || keeping.get(wanderer) !== roam)) wanderers.set(m, (wanderer = wandererFor(rt, m, roam)));
+    if (!roam || !wanderer) return;
+    if (rt.place !== "camp" || goingHome(rt, m)) return;
     if (atAid(rt, m)) {
         wanderer.stop();
         m.moving = false;

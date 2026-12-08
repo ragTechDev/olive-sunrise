@@ -1,6 +1,6 @@
 import type { Direction, Game } from "@ragtechdev/pixel-engine";
 import type { TileMap } from "@ragtechdev/pixel-sprites";
-import type { PersonDef } from "../characters/index.ts";
+import type { PersonDef } from "../npcs/index.ts";
 import type { PlaceId } from "../places/index.ts";
 import type { Story } from "../story/index.ts";
 

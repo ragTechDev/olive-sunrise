@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Is certain she is strong enough for the big jug.
 - **How they speak:** short and plain. "I carry the small jug all by myself. The big jug is next."
-- **What they say on any day:** see `src/content/characters/dina.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/dina.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), strolling in a small area.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/dina/` (look, place, schedule) and `src/content/npcs/dina/` (what they say). Shipped lines live only there.

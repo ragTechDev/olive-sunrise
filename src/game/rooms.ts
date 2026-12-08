@@ -16,6 +16,7 @@ import {
     type PlaceId
 } from "../places/index.ts";
 import { blocker, feetOf, overlap } from "./constants.ts";
+import { planOf } from "./plan.ts";
 import { waterEdge } from "./camp-ground.ts";
 import { mapSize, type Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
@@ -26,7 +27,8 @@ import { queryCell } from "@ragtechdev/pixel-sprites";
 const queuing = (rt: Runtime, m: Mob) => rt.story.aidOpen && AID.queue.some((q) => q.id === m.def.id);
 export const here = (rt: Runtime) =>
     rt.mobs.filter(
-        (m) => m.def.place === rt.place && (!m.def.indoors || queuing(rt, m)) && (m !== rt.father || rt.story.fatherIn) && !m.home
+        (m) =>
+            m.def.place === rt.place && (!planOf(rt, m.def).indoors || queuing(rt, m)) && (m !== rt.father || rt.story.fatherIn) && !m.home
     );
 export const inside = (p: PlaceId) => p === "tent" || p === "blue" || p === "school";
 

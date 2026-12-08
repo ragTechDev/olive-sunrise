@@ -110,7 +110,7 @@ export function createQuestCycle(seconds = QUEST_SECONDS) {
 const HEART_POINTS = 3;
 const HEART_COUNT = 5;
 /** The people who have no hearts beside their portrait: the family, and Nour herself. */
-const NO_HEART = new Set(["Nour", "Mother", "Father", "Rana", "Lina"]);
+const NO_HEART = new Set(["Nour", "Hala", "Munir", "Rana", "Lina"]);
 
 /** The hearts beside a portrait: `slots` of them are shown (one more is added as each fills), and `full` of them are full (a part of a heart while one is filling). */
 export interface HeartRow {

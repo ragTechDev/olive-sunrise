@@ -15,10 +15,10 @@ status: candidate
 - **Arc:** none yet; an everyday neighbour of Tent City for Chapter 1.
 - **Opinions:** Will not let anyone fill from the wrong barrel, even Nour.
 - **How they speak:** short and plain. "The left barrel is for drinking. The right is for washing. Please."
-- **What they say on any day:** see `src/content/characters/nadia.ts`.
 - **What they carry or own:** ?
-- **Look:** see `src/characters/nadia.ts`: everyday, modest clothes in earthy colours.
+- **Look:** everyday, modest clothes in earthy colours.
 - **Where they are:** [Tent City](../world/places/tent-city.md), standing near where they work.
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
+- **Implementation:** `src/npcs/nadia/` (look, place, schedule) and `src/content/npcs/nadia/` (what they say). Shipped lines live only there.
