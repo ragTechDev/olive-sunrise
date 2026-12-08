@@ -10,7 +10,7 @@ import { copyScene } from "./copy.ts";
 import { pileCentre, working } from "./work.ts";
 import { salmaScene } from "./salma.ts";
 import { actTarget, interact, walkToBed, walkToMother } from "./interact.ts";
-import { arrangeAid, createWanderers, evening, fatherWalks, layTable, wander } from "./people.ts";
+import { arrangePlans, createWanderers, evening, fatherWalks, layTable, wander } from "./people.ts";
 import { checkDoors, follow, go, here, heroOpen, shoreShove, travel } from "./rooms.ts";
 import type { HeldThing, Runtime } from "./runtime.ts";
 import type { Ctx } from "./types.ts";
@@ -148,8 +148,8 @@ export function createScene(rt: Runtime) {
                 rt.gain.left -= dt;
                 if (rt.gain.left <= 0) rt.gain = undefined;
             }
-            // The give-out: its people take their places at the table, or go home as it closes; and food she has brought fills the tent's table.
-            arrangeAid(rt);
+            // People take the places their schedules give them (the give-out's table and queue), or go back as the rule ends; and food she has brought fills the tent's table.
+            arrangePlans(rt);
             layTable(rt);
             // Sami has passed his battery to Nour: it flies from him to her.
             if (story.takeBatteryHandoff() === "sami") {

@@ -19,20 +19,20 @@ export const HINT_MAZEN = "Mazen is waving you over to the solar station.";
 
 /** Dalia, ladling, with the queue behind. */
 export const DALIA_SERVE: Talk[] = [
-    { speaker: "Dalia", text: "Nour! Right on time. There is warm lentil soup today, and the bag is for your family." },
-    { speaker: "Nour", text: "", emote: "love" },
-    { speaker: "Dalia", text: "The bowl is yours, here and now. Eat it while it is hot. Everyone eats first, then we count the rest." }
+    { speaker: "dalia", text: "{player}! Right on time. There is warm lentil soup today, and the bag is for your family." },
+    { speaker: "nour", text: "", emote: "love" },
+    { speaker: "dalia", text: "The bowl is yours, here and now. Eat it while it is hot. Everyone eats first, then we count the rest." }
 ];
 export const DALIA_BAG: Talk[] = [
     {
-        speaker: "Dalia",
+        speaker: "dalia",
         text: "Lentils, flour and a tin of oil. Take it home before the light goes. Your mother will know what to do with it."
     },
-    { speaker: "Nour", text: "", emote: "idea" }
+    { speaker: "nour", text: "", emote: "idea" }
 ];
 /** Dalia, once Nour has had her share. */
 export const DALIA_DONE: Talk[] = [
-    { speaker: "Dalia", text: "You have had yours. Mind the queue on your way: they are all friends here." }
+    { speaker: "dalia", text: "You have had yours. Mind the queue on your way: they are all friends here." }
 ];
 /** The notebook page the give-out opens: how rations are counted. */
 export const NOTE_RATIONS: Page = {
@@ -44,41 +44,41 @@ export const NOTE_RATIONS: Page = {
 /** Her mother, with the bag put down in the tent. */
 export const MOTHER_BAG: Talk[] = [
     {
-        speaker: "Hala",
+        speaker: "mother",
         text: "Lentils, flour and oil. Dalia's ladle is generous when nobody is counting. Put it by the stove: tonight we eat well."
     },
-    { speaker: "Lina", text: "Did you bring me something from the house?" },
-    { speaker: "Nour", text: "", emote: "question" },
-    { speaker: "Hala", text: "She brought us supper, little one. That is something from the camp." }
+    { speaker: "lina", text: "Did you bring me something from the house?" },
+    { speaker: "nour", text: "", emote: "question" },
+    { speaker: "mother", text: "She brought us supper, little one. That is something from the camp." }
 ];
 export const MOTHER_BREAD: Talk[] = [
-    { speaker: "Hala", text: "Flatbread, still soft! Someone has been charming Maryam. Put it on the table." }
+    { speaker: "mother", text: "Flatbread, still soft! Someone has been charming Maryam. Put it on the table." }
 ];
 
 /** Supper, at night: the table filled by many hands. */
 export const SUPPER: Talk[] = [
-    { speaker: "Hala", text: "Sit, all of you. Look at this table." },
-    { speaker: "Munir", text: "Lentils from the shelter, and a daughter who made friends in a day." },
-    { speaker: "Rana", text: "Is there enough? Is there enough for seconds?" },
-    { speaker: "Hala", text: "There is enough for tonight. Tomorrow we find tomorrow's." },
-    { speaker: "Nour", text: "", emote: "love" },
-    { speaker: "Munir", text: "Tomorrow, the whole street. We walk it together, with the map." },
-    { speaker: "Lina", text: "And I get to see the olive tree?" },
-    { speaker: "Hala", text: "If it is still there, you will be the first to hear it. Now eat, and then sleep." }
+    { speaker: "mother", text: "Sit, all of you. Look at this table." },
+    { speaker: "father", text: "Lentils from the shelter, and a daughter who made friends in a day." },
+    { speaker: "sister", text: "Is there enough? Is there enough for seconds?" },
+    { speaker: "mother", text: "There is enough for tonight. Tomorrow we find tomorrow's." },
+    { speaker: "nour", text: "", emote: "love" },
+    { speaker: "father", text: "Tomorrow, the whole street. We walk it together, with the map." },
+    { speaker: "lina", text: "And I get to see the olive tree?" },
+    { speaker: "mother", text: "If it is still there, you will be the first to hear it. Now eat, and then sleep." }
 ];
 /** Supper when she was out all day and a neighbour brought the bag to the tent. */
 export const SUPPER_BROUGHT: Talk[] = [
-    { speaker: "Hala", text: "Dalia's boy brought the family's bag to the tent when he did not see you. Nobody here goes without." },
-    { speaker: "Nour", text: "", emote: "love" },
+    { speaker: "mother", text: "Dalia's boy brought the family's bag to the tent when he did not see you. Nobody here goes without." },
+    { speaker: "nour", text: "", emote: "love" },
     ...SUPPER.slice(0)
 ];
 
 /** At bedtime, after supper: her mother gives her a little more to eat before she lies down. */
 export const BED_MEAL: Talk[] = [
-    { speaker: "Hala", text: "Come here, habibti. A little more bread before you sleep. A full belly makes a quiet night." }
+    { speaker: "mother", text: "Come here, habibti. A little more bread before you sleep. A full belly makes a quiet night." }
 ];
 /** Once she has eaten it, and goes to her mattress. */
 export const BED_GOODNIGHT: Talk[] = [
-    { speaker: "Nour", text: "", emote: "love" },
-    { speaker: "Hala", text: "Now to bed. Tomorrow there is a long street to walk." }
+    { speaker: "nour", text: "", emote: "love" },
+    { speaker: "mother", text: "Now to bed. Tomorrow there is a long street to walk." }
 ];

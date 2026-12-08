@@ -3,6 +3,7 @@ import { stepToward, createMover } from "@ragtechdev/pixel-engine";
 import { queryCell, TILE_SIZE, type PlacedObject } from "@ragtechdev/pixel-sprites";
 import { CARDBOARD, DOOR_PILE, houseAt, isHerPile, isHomePile } from "../places/index.ts";
 import { linesFor } from "../story/index.ts";
+import { flagsOf } from "../story/flags.ts";
 import { REACH, blocker, standing, turnedAway } from "./constants.ts";
 import { here, heroOpen } from "./rooms.ts";
 import { startWork } from "./work.ts";
@@ -57,6 +58,7 @@ const speakTo = (rt: Runtime, m: Mob) => {
         chapter: story.chapter,
         phase: story.phase,
         hour: story.clock.hour,
+        flags: flagsOf(story),
         hearts: Object.fromEntries(story.relationships.map((r) => [r.id, r.hearts]))
     });
     if (m.talkKey !== key) {
@@ -64,7 +66,7 @@ const speakTo = (rt: Runtime, m: Mob) => {
         m.next = 0;
     }
     if (!lines.length) return;
-    story.speak(m.def.name, lines[m.next % lines.length]!);
+    story.speak(m.def.id, lines[m.next % lines.length]!);
     m.next += 1;
 };
 

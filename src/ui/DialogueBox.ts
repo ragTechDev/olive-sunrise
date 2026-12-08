@@ -40,7 +40,7 @@ export function DialogueBox(parent: HTMLElement): Component {
             hint.textContent = press;
             hint.hidden = press === "";
             if (!view.active) return;
-            who.textContent = view.speaker;
+            who.textContent = view.name;
             if (view.speaker !== shown) {
                 shown = view.speaker;
                 portrait.hidden = !paintPortrait(portrait, view.speaker);

@@ -104,9 +104,12 @@ const story = (over = {}) => ({
 
 test("the dialogue box shows the speaker and the words typed so far, and the answers only when the line is done", () => {
     assert.equal(dialogueView(story()).active, false);
-    const line = { speaker: "Salma", text: "I have a keyboard.", choices: [{ label: "Warm" }, { label: "Teach" }] };
+    const line = { speaker: "salma", text: "I have a keyboard.", choices: [{ label: "Warm" }, { label: "Teach" }] };
     const typing = dialogueView(story({ dialogue: { active: true, line, shown: "I have", complete: false, choice: 0 } }));
-    assert.deepEqual([typing.active, typing.speaker, typing.text, typing.choices.length], [true, "Salma", "I have", 0]);
+    assert.deepEqual(
+        [typing.active, typing.speaker, typing.name, typing.text, typing.choices.length],
+        [true, "salma", "Salma", "I have", 0]
+    );
     const done = dialogueView(story({ dialogue: { active: true, line, shown: line.text, complete: true, choice: 1 } }));
     assert.deepEqual(done.choices, [
         { label: "Warm", on: false },
@@ -165,15 +168,15 @@ test("beside each neighbour's portrait the hearts begin as one empty heart and g
     const story = (points) => ({
         relationships: points === undefined ? [] : [{ id: "yousef", name: "Yousef", points, hearts: Math.floor(points / 3) }]
     });
-    assert.deepEqual(heartOf(story(), "Yousef"), { slots: 1, full: 0 }, "one empty heart at the first conversation");
-    assert.deepEqual(heartOf(story(1), "Yousef"), { slots: 1, full: 1 / 3 }, "a first chat: a third of the heart");
-    assert.deepEqual(heartOf(story(2), "Yousef"), { slots: 1, full: 2 / 3 }, "two thirds full");
-    assert.deepEqual(heartOf(story(3), "Yousef"), { slots: 2, full: 1 }, "a favour fills one, and a new empty one is added");
-    assert.deepEqual(heartOf(story(10.5), "Yousef"), { slots: 4, full: 3.5 });
-    assert.deepEqual(heartOf(story(15), "Yousef"), { slots: 5, full: 5 }, "five at most");
-    assert.deepEqual(heartOf(story(80), "Yousef"), { slots: 5, full: 5 });
-    assert.deepEqual(heartOf(story(3), "Maryam"), { slots: 1, full: 0 }, "a neighbour she has done nothing for");
-    for (const family of ["Hala", "Munir", "Rana", "Lina", "Nour", ""]) assert.equal(heartOf(story(3), family), undefined);
+    assert.deepEqual(heartOf(story(), "yousef"), { slots: 1, full: 0 }, "one empty heart at the first conversation");
+    assert.deepEqual(heartOf(story(1), "yousef"), { slots: 1, full: 1 / 3 }, "a first chat: a third of the heart");
+    assert.deepEqual(heartOf(story(2), "yousef"), { slots: 1, full: 2 / 3 }, "two thirds full");
+    assert.deepEqual(heartOf(story(3), "yousef"), { slots: 2, full: 1 }, "a favour fills one, and a new empty one is added");
+    assert.deepEqual(heartOf(story(10.5), "yousef"), { slots: 4, full: 3.5 });
+    assert.deepEqual(heartOf(story(15), "yousef"), { slots: 5, full: 5 }, "five at most");
+    assert.deepEqual(heartOf(story(80), "yousef"), { slots: 5, full: 5 });
+    assert.deepEqual(heartOf(story(3), "maryam"), { slots: 1, full: 0 }, "a neighbour she has done nothing for");
+    for (const family of ["mother", "father", "sister", "lina", "nour", ""]) assert.equal(heartOf(story(3), family), undefined);
 });
 
 test("the olives wait for the first meal, then show how full she is", () => {

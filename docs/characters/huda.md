@@ -21,4 +21,4 @@ status: candidate
 - **Relationships:** neighbours of the camp; Yousef (sends the kettle to him).
 - **Pillar check:** she decides when she trusts Nour; Nour does not fix her day for her (pillar 2).
 - **Never:** a gatekeeper who is cruel, or a prop.
-- **Implementation:** `src/npcs/huda/` (look, place, schedule) and `src/content/npcs/huda/` (what they say). Shipped lines live only there.
+- **Implementation:** `src/npcs/huda/`: `profile.ts` (look, place), `schedule.ts`, and the words in `dialogue/` (`anyday.ts`, `moments.ts`). Shipped lines live only there.

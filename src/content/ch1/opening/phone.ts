@@ -11,16 +11,16 @@ export const PHONE_LOW = 20;
 /** Notes of paper cash from the family tin: her first purse. */
 export const START_CASH = 3;
 
-export const PHONE_LOW_LINE: Talk[] = [{ speaker: "Nour", text: "", emote: "exclamation" }];
-export const PHONE_FLAT_LINE: Talk[] = [{ speaker: "Nour", text: "", emote: "sleepy" }];
+export const PHONE_LOW_LINE: Talk[] = [{ speaker: "nour", text: "", emote: "exclamation" }];
+export const PHONE_FLAT_LINE: Talk[] = [{ speaker: "nour", text: "", emote: "sleepy" }];
 
 /** At the solar station. */
 export const STATION_LEAVE: Talk[] = [
-    { speaker: "Nour", text: "", emote: "love" },
-    { speaker: "Mazen", text: "Leave it with me. It will be waiting for you." }
+    { speaker: "nour", text: "", emote: "love" },
+    { speaker: "mazen", text: "Leave it with me. It will be waiting for you." }
 ];
-export const STATION_TAKE: Talk[] = [{ speaker: "Nour", text: "", emote: "love" }];
-export const STATION_NONE: Talk[] = [{ speaker: "Nour", text: "", emote: "idea" }];
+export const STATION_TAKE: Talk[] = [{ speaker: "nour", text: "", emote: "love" }];
+export const STATION_NONE: Talk[] = [{ speaker: "nour", text: "", emote: "idea" }];
 
 /** Why a way of paying cannot be used right now, in her own words. */
 export const WHY_NOT: Readonly<Record<string, string>> = {

@@ -2,7 +2,7 @@
 import type { Friend } from "./types.ts";
 
 /** Nour's own family: they have no hearts. */
-export const FAMILY: readonly string[] = ["mother", "father", "rana", "lina", "nour"];
+export const FAMILY: readonly string[] = ["mother", "father", "sister", "lina", "nour"];
 
 export const FRIENDS: readonly Friend[] = [
     { id: "huda", name: "Huda" },

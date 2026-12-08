@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { EVENING_FROM, PEOPLE, homeFrom, planAt, routine } from "../src/npcs/index.ts";
-import { ANYDAY, MOMENTS } from "../src/content/npcs/index.ts";
+import { ANYDAY, EVENING_FROM, MOMENTS, PEOPLE, homeFrom, planAt, routine } from "../src/npcs/index.ts";
 
 const roam = { x: 1, y: 2, width: 3, height: 4 };
 
@@ -45,11 +44,11 @@ test("everyone has a schedule, a profile and a folder of their own, and their wo
         assert.ok(p.schedule.default, `${p.id} has no default plan`);
     }
     const folders = readdirSync(new URL("../src/npcs", import.meta.url).pathname).filter((n) => !n.includes("."));
-    const words = readdirSync(new URL("../src/content/npcs", import.meta.url).pathname).filter((n) => !n.includes("."));
     for (const f of folders) assert.ok(existsSync(new URL(`../src/npcs/${f}/profile.ts`, import.meta.url)), `${f} has no profile.ts`);
-    for (const f of words)
-        for (const file of ["anyday.ts", "moments.ts"])
-            assert.ok(existsSync(new URL(`../src/content/npcs/${f}/${file}`, import.meta.url)), `${f} has no ${file}`);
+    // Everyone who can be talked to has their words and their schedule in the same folder (Salma is only a look).
+    for (const f of folders.filter((n) => n !== "salma"))
+        for (const file of ["dialogue/anyday.ts", "dialogue/moments.ts", "schedule.ts"])
+            assert.ok(existsSync(new URL(`../src/npcs/${f}/${file}`, import.meta.url)), `${f} has no ${file}`);
     const ids = new Set(PEOPLE.map((p) => p.id));
     for (const id of Object.keys(ANYDAY)) assert.ok(ids.has(id), `${id} says things but is not in PEOPLE`);
     for (const set of MOMENTS) assert.ok(ids.has(set.who), `${set.who} has a moment but is not in PEOPLE`);

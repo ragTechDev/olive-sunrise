@@ -133,7 +133,7 @@ test("under the third pile is the book: she holds it, reads it through a slow fa
         "no notebook page for the book"
     );
     assert.ok(w.story.clock.hour > hour, "time passed while she read");
-    assert.ok(seen.speakers.has("Salma"));
+    assert.ok(seen.speakers.has("salma"));
     assert.equal(w.story.answer, "teach");
     assert.equal(w.story.phase, "parts");
     assert.ok(w.story.contacts.includes("salma"), "numbers swapped");

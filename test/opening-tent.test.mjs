@@ -26,7 +26,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
-    assert.ok(!speakers.has("Munir"), "the father has not spoken: he is still outside");
+    assert.ok(!speakers.has("father"), "the father has not spoken: he is still outside");
     assert.equal(w.story.fatherEntering, true);
     assert.equal(w.story.busy, false);
     advance(w, 300);
@@ -34,7 +34,7 @@ test("the day opens in the family tent, with the family talking, and nothing to 
         speakers.add(w.story.dialogue.line?.speaker);
         tap(w, "a");
     }
-    for (const who of ["Lina", "Hala", "Munir"]) assert.ok(speakers.has(who), who);
+    for (const who of ["lina", "mother", "father"]) assert.ok(speakers.has(who), who);
     assert.equal(w.story.newspaperWith, "mother", "the father gave it to her mother");
     assert.equal(w.story.pamphletOpen, false, "it does not open until Nour has taken it");
     takeNewspaper(w);
@@ -122,7 +122,7 @@ test("Nour cannot walk across the family's bed, and can still talk to Lina lying
     faceTile(w, Math.round(lina.x / 16), Math.round(lina.y / 16), 1);
     tap(w, "a");
     assert.equal(w.story.busy, true, "Lina answers");
-    assert.equal(w.story.dialogue.line.speaker, "Lina");
+    assert.equal(w.story.dialogue.line.speaker, "lina");
 });
 
 test("Nour cannot walk through Rana sitting on the rug", () => {
@@ -245,7 +245,7 @@ test("at sunset Nour thinks it is time to head back, in a box with her face; and
     w.story.clock.set(1, 19);
     advance(w, 3);
     assert.equal(w.story.busy, true, "the dusk thought");
-    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    assert.equal(w.story.dialogue.line.speaker, "nour");
     assert.equal(w.story.nourEmote, undefined, "words, not a mark");
     assert.equal(dialogueView(w.story).active, true, "her own box, alone");
     assert.match(w.story.dialogue.line.text, /head home|light is going/);
@@ -263,7 +263,7 @@ test("at sunset Nour thinks it is time to head back, in a box with her face; and
     for (let i = 0; i < 2; i += 1) {
         tap(w, "a");
         assert.equal(w.story.busy, true);
-        assert.equal(w.story.dialogue.line.speaker, "Nour", "Nour answers, not the neighbour");
+        assert.equal(w.story.dialogue.line.speaker, "nour", "Nour answers, not the neighbour");
         assert.ok(w.story.nourEmote, "a mark over her head");
         said.push(w.story.nourEmote);
         talk(w);
@@ -434,6 +434,6 @@ test("Rana, sitting on the rug, can be spoken to from below, from the left and f
         if (side === "below") assert.ok(w.hero.y + 16 > line, `below: Nour (${w.hero.y + 16}) is drawn after Rana (${line})`);
         tap(w, "a");
         assert.equal(w.story.busy, true, `${side}: Rana answers`);
-        assert.equal(w.story.dialogue.line.speaker, "Rana");
+        assert.equal(w.story.dialogue.line.speaker, "sister");
     }
 });

@@ -4,18 +4,17 @@ import { createWanderer, stepToward, type Wanderer } from "@ragtechdev/pixel-eng
 import { editMap, tentBox, tentFootprint, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { SUNSET } from "../content/ch1/opening/clock.ts";
 import { homeFrom, type Roam } from "../npcs/index.ts";
-import { AID, FATHER_PATH } from "../places/index.ts";
+import { FATHER_PATH } from "../places/index.ts";
 import { FATHER_SPEED, RUN_SPEED, STROLL_SPEED, feetOf, overlap } from "./constants.ts";
 import { planOf } from "./plan.ts";
 import { intoSea, open } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 import type { Mob } from "./types.ts";
 
-/** How a person looks right now: their own look, in the pose of their idle loop (Mother holds out the newspaper until Nour takes it). */
+/** How a person looks right now: their own look, in the pose their schedule gives them, or else the pose of their idle loop. */
 export const lookOf = (rt: Runtime, m: Mob): object => {
-    if (m.def.id === "mother" && rt.story.newspaperWith === "mother") return { ...m.def.look, armPose: "reach", emote: "question" };
-    // Huda copying the map: her hands at work on the table.
-    if (m.def.id === "huda" && rt.story.copying === "work") return { ...m.def.look, armPose: "work" };
+    const pose = planOf(rt, m.def).pose;
+    if (pose) return { ...m.def.look, ...pose };
     const idle = m.def.idle;
     if (!idle || m.moving) return m.def.look;
     const at = Math.floor((rt.time * 1000) / idle.ms + m.def.x * 3 + m.def.y) % idle.frames.length;
@@ -91,32 +90,26 @@ export const layTable = (rt: Runtime) => {
     if (rt.place === "tent") rt.map = next;
 };
 
-/** Whether someone is at the give-out (Dalia or one of the queue) while it is open: they stand where they are put, not stroll. */
-const atAid = (rt: Runtime, m: Mob) => rt.aidSet && (m.def.id === "dalia" || AID.queue.some((q) => q.id === m.def.id));
-
 /**
- * The give-out opens: Dalia goes behind the table and the queue comes out of their tents, each facing it. When it closes they go back to where they
- * were. Run every frame; it does nothing while the give-out is as it was.
+ * Puts people where their schedule says to stand (the give-out's table and queue, while it is open), and back where they live when the rule no
+ * longer holds. Run every frame; it does nothing while a person's place is as it was.
  */
-export const arrangeAid = (rt: Runtime) => {
-    const open = rt.story.aidOpen;
-    if (open === rt.aidSet) return;
-    rt.aidSet = open;
-    const put = (id: string, x: number, y: number, facing: Mob["facing"]) => {
-        const m = rt.mobs.find((n) => n.def.id === id);
-        if (!m) return;
-        m.x = x * TILE_SIZE;
-        m.y = y * TILE_SIZE;
-        m.facing = facing;
+export const arrangePlans = (rt: Runtime) => {
+    for (const m of rt.mobs) {
+        const at = planOf(rt, m.def).at;
+        const key = at ? `${at.x},${at.y}` : undefined;
+        if (key === m.placed) continue;
+        const was = m.placed;
+        m.placed = key;
         m.moving = false;
-    };
-    if (open) {
-        put("dalia", AID.dalia.x, AID.dalia.y, AID.dalia.facing);
-        for (const q of AID.queue) put(q.id, q.x, q.y, "left");
-    } else {
-        for (const id of ["dalia", ...AID.queue.map((q) => q.id)]) {
-            const def = rt.mobs.find((n) => n.def.id === id)?.def;
-            if (def) put(id, def.x, def.y, def.facing);
+        if (at) {
+            m.x = at.x * TILE_SIZE;
+            m.y = at.y * TILE_SIZE;
+            m.facing = at.facing;
+        } else if (was !== undefined) {
+            m.x = m.def.x * TILE_SIZE;
+            m.y = m.def.y * TILE_SIZE;
+            m.facing = m.def.facing;
         }
     }
 };
@@ -174,7 +167,7 @@ export const evening = (rt: Runtime, dt: number) => {
     const hour = rt.story.clock.hour;
     for (const m of rt.mobs) {
         if (m.def.place !== "camp") continue;
-        const out = !planOf(rt, m.def).indoors || rt.story.aidOpen;
+        const out = !planOf(rt, m.def).indoors;
         if (hour < homeFrom(m.def.schedule) - 0.1) {
             // A new day: they are out again where they live.
             reached.delete(m);
@@ -218,14 +211,14 @@ export const wander = (rt: Runtime, wanderers: Map<Mob, Wanderer>, m: Mob, dt: n
     let wanderer = wanderers.get(m);
     // A rule of the schedule gives them somewhere else to keep to: they take it up from where they stand.
     if (roam && (!wanderer || keeping.get(wanderer) !== roam)) wanderers.set(m, (wanderer = wandererFor(rt, m, roam)));
-    if (!roam || !wanderer) return;
     if (rt.place !== "camp" || goingHome(rt, m)) return;
-    if (atAid(rt, m)) {
-        wanderer.stop();
+    if (planOf(rt, m.def).at) {
+        wanderer?.stop();
         m.moving = false;
         if (m.talking && !rt.story.busy) m.talking = false;
         return;
     }
+    if (!roam || !wanderer) return;
     if (m.talking || rt.story.busy) {
         wanderer.stop();
         m.moving = false;

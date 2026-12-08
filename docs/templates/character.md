@@ -14,11 +14,11 @@ status: idea
 - **Small need:** one concrete thing they want right now.
 - **Arc:** where they start, and where they are by the end of each chapter they appear in.
 - **Opinions:** one thing they disagree with Nour about.
-- **How they speak:** a few words and one sample line, as a voice note. The lines the game says live only in `src/content/npcs/<id>/` (`anyday.ts` for any day, `moments.ts` for a moment of the story; see `templates/dialogue-set.md`).
+- **How they speak:** a few words and one sample line, as a voice note. The lines the game says live only in `src/npcs/<id>/` (`dialogue/anyday.ts` for any day, `dialogue/moments.ts` for a moment of the story; see `templates/dialogue-set.md`).
 - **What they carry or own:** objects that tell their story without saying it.
 - **Look:** clothes, colours, one detail: the intent, built in `src/npcs/<id>/profile.ts`.
 - **Where they are:** places (`P-` ids), standing or strolling, and what changes it by hour or step of the story (built in `src/npcs/<id>/schedule.ts`).
 - **Relationships:** other characters (`C-` ids) and the history.
 - **Pillar check:** how they act, choose or teach so Nour does not fix everything (pillar 2).
 - **Never:** anything this character must not be made into.
-- **Implementation:** `src/npcs/<id>/` (look, place, schedule) and `src/content/npcs/<id>/` (what they say). Fill in once built; `pnpm docs:check` requires both once the status is `built` or `shipped`.
+- **Implementation:** `src/npcs/<id>/`: `profile.ts` (look, place), `schedule.ts`, and the words in `dialogue/` (`anyday.ts`, `moments.ts`). Fill in once built; `pnpm docs:check` requires the folder once the status is `built` or `shipped`.

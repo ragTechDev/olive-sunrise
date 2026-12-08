@@ -14,14 +14,14 @@ export const DAY_SECONDS = Math.round(((15 * 60) / (SUNSET - SUNRISE)) * 24);
 
 /** Said once at seven, as the sun goes: her own thoughts, in a box with her face (she is alone, not in a talk with anyone). */
 export const DUSK_LINES: Talk[] = [
-    { speaker: "Nour", text: "The light is going. Mother will be watching the door. I should head home before the street is dark." }
+    { speaker: "nour", text: "The light is going. Mother will be watching the door. I should head home before the street is dark." }
 ];
 /** She tries to lie down before the evening: her own thought. */
-export const NOT_SLEEPY: Talk[] = [{ speaker: "Nour", text: "It is too early to sleep. There is still light, and still work." }];
+export const NOT_SLEEPY: Talk[] = [{ speaker: "nour", text: "It is too early to sleep. There is still light, and still work." }];
 
 /** Once it is dark every action but the map and the bed is turned down in her own words, one after another. */
 export const TOO_DARK: readonly Talk[][] = [
-    [{ speaker: "Nour", text: "", emote: "sleepy" }],
-    [{ speaker: "Nour", text: "", emote: "gloom" }],
-    [{ speaker: "Nour", text: "", emote: "sleepy" }]
+    [{ speaker: "nour", text: "", emote: "sleepy" }],
+    [{ speaker: "nour", text: "", emote: "gloom" }],
+    [{ speaker: "nour", text: "", emote: "sleepy" }]
 ];

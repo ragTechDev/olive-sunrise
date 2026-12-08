@@ -61,6 +61,8 @@ export interface Mob {
     talkKey: string;
     /** In the middle of a talk: they stand and look at Nour. */
     talking: boolean;
+    /** Where their schedule has put them ("x,y" in tiles), so it is done once, and undone when the rule ends. */
+    placed?: string;
     /** Gone home to their tent for the night: not drawn, not in the way, not to be talked to, until the morning. */
     home: boolean;
 }

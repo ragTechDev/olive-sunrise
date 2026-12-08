@@ -3,7 +3,8 @@ import type { Story } from "../story/index.ts";
 import { STASH_SLOTS } from "../story/hands.ts";
 import { ITEM_ABOUT, ITEM_NAMES } from "../content/ch1/opening/trade.ts";
 import { SETTINGS_KEYS, SETTINGS_SURE, SETTINGS_TITLE } from "../content/settings.ts";
-import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE } from "../content/friends.ts";
+import { nameOf } from "../npcs/index.ts";
+import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE, FAMILY } from "../content/friends.ts";
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;
@@ -11,7 +12,9 @@ export const PAGE_SECONDS = 7;
 /** What the dialogue box shows, worked out from the story with no DOM, so it can be tested and any other renderer could draw it. */
 export interface DialogueView {
     readonly active: boolean;
+    /** Who is speaking, by person id (`PersonDef.id`); `name` is what the box shows. */
     readonly speaker: string;
+    readonly name: string;
     readonly text: string;
     /** The row of hearts beside the speaker's portrait: how many are shown, and how full they are together; undefined when they have none. */
     readonly hearts: HeartRow | undefined;
@@ -22,11 +25,12 @@ export interface DialogueView {
 export function dialogueView(story: Story): DialogueView {
     const { dialogue } = story;
     // Nour's beats are a mark over her head: the box is shut for them.
-    if (!dialogue.active || story.nourEmote) return { active: false, speaker: "", text: "", hearts: undefined, choices: [] };
+    if (!dialogue.active || story.nourEmote) return { active: false, speaker: "", name: "", text: "", hearts: undefined, choices: [] };
     const list = dialogue.line?.choices ?? [];
     return {
         active: true,
         speaker: dialogue.line?.speaker ?? "",
+        name: nameOf(dialogue.line?.speaker ?? ""),
         text: dialogue.shown,
         hearts: heartOf(story, dialogue.line?.speaker ?? ""),
         choices: dialogue.complete ? list.map((choice, i) => ({ label: choice.label, on: i === dialogue.choice })) : []
@@ -110,7 +114,7 @@ export function createQuestCycle(seconds = QUEST_SECONDS) {
 const HEART_POINTS = 3;
 const HEART_COUNT = 5;
 /** The people who have no hearts beside their portrait: the family, and Nour herself. */
-const NO_HEART = new Set(["Nour", "Hala", "Munir", "Rana", "Lina"]);
+const NO_HEART = new Set(FAMILY);
 
 /** The hearts beside a portrait: `slots` of them are shown (one more is added as each fills), and `full` of them are full (a part of a heart while one is filling). */
 export interface HeartRow {
@@ -124,7 +128,7 @@ export interface HeartRow {
  */
 export function heartOf(story: Story, speaker: string): HeartRow | undefined {
     if (!speaker || NO_HEART.has(speaker)) return undefined;
-    const trust = story.relationships.find((r) => r.name === speaker)?.points ?? 0;
+    const trust = story.relationships.find((r) => r.id === speaker)?.points ?? 0;
     const full = Math.min(HEART_COUNT, trust / HEART_POINTS);
     return { slots: Math.min(HEART_COUNT, Math.floor(full) + 1), full };
 }

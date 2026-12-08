@@ -101,7 +101,7 @@ export const loadGame = (rt: Runtime, text: string): boolean => {
     });
     // What the scene does once, when the story reaches it, has already been done.
     rt.handedOver = rt.story.hasMap;
-    rt.aidSet = false;
+    for (const m of rt.mobs) m.placed = undefined;
     rt.tableSet = false;
     rt.salma = undefined;
     rt.work = undefined;

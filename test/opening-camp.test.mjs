@@ -47,7 +47,7 @@ test("a neighbour answers with different words each time, ", () => {
     for (let i = 0; i < 2; i += 1) {
         tap(w, "a");
         assert.equal(w.story.busy, true);
-        assert.equal(w.story.dialogue.line.speaker, "Yousef");
+        assert.equal(w.story.dialogue.line.speaker, "yousef");
         said.add(w.story.dialogue.line.text);
         talk(w);
     }
@@ -64,8 +64,7 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
     const said = [];
     for (const id of ["dalia", "maryam"]) {
         // Neighbours stroll about (they did so while the opening played), so find them again if one has moved on by the time Nour arrives.
-        const name = id[0].toUpperCase() + id.slice(1);
-        for (let tries = 0; tries < 8 && w.story.dialogue.line?.speaker !== name; tries += 1) {
+        for (let tries = 0; tries < 8 && w.story.dialogue.line?.speaker !== id; tries += 1) {
             if (w.story.busy) talk(w); // someone else was in the way: hear them out, then look again
             const p = w.people().find((q) => q.id === id);
             try {
@@ -101,7 +100,7 @@ test("the errand: a gossip trail points to Huda, who asks for a kettle to go to 
     const yousef = w.people().find((p) => p.id === "yousef");
     faceTile(w, Math.round(yousef.x / 16), Math.round(yousef.y / 16), 1);
     tap(w, "a");
-    assert.equal(w.story.dialogue.line.speaker, "Nour");
+    assert.equal(w.story.dialogue.line.speaker, "nour");
     talk(w);
     assert.equal(w.story.errand, "sami", "Yousef sends her on to Sami");
     assert.equal(w.story.carryingKettle, false);

@@ -8,7 +8,7 @@ export type NourEmote = Extract<Emote, "question" | "exclamation" | "idea" | "lo
 
 /**
  * One beat of a conversation: a neighbour's words, or Nour's reply. Nour has no words in a box, as in most games: her beat is
- * `{ speaker: "Nour", text: "", emote }`, which closes the box for a moment and shows the mark over her head. What she thinks goes in her notebook.
+ * `{ speaker: "nour", text: "", emote }`, which closes the box for a moment and shows the mark over her head. What she thinks goes in her notebook.
  */
 export type Talk = Line<Pick> & { readonly emote?: NourEmote };
 
@@ -73,13 +73,17 @@ export interface When {
     readonly hearts?: number;
     /** The hours it applies in, from the first (included) to the second (excluded). */
     readonly hours?: readonly [number, number];
+    /** What must be the case in the story (`FLAGS` in `src/story/flags.ts`, for example "aid-open"); a name with a leading "!" must not be. */
+    readonly state?: readonly string[];
 }
 
-/** What one person says in turn when `when` holds, on top of what they say on any day (`src/content/npcs/<id>/`). */
+/** What one person says in turn when `when` holds, on top of what they say on any day (`dialogue/anyday.ts` in their folder under `src/npcs/`). */
 export interface DialogueSet {
     /** The person's id (`PersonDef.id`). */
     readonly who: string;
     readonly when?: When;
+    /** Which is heard first when several sets apply: higher first, whatever their `when` asks for (default 0). Equal ones go by how specific `when` is, then by the order written. */
+    readonly priority?: number;
     readonly lines: readonly string[];
 }
 

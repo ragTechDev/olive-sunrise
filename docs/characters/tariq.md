@@ -21,4 +21,4 @@ status: candidate
 - **Relationships:** neighbours in the camp; ?
 - **Pillar check:** they act, teach or disagree on their own terms, so Nour does not fix their needs for them (pillar 2).
 - **Never:** a victim, a lesson or a prop for Nour's story.
-- **Implementation:** `src/npcs/tariq/` (look, place, schedule) and `src/content/npcs/tariq/` (what they say). Shipped lines live only there.
+- **Implementation:** `src/npcs/tariq/`: `profile.ts` (look, place), `schedule.ts`, and the words in `dialogue/` (`anyday.ts`, `moments.ts`). Shipped lines live only there.

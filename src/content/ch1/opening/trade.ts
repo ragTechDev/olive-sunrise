@@ -52,7 +52,7 @@ export const MAZEN_PAYS = 2;
 /** Maryam, at her oven, with two pieces of scrap in Nour's bag. */
 export const MARYAM_OFFER: Talk[] = [
     {
-        speaker: "Maryam",
+        speaker: "maryam",
         text: "Is that scrap? Good. My oven door needs iron and I have no time to look. Two pieces, and I will give you a flatbread hot from the oven.",
         choices: [
             { label: "Swap two pieces of scrap for a flatbread", value: "swap" },
@@ -60,11 +60,11 @@ export const MARYAM_OFFER: Talk[] = [
         ]
     }
 ];
-export const MARYAM_NOT_NOW: Talk[] = [{ speaker: "Maryam", text: "The oven is warm until dusk. Come when you like." }];
+export const MARYAM_NOT_NOW: Talk[] = [{ speaker: "maryam", text: "The oven is warm until dusk. Come when you like." }];
 /** Maryam hands over the bread: Nour chooses whether to eat it here or take it home. */
 export const MARYAM_BREAD: Talk[] = [
     {
-        speaker: "Maryam",
+        speaker: "maryam",
         text: "Hot from the oven. Eat it while it is soft, or carry it home to someone who is waiting.",
         choices: [
             { label: "Eat it here", value: "eat" },
@@ -72,13 +72,13 @@ export const MARYAM_BREAD: Talk[] = [
         ]
     }
 ];
-export const MARYAM_EAT: Talk[] = [{ speaker: "Maryam", text: "There. You look better already." }];
-export const MARYAM_KEEP: Talk[] = [{ speaker: "Maryam", text: "Then wrap it well. A flatbread at home is worth two out here." }];
+export const MARYAM_EAT: Talk[] = [{ speaker: "maryam", text: "There. You look better already." }];
+export const MARYAM_KEEP: Talk[] = [{ speaker: "maryam", text: "Then wrap it well. A flatbread at home is worth two out here." }];
 
 /** Mazen, with copper in Nour's bag and her phone in her hand. */
 export const MAZEN_OFFER: Talk[] = [
     {
-        speaker: "Mazen",
+        speaker: "mazen",
         text: "Copper! That I can use. Two coins a piece, paid on the phone.",
         choices: [
             { label: "Sell a piece of copper for 2 coins", value: "sell" },
@@ -86,12 +86,12 @@ export const MAZEN_OFFER: Talk[] = [
         ]
     }
 ];
-export const MAZEN_NOT_NOW: Talk[] = [{ speaker: "Mazen", text: "It will keep. Copper does." }];
-export const MAZEN_PAID: Talk[] = [{ speaker: "Mazen", text: "Done. Look at your phone: two coins, and good copper for my wires." }];
+export const MAZEN_NOT_NOW: Talk[] = [{ speaker: "mazen", text: "It will keep. Copper does." }];
+export const MAZEN_PAID: Talk[] = [{ speaker: "mazen", text: "Done. Look at your phone: two coins, and good copper for my wires." }];
 /** He pays only on the phone, so it must be in her hand and charged. */
 export const MAZEN_NO_PHONE: Talk[] = [
     {
-        speaker: "Mazen",
+        speaker: "mazen",
         text: "Copper! I pay in coins, and coins live on the phone. Bring it, charged and in your hand, and we will trade."
     }
 ];
