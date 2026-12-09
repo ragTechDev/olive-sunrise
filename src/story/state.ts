@@ -36,7 +36,13 @@ export interface StoryState {
     flatSaid: boolean;
     /** Nour's stamina, in olives (docs/systems/stamina.md): food fills it, heavy work spends it. */
     stamina: number;
-    staminaShown: boolean;
+    /** How worn out she is from days of hard work (docs/systems/stamina.md): sleep takes only part of it off. Nothing on screen shows the number. */
+    fatigue: number;
+    /** She has passed out and lies on the ground: seconds left until she wakes. */
+    fainted: { left: number } | undefined;
+    /** The state of body she was last seen in, so a step worse is noticed once, and what she is acting out because of it (docs/systems/stamina.md). */
+    seen: { tiredness: "fine" | "tired" | "worn" | "spent"; wear: "none" | "weary" | "drained" };
+    beat: { kind: "tired" | "worn" | "spent" | "weary" | "drained"; time: number } | undefined;
     /** The bread her mother passes her at the start of the day, until the game has drawn it. */
     breadHandoff: "mother" | undefined;
     /** Nour is eating, so her stamina is filling: seconds left, and how many in all, and the olives it runs from and to. */
@@ -143,7 +149,10 @@ export const createState = (): StoryState => ({
     lowSaid: false,
     flatSaid: false,
     stamina: STAMINA_START,
-    staminaShown: false,
+    fatigue: 0,
+    fainted: undefined,
+    seen: { tiredness: "worn", wear: "none" },
+    beat: undefined,
     breadHandoff: undefined,
     eating: undefined,
     aidOpen: false,

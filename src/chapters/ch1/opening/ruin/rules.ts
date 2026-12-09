@@ -44,6 +44,8 @@ import {
 } from "./text.ts";
 import { BATTERY_PRICE, RUBBLE_HOURS, READ_HOURS } from "./tuning.ts";
 import { SCRAP_DROPS } from "../../../../systems/trade/text.ts";
+import { spend, stopsWork } from "../../../../systems/stamina/rules.ts";
+import { WORN_OUT } from "../../../../systems/stamina/text.ts";
 import { RUBBLE_COST } from "../../../../systems/stamina/tuning.ts";
 import { DARK } from "../../../../systems/day-clock/tuning.ts";
 import type { StoryContext } from "../../../../story/context.ts";
@@ -86,10 +88,14 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         say([...LAPTOP_FIT, ...LAPTOP_NEEDS]);
     };
     return {
-        /** Clearing rubble is heavy work: with no olives left she rests, and the pile waits. True when she is too tired. */
+        /** Clearing rubble is heavy work: with no strength left she passes out for a moment, worn out she sleeps first, and the pile waits. True when she cannot. */
         tired(): boolean {
-            if (s.stamina > 0 || dialogue.active || (s.phase !== "clearing" && s.phase !== "parts")) return false;
-            say(TIRED);
+            if (dialogue.active || (s.phase !== "clearing" && s.phase !== "parts")) return false;
+            const why = stopsWork(s);
+            if (!why) return false;
+            // Lying where she fell, she says nothing more; worn out, she says so; and with nothing left she passes out (a mark, then she wakes).
+            if (why === "faint") say(TIRED);
+            else if (why === "worn-out") say(WORN_OUT);
             return true;
         },
         quest: () =>
@@ -186,6 +192,14 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             }
             return true;
         },
+        /** Clearing a neighbour's pile: it takes her strength and nothing else. */
+        practise() {
+            spend(s, RUBBLE_COST);
+        },
+        /** Clearing a neighbour's pile is allowed while the clearing is on, and not mid-talk. */
+        practicable(): boolean {
+            return !dialogue.active && (s.phase === "clearing" || s.phase === "parts");
+        },
         /** She tries the pile wedged in the doorway while the ones beside it still stand: it will not shift. True if it was the talk. */
         wedged(): boolean {
             if (dialogue.active || s.cleared >= RUBBLE_GOAL - 1) return false;
@@ -212,7 +226,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             s.cleared += 1;
             // Digging her way to a door is how she comes to know it is hers.
             if (s.cleared >= RUBBLE_GOAL) s.homeFound = true;
-            s.stamina = Math.max(0, s.stamina - RUBBLE_COST);
+            spend(s, RUBBLE_COST);
             // What the pile gives comes up into her hands, one thing at a time: scrap first, then the book (third pile) or the laptop (last).
             const at = { x: pile.x, y: pile.y };
             // The book comes up alone, with nothing else from the same pile; every other pile gives something.

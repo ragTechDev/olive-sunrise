@@ -1,5 +1,6 @@
 import type { Clock, Dialogue } from "@ragtechdev/pixel-engine";
 import type { Travel, Unlock } from "../places/index.ts";
+import type { Body } from "../systems/stamina/rules.ts";
 import type { DialogueSet, Page, Pamphlet, Phase, Pick, When } from "../content/types.ts";
 
 export type { DialogueSet, Page, Pamphlet, Phase, Pick, When };
@@ -149,8 +150,12 @@ export interface Story {
     /** Nour's stamina, in olives, out of `maxStamina`. */
     readonly stamina: number;
     readonly maxStamina: number;
-    /** The meter of olives is on screen: it appears the first time she eats. */
-    readonly staminaShown: boolean;
+    /** How worn out she is from days of work, out of 10. Never shown as a number: see `body`. */
+    readonly fatigue: number;
+    /** How she looks: tired, worn, spent, weary, drained or lying where she fell. There is no meter, so the body is what shows it. */
+    readonly body: Body;
+    /** Whether Nour stands still this frame: what her body does when a state is reached waits while she walks. */
+    heroStill(still: boolean): void;
     /** Nour is eating: she chews, with the food in her hand, and her olives fill. */
     readonly eating: boolean;
     /** Her mother has just passed her bread. Read once. */
@@ -275,6 +280,9 @@ export interface Story {
     canClear(mine: boolean): boolean;
     /** A piece of rubble was cleared, its pile's top-left tile (where a book may have been). */
     rubble(pile: { x: number; y: number }): Outcome;
+    /** Clearing a pile that is not hers: it spends her strength and changes nothing in the story. */
+    practise(): void;
+    practicable(): boolean;
     /** She tries the pile wedged in the doorway too soon: true if that was the talk. */
     wedged(): boolean;
     /** The door of her house is clear: she can walk in. */

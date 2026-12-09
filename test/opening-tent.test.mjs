@@ -369,23 +369,22 @@ test("the low sun never lays shadows flat along the ground: it is never due east
     }
 });
 
-test("her mother passes her bread, Nour eats it by herself, and the olives fill so she learns what food does", () => {
+test("her mother passes her bread, Nour eats it by herself, and she straightens so she learns what food does", () => {
     const w = createWorld();
-    assert.equal(w.story.staminaShown, false, "no meter yet");
-    assert.ok(w.story.stamina < w.story.maxStamina, "she starts the day hungry");
-    assert.equal(w.story.stamina, 2, "a fifth of the olives");
-    let shownBeforeEating = false;
+    assert.equal(w.story.stamina, 2, "a fifth of her strength");
+    assert.equal(w.story.body.tiredness, "worn", "she starts the day hungry, and stoops with it: there is no meter to show it");
+    let ateStooped = false;
     leaveTent(w, () => {
-        if (w.story.staminaShown && !w.story.eating && w.story.stamina === 2) shownBeforeEating = true;
+        if (w.story.eating && w.story.stamina === 2 && w.story.body.tiredness === "worn") ateStooped = true;
     });
-    assert.equal(shownBeforeEating, true, "the olives show at a fifth before she eats");
-    assert.equal(w.story.staminaShown, true, "the olives appear with the first meal");
-    assert.equal(w.story.stamina, 6.5, "and fill to 65%: there is little food, and nobody here is ever quite full");
+    assert.equal(ateStooped, true, "she is still stooped as she begins to eat");
+    assert.equal(w.story.stamina, 6.5, "and she fills to 65%: there is little food, and nobody here is ever quite full");
+    assert.equal(w.story.body.tiredness, "fine", "she stands straight again");
     assert.equal(w.story.eating, false);
     assert.equal(w.story.phase, "errand");
 });
 
-test("while she eats she stays where she is, and the olives rise a little at a time", () => {
+test("while she eats she stays where she is, and her strength rises a little at a time", () => {
     const w = createWorld();
     const seen = [];
     let at;

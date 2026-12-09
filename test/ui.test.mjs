@@ -9,7 +9,6 @@ import {
     createNoteTimer,
     dialogueView,
     noteText,
-    staminaView,
     formatTime,
     phoneView,
     purseView
@@ -177,13 +176,6 @@ test("beside each neighbour's portrait the hearts begin as one empty heart and g
     assert.deepEqual(heartOf(story(80), "yousef"), { slots: 5, full: 5 });
     assert.deepEqual(heartOf(story(3), "maryam"), { slots: 1, full: 0 }, "a neighbour she has done nothing for");
     for (const family of ["mother", "father", "sister", "lina", "nour", ""]) assert.equal(heartOf(story(3), family), undefined);
-});
-
-test("the olives wait for the first meal, then show how full she is", () => {
-    assert.equal(staminaView({ staminaShown: false, stamina: 4, maxStamina: 10 }).visible, false);
-    const view = staminaView({ staminaShown: true, stamina: 7, maxStamina: 10 });
-    assert.deepEqual([view.visible, view.full, view.total], [true, 7, 10]);
-    assert.match(view.summary, /7 of 10/);
 });
 
 test("the phone shows the time as numbers, the battery and the coins, and goes quiet when flat", () => {

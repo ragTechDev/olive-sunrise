@@ -7,3 +7,29 @@ export const FIRST_MEAL = 6.5;
 export const RUBBLE_COST = 1;
 /** Seconds it takes to eat: a chew is a third of a second. */
 export const EAT_SECONDS = 2.4;
+
+// How tired she looks (docs/systems/stamina.md). There is no meter: the body shows it. Stamina is checked from the top down, fatigue from the bottom up.
+/** She wipes her brow at or below this many olives, stoops at WORN_AT, and sits down when still at SPENT_AT. */
+export const TIRED_AT = 5;
+export const WORN_AT = 3;
+export const SPENT_AT = 1;
+/** Fatigue is 0 to 10. She holds her head and shakes it from WEARY_AT, and is drained (blue, sitting, heavy work waits for sleep) from DRAINED_AT. */
+export const MAX_FATIGUE = 10;
+export const WEARY_AT = 3;
+export const DRAINED_AT = 6;
+/** Fatigue a piece of heavy work adds when she is already spent, and a pass-out adds. */
+export const SPENT_WORK_FATIGUE = 1;
+export const FAINT_FATIGUE = 2;
+/** She goes down (a slow fall) and lies for this many seconds in all after she passes out, then wakes with WAKE_STAMINA olives. */
+export const FAINT_SECONDS = 6;
+export const WAKE_STAMINA = 2;
+/** What a night's sleep does: it brings stamina up to MORNING_STAMINA (never full) and takes only part of the fatigue off. */
+export const MORNING_STAMINA = 8;
+export const SLEEP_FATIGUE_RELIEF = 4;
+
+/**
+ * When a state is reached she acts it out once, slowly, then holds the pose (or goes on as before): each frame lasts this many seconds, and
+ * `BEAT_FRAMES` is how many frames each has. They match the kit's tiredness gestures (`test/stamina-body.test.mjs` checks).
+ */
+export const BEAT_FRAME_SECONDS = 0.7;
+export const BEAT_FRAMES = { tired: 8, worn: 6, spent: 7, weary: 10, drained: 5 } as const;

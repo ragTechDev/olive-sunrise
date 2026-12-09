@@ -19,7 +19,6 @@ import { KeepTip } from "./KeepTip.ts";
 import { SettingsIcon } from "./SettingsIcon.ts";
 import { SettingsSheet } from "./SettingsSheet.ts";
 import { SkipHint } from "./SkipHint.ts";
-import { StaminaMeter } from "./StaminaMeter.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -38,7 +37,6 @@ export function mountUi(
     mountPaperFilters();
     const column = el("div", "hud-column", root);
     const components: Component[] = [
-        StaminaMeter(column),
         BagRow(column),
         DialogueBox(root),
         PhonePanel(root),

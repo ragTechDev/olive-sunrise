@@ -44,6 +44,7 @@ export function createScene(rt: Runtime) {
                 return;
             }
             // The opening waits in the dark while the rest of the sea's pictures are made, so its slow pan never stops for one.
+            story.heroStill(!rt.hero.moving);
             story.update(story.openingTime !== undefined && (campWarming(rt.maps.camp) || roomsWarming()) ? 0 : dt);
             rt.updatedAt = now();
             rt.time += dt;
@@ -228,7 +229,15 @@ export function createScene(rt: Runtime) {
             } else if (story.copying && !story.busy) {
                 // Walking to Huda's table and copying the map beside her: the player only watches.
                 copyScene(rt, dt);
-            } else if (story.busy || story.fatherEntering || story.eating || rt.breadFlying || rt.phoneFlying || rt.itemFlying) {
+            } else if (
+                story.busy ||
+                story.fatherEntering ||
+                story.eating ||
+                story.body.fainted ||
+                rt.breadFlying ||
+                rt.phoneFlying ||
+                rt.itemFlying
+            ) {
                 // Talking: A moves the text on, up and down choose, and the hero stands still.
                 rt.hero.step(dt, null, walkable);
                 if (game.input.wasPressed("up")) story.dialogue.move(-1);

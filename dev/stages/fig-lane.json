@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "story": {
     "state": {
       "phase": "clearing",
@@ -42,7 +42,7 @@
       "lowSaid": false,
       "flatSaid": false,
       "stamina": 6.5,
-      "staminaShown": true,
+      "fatigue": 0,
       "aidOpen": false,
       "aidDay": 0,
       "aidServed": false,

@@ -1,18 +1,123 @@
 // Stamina, in olives (docs/systems/stamina.md): eating fills it, a little at a time while she chews. Nothing here ever hurts her.
-import { EAT_SECONDS, MAX_STAMINA } from "./tuning.ts";
+import {
+    BEAT_FRAMES,
+    BEAT_FRAME_SECONDS,
+    DRAINED_AT,
+    EAT_SECONDS,
+    FAINT_FATIGUE,
+    FAINT_SECONDS,
+    MAX_FATIGUE,
+    MAX_STAMINA,
+    MORNING_STAMINA,
+    SLEEP_FATIGUE_RELIEF,
+    SPENT_AT,
+    SPENT_WORK_FATIGUE,
+    TIRED_AT,
+    WAKE_STAMINA,
+    WEARY_AT,
+    WORN_AT
+} from "./tuning.ts";
+import { WAKE } from "./text.ts";
 import type { StoryContext } from "../../story/context.ts";
 
-export function staminaStep({ s }: StoryContext) {
+type State = StoryContext["s"];
+
+/** How spent her strength looks, from nothing to sitting down. */
+export type Tiredness = "fine" | "tired" | "worn" | "spent";
+/** How worn out she is from days of hard work. */
+export type Wear = "none" | "weary" | "drained";
+/** The state she has just reached, which she acts out once: stamina going down a step, or fatigue going up one. */
+export type Beat = "tired" | "worn" | "spent" | "weary" | "drained";
+/** What the picture of her needs to know (docs/systems/stamina.md): there is no meter, so the body is all there is. */
+export interface Body {
+    readonly tiredness: Tiredness;
+    readonly wear: Wear;
+    /** She has passed out and lies on the ground. */
+    readonly fainted: boolean;
+    /** Seconds since she went down, while she lies there. */
+    readonly lying: number;
+    /** The state she reached a moment ago, and how long she has been acting it out. */
+    readonly beat: { readonly kind: Beat; readonly time: number } | undefined;
+}
+
+const TIREDNESS_RANK: Record<Tiredness, number> = { fine: 0, tired: 1, worn: 2, spent: 3 };
+const WEAR_RANK: Record<Wear, number> = { none: 0, weary: 1, drained: 2 };
+
+export const tirednessOf = (stamina: number): Tiredness =>
+    stamina <= SPENT_AT ? "spent" : stamina <= WORN_AT ? "worn" : stamina <= TIRED_AT ? "tired" : "fine";
+export const wearOf = (fatigue: number): Wear => (fatigue >= DRAINED_AT ? "drained" : fatigue >= WEARY_AT ? "weary" : "none");
+export const bodyOf = (s: Pick<State, "stamina" | "fatigue" | "fainted" | "beat">): Body => ({
+    tiredness: tirednessOf(s.stamina),
+    wear: wearOf(s.fatigue),
+    fainted: s.fainted !== undefined,
+    lying: s.fainted ? FAINT_SECONDS - s.fainted.left : 0,
+    beat: s.beat
+});
+
+/** A piece of heavy work spends stamina, and spent as she is, it wears her too. */
+export function spend(s: State, cost: number) {
+    s.stamina = Math.max(0, s.stamina - cost);
+    if (s.stamina <= SPENT_AT) s.fatigue = Math.min(MAX_FATIGUE, s.fatigue + SPENT_WORK_FATIGUE);
+}
+
+/**
+ * Whether heavy work must wait: she is lying where she fell, or worn out for the day (a sentence says so), or has no strength left and
+ * passes out (a moment, then she wakes). Nothing is lost and nobody is hurt: she wakes on the spot.
+ */
+export function stopsWork(s: State): "lying" | "faint" | "worn-out" | undefined {
+    if (s.fainted) return "lying";
+    if (s.fatigue >= DRAINED_AT) return "worn-out";
+    if (s.stamina > 0) return undefined;
+    s.fainted = { left: FAINT_SECONDS };
+    s.beat = undefined;
+    s.fatigue = Math.min(MAX_FATIGUE, s.fatigue + FAINT_FATIGUE);
+    return "faint";
+}
+
+/** A night's sleep: stamina comes up (never to full), and fatigue only part of the way down. */
+export function sleepOff(s: State) {
+    s.stamina = Math.max(s.stamina, MORNING_STAMINA);
+    s.fatigue = Math.max(0, s.fatigue - SLEEP_FATIGUE_RELIEF);
+}
+
+export function staminaStep({ s, say }: StoryContext) {
     let then: (() => void) | undefined;
+    let still = true;
     return {
-        /** Nour eats: the olives fill up to `to` over a few seconds, then `done` runs. The meter shows from now on. */
+        /** Whether Nour is standing still: a state she has just reached is acted out only then, and waits while she walks. */
+        stand(isStill: boolean) {
+            still = isStill;
+        },
+        /** Nour eats: her strength fills up to `to` over a few seconds, then `done` runs. */
         eat(to: number, done?: () => void) {
-            s.staminaShown = true;
             then = done;
             s.eating = { left: EAT_SECONDS, total: EAT_SECONDS, from: s.stamina, to: Math.min(MAX_STAMINA, to) };
         },
         /** Run every frame. */
         tick(dt: number) {
+            // A step down in strength or a step up in wear is acted out once; stepping back up or down is only noticed, with no show.
+            const now = bodyOf(s);
+            const worse =
+                WEAR_RANK[now.wear] > WEAR_RANK[s.seen.wear] && now.wear !== "none"
+                    ? (now.wear as Beat)
+                    : TIREDNESS_RANK[now.tiredness] > TIREDNESS_RANK[s.seen.tiredness] && now.tiredness !== "fine"
+                      ? (now.tiredness as Beat)
+                      : undefined;
+            s.seen = { tiredness: now.tiredness, wear: now.wear };
+            if (worse && !s.fainted) s.beat = { kind: worse, time: 0 };
+            if (s.beat && still && !s.fainted) {
+                s.beat.time += dt;
+                if (s.beat.time >= BEAT_FRAMES[s.beat.kind] * BEAT_FRAME_SECONDS) s.beat = undefined;
+            }
+            const lying = s.fainted;
+            if (lying) {
+                lying.left = Math.max(0, lying.left - dt);
+                if (lying.left > 0) return;
+                s.fainted = undefined;
+                s.stamina = Math.max(s.stamina, WAKE_STAMINA);
+                say(WAKE);
+                return;
+            }
             const e = s.eating;
             if (!e) return;
             e.left = Math.max(0, e.left - dt);
