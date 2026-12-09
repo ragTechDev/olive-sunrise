@@ -121,7 +121,7 @@ pnpm docs:index    # rewrites the index below
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced |
 | S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | built |
-| S-stamina | [System: Stamina (olives) and food](systems/stamina.md) | built |
+| S-stamina | [System: Stamina, fatigue and food (shown on the body)](systems/stamina.md) | specced |
 
 ### Almanac entries
 

@@ -1,7 +1,7 @@
 // Clearing a pile of rubble: she works at it, the pile shrinks piece by piece, and what is left goes to the neat heap by her house. The story
 // keeps what it is worth (`story.rubble`); this keeps the picture of it.
 import { editMap, TILE_SIZE } from "@ragtechdev/pixel-sprites";
-import { HEAP } from "../../../../places/index.ts";
+import { HEAP, isHerPile, isHomePile } from "../../../../places/index.ts";
 import { WORK_SECONDS } from "../../../../world/constants.ts";
 import { heroOpen, setMap } from "../../../../world/rooms.ts";
 import type { Runtime } from "../../../../world/runtime.ts";
@@ -46,7 +46,9 @@ export const working = (rt: Runtime, dt: number) => {
         })
     );
     rt.work = undefined;
-    rt.story.rubble({ x: work.x, y: work.y });
+    // A neighbour's pile costs her strength and nothing else.
+    if (!isHerPile(work.x, work.y) && !isHomePile(work.x, work.y)) rt.story.practise();
+    else rt.story.rubble({ x: work.x, y: work.y });
 };
 
 /** Where the middle of a pile is, in pixels: where the book flies up from. */

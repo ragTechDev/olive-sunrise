@@ -74,7 +74,7 @@ export const NOT_HERS: readonly Talk[][] = [
     [{ speaker: "nour", text: "Not mine to move. Somebody's door is under there." }]
 ];
 
-/** Nour has no olives left: she sits for a moment and the work waits. */
+/** Nour has no strength left: she passes out for a moment (a mark over her head) and the work waits. */
 export const TIRED: Talk[] = [{ speaker: "nour", text: "", emote: "sleepy" }];
 
 export const KETTLE: Talk[] = [{ speaker: "nour", text: "", emote: "love" }];
@@ -313,9 +313,7 @@ export const QUEST_EXPERT = "Find someone in the camp who knows electronics well
 export const QUEST_BUILD = "Repair your laptop with Sami: earn coins for a battery, and find a screen and a case.";
 /** How to do it. */
 export const hintExpert = (touch: boolean, checked: boolean): string => {
-    const how = touch
-        ? "Hold the laptop (tap the row under the olives) and press A beside them."
-        : "Hold the laptop (I) and press Space beside them.";
+    const how = touch ? "Hold the laptop (tap the bag row) and press A beside them." : "Hold the laptop (I) and press Space beside them.";
     return checked
         ? `Think of who the whole camp brings radios to. ${how}`
         : `Who mends things that run on power? Ask around, or try Mazen at the station. ${how}`;

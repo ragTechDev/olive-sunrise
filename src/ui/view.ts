@@ -133,24 +133,6 @@ export function heartOf(story: Story, speaker: string): HeartRow | undefined {
     return { slots: Math.min(HEART_COUNT, Math.floor(full) + 1), full };
 }
 
-/** The meter of olives: one for each point of stamina, full or faded. It shows from the first time Nour eats. */
-export interface StaminaView {
-    readonly visible: boolean;
-    readonly full: number;
-    readonly total: number;
-    /** For a screen reader. */
-    readonly summary: string;
-}
-
-export function staminaView(story: Story): StaminaView {
-    return {
-        visible: story.staminaShown,
-        full: story.stamina,
-        total: story.maxStamina,
-        summary: `Stamina: ${story.stamina} of ${story.maxStamina}`
-    };
-}
-
 /** The time of day as the phone shows it: `06:00` at sunrise, `12:30` at half past noon. */
 export function formatTime(hour: number): string {
     const total = Math.min(23 * 60 + 59, Math.max(0, Math.floor(hour * 60)));

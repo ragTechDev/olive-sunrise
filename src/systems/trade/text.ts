@@ -32,7 +32,7 @@ export const ITEM_NAMES: Readonly<Record<string, string>> = {
 export const ITEM_ABOUT: Readonly<Record<string, string>> = {
     "copper-scrap": "A twist of old copper from the rubble. Mazen buys it for coins, and Maryam trades for it.",
     "tin-scrap": "A flattened tin. Maryam will swap scrap like this for flatbread.",
-    bread: "A flatbread, still soft. Eating it fills your olives.",
+    bread: "A flatbread, still soft. Eating it gives you back your strength.",
     "copper-wire": "Copper wire, thin and bright. A part for the computer, and Mazen taught you to read a battery with it.",
     cardboard: "A flat piece of cardboard from an aid box. Huda needs three to copy the map onto.",
     pencil: "Amal's pencil, bent at the nub from the children chewing it. It belongs to her.",

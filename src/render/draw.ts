@@ -35,6 +35,7 @@ import { campGround } from "./camp-ground.ts";
 import { CARDBOARD, DOORS, ROOM, THEME } from "../places/index.ts";
 import { GAIN_SECONDS, standing } from "../world/constants.ts";
 import { markOf } from "./marks.ts";
+import { bodyLook, handkerchief } from "./body.ts";
 import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
 import { skyTint, sunAt } from "./sun.ts";
 import { openingShot } from "../chapters/ch1/opening/tent/choreography.ts";
@@ -321,6 +322,33 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const ground = place === "camp" ? campGround(map, time) : drawables.ground;
     if (!inside(place)) groundBeyond(ctx, ground, camera, view);
     drawRaster(ctx, ground, -camera.x, -camera.y);
+    // The look she has this moment, before the shadows, which are cast by it.
+    const nourBody = showHero ? bodyLook(story.body, hero.moving) : undefined;
+    const heroFacing = nourBody?.facing ?? hero.facing;
+    const heroPose = !showHero
+        ? NOUR_LOOK
+        : story.bedStage === "lie"
+          ? { ...NOUR_LOOK, bodyPose: "lie", lieSide: "left", eyePose: "closed" }
+          : story.body.fainted
+            ? { ...NOUR_LOOK, ...nourBody?.look }
+            : rt.work
+              ? workLook(rt.time)
+              : toss.flight?.item === "map"
+                ? { ...NOUR_LOOK, emote: "idea" }
+                : story.copying === "work"
+                  ? { ...NOUR_LOOK, armPose: "work" }
+                  : story.eating
+                    ? {
+                          ...NOUR_LOOK,
+                          ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length],
+                          armPose: "carry",
+                          armSide: "right"
+                      }
+                    : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
+                      ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
+                      : { ...NOUR_LOOK, ...nourBody?.look };
+    // Drained, her face is blue whatever she is doing.
+    const heroLook = showHero && story.body.wear === "drained" ? { ...heroPose, complexion: "blue" as const } : heroPose;
     if (shadowed) {
         // Shadows lie on the ground, under everything that stands and walks.
         ctx.globalAlpha = SHADOW_ALPHA;
@@ -330,27 +358,12 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             if (shadow) drawRaster(ctx, shadow.raster, Math.floor(x) - camera.x + shadow.x, Math.floor(y) - camera.y + shadow.y);
         };
         for (const m of here(rt)) cast(lookOf(rt, m), m.facing, m.x, m.y, m.def.rest);
-        if (showHero) cast(NOUR_LOOK, hero.facing, hero.x, hero.y);
+        if (showHero) cast(heroLook, heroFacing, hero.x, hero.y);
         if (place === "house" && rt.salma) cast(SALMA_LOOK, rt.salma.facing, rt.salma.x, rt.salma.y);
         ctx.globalAlpha = 1;
     }
     // Everything that stands, and walks, as a cut-out with a place on the floor: it throws its shadow on the ground, on the wall behind it and
     // on whatever stands near it. Outdoors the sun throws it (the ground already has its own); indoors each lantern does.
-    const heroLook = !showHero
-        ? NOUR_LOOK
-        : story.bedStage === "lie"
-          ? { ...NOUR_LOOK, bodyPose: "lie", lieSide: "left", eyePose: "closed" }
-          : rt.work
-            ? workLook(rt.time)
-            : toss.flight?.item === "map"
-              ? { ...NOUR_LOOK, emote: "idea" }
-              : story.copying === "work"
-                ? { ...NOUR_LOOK, armPose: "work" }
-                : story.eating
-                  ? { ...NOUR_LOOK, ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length], armPose: "carry", armSide: "right" }
-                  : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
-                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-                    : NOUR_LOOK;
     const burning = new Set(burningObjects(map).map((o) => `${o.x * TILE_SIZE},${o.y * TILE_SIZE}`));
     const people = here(rt);
     const casters: Caster[] = [
@@ -373,7 +386,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         ...(showHero
             ? [
                   (() => {
-                      const at = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                      const at = placeAvatar(heroLook as AvatarConfig, heroFacing, legPoseOf(hero));
                       return { raster: at.raster, x: Math.floor(hero.x) + at.x, y: Math.floor(hero.y) + at.y, depth: 8, casts: true };
                   })()
               ]
@@ -522,22 +535,24 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                       draw: (c: Ctx) => {
                           const carrying = story.carrying;
                           // What is in her hands: one carried thing, or the things she holds (or has chosen to give) overlapped in a fan.
-                          const fan: Raster[] = story.eating
-                              ? [carriedBread]
-                              : carrying === "battery"
-                                ? [carriedBattery]
-                                : carrying === "phone"
-                                  ? [carriedPhone]
-                                  : carrying === "kettle"
-                                    ? [carriedKettle]
-                                    : (story.offering.length ? story.offering : story.held).map(inHand);
+                          const fan: Raster[] = nourBody?.cloth
+                              ? [handkerchief]
+                              : story.eating
+                                ? [carriedBread]
+                                : carrying === "battery"
+                                  ? [carriedBattery]
+                                  : carrying === "phone"
+                                    ? [carriedPhone]
+                                    : carrying === "kettle"
+                                      ? [carriedKettle]
+                                      : (story.offering.length ? story.offering : story.held).map(inHand);
                           const look = heroLook;
-                          character(look, hero.facing, hero.x, hero.y, legPoseOf(hero))(c);
+                          character(look, heroFacing, hero.x, hero.y, legPoseOf(hero))(c);
                           paintOn(c, casters.length - 1);
                           // Her answer without words: a mark over her head, bobbing a little, with a halo so it reads on any ground.
                           const mark = rt.work ? markOf("sweatdrop") : story.nourEmote ? markOf(story.nourEmote) : undefined;
                           if (mark) {
-                              const body = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                              const body = placeAvatar(heroLook as AvatarConfig, heroFacing, legPoseOf(hero));
                               const bob = Math.round(Math.sin(rt.time * 6));
                               drawRaster(
                                   c,
@@ -548,7 +563,7 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                           }
                           // Something joins her bag: a + and its picture float up over her head, then fade.
                           if (rt.gain) {
-                              const body = placeAvatar(heroLook as AvatarConfig, hero.facing, legPoseOf(hero));
+                              const body = placeAvatar(heroLook as AvatarConfig, heroFacing, legPoseOf(hero));
                               const age = 1 - rt.gain.left / GAIN_SECONDS;
                               const pics = rt.gain.items.slice(0, 5).map(small);
                               const tall = Math.max(...pics.map((p) => p.height));

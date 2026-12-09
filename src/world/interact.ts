@@ -104,7 +104,9 @@ export const interact = (rt: Runtime) => {
             // Her own: the piles about her door, and the fallen ceiling inside. The one wedged in the doorway waits for the sides.
             const mine = rt.place === "home" ? isHomePile(pile.x, pile.y) : isHerPile(pile.x, pile.y);
             if (rt.place === "house" && mine && pile.x === DOOR_PILE[0] && pile.y === DOOR_PILE[1] && story.wedged()) return;
-            if (!story.canClear(mine) || story.tired()) return;
+            // A neighbour's pile can be cleared too: it takes her strength, and the story is not touched (see `practise`).
+            if (!(!mine && story.practicable()) && !story.canClear(mine)) return;
+            if (story.tired()) return;
             // She works at it: the pile shrinks as she goes, and the story hears of it when it is done.
             return void startWork(rt, pile.x, pile.y, mine);
         }

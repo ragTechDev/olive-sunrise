@@ -9,7 +9,7 @@ import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
 /** Bump this when the saved shape changes: an older save is then left alone, not loaded. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 interface Piece {
     readonly id: "rock_pile" | "rock_heap";
@@ -48,6 +48,7 @@ export const quiet = (rt: Runtime): boolean => {
         !story.salma &&
         !story.copying &&
         !story.eating &&
+        !story.body.fainted &&
         !story.mapOpen &&
         !story.panel &&
         !story.contactsOpen &&

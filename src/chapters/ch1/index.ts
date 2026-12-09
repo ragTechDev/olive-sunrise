@@ -8,7 +8,7 @@ import { handsStep } from "../../systems/hands/rules.ts";
 import { BAG_SLOTS, HAND_SLOTS, bagUsed, kept } from "../../systems/items/rules.ts";
 import { relationshipsStep } from "../../systems/relationships/rules.ts";
 import { phoneStep } from "../../systems/phone/rules.ts";
-import { staminaStep } from "../../systems/stamina/rules.ts";
+import { bodyOf, staminaStep } from "../../systems/stamina/rules.ts";
 import { MAX_STAMINA } from "../../systems/stamina/tuning.ts";
 import type { Story } from "../../story/types.ts";
 import { dayStep } from "./opening/day/rules.ts";
@@ -137,6 +137,8 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.homeFound;
         },
         canClear: ruin.canClear,
+        practise: ruin.practise,
+        practicable: ruin.practicable,
         takeFind: ruin.takeFind,
         workTime: ruin.workTime,
         wedged: ruin.wedged,
@@ -256,8 +258,12 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.stamina;
         },
         maxStamina: MAX_STAMINA,
-        get staminaShown() {
-            return s.staminaShown;
+        heroStill: stamina.stand,
+        get fatigue() {
+            return s.fatigue;
+        },
+        get body() {
+            return bodyOf(s);
         },
         get eating() {
             return s.eating !== undefined;
