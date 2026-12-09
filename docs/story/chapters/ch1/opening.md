@@ -61,7 +61,7 @@ The opening becomes a gentle first day in the camp: Nour wins her neighbours' tr
 ### What teaches what
 | Beat | New idea | UI that appears |
 |---|---|---|
-| Tent | Trust before the map; food fills the olives | the olives (stamina meter) |
+| Tent | Trust before the map; food restores her | none (Nour's body shows it) |
 | Camp | Time passes (shadows and a colour grade by hour) | none |
 | Kettle | Favours earn hearts | heart pop |
 | Station | Charging, the real time, digital money | phone time and battery, coins |

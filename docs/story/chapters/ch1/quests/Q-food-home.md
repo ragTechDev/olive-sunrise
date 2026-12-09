@@ -15,7 +15,7 @@ chapter: CH1
   3. Take a bowl and the family's bag at the give-out; trade scrap or a note with Maryam; sell copper to Mazen for digital coins; buy Lina a small treat with a note.
   4. Walk home with the bag; the family's supper.
 - **Any order allowed?** Trade and give-out in either order. If she misses the give-out a neighbour brings the bag.
-- **What changes on the map or HUD at each step:** the stamina olives; the bag icon; the family bag marker; the table in the tent fills up.
+- **What changes on the map or HUD at each step:** Nour straightening after she eats; the bag icon; the family bag marker; the table in the tent fills up.
 - **Who acts, chooses or teaches** (pillar 2): Dalia and neighbours run the give-out; Maryam trades; Mazen buys.
 - **Reward:** supper together; an Almanac entry about rations ([S-shelter-aid](../../../../systems/shelter-aid.md)).
 - **Systems it uses:** [S-stamina](../../../../systems/stamina.md), [S-items-trade](../../../../systems/items-trade.md), [S-money](../../../../systems/money.md), [S-shelter-aid](../../../../systems/shelter-aid.md).
