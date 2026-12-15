@@ -59,7 +59,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md): how we work together, how issues and pul
 
 ## Working with a coding agent
 
-`CLAUDE.md` tells an agent how this project is set up, where each kind of thing goes, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings).
+`AGENTS.md` tells an agent (any tool; `CLAUDE.md` imports it) how this project is set up, where each kind of thing goes, what belongs here and what belongs in pixel-kit, and the rules to keep (fixed art and palettes, safe gestures, the supply-chain settings).
 
 ## Credits
 

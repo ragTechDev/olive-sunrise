@@ -1,4 +1,4 @@
-# Supply-chain settings, copied from ragTech Pixel Kit. Keep them (see CLAUDE.md).
+# Supply-chain settings, copied from ragTech Pixel Kit. Keep them (see AGENTS.md).
 
 # Never run a dependency's install script unless it is listed here.
 onlyBuiltDependencies: []

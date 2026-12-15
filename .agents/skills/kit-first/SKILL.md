@@ -21,11 +21,11 @@ A generic function with game numbers passed in (centre line, width, pool, dry st
 
 ## 2. If it is kit work, build it in the kit first
 
-1. Work in `../pixel-kit` (add it with `claude --add-dir ../pixel-kit` if it is not visible). Read that repo's `CLAUDE.md` and the package's own `CLAUDE.md` (`packages/pixel-sprites/CLAUDE.md` or `packages/pixel-engine/CLAUDE.md`) first.
+1. Work in `../pixel-kit` (ask the user to give you access to it if it is not visible; in Claude Code that is `claude --add-dir ../pixel-kit`). Read that repo's `CLAUDE.md` and the package's own `CLAUDE.md` (`packages/pixel-sprites/CLAUDE.md` or `packages/pixel-engine/CLAUDE.md`) first.
 2. Put it in the right package, export it from `src/index.ts`, and add a test, a `CHANGELOG.md` "Unreleased" entry and a README line. Constrained customisation only; no new dependency without checking its size and licence.
 3. Run that package's `pnpm typecheck` and `pnpm test` (the root `pnpm test` too when an export is added: the studio checks the docs).
 4. Commit it there, on its own branch (one logical change per commit, `type(scope): subject`).
-5. Do **not** release unless the user asks. The game uses the local build through the `overrides` block in `pnpm-workspace.yaml` (uncommented only while working, never committed; see CLAUDE.md "Working on the kit and the game together").
+5. Do **not** release unless the user asks. The game uses the local build through the `overrides` block in `pnpm-workspace.yaml` (uncommented only while working, never committed; see AGENTS.md "Working on the kit and the game together").
 6. Then use it here and delete any copy of the logic from this repo. Keep only the game's own numbers.
 
 ## 3. Say what you did
@@ -34,4 +34,4 @@ In the reply, name what went to the kit (file, commit) and what stayed here and 
 
 ## Not for
 
-Story, characters, places, dialogue, Almanac and anything in `docs/` canon: those stay here and follow the rules in CLAUDE.md.
+Story, characters, places, dialogue, Almanac and anything in `docs/` canon: those stay here and follow the rules in AGENTS.md.
