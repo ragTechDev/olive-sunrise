@@ -1,8 +1,5 @@
 /* Notes and coins in a row at the top right, level with the olives, straight on the game with no panel. Colours come from the theme (src/theme.ts). */
 .wallet-row {
-  position: absolute;
-  top: calc(var(--scale, 4) * 4px);
-  right: calc(var(--scale, 4) * 4px);
   display: flex;
   align-items: center;
   gap: calc(var(--scale, 4) * 4px);

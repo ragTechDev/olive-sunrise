@@ -28,21 +28,19 @@ import { TouchPad } from "./TouchPad.ts";
  * and take their font and colours from the theme (src/theme.ts). Given the game's input, it also adds the touch buttons for phones and
  * tablets. Returns a function that stops them.
  */
-export function mountUi(
-    story: Story,
-    input?: Input,
-    root = document.querySelector<HTMLElement>("#hud"),
-    actAt?: () => { x: number; y: number } | undefined
-): () => void {
+export function mountUi(story: Story, input?: Input, root = document.querySelector<HTMLElement>("#hud")): () => void {
     if (!root) throw new Error("index.html has no #hud");
     mountPaperFilters();
     const column = el("div", "hud-column", root);
+    // Top right: the coins, then the map (once Huda has given it) beside them.
+    const corner = el("div", "hud-corner", root);
     const components: Component[] = [
         StaminaMeter(column),
         BagRow(column),
         DialogueBox(root),
         PhonePanel(root),
-        WalletRow(root),
+        WalletRow(corner),
+        MapIcon(corner),
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
@@ -50,12 +48,11 @@ export function mountUi(
         ContactsSheet(root),
         SettingsIcon(root),
         SettingsSheet(root),
-        MapIcon(root),
         InventoryPanel(root),
         KeepTip(root),
         SkipHint(root)
     ];
-    if (input) components.push(TouchPad(root, input, actAt));
+    if (input) components.push(TouchPad(root, input));
     let frame = 0;
     const draw = (now: number) => {
         for (const component of components) component.update(story, now);

@@ -58,22 +58,30 @@
 .touch-pad__arm--left { left: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
 .touch-pad__arm--right { right: 0; top: calc(calc(var(--scale, 4) * 34px) / 3); }
 
-/* The action buttons sit in an arc under the right thumb, biggest nearest the corner: speak or clear, run, map. */
-.touch-pad__buttons { grid-column: 3; justify-self: end; position: relative; width: calc(var(--scale, 4) * 44px); height: calc(var(--scale, 4) * 40px); margin-bottom: calc(var(--scale, 4) * 2px); }
+/* The action buttons sit as on a Game Boy, on a slant for a right thumb that rests at the bottom corner: A upper right, B lower left of it (the
+   same size, a thumb's width apart). */
+.touch-pad__buttons { grid-column: 3; justify-self: end; position: relative; width: calc(var(--scale, 4) * 44px); height: calc(var(--scale, 4) * 40px); margin-bottom: calc(var(--scale, 4) * 2px); margin-right: env(safe-area-inset-right, 0px); }
 .touch-pad__key { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); border-radius: 50%; background: var(--paper); box-shadow: 0 calc(var(--scale, 4) * 1px) 0 var(--ink); cursor: pointer; touch-action: none; }
-.touch-pad__big { width: calc(var(--scale, 4) * 20px); height: calc(var(--scale, 4) * 20px); right: 0; bottom: 0; background: var(--ink-accent); }
-.touch-pad__mid { width: calc(var(--scale, 4) * 15px); height: calc(var(--scale, 4) * 15px); right: calc(var(--scale, 4) * 22px); bottom: calc(var(--scale, 4) * 3px); }
-.touch-pad__small { width: calc(var(--scale, 4) * 12px); height: calc(var(--scale, 4) * 12px); right: calc(var(--scale, 4) * 15px); bottom: calc(var(--scale, 4) * 24px); }
-.touch-pad__float { right: auto; bottom: auto; width: calc(var(--scale, 4) * 16px); height: calc(var(--scale, 4) * 16px); animation: touch-pad-pop 0.18s both ease-out; }
-@keyframes touch-pad-pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .touch-pad__float { animation: none; } }
+.touch-pad__big,
+.touch-pad__mid { width: calc(var(--scale, 4) * 18px); height: calc(var(--scale, 4) * 18px); }
+.touch-pad__big { right: 0; bottom: calc(var(--scale, 4) * 8px); background: var(--ink-accent); }
+.touch-pad__mid { right: calc(var(--scale, 4) * 21px); bottom: 0; }
+/* Held sideways, both thumbs grip the long edges: the right one rests a little in from the side and about a third of the way up, so the
+   cluster moves in and up from the corner. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .touch-pad__buttons { margin-bottom: 12vh; margin-right: max(env(safe-area-inset-right, 0px), 5vw); }
+}
+/* Held upright on a phone the thumb sits higher and nearer the middle, so the cluster is lifted off the bottom edge. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .touch-pad__buttons { margin-bottom: calc(var(--scale, 4) * 6px); margin-right: calc(var(--scale, 4) * 2px); }
+}
 .touch-pad__key[hidden] { display: none; }
-.touch-pad__icon { width: 60%; height: 60%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+.touch-pad__letter { font: calc(var(--scale, 4) * 8px) / 1 var(--font); color: var(--ink); pointer-events: none; user-select: none; }
+.touch-pad__big .touch-pad__letter { color: var(--paper-light); }
 .touch-pad__key[data-down] { transform: translateY(calc(var(--scale, 4) * 0.8px)); box-shadow: none; filter: brightness(0.85); }
 .touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
 
-/* With the pad up, lift the dialogue above it, hide the floating map icon (the map button opens the map). */
+/* With the pad up, lift the dialogue above it. */
 @media (pointer: coarse) {
   .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
-  .map-icon { display: none; }
 }
