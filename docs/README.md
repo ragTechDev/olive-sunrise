@@ -133,4 +133,13 @@ pnpm docs:index    # rewrites the index below
 | A4 | [A4: Most olive trees were lost](ideas/A4-olive-trees.md) | candidate |
 | A5 | [A5: Replanting and seed banks](ideas/A5-seed-banks.md) | candidate |
 | A6 | [A6: Rations are counted for a household](almanac/A6-food-rations.md) | candidate |
+
+### Ideas
+
+| Id | Title | Status |
+|---|---|---|
+| I-001 | [House-building arc: rebuilding the old house from its own rubble](ideas/I-001-house-building.md) | idea |
+| I-002 | [Coworking-space arc: a shared room for work, built by the street](ideas/I-002-coworking-space.md) | idea |
+| I-003 | [Olive-farming arc: back to the grove for the harvest](ideas/I-003-olive-farming.md) | idea |
+| I-004 | [Remote-job arc: from small gigs to steady work](ideas/I-004-remote-job.md) | idea |
 <!-- index:end -->
