@@ -3,7 +3,7 @@ import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { el, type Component } from "./dom.ts";
 import "./MapIcon.css";
 
-/** The map in Nour's pocket, as an icon in the corner once Huda has passed it to her. Click it (or press M) to open the map. */
+/** The map in Nour's pocket, as an icon beside the coins once Huda has passed it to her. Click it (or press M) to open the map. */
 export function MapIcon(parent: HTMLElement): Component {
     const root = el("button", "map-icon", parent);
     root.type = "button";

@@ -1,8 +1,5 @@
 /* Just the map, with no box and no label. It arrives a moment after the map leaves Huda's hand. */
 .map-icon {
-  position: absolute;
-  right: calc(var(--scale, 4) * 4px);
-  bottom: calc(var(--scale, 4) * 4px);
   padding: 0;
   border: 0;
   background: none;
@@ -14,7 +11,7 @@
 .map-icon[hidden] { display: none; }
 .map-icon:hover,
 .map-icon:focus-visible { outline: none; filter: brightness(1.15) drop-shadow(0 0 calc(var(--scale, 4) * 1px) var(--paper-light)); }
-.map-icon__image { width: calc(var(--scale, 4) * 14px); height: auto; image-rendering: pixelated; }
+.map-icon__image { width: calc(var(--scale, 4) * 9px); height: auto; image-rendering: pixelated; }
 @keyframes map-icon-pop {
   from { transform: scale(0); opacity: 0; }
   to { transform: scale(1); opacity: 1; }

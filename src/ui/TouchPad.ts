@@ -1,6 +1,4 @@
-import { buildIcon, type IconId } from "@ragtechdev/pixel-sprites";
 import { isTouch } from "../touch.ts";
-import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import type { Action, Direction, Input } from "@ragtechdev/pixel-engine";
 import { attachCross, attachHoldButton, attachStick } from "@ragtechdev/pixel-engine/dom";
 import { getControls, type Controls } from "./controls.ts";
@@ -72,20 +70,14 @@ function Stick(parent: HTMLElement, input: Input): void {
     });
 }
 
-/** What each action button shows: the thing it does, drawn in the game's own pixel icons. */
-const ICON: Readonly<Record<string, IconId>> = { a: "comment", b: "basket", start: "willage_map" };
-
-/** A round button with an icon on it that holds an action while it is pressed. */
+/** A round button, lettered A or B, that holds an action while it is pressed. */
 function Key(parent: HTMLElement, input: Input, action: Action, className: string, label: string): void {
     const button = el("button", `touch-pad__key ${className}`, parent);
     button.type = "button";
     button.setAttribute("aria-label", label);
-    const canvas = el("canvas", "touch-pad__icon", button);
-    const icon = buildIcon(ICON[action] ?? "comment");
-    canvas.width = icon.width;
-    canvas.height = icon.height;
-    const ctx = canvas.getContext("2d");
-    if (ctx) drawRaster(ctx, icon, 0, 0);
+    const letter = el("span", "touch-pad__letter", button);
+    letter.textContent = action.toUpperCase();
+    letter.setAttribute("aria-hidden", "true");
     attachHoldButton(button, input, action, (down) => {
         if (down) button.dataset.down = "";
         else delete button.dataset.down;
@@ -94,10 +86,10 @@ function Key(parent: HTMLElement, input: Input, action: Action, className: strin
 
 /**
  * Touch controls over the picture, for phones and tablets with no keyboard, as in a mobile game: a floating stick under the left thumb (or, by
- * choice, a cross pad), and round buttons with icons under the right: speak or clear (A, shown only when there is something in front of her),
- * keep what you hold or hold to run (B) and the map (START). A tap anywhere moves the words on. They hold and release the same actions the keys do. The stylesheet shows them only on touch devices (a coarse pointer).
+ * choice, a cross pad), and round buttons under the right, fixed in place as on a handheld: A speaks, clears, confirms and moves a thing in the
+ * pockets panel to her hands; B keeps what you hold, runs when held and shuts a panel. A tap anywhere moves the words on. They hold and release the same actions the keys do. The stylesheet shows them only on touch devices (a coarse pointer).
  */
-export function TouchPad(parent: HTMLElement, input: Input, actAt?: () => { x: number; y: number } | undefined): Component {
+export function TouchPad(parent: HTMLElement, input: Input): Component {
     const root = el("div", "touch-pad", parent);
     // Safari zooms the page on a double tap, and quick taps on the arrows are one: the browser is told not to handle any touch on the pad. The
     // pad itself reads pointer events, which still arrive.
@@ -111,11 +103,9 @@ export function TouchPad(parent: HTMLElement, input: Input, actAt?: () => { x: n
     show(getControls());
     window.addEventListener("olive-controls", (event) => show((event as CustomEvent<Controls>).detail));
     const buttons = el("div", "touch-pad__buttons", root);
-    Key(buttons, input, "start", "touch-pad__small touch-pad__map", "Map");
     Key(buttons, input, "b", "touch-pad__mid touch-pad__run", "Keep what you hold; hold to run");
-    // Speak or clear floats over the thing she faces, so it is made apart from the others (with no place of its own it sits in the corner).
-    Key(actAt ? root : buttons, input, "a", `touch-pad__big touch-pad__do${actAt ? " touch-pad__float" : ""}`, "Speak or clear");
-    const doKey = (actAt ? root : buttons).querySelector<HTMLElement>(".touch-pad__do")!;
+    // A is always there, in the same place under the right thumb: it speaks, clears, and in the pockets panel moves a thing to her hands.
+    Key(buttons, input, "a", "touch-pad__big touch-pad__do", "Speak, clear or choose");
     // A tap anywhere moves the words on (and shuts a page), so no button is needed for it.
     let reading = false;
     document.addEventListener("pointerdown", (event) => {
@@ -126,21 +116,8 @@ export function TouchPad(parent: HTMLElement, input: Input, actAt?: () => { x: n
     return {
         root,
         update(story) {
+            // A tap anywhere moves the words on, so those are the moments it is read for.
             reading = story.busy || story.contactsOpen || story.bookOpen || story.pamphletOpen || story.openingTime !== undefined;
-            // The action button comes only when there is something to act on, and never while the words are up.
-            const at = reading ? undefined : actAt ? actAt() : { x: 0, y: 0 };
-            doKey.hidden = !at;
-            if (!at || !actAt) return;
-            // It floats over the thing, just above its top edge, and stays on the picture.
-            const canvas = document.querySelector("#game");
-            if (!canvas) return;
-            const picture = canvas.getBoundingClientRect();
-            const pad = root.getBoundingClientRect();
-            const half = doKey.offsetWidth / 2;
-            const left = Math.min(Math.max(picture.left + at.x * picture.width, picture.left + half), picture.right - half);
-            const bottom = Math.max(picture.top + at.y * picture.height - half / 4, picture.top + half * 2);
-            doKey.style.left = `${left - pad.left - half}px`;
-            doKey.style.top = `${bottom - pad.top - half * 2}px`;
         }
     };
 }
