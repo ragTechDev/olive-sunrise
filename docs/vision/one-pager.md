@@ -24,4 +24,4 @@ Reconstruction, remote work, water and olive farming are all things people there
 Web-based, built on pixel-kit (pixel-engine + pixel-sprites), TypeScript/Vite.
 
 ## Current stage
-Vertical-slice demo: one street, 5 in-game days, one playable path.
+Building the full game chapter by chapter. Chapter 1, the vertical-slice demo (one street, 5 in-game days, one playable path), is built.

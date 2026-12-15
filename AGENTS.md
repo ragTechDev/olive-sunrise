@@ -8,7 +8,7 @@ This file is the one set of instructions for every coding agent (Claude Code, Co
 
 A cozy rebuilding game. You play Nour (working name), a software engineer who grew up on this street and was displaced from it into a tent camp a few years ago. When the war leaves it in ruins she goes back and rebuilds with what she has: a laptop, a broken solar panel and neighbours who know her. Rubble becomes bricks, power becomes work, seawater becomes drinking water, and one surviving olive tree becomes an orchard. The tone is warm, hopeful and dignified: never grim, voyeuristic or a savior story.
 
-**Current stage:** Chapter 1, the five-day demo (one street, ~24x16 tiles, one playable path), inside a planned full game built chapter by chapter. The design lives in `docs/` (see below); read the relevant file before building a feature, and update the doc when the design changes.
+**Current stage:** building the full game, chapter by chapter. Chapter 1 (the five-day demo: one street, ~24x16 tiles, one playable path) is built and is the base the next chapters grow from. The design lives in `docs/` (see below); read the relevant file before building a feature, and update the doc when the design changes.
 
 It is a pixel-art game built on two packages from [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit), which lives in a separate repository: `@ragtechdev/pixel-sprites` (the art: maps, tiles, objects, avatars) and `@ragtechdev/pixel-engine` (the runtime: loop, input, camera, walking, doors, scenes). Guides for both are at https://ragtechdev.github.io/pixel-kit/#/docs/start.
 
@@ -41,10 +41,10 @@ The whole game is planned in `docs/`, one file per item (character, place, chapt
 
 Story, world, characters and the Almanac are made together, not owned by one person. Update the docs first, then the code. Do not re-propose anything rejected in `docs/decisions/`.
 
-### Scope of Chapter 1 (the demo)
+### Scope of Chapter 1 (the demo, built)
 
 - **In:** rubble, bricks, scrap, cash notes and phone coins, water and saplings; stamina as olives, neighbours' hearts, trade, the phone and the shelter's give-out (all taught on Day 1); the brick maker, student (Salma), farmer, one Day 2 neighbour; one rainy day; the laptop build (5 parts); at least 4 Almanac entries unlocked through play.
-- **Out for Chapter 1:** full seasons, tech tree, life cycle, audio polish, later chapters. Cut before adding.
+- **Out for Chapter 1:** full seasons, tech tree, life cycle, audio polish, later chapters. These are planned in `docs/roadmap/` and `docs/ideas/` and built when a chapter needs them; cut before adding to a chapter that is already scoped.
 - **Done when:** a full five-day run works without a crash, every action visibly changes the map or HUD, the student's arc has a start and a payoff, and a friend can play it by link or dev server. No player action may break the quest chain.
 
 ### Writing rules

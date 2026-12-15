@@ -7,7 +7,7 @@ The game grows chapter by chapter. A chapter is done when it is playable end to 
 | CH1 | The five-day demo: one street, rubble to a first orchard | built |
 
 ## Out of scope until planned
-Full seasons, tech tree, life cycle, save system, audio polish.
+Full seasons, tech tree, life cycle, audio polish. (Saved games exist already: see `src/world/save.ts`.)
 
 ## How a chapter is planned
 1. Ideas gather in `docs/ideas/`.
