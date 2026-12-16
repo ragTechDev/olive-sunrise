@@ -2,6 +2,7 @@
 id: S-items-trade
 type: system
 status: built
+code: src/systems/items/, src/systems/trade/
 ---
 
 # System: Items and trade

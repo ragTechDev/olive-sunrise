@@ -1,7 +1,8 @@
 ---
 id: CH1
 type: chapter
-status: built
+status: approved
+code: src/chapters/ch1/
 order: 1
 ---
 
@@ -17,7 +18,7 @@ The first chapter, and the first playable demo: a 5 to 10 minute run that shows 
 - Weather: one rainy day.
 
 ## Arcs and milestones
-Story is ordered by what the player has done, not by day number (see [how story is organised](../../README.md)). Chapter 1 has one arc written so far, the [opening arc](opening.md), which closes when she holds the map and reaches her old house. The table below is the *intended pacing* of the demo: a guide to how long each part usually takes, not a set of gates.
+Story is ordered by what the player has done, not by day number (see [how story is organised](../../README.md)). Chapter 1 is shaped as part of the full game, not as a time-boxed demo. It has two arcs written so far: the [opening arc](opening.md), which closes when she holds the map and reaches her old house, and the [first meetings](first-meetings.md), where Huda, Yousef, Sami, Mazen and Amal are met in order, each with a short backstory scene. The table below is the *intended pacing* of the demo: a guide to how long each part usually takes, not a set of gates.
 
 | Part (intended pacing) | Player does | Beat |
 |---|---|---|
@@ -53,3 +54,11 @@ The student teaches another neighbour to code without player input.
 
 ## Out of scope
 Full seasons, tech tree, life cycle, save system, audio polish, chapters 2+.
+
+## Build status
+- [x] Opening: the tent, the errand, the map, the ruin, the first evening ([opening](opening.md))
+- [ ] Second stretch: assemble the laptop, power it, first gig
+- [ ] Third stretch: rain barrel and solar still
+- [ ] Fourth stretch: olive tree, saplings, planting and watering
+- [ ] Fifth stretch: rain, garden tile, the student teaches unprompted, closing scene
+- [ ] At least 4 Almanac entries unlocked through play (A6 so far, A1 not yet wired)

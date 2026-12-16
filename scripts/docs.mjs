@@ -1,6 +1,8 @@
 // Checks the design docs and builds their index.
 //   node scripts/docs.mjs check   ids unique, statuses valid, links resolve, index current
 //   node scripts/docs.mjs index   rewrites the index in docs/README.md
+// A header may carry `code:`, a comma-separated list of repo paths that build the item (`code: src/systems/stamina/`).
+// An item may carry a `## Build status` section of `- [x]` / `- [ ]` lines, one per rule or beat; the index counts them.
 // Needs no dependencies. Items are the Markdown files under docs/ that start with a `---` header.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -46,6 +48,7 @@ const header = (text) => {
 
 const isTemplate = (path) => relative(DOCS, path).startsWith("templates") || path.endsWith("_template.md");
 
+const ROOT = resolve(import.meta.dirname, "..");
 const files = walk(DOCS);
 const items = [];
 const problems = [];
@@ -68,7 +71,12 @@ for (const path of files) {
     if (!TYPES.includes(h.type)) problems.push(`${rel}: type "${h.type}" is not one of ${TYPES.join(", ")}`);
     if (!STATUSES.includes(h.status)) problems.push(`${rel}: status "${h.status}" is not one of ${STATUSES.join(", ")}`);
     const title = (text.match(/^# (.+)$/m) ?? [])[1] ?? rel;
-    items.push({ ...h, title, rel });
+    const code = (h.code ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+    for (const c of code) if (!existsSync(resolve(ROOT, c))) problems.push(`${rel}: code path ${c} does not exist`);
+    const section = (text.match(/^## Build status\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m) ?? [])[1] ?? "";
+    const done = (section.match(/^\s*- \[x\]/gim) ?? []).length;
+    const left = (section.match(/^\s*- \[ \]/gm) ?? []).length;
+    items.push({ ...h, title, rel, code, done, left });
 }
 
 const seen = new Map();
@@ -92,6 +100,15 @@ for (const it of items) {
     const needs = name === "nour" ? ["player"] : [`npcs/${name}`];
     for (const dir of needs)
         if (!existsSync(join(SRC, dir))) problems.push(`${it.rel}: status is ${it.status} but src/${dir}/ does not exist`);
+}
+
+// Anything built or shipped says where its code is (characters are found by folder, above).
+const NEEDS_CODE = ["arc", "chapter", "day", "scene", "event", "scheduled", "dialogue-set", "quest", "place", "system", "almanac"];
+for (const it of items) {
+    if (BUILT.includes(it.status) && NEEDS_CODE.includes(it.type) && !it.code.length)
+        problems.push(`${it.rel}: status is ${it.status} but the header has no \`code:\``);
+    if (BUILT.includes(it.status) && it.left)
+        problems.push(`${it.rel}: status is ${it.status} but ${it.left} line(s) in Build status are not done`);
 }
 
 const ORDER = [
@@ -128,11 +145,21 @@ const LABEL = {
 };
 const index = () => {
     const out = [];
+    // What is left to build: designed but not coded, or coded in part.
+    const todo = items.filter((i) => i.status === "approved" || i.status === "specced" || i.left);
+    if (todo.length) {
+        out.push("### To build", "", "Approved or specced but not built, or built in part (see each item's Build status).", "");
+        out.push("| Id | Title | Status | Done |", "|---|---|---|---|");
+        for (const r of todo.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })))
+            out.push(`| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`);
+        out.push("");
+    }
     for (const type of ORDER) {
         const rows = items.filter((i) => i.type === type).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
         if (!rows.length) continue;
-        out.push(`### ${LABEL[type] ?? type}`, "", "| Id | Title | Status |", "|---|---|---|");
-        for (const r of rows) out.push(`| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} |`);
+        out.push(`### ${LABEL[type] ?? type}`, "", "| Id | Title | Status | Done |", "|---|---|---|---|");
+        for (const r of rows)
+            out.push(`| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`);
         out.push("");
     }
     return out.join("\n");

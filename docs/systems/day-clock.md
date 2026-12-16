@@ -2,6 +2,7 @@
 id: S-day-clock
 type: system
 status: built
+code: src/systems/day-clock/, src/render/sun.ts, src/render/lamps.ts
 ---
 
 # System: Day Clock, light and shadow
@@ -13,8 +14,8 @@ status: built
   - The day starts at 06:00 and runs about fifteen minutes of play to sunset (19:00), then the clock holds there until she sleeps. No new day begins by itself; nothing is lost to the evening.
   - From 17:30 the light turns gold and darkens toward a blue-brown night, and Nour says once that it is time to head back.
   - After sunset she can walk (and open the map, to leave the old house) but she cannot do anything: every press of A is turned down with her own line ("It is too dark. I can't do it."), in different words each time.
-  - The sun lights the street: outdoors, everything that stands and everyone who walks casts a shadow on the ground, long when the sun is low and short at midday, swinging from south-west at sunrise to south-east at sunset (the sun is kept off due east and west and above a lowish angle, so no shadow lies flat along the ground like a stripe); the art is shaded to face the sun. After sunset there are no sun shadows. This is the kit's light and shadow engine (`sunLight`, `setLight`, `mapDrawables({ light })`, `avatarShadow`), driven by `src/game/sun.ts`.
-  - Every tent has a lantern, and indoors it is the light: everything in the room throws a shadow away from the flame, kept to the floor of the tent (fainter the further it is from it), the flame flickers, and a warm glow fades into the dark of the room. The room is faint by day and strong at night (never so dark that the way cannot be seen). This is the kit's point light (`castPointShadow`, `buildGlow`, `buildDarkness`), driven by `src/game/lamps.ts`; the family tent's lantern is at its right-hand end, out of the way of the family.
+  - The sun lights the street: outdoors, everything that stands and everyone who walks casts a shadow on the ground, long when the sun is low and short at midday, swinging from south-west at sunrise to south-east at sunset (the sun is kept off due east and west and above a lowish angle, so no shadow lies flat along the ground like a stripe); the art is shaded to face the sun. After sunset there are no sun shadows. This is the kit's light and shadow engine (`sunLight`, `setLight`, `mapDrawables({ light })`, `avatarShadow`), driven by `src/render/sun.ts`.
+  - Every tent has a lantern, and indoors it is the light: everything in the room throws a shadow away from the flame, kept to the floor of the tent (fainter the further it is from it), the flame flickers, and a warm glow fades into the dark of the room. The room is faint by day and strong at night (never so dark that the way cannot be seen). This is the kit's point light (`castPointShadow`, `buildGlow`, `buildDarkness`), driven by `src/render/lamps.ts`; the family tent's lantern is at its right-hand end, out of the way of the family.
   - Walking into the family tent after sunset puts her to bed: a fade, then the next morning at sunrise with everything she did kept.
   - Time shows in the world, not in a widget: shadows move as before, and the outdoor light is graded by the hour (dawn pink-gold, morning clear and warm, midday neutral, afternoon amber, evening orange into violet, night deep blue; lamps still glow). No sun arc, no clock numbers in the world.
   - The one exception is Nour's phone, once she has it: its panel shows HH:MM (see [S-phone](phone.md)).

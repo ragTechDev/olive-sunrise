@@ -2,6 +2,7 @@
 id: S-stamina
 type: system
 status: built
+code: src/systems/stamina/
 ---
 
 # System: Stamina (olives) and food

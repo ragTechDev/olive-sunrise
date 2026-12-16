@@ -2,6 +2,7 @@
 id: S-relationships
 type: system
 status: built
+code: src/systems/relationships/
 ---
 
 # System: Relationships (hearts)

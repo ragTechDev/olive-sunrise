@@ -2,6 +2,7 @@
 id: P-ruined-home
 type: place
 status: built
+code: src/places/ruined-home/
 ---
 
 # Place: The ruined house (Nour's old home)

@@ -2,6 +2,7 @@
 id: Q-map
 type: quest
 status: built
+code: src/chapters/ch1/opening/errand/, src/chapters/ch1/opening/map/, src/chapters/ch1/opening/copy/
 chapter: CH1
 ---
 

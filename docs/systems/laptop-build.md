@@ -1,7 +1,8 @@
 ---
 id: S-laptop-build
 type: system
-status: built
+status: specced
+code: src/chapters/ch1/opening/ruin/
 ---
 
 # Feature Spec: Laptop Build
@@ -24,6 +25,7 @@ status: built
 - The arc starts when she shows the laptop to Sami (Mazen only points the way). Sami teaches; he does not build it for her.
 
 ## Rules
+- The parts have prices and sellers on her wishlist ([S-wishlist](wishlist.md)); the coins come from clearing rubble ([S-rubble](rubble.md)).
 - Parts come from dialogue, trade, or occasional rubble finds.
 - Assembly happens at a workbench in a slot screen; any order is allowed.
 - A part in the wrong slot simply doesn't fit (no penalty).
@@ -41,3 +43,14 @@ status: built
 
 ## Out of scope
 - Real hardware accuracy, part durability, repair failures.
+
+## Build status
+- [x] Salma's keyboard gives the idea
+- [x] The dead laptop found under the last pile (the main board)
+- [x] Sami's verdict and the 8-coin battery cell as the goal
+- [ ] Earning the coins: errands and selling scrap
+- [ ] Screen part (market stall or neighbour)
+- [ ] Case or frame part (Abu Hani)
+- [ ] Battery cell bought and handed over
+- [ ] Workbench and the slot screen
+- [ ] Power from the panel, power on, first gig screen

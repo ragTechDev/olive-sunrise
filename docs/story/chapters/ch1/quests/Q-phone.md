@@ -2,6 +2,7 @@
 id: Q-phone
 type: quest
 status: built
+code: src/chapters/ch1/opening/errand/
 chapter: CH1
 ---
 
