@@ -4,3 +4,6 @@ The story and world decisions that are settled, one line each. Add a line whenev
 
 | Date | Decision | Accepted / rejected | Why | Link |
 |---|---|---|---|---|
+| 2026-12-16 | Chapter 1 is shaped as part of the full game, not as a time-boxed five-day demo | accepted | The design is being written for the whole game, chapter by chapter | [CH1](../story/chapters/ch1/README.md) |
+| 2026-12-16 | The first approach to each neighbour in Chapter 1 plays a short backstory scene, in sequence (Huda, Yousef, Sami, Mazen, Amal) | accepted | Each person's past arrives as a scene, and the order carries the favour chain | [CH1-ARC-first-meetings](../story/chapters/ch1/first-meetings.md) |
+| 2026-12-16 | Fig Lane becomes a large map (about 60 x 40) with many piles to clear; clearing, trade and two wishlists (laptop first, then the house) are the player's reason to earn | accepted | A sustainable way to earn and a visible goal to spend on | [S-rubble](../systems/rubble.md) |
