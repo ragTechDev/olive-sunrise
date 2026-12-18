@@ -30,18 +30,20 @@
       "skills": [],
       "items": {
         "cardboard": 0,
-        "pencil": 0
+        "pencil": 0,
+        "tin-scrap": 1,
+        "copper-scrap": 1
       },
       "phone": {
         "state": "held",
-        "charge": 81.39530685918339
+        "charge": 71.42685770153165
       },
       "coins": 0,
       "cash": 3,
       "cashShown": true,
       "lowSaid": false,
       "flatSaid": false,
-      "stamina": 6.5,
+      "stamina": 4.5,
       "staminaShown": true,
       "aidOpen": false,
       "aidDay": 0,
@@ -57,7 +59,7 @@
       "gained": [],
       "held": [],
       "offering": [],
-      "keptEver": false,
+      "keptEver": true,
       "mapOpen": false,
       "here": "house",
       "cursor": "house",
@@ -73,8 +75,8 @@
       "darkLine": 0,
       "newspaperWith": "nour",
       "marked": true,
-      "cleared": 0,
-      "homeFound": false,
+      "cleared": 2,
+      "homeFound": true,
       "finds": [],
       "stash": {},
       "contacts": [],
@@ -89,12 +91,12 @@
       "pages": []
     },
     "day": 1,
-    "hour": 10.778700361016698
+    "hour": 12.68069344164359
   },
   "place": "house",
   "hero": {
-    "x": 144,
-    "y": 208,
+    "x": 272,
+    "y": 116,
     "facing": "up"
   },
   "yard": [
@@ -120,16 +122,6 @@
     },
     {
       "id": "rock_pile",
-      "x": 13,
-      "y": 6
-    },
-    {
-      "id": "rock_pile",
-      "x": 17,
-      "y": 6
-    },
-    {
-      "id": "rock_pile",
       "x": 15,
       "y": 6
     },
@@ -142,6 +134,12 @@
       "id": "rock_pile",
       "x": 21,
       "y": 10
+    },
+    {
+      "id": "rock_heap",
+      "x": 18,
+      "y": 5,
+      "count": 2
     }
   ],
   "inside": [

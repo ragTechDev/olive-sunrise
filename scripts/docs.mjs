@@ -114,6 +114,21 @@ for (const it of items) {
         problems.push(`${it.rel}: status is ${it.status} but ${it.left} line(s) in Build status are not done`);
 }
 
+// Every ready-made stage in dev/stages/<chapter>/ is listed in that chapter's stage list (docs/story/chapters/<chapter>/stages.md), so a
+// writer can find the one for their arc.
+const STAGES = resolve(ROOT, "dev", "stages");
+if (existsSync(STAGES)) {
+    for (const chapter of readdirSync(STAGES).filter((d) => statSync(join(STAGES, d)).isDirectory())) {
+        const doc = `story/chapters/${chapter}/stages.md`;
+        const listed = existsSync(join(DOCS, doc)) ? readFileSync(join(DOCS, doc), "utf8") : "";
+        for (const file of readdirSync(join(STAGES, chapter)).filter((f) => f.endsWith(".json"))) {
+            const name = file.replace(/\.json$/, "");
+            if (!listed.includes(`\`${name}\``))
+                problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not listed in docs/${doc}`);
+        }
+    }
+}
+
 const ORDER = [
     "chapter",
     "arc",
