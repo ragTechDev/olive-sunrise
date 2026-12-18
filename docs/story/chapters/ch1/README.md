@@ -42,6 +42,8 @@ Introduces: moving between spaces, talking to neighbours, an item that unlocks a
 
 **Reshaped (built, slices A to E):** the errand now needs favours from neighbours (the kettle to Yousef, Sami's battery to Mazen's solar station, where Nour retrieves her phone), and the opening adds hearts, stamina and food, trade and digital money, and the shelter's food give-out, ending with the family's supper. See [opening](opening.md), the quests in `quests/`, the events in `events/` and what the clock schedules in `scheduled/`.
 
+Ready-made stages to open a part of this chapter in the dev server are listed in [stages](stages.md).
+
 ## Unprompted moment (the fifth stretch)
 The student teaches another neighbour to code without player input.
 
