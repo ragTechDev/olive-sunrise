@@ -2,6 +2,7 @@
 id: S-name
 type: system
 status: idea
+code:
 ---
 
 # System: [name]
@@ -20,3 +21,7 @@ status: idea
 
 ## Assets and engine actions needed
 See `templates/asset-request.md` for the wording; list the same four groups here.
+
+## Build status
+> One line per rule or beat: `- [x]` built, `- [ ]` to do. Delete this section until the system is coded.
+- [ ]

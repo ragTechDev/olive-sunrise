@@ -2,6 +2,7 @@
 id: S-phone
 type: system
 status: built
+code: src/systems/phone/
 ---
 
 # System: Phone (the clock and the wallet)

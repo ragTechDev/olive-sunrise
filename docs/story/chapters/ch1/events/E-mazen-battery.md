@@ -2,6 +2,7 @@
 id: E-mazen-battery
 type: event
 status: built
+code: src/chapters/ch1/opening/errand/favours.text.ts, src/npcs/mazen/
 chapter: CH1
 ---
 

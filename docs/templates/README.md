@@ -33,4 +33,6 @@ status: idea
 
 - `id` is unique across the docs. Prefixes: `C-` character, `P-` place, `CH1` chapter, `CH1-ARC-name` arc, `E-` event, `SCH-` scheduled, `CH1-D2` day, `CH1-D2-S03` scene, `CH1-D2-T01` dialogue set, `Q-` quest, `S-` system, `A1` Almanac entry, `AR-` asset request, `I-` idea.
 - `status` is one of `idea`, `candidate`, `approved`, `specced`, `built`, `shipped`, `cut`. Never delete a cut item; change its status.
+- `code` (optional, required once `built` or `shipped`): a comma-separated list of repo paths that build the item, such as `code: src/systems/stamina/`. `pnpm docs:check` fails if a path does not exist. A person is found by folder instead (`src/npcs/<name>/`).
+- `## Build status` (optional): a checklist in the item's own file, one line per rule or beat, `- [x]` built and `- [ ]` to do. An item part-built is `specced` with a `code:`; `built` means every line is done. `pnpm docs:index` counts the lines and lists unfinished items under "To build".
 - `pnpm docs:check` checks ids, statuses and links. `pnpm docs:index` rewrites the index in `docs/README.md`.
