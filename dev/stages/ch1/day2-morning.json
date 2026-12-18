@@ -1,0 +1,182 @@
+{
+  "version": 3,
+  "story": {
+    "state": {
+      "phase": "parts",
+      "errand": "gather",
+      "phoneReceiving": false,
+      "hearts": {
+        "huda": 3,
+        "yousef": 3,
+        "sami": 3,
+        "mazen": 2,
+        "amal": 3,
+        "salma": 1
+      },
+      "chatDay": {
+        "huda": 1,
+        "yousef": 1,
+        "sami": 1,
+        "mazen": 1,
+        "amal": 1
+      },
+      "heartPop": {
+        "id": "amal",
+        "name": "Amal",
+        "hearts": 1,
+        "seq": 4
+      },
+      "heartsShown": true,
+      "eventsDone": [
+        "mazen-battery"
+      ],
+      "skills": [
+        "read-battery"
+      ],
+      "items": {
+        "cardboard": 0,
+        "pencil": 0,
+        "tin-scrap": 1,
+        "copper-scrap": 0,
+        "book": 1,
+        "keyboard": 1,
+        "food-bag": 0,
+        "copper-wire": 1
+      },
+      "phone": {
+        "state": "station",
+        "charge": 100
+      },
+      "coins": 2,
+      "cash": 3,
+      "cashShown": true,
+      "lowSaid": false,
+      "flatSaid": false,
+      "stamina": 8.5,
+      "fatigue": 0,
+      "seen": {
+        "tiredness": "fine",
+        "wear": "none"
+      },
+      "aidOpen": false,
+      "aidDay": 1,
+      "aidServed": true,
+      "aidDelivered": true,
+      "supperDay": 1,
+      "cardboardTaken": [
+        0,
+        1,
+        2
+      ],
+      "pencilOwed": false,
+      "gained": [],
+      "held": [],
+      "offering": [],
+      "keptEver": true,
+      "mapOpen": false,
+      "here": "camp",
+      "cursor": "camp",
+      "unlocked": [
+        "start"
+      ],
+      "fatherEntering": false,
+      "fatherIn": true,
+      "pamphletOpen": false,
+      "bookOpen": false,
+      "duskSaid": false,
+      "bedtime": false,
+      "darkLine": 0,
+      "newspaperWith": "nour",
+      "marked": true,
+      "cleared": 3,
+      "homeFound": true,
+      "finds": [],
+      "stash": {},
+      "contacts": [
+        "salma"
+      ],
+      "contactsOpen": false,
+      "keyboardHandoff": false,
+      "laptopFound": false,
+      "laptopChecked": false,
+      "enteredHome": false,
+      "buildArc": false,
+      "parts": [],
+      "pages": [
+        {
+          "id": "A6",
+          "text": "Food parcels are planned around a number of calories for each person each day. The bag counts the household, not one pair of hands.",
+          "source": "https://spherestandards.org/handbook/"
+        },
+        {
+          "id": "mazen-battery",
+          "text": "Mazen taught me to read a battery: firm and warm is full, light and cold is flat. He gave me a length of copper wire."
+        }
+      ],
+      "answer": "teach"
+    },
+    "day": 2,
+    "hour": 6.077015643802838
+  },
+  "place": "tent",
+  "hero": {
+    "x": 72,
+    "y": 64,
+    "facing": "right"
+  },
+  "yard": [
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 4,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 8,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 21,
+      "y": 10
+    },
+    {
+      "id": "rock_heap",
+      "x": 18,
+      "y": 5,
+      "count": 3
+    }
+  ],
+  "inside": [
+    {
+      "id": "rock_pile",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 8
+    },
+    {
+      "id": "rock_pile",
+      "x": 6,
+      "y": 5
+    }
+  ]
+}
