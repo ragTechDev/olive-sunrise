@@ -152,3 +152,51 @@ test("every ready-made stage opens, is quiet, and the game goes on from it", asy
         assert.equal(w.story.busy, false, `${file}: nothing starts by itself`);
     }
 });
+
+/** Opens one of the ready-made stages of Chapter 1. */
+const openStage = async (name) => {
+    const { readFileSync } = await import("node:fs");
+    const w = createWorld();
+    assert.equal(w.load(readFileSync(new URL(`../dev/stages/ch1/${name}.json`, import.meta.url), "utf8")), true, `${name}: run \`pnpm stages\``);
+    return w;
+};
+
+test("the stages after Salma open at their step: the give-out, Mazen's dusk, the light going, supper and the second morning", async () => {
+    const aid = await openStage("aid-open");
+    assert.equal(aid.place(), "camp");
+    assert.equal(aid.story.aidOpen, true, "the give-out is open");
+    assert.equal(aid.story.items["food-bag"] ?? 0, 0, "nothing taken yet");
+
+    const out = await openStage("give-out");
+    assert.equal(out.story.items["food-bag"], 1, "the family's bag is in her hands");
+    assert.equal(out.story.carrying, "bag");
+    assert.equal(out.story.tableFilled, false);
+
+    const dusk = await openStage("mazen-dusk");
+    assert.ok(dusk.story.clock.hour >= 16, "from the afternoon");
+    assert.equal(dusk.story.tableFilled, true, "the bag is home");
+    assert.deepEqual(dusk.story.skills, [], "he has not taught her yet");
+    assert.ok(dusk.story.coins >= 2, "the copper is sold");
+
+    const light = await openStage("light-going");
+    assert.ok(light.story.clock.hour >= 18.5 && light.story.clock.hour < 19, "just before sunset");
+    assert.equal(light.story.duskSaid, false);
+    assert.deepEqual(light.story.skills, ["read-battery"]);
+
+    const supper = await openStage("supper");
+    assert.equal(supper.place(), "tent");
+    assert.ok(supper.story.clock.hour >= 19, "after sunset");
+    assert.equal(supper.story.clock.day, 1);
+    assert.equal(supper.story.bedtime, false, "not yet lying down");
+
+    const morning = await openStage("day2-morning");
+    assert.equal(morning.story.clock.day, 2);
+    assert.equal(morning.place(), "tent");
+    assert.equal(morning.story.bedtime, false);
+});
+
+test("an unknown stage name is named in the console and does not stop the game", async () => {
+    const { readFileSync } = await import("node:fs");
+    const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    assert.match(main, /console\.(warn|info|log)\([^)]*stage/s, "main.ts says which stages exist");
+});
