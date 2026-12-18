@@ -1,5 +1,5 @@
 // How Nour's strength shows on her body (docs/systems/stamina.md): there is no meter. When a state is reached she acts it out once, slowly (the kit's
-// tiredness gestures, a frame at a time), and then holds the pose: stooped, sitting, lying, or sitting blue; a small one (a brow wiped, a head shaken) ends.
+// tiredness gestures, a frame at a time), and then holds the pose: stooped, sitting, lying, or sitting, the blue drained down her face; a small one (a brow wiped, a head shaken) ends.
 import { gestures, type AvatarConfig, type Raster } from "@ragtechdev/pixel-sprites";
 import type { Direction } from "@ragtechdev/pixel-engine";
 import type { Body } from "../systems/stamina/rules.ts";
@@ -51,7 +51,7 @@ export function bodyLook(body: Body, moving: boolean): BodyLook {
     if (body.fainted) return show(frameOf(gestures.faint, body.lying));
     if (!moving && body.beat) return show(frameOf(SEQUENCE[body.beat.kind], body.beat.time));
     if (body.wear === "drained")
-        return moving ? { look: { complexion: "blue", headPose: "lowered", expression: "frown" } } : show(gestures.drained.at(-1)!);
+        return moving ? { look: { drain: "low", headPose: "lowered", expression: "frown" } } : show(gestures.drained.at(-1)!);
     if (body.tiredness === "spent") return moving ? { look: { headPose: "lowered", expression: "frown" } } : show(gestures.slump.at(-1)!);
     if (body.tiredness === "worn") return moving ? { look: { headPose: "lowered" } } : show(gestures.stoop.at(-1)!);
     return { look: {} };

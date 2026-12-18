@@ -32,4 +32,4 @@ export const SLEEP_FATIGUE_RELIEF = 4;
  * `BEAT_FRAMES` is how many frames each has. They match the kit's tiredness gestures (`test/stamina-body.test.mjs` checks).
  */
 export const BEAT_FRAME_SECONDS = 0.7;
-export const BEAT_FRAMES = { tired: 8, worn: 6, spent: 7, weary: 10, drained: 5 } as const;
+export const BEAT_FRAMES = { tired: 9, worn: 6, spent: 6, weary: 10, drained: 12 } as const;
