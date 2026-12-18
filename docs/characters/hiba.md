@@ -2,6 +2,7 @@
 id: C-hiba
 type: character
 status: built
+code: src/npcs/hiba/
 ---
 
 # Character: Hiba

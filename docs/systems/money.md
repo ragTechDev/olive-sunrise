@@ -2,6 +2,7 @@
 id: S-money
 type: system
 status: built
+code: src/systems/phone/
 ---
 
 # System: Money (cash and digital coins)

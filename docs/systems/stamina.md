@@ -1,7 +1,8 @@
 ---
 id: S-stamina
 type: system
-status: specced
+status: built
+code: src/systems/stamina/
 ---
 
 # System: Stamina, fatigue and food (shown on the body)

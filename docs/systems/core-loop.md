@@ -1,7 +1,8 @@
 ---
 id: S-core-loop
 type: system
-status: built
+status: approved
+code: src/chapters/ch1/, src/systems/
 ---
 
 # Core Loop
@@ -32,3 +33,12 @@ status: built
 Clear -> build -> power -> water -> plant -> people arrive -> repeat, with the street visibly greening.
 
 She knows these streets and people; the loop is her continuing life, with the neighbourhood's pace and habits shaping it, not a newcomer's task list.
+
+## Build status
+- [x] Morning to night in the camp: food, stamina, trade, the give-out, the evening and sleep
+- [x] Favours, hearts and heart events
+- [ ] Rubble to bricks (brick maker)
+- [ ] Hub power shared between the hub and the still ([S-power-budget](power-budget.md))
+- [ ] Afternoon remote gigs and coins
+- [ ] Water, saplings, orchard and harvest
+- [ ] Weather and growth advance at day's end

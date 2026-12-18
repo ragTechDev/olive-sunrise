@@ -5,3 +5,5 @@ dist
 .idea
 .vscode
 *.log
+.pnpm-store/v11/index.db
+.pnpm-store

@@ -2,39 +2,32 @@
   "version": 3,
   "story": {
     "state": {
-      "phase": "clearing",
-      "errand": "gather",
+      "phase": "errand",
+      "errand": "battery",
       "phoneReceiving": false,
       "hearts": {
-        "huda": 3,
+        "huda": 1,
         "yousef": 3,
-        "sami": 3,
-        "mazen": 1,
-        "amal": 3
+        "sami": 1
       },
       "chatDay": {
         "huda": 1,
         "yousef": 1,
-        "sami": 1,
-        "mazen": 1,
-        "amal": 1
+        "sami": 1
       },
       "heartPop": {
-        "id": "amal",
-        "name": "Amal",
+        "id": "yousef",
+        "name": "Yousef",
         "hearts": 1,
-        "seq": 4
+        "seq": 1
       },
-      "heartsShown": true,
+      "heartsShown": false,
       "eventsDone": [],
       "skills": [],
-      "items": {
-        "cardboard": 0,
-        "pencil": 0
-      },
+      "items": {},
       "phone": {
-        "state": "held",
-        "charge": 81.39530685918339
+        "state": "none",
+        "charge": 100
       },
       "coins": 0,
       "cash": 3,
@@ -43,24 +36,24 @@
       "flatSaid": false,
       "stamina": 6.5,
       "fatigue": 0,
+      "seen": {
+        "tiredness": "fine",
+        "wear": "none"
+      },
       "aidOpen": false,
       "aidDay": 0,
       "aidServed": false,
       "aidDelivered": false,
       "supperDay": 0,
-      "cardboardTaken": [
-        0,
-        1,
-        2
-      ],
+      "cardboardTaken": [],
       "pencilOwed": false,
       "gained": [],
       "held": [],
       "offering": [],
       "keptEver": false,
       "mapOpen": false,
-      "here": "house",
-      "cursor": "house",
+      "here": "camp",
+      "cursor": "camp",
       "unlocked": [
         "start"
       ],
@@ -72,14 +65,13 @@
       "bedtime": false,
       "darkLine": 0,
       "newspaperWith": "nour",
-      "marked": true,
+      "marked": false,
       "cleared": 0,
       "homeFound": false,
       "finds": [],
       "stash": {},
       "contacts": [],
       "contactsOpen": false,
-      "tiredSaid": false,
       "keyboardHandoff": false,
       "laptopFound": false,
       "laptopChecked": false,
@@ -89,12 +81,12 @@
       "pages": []
     },
     "day": 1,
-    "hour": 10.778700361016698
+    "hour": 6.793983152829883
   },
-  "place": "house",
+  "place": "camp",
   "hero": {
-    "x": 144,
-    "y": 208,
+    "x": 433,
+    "y": 148,
     "facing": "up"
   },
   "yard": [

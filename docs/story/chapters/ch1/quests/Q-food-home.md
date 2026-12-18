@@ -1,7 +1,8 @@
 ---
 id: Q-food-home
 type: quest
-status: built
+status: specced
+code: src/chapters/ch1/opening/, src/systems/aid/, src/systems/trade/
 chapter: CH1
 ---
 
@@ -20,3 +21,10 @@ chapter: CH1
 - **Reward:** supper together; an Almanac entry about rations ([S-shelter-aid](../../../../systems/shelter-aid.md)).
 - **Systems it uses:** [S-stamina](../../../../systems/stamina.md), [S-items-trade](../../../../systems/items-trade.md), [S-money](../../../../systems/money.md), [S-shelter-aid](../../../../systems/shelter-aid.md).
 - **Failure:** none. A table with less on it is still a supper.
+
+## Build status
+- [x] Bread, tiring work, sharing food
+- [x] Scrap at the ruin; the give-out
+- [x] Bowl and family bag; Maryam's trade; copper sold to Mazen
+- [x] The walk home and the supper
+- [ ] A small treat for Lina, paid with a note

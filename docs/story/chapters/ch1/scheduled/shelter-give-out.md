@@ -2,6 +2,7 @@
 id: SCH-shelter-give-out
 type: scheduled
 status: built
+code: src/systems/aid/
 chapter: CH1
 ---
 

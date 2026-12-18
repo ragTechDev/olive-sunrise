@@ -41,10 +41,10 @@ attachKeyboard(window, world.game.input);
 // from the console (`oliveSave.save("name")`), to test a stage without replaying the day.
 const saves = createSaves(world, window.localStorage);
 const params = new URLSearchParams(window.location.search);
-// Ready-made stages (dev/stages/*.json, made by `pnpm stages`): `?stage=fig-lane` opens the game as Nour arrives in Fig Lane. Dev only: the
+// Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the
 // build leaves them out.
 const stages = (
-    import.meta.env.DEV ? import.meta.glob("../dev/stages/*.json", { query: "?raw", import: "default", eager: true }) : {}
+    import.meta.env.DEV ? import.meta.glob("../dev/stages/*/*.json", { query: "?raw", import: "default", eager: true }) : {}
 ) as Record<string, string>;
 const stage = params.get("stage");
 const stageText = stage ? stages[`../dev/stages/${stage}.json`] : undefined;
@@ -89,7 +89,7 @@ run();
 // Once the first (dark) frame is up: the first picture of the sea, and then the rest between the browser's other work.
 requestAnimationFrame(() => setTimeout(() => world.warmCamp(), 0));
 canvas.parentElement?.setAttribute("data-ready", "");
-mountUi(world.story, world.game.input, undefined, world.actAt);
+mountUi(world.story, world.game.input);
 
 const refit = () => {
     const next = size();

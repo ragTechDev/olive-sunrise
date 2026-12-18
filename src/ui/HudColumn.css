@@ -9,3 +9,14 @@
   align-items: flex-start;
   gap: calc(var(--scale, 4) * 3px);
 }
+
+/* Top right: the coins and, beside them, the map icon. */
+.hud-corner {
+  position: absolute;
+  top: calc(var(--scale, 4) * 4px);
+  right: calc(var(--scale, 4) * 4px);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 3px);
+  pointer-events: none;
+}

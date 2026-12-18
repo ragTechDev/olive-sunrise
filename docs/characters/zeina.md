@@ -2,6 +2,7 @@
 id: C-zeina
 type: character
 status: built
+code: src/npcs/zeina/
 ---
 
 # Character: Zeina

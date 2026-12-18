@@ -1,7 +1,8 @@
 ---
 id: S-shelter-aid
 type: system
-status: built
+status: specced
+code: src/systems/aid/, src/places/camp/aid.ts, src/npcs/aid.ts
 ---
 
 # System: The shelter and its food give-outs
@@ -39,3 +40,11 @@ Objects: tarp table, crates and sacks (the humanitarian tent has crates, sacks a
 - One talk with Dalia gives a bowl eaten on the spot (up to 80% of the olives, never full) and a family bag to carry home. Her notebook gains Almanac note A6.
 - Missing it costs nothing: at night the family's supper plays anyway, with what the neighbours brought.
 - Not built: Lina's treat (one paper note), later days' give-outs.
+
+## Build status
+- [x] Give-out opens at 13:00 and closes at dusk, once a day
+- [x] Dalia's table and the four neighbours who queue and go home
+- [x] A bowl eaten on the spot and the family bag carried home
+- [x] Almanac note A6 unlocked by the first bowl
+- [x] Missing it costs nothing: supper plays anyway
+- [ ] Lina's treat (one paper note)

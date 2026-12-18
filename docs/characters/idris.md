@@ -2,6 +2,7 @@
 id: C-idris
 type: character
 status: built
+code: src/npcs/idris/
 ---
 
 # Character: Idris

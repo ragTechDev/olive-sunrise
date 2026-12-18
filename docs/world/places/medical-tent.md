@@ -2,6 +2,7 @@
 id: P-medical-tent
 type: place
 status: built
+code: src/places/medical-tent/
 ---
 
 # Place: The medical tent
