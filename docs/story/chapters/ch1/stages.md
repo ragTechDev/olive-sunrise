@@ -10,8 +10,20 @@ The list is in the same order as the stages in `scripts/make-stages.mjs`, so a s
 
 | Stage | Open with | Where it starts | Covers |
 |---|---|---|---|
-| `fig-lane` | `?stage=fig-lane` | Nour has just arrived in Fig Lane, with the map and the favours behind her and the pencil back with Amal | [Fig Lane: finding the house](scenes/d1-fig-lane.md), [Q-clear-rubble](quests/Q-clear-rubble.md), [the book](scenes/d1-book.md), [Salma and the keyboard](scenes/d1-salma.md), [her old laptop](scenes/d1-laptop.md), [Q-laptop](quests/Q-laptop.md) |
+| `camp` | `?stage=camp` | Out of the family tent, in Tent City, nobody spoken to yet | [Tent City and the gossip trail](scenes/d1-camp-and-map.md), [Q-map](quests/Q-map.md) |
+| `huda` | `?stage=huda` | In the blue tent in front of Huda, before she has said a word | [Meeting Huda](scenes/d1-meet-huda.md) |
+| `kettle` | `?stage=kettle` | Huda's kettle in her hands, in the camp | [Meeting Yousef](scenes/d1-meet-yousef.md) |
+| `battery` | `?stage=battery` | The kettle is delivered and Sami's battery is in her hands | [Meeting Sami](scenes/d1-meet-sami.md) |
+| `station` | `?stage=station` | On the open ground in front of Mazen's solar station, the battery in her hands | [Meeting Mazen](scenes/d1-meet-mazen.md), [E-mazen-battery](events/E-mazen-battery.md), [Q-phone](quests/Q-phone.md) |
+| `cardboard` | `?stage=cardboard` | Phone back, Huda has said she cannot give her map away; the cardboard is still in the camp | [Q-map](quests/Q-map.md) |
+| `pencil` | `?stage=pencil` | The cardboard is in her bag; the pencil is Amal's to lend | [Meeting Amal](scenes/d1-meet-amal.md) |
+| `copy-map` | `?stage=copy-map` | Cardboard and pencil in hand, Huda waiting to sit down and copy the map | [Copying the map](scenes/d1-camp-and-map.md) |
+| `map` | `?stage=map` | The map in her hands, the pencil returned to Amal, the map icon ready to click | [Q-map](quests/Q-map.md) |
+| `fig-lane` | `?stage=fig-lane` | Just arrived in Fig Lane, every pile still there, her house not yet found | [Fig Lane: finding the house](scenes/d1-fig-lane.md) |
+| `rubble` | `?stage=rubble` | She knows the blue-doored house is hers; the piles at her door are hers to clear | [Q-clear-rubble](quests/Q-clear-rubble.md) |
+| `book` | `?stage=book` | One pile left before the book is found | [The book](scenes/d1-book.md), [Salma and the keyboard](scenes/d1-salma.md) |
+| `parts` | `?stage=parts` | The book is read and Salma has been; the old laptop and the parts are ahead | [Her old laptop](scenes/d1-laptop.md), [Q-laptop](quests/Q-laptop.md) |
 
-Steps before Fig Lane (the tent, Tent City, the map) and after it (the give-out, supper, Mazen's dusk event, the light going) have no stage yet. Play them from a new game (`?new`).
+The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). After `parts`, the give-out, supper, Mazen's dusk event and the light going have no stage yet.
 
 The debug panel is not built yet; it will be mentioned here when it is.

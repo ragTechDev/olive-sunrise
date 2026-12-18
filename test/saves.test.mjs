@@ -138,3 +138,17 @@ test("the ready-made Fig Lane stage opens at the arrival, with every pile still 
     play(w);
     assert.equal(w.story.cleared, 1, "and she can go on from there");
 });
+
+test("every ready-made stage opens, is quiet, and the game goes on from it", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../dev/stages/", import.meta.url);
+    const names = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    assert.ok(names.length > 1, "stages found");
+    for (const file of names) {
+        const w = createWorld();
+        assert.equal(w.load(readFileSync(new URL(file, dir), "utf8")), true, `${file}: run \`pnpm stages\` if the saved shape changed`);
+        assert.equal(w.story.openingTime, undefined, `${file}: the opening is not played again`);
+        advance(w, 120);
+        assert.equal(w.story.busy, false, `${file}: nothing starts by itself`);
+    }
+});

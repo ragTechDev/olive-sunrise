@@ -1,0 +1,155 @@
+{
+  "version": 2,
+  "story": {
+    "state": {
+      "phase": "errand",
+      "errand": "gather",
+      "phoneReceiving": false,
+      "hearts": {
+        "huda": 1,
+        "yousef": 3,
+        "sami": 3,
+        "mazen": 1
+      },
+      "chatDay": {
+        "huda": 1,
+        "yousef": 1,
+        "sami": 1,
+        "mazen": 1
+      },
+      "heartPop": {
+        "id": "sami",
+        "name": "Sami",
+        "hearts": 1,
+        "seq": 2
+      },
+      "heartsShown": true,
+      "eventsDone": [],
+      "skills": [],
+      "items": {},
+      "phone": {
+        "state": "held",
+        "charge": 99.56799037304282
+      },
+      "coins": 0,
+      "cash": 3,
+      "cashShown": true,
+      "lowSaid": false,
+      "flatSaid": false,
+      "stamina": 6.5,
+      "staminaShown": true,
+      "aidOpen": false,
+      "aidDay": 0,
+      "aidServed": false,
+      "aidDelivered": false,
+      "supperDay": 0,
+      "cardboardTaken": [],
+      "pencilOwed": false,
+      "gained": [],
+      "held": [],
+      "offering": [],
+      "keptEver": false,
+      "mapOpen": false,
+      "here": "camp",
+      "cursor": "camp",
+      "unlocked": [
+        "start"
+      ],
+      "fatherEntering": false,
+      "fatherIn": true,
+      "pamphletOpen": false,
+      "bookOpen": false,
+      "duskSaid": false,
+      "bedtime": false,
+      "darkLine": 0,
+      "newspaperWith": "nour",
+      "marked": false,
+      "cleared": 0,
+      "homeFound": false,
+      "finds": [],
+      "stash": {},
+      "contacts": [],
+      "contactsOpen": false,
+      "tiredSaid": false,
+      "keyboardHandoff": false,
+      "laptopFound": false,
+      "laptopChecked": false,
+      "enteredHome": false,
+      "buildArc": false,
+      "parts": [],
+      "pages": []
+    },
+    "day": 1,
+    "hour": 7.052466907343158
+  },
+  "place": "camp",
+  "hero": {
+    "x": 224,
+    "y": 192,
+    "facing": "down"
+  },
+  "yard": [
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 4,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 8,
+      "y": 10
+    },
+    {
+      "id": "rock_pile",
+      "x": 13,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 17,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "id": "rock_pile",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "id": "rock_pile",
+      "x": 21,
+      "y": 10
+    }
+  ],
+  "inside": [
+    {
+      "id": "rock_pile",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "rock_pile",
+      "x": 2,
+      "y": 8
+    },
+    {
+      "id": "rock_pile",
+      "x": 6,
+      "y": 5
+    }
+  ]
+}
