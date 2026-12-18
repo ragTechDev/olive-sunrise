@@ -119,6 +119,14 @@ document.addEventListener(
     { passive: false }
 );
 
+// The engine reads Esc as B, which already shuts whichever sheet is open (the contact book, her book, the pamphlet, the map, the bag), so Esc only
+// has to open the settings when nothing is open. Shutting a sheet here too would leave B to run a frame later with nothing open: it keeps what she holds.
+function escape() {
+    const story = world.story;
+    if (story.settings.open) story.backSettings();
+    else if (!(story.contactsOpen || story.bookOpen || story.pamphletOpen || story.mapOpen || story.panel)) story.toggleSettings();
+}
+
 // M opens and closes the map once Nour has it; E keeps what she holds in her bag (B on the pad); I opens and closes the bag.
 window.addEventListener("keydown", (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -126,7 +134,7 @@ window.addEventListener("keydown", (event) => {
     else if (event.code === "KeyE") world.story.keepHeld();
     else if (event.code === "KeyI") world.story.toggleBag();
     else if (event.code === "KeyC") world.story.toggleContacts();
-    else if (event.code === "Escape") world.story.settings.open ? world.story.backSettings() : world.story.toggleSettings();
+    else if (event.code === "Escape") escape();
 });
 
 // F toggles full screen, as in most PC games. The browser only allows it from a key press.
