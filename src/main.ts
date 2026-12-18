@@ -48,6 +48,10 @@ const stages = (
 ) as Record<string, string>;
 const stage = params.get("stage");
 const stageText = stage ? stages[`../dev/stages/${stage}.json`] : undefined;
+if (stage && !stageText && import.meta.env.DEV) {
+    const names = Object.keys(stages).map((path) => path.replace("../dev/stages/", "").replace(/\.json$/, ""));
+    console.warn(`No stage "${stage}". The stages that exist: ${names.join(", ")}.`);
+}
 if (params.has("new")) saves.clear();
 else if (stageText) world.load(stageText);
 else saves.load(params.get("slot") ?? AUTO);

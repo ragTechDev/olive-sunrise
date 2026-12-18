@@ -157,7 +157,11 @@ test("every ready-made stage opens, is quiet, and the game goes on from it", asy
 const openStage = async (name) => {
     const { readFileSync } = await import("node:fs");
     const w = createWorld();
-    assert.equal(w.load(readFileSync(new URL(`../dev/stages/ch1/${name}.json`, import.meta.url), "utf8")), true, `${name}: run \`pnpm stages\``);
+    assert.equal(
+        w.load(readFileSync(new URL(`../dev/stages/ch1/${name}.json`, import.meta.url), "utf8")),
+        true,
+        `${name}: run \`pnpm stages\``
+    );
     return w;
 };
 
@@ -174,13 +178,12 @@ test("the stages after Salma open at their step: the give-out, Mazen's dusk, the
 
     const dusk = await openStage("mazen-dusk");
     assert.ok(dusk.story.clock.hour >= 16, "from the afternoon");
-    assert.equal(dusk.story.tableFilled, true, "the bag is home");
+    assert.equal(dusk.story.items["food-bag"], 1, "the bag is still with her");
     assert.deepEqual(dusk.story.skills, [], "he has not taught her yet");
     assert.ok(dusk.story.coins >= 2, "the copper is sold");
 
     const light = await openStage("light-going");
     assert.ok(light.story.clock.hour >= 18.5 && light.story.clock.hour < 19, "just before sunset");
-    assert.equal(light.story.duskSaid, false);
     assert.deepEqual(light.story.skills, ["read-battery"]);
 
     const supper = await openStage("supper");

@@ -1,9 +1,10 @@
 // Makes the ready-made stages in dev/stages/<chapter>/: a saved game for a moment of the story, played headlessly with real input, so a stage can be opened
 // with `?stage=ch1/name` without replaying the day. Run it again (`pnpm stages`) after a change to the story or to what a save holds.
 //
-// One headless run plays the opening from the camp to the end of Salma's visit and keeps a stage just before each beat. The stages are written in
+// One headless run plays the opening from the camp to the second morning and keeps a stage just before each beat. The stages are written in
 // the order they are met, and docs/story/chapters/ch1/stages.md lists them in the same order. The tent opening is played by `?new` (the game
 // does not keep itself in the opening).
+import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createWorld } from "../src/world/index.ts";
 import { BOOK_AT } from "../src/story/index.ts";
@@ -131,3 +132,101 @@ stage("before-book");
 clearOne(w);
 play(w, 1);
 stage("after-salma");
+
+/** Back in the camp by the map, with the laptop's first scrap still in her bag. */
+tap(w, "start");
+w.story.markCamp();
+advance(w, 3);
+settle(w);
+for (let i = 0; i < 6 && w.story.held.length > 0; i += 1) {
+    tap(w, "b"); // what she found is kept in her pockets
+    play(w);
+}
+
+/** Talks to a neighbour, who may have strolled on by the time she gets there, and reads it through (choosing `picks[n]` at the nth choice). */
+const chat = (id, picks = []) => {
+    for (let tries = 0; tries < 12; tries += 1) {
+        const p = w.people().find((q) => q.id === id);
+        faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+        tap(w, "a");
+        if (!w.story.busy) continue;
+        if (w.story.dialogue.line?.speaker !== id) {
+            play(w);
+            continue;
+        }
+        let n = 0;
+        for (let i = 0; i < 2000 && w.story.busy; i += 1) {
+            const d = w.story.dialogue;
+            if (d.complete && d.line?.choices) {
+                for (let k = 0; k < (picks[n] ?? 0); k += 1) tap(w, "down");
+                n += 1;
+            }
+            tap(w, "a");
+        }
+        advance(w, 3);
+        return;
+    }
+    throw new Error(`${id} does not answer`);
+};
+
+/** The shelter's give-out has just opened (13:00): Dalia is at the table, the queue is out of the tents and Nour has noticed. Nothing is taken yet. */
+w.story.clock.set(w.story.clock.day, 13.2);
+advance(w, 4);
+play(w);
+stage("aid-open");
+
+/** She has eaten the bowl and the family's bag is in her hands. */
+patiently(() => chat("dalia"));
+advance(w, 200);
+play(w);
+stage("give-out");
+
+/**
+ * Hands the family's bag over in the tent, the way her mother takes it (`story.deliver`), with Nour standing by the door. It is not done by
+ * talking to her mother: the father stands in front of her, and a talk from beside or behind her ends with the pot laid on the only way out.
+ */
+const giveBag = () => {
+    patiently(() => {
+        advance(w, 90);
+        goTo(w, 6, 8);
+        walk(w, "up", 24);
+    });
+    for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
+    assert.ok(w.story.deliver(), "her mother takes the bag");
+    play(w);
+};
+/** The afternoon is Mazen's: copper to sell, then his heart event from 16:00 (the sale is done here, the bag still in her hands, and the phone left to charge on his station). */
+patiently(() => toStation(w));
+patiently(() => chat("mazen", [0]));
+faceTile(w, 11, 18, 2);
+tap(w, "a"); // she leaves her phone charging on his station for the evening
+play(w);
+w.story.clock.set(w.story.clock.day, 16.5);
+advance(w, 2);
+stage("mazen-dusk");
+
+/** Mazen has taught her to read a battery; her phone is charging on his station and it is almost sunset: the light is about to go. */
+patiently(() => chat("mazen", [1]));
+w.story.clock.set(w.story.clock.day, 18.7);
+advance(w, 300);
+play(w);
+stage("light-going");
+
+/** The light has gone and she has thought of home; the family tent is ahead, and supper begins when she lies down. */
+w.story.clock.set(w.story.clock.day, 19);
+advance(w, 2);
+play(w);
+giveBag();
+stage("supper");
+
+/** She has lain down: the family's supper, her mother's bread, goodnight, and the morning of the second day. */
+goTo(w, 6, 3);
+walk(w, "right", 8);
+tap(w, "a");
+for (let i = 0; i < 3000 && w.story.clock.day === 1; i += 1) {
+    advance(w);
+    if (w.story.busy && w.story.dialogue.complete) tap(w, "a");
+}
+advance(w, 200);
+play(w);
+stage("day2-morning");

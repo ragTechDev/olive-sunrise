@@ -23,7 +23,13 @@ The list is in the same order as the stages in `scripts/make-stages.mjs`, so a s
 | `house-found` | `?stage=ch1/house-found` | She knows the blue-doored house is hers; the piles at her door are hers to clear | [Q-clear-rubble](quests/Q-clear-rubble.md) |
 | `before-book` | `?stage=ch1/before-book` | One pile left before the book is found | [The book](scenes/d1-book.md), [Salma and the keyboard](scenes/d1-salma.md) |
 | `after-salma` | `?stage=ch1/after-salma` | The book is read and Salma has been; the old laptop and the parts are ahead | [Her old laptop](scenes/d1-laptop.md), [Q-laptop](quests/Q-laptop.md) |
+| `aid-open` | `?stage=ch1/aid-open` | Back in the camp at 13:00, the give-out just open, the queue out of the tents, nothing taken yet | [The give-out](scheduled/shelter-give-out.md), [Q-food-home](quests/Q-food-home.md) |
+| `give-out` | `?stage=ch1/give-out` | The bowl eaten and the family's bag in her hands | [The give-out](scheduled/shelter-give-out.md), [Q-food-home](quests/Q-food-home.md) |
+| `mazen-dusk` | `?stage=ch1/mazen-dusk` | At Mazen's station at 16:30, the copper sold and her phone charging, his lesson not yet given | [E-mazen-battery](events/E-mazen-battery.md) |
+| `light-going` | `?stage=ch1/light-going` | Mazen has taught her; it is almost 19:00 and the light is about to go | [The light going, and home](scenes/d1-dusk-home.md) |
+| `supper` | `?stage=ch1/supper` | In the family tent after dark, the bag handed over and the table laid, before she lies down | [The light going, and home](scenes/d1-dusk-home.md), [Q-food-home](quests/Q-food-home.md) |
+| `day2-morning` | `?stage=ch1/day2-morning` | The second morning, in the tent after the night's sleep | [The light going, and home](scenes/d1-dusk-home.md) |
 
-The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). After `after-salma`, the give-out, supper, Mazen's dusk event and the light going have no stage yet.
+The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). There is no `rainy-day` stage yet: the game has no rain, so it is added when it does.
 
 The debug panel is not built yet; it will be mentioned here when it is.
