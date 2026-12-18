@@ -95,7 +95,8 @@ Story and world live in `src/npcs/`, `src/places/`, `src/systems/` and `src/chap
 | How a system works (stamina, phone, aid, trade) | `src/systems/<name>/rules.ts`, and `docs/systems/<name>.md` first |
 | A new person | `src/npcs/<id>/profile.ts` (look, room, where they stand, idle) and `schedule.ts` (register it in `src/npcs/index.ts`), `src/npcs/<id>/dialogue/anyday.ts` and `moments.ts` (register them in `ANYDAY` and `MOMENTS` in `src/npcs/index.ts`), `docs/characters/<name>.md` |
 | A new place | `src/places/<place>/` (map and spots; export it from `index.ts`), `docs/world/places/<place>.md` |
-| A new arc or chapter | docs first (`docs/story/chapters/`), then `src/chapters/chN/<arc>/<step>/` (`rules.ts`, `text.ts`, `tuning.ts`) and its tests as `test/<arc>-<step>.test.mjs` |
+| A new arc or chapter | docs first (`docs/story/chapters/`), then `src/chapters/chN/<arc>/<step>/` (`rules.ts`, `text.ts`, `tuning.ts`) and its tests as `test/<arc>-<step>.test.mjs`, and its stages (the next row) |
+| A new scene, quest or step a writer will want to open on its own | a block in `scripts/make-stages.mjs` just before the beat, a row in `docs/story/chapters/chN/stages.md` in the same order, then `pnpm stages` and commit `dev/stages/` |
 | An idea that is not canon yet | `docs/ideas/` |
 | Where someone is at what hour | `src/npcs/<id>/schedule.ts` (a default plan and rules by hour or phase) |
 | What the player does each frame | `src/world/` (rooms, people, interaction, scene) |
