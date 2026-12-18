@@ -452,7 +452,7 @@ export const play = (w, pick = 0, max = 12000) => {
             if (d.complete && d.line?.choices) for (let n = 0; n < pick; n += 1) press(w, "down");
             press(w, "a");
             idle = 0;
-        } else if (w.story.salma || w.transitioning()) {
+        } else if (w.story.salma || w.transitioning() || w.story.body.beat) {
             advance(w);
             idle = 0;
         } else {

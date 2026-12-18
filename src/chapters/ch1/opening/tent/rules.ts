@@ -65,8 +65,6 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
             s.pamphletOpen = false;
             // Her mother passes her bread: the game draws it flying across, and `breadArrived` follows when it lands.
             say(TENT_AFTER, () => {
-                // The olives show now, at a fifth, before the bread comes: the player sees what is about to fill.
-                s.staminaShown = true;
                 s.breadHandoff = "mother";
             });
         },

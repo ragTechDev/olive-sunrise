@@ -52,9 +52,18 @@ import { SAMAR } from "./samar/profile.ts";
 import { DUNYA } from "./dunya/profile.ts";
 import { FOUAD } from "./fouad/profile.ts";
 import { JAMAL } from "./jamal/profile.ts";
+import { IDRIS } from "./idris/profile.ts";
+import { HIBA } from "./hiba/profile.ts";
+import { ZEINA } from "./zeina/profile.ts";
 import { SALMA_LOOK } from "./salma/profile.ts";
 import type { DialogueSet } from "../content/types.ts";
 import type { PersonDef } from "./types.ts";
+import { lines as idrisLines } from "./idris/dialogue/anyday.ts";
+import { moments as idrisMoments } from "./idris/dialogue/moments.ts";
+import { lines as hibaLines } from "./hiba/dialogue/anyday.ts";
+import { moments as hibaMoments } from "./hiba/dialogue/moments.ts";
+import { lines as zeinaLines } from "./zeina/dialogue/anyday.ts";
+import { moments as zeinaMoments } from "./zeina/dialogue/moments.ts";
 import { lines as adamLines } from "./adam/dialogue/anyday.ts";
 import { moments as adamMoments } from "./adam/dialogue/moments.ts";
 import { lines as amalLines } from "./amal/dialogue/anyday.ts";
@@ -208,7 +217,10 @@ export const PEOPLE: readonly PersonDef[] = [
     SAMAR,
     DUNYA,
     FOUAD,
-    JAMAL
+    JAMAL,
+    IDRIS,
+    HIBA,
+    ZEINA
 ];
 
 export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter((p) => p.place === place);
@@ -233,6 +245,10 @@ export const nameOf = (speaker: string): string => NAME_OF[speaker] ?? speaker;
 /** What each person says on any day, by `PersonDef.id` (their `anyday.ts`). */
 export const ANYDAY: Readonly<Record<string, readonly string[]>> = {
     adam: adamLines,
+    idris: idrisLines,
+    hiba: hibaLines,
+    zeina: zeinaLines,
+
     amal: amalLines,
     aya: ayaLines,
     basel: baselLines,
@@ -331,5 +347,8 @@ export const MOMENTS: readonly DialogueSet[] = [
     ...wardehMoments,
     ...yaraMoments,
     ...yousefMoments,
-    ...zaidMoments
+    ...zaidMoments,
+    ...idrisMoments,
+    ...hibaMoments,
+    ...zeinaMoments
 ];

@@ -29,6 +29,8 @@ export { tentInterior } from "./family-tent/map.ts";
 export { BED, NOUR_BED, FATHER_PATH, FATHER_STARTS } from "./family-tent/spots.ts";
 export { blueInterior } from "./huda-tent/map.ts";
 export { COPY_SEAT_DROP, COPY_SEATS, COPY_WAY } from "./huda-tent/spots.ts";
+export { medicalInterior } from "./medical-tent/map.ts";
+export { COT_WAKE, STAFF } from "./medical-tent/spots.ts";
 export { schoolInterior } from "./school/map.ts";
 export { TEACHER } from "./school/spots.ts";
 export { CARDBOARD, CARDBOARD_NEEDED } from "./camp/cardboard.ts";

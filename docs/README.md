@@ -115,8 +115,10 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | C-fouad | [Character: Fouad](characters/fouad.md) | candidate | – |
 | C-ghada | [Character: Ghada](characters/ghada.md) | candidate | – |
 | C-hadi | [Character: Hadi](characters/hadi.md) | candidate | – |
+| C-hiba | [Character: Hiba](characters/hiba.md) | built | – |
 | C-huda | [Character: Huda](characters/huda.md) | candidate | – |
 | C-ibtisam | [Character: Ibtisam](characters/ibtisam.md) | candidate | – |
+| C-idris | [Character: Idris](characters/idris.md) | built | – |
 | C-jad | [Character: Jad](characters/jad.md) | candidate | – |
 | C-jamal | [Character: Jamal](characters/jamal.md) | candidate | – |
 | C-jana | [Character: Jana](characters/jana.md) | candidate | – |
@@ -139,12 +141,14 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | C-wardeh | [Character: Teta Wardeh](characters/wardeh.md) | candidate | – |
 | C-yousef | [Character: Yousef](characters/yousef.md) | candidate | – |
 | C-zaid | [Character: Zaid](characters/zaid.md) | candidate | – |
+| C-zeina | [Character: Zeina](characters/zeina.md) | built | – |
 
 ### Places
 
 | Id | Title | Status | Done |
 |---|---|---|---|
 | P-fig-lane | [Place: Fig Lane (proposal)](world/places/fig-lane.md) | candidate | – |
+| P-medical-tent | [Place: The medical tent](world/places/medical-tent.md) | built | – |
 | P-ruined-home | [Place: The ruined house (Nour's old home)](world/places/ruined-home.md) | built | – |
 | P-tent-city | [Place: Tent City (proposal)](world/places/tent-city.md) | idea | – |
 | P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea | – |
@@ -164,7 +168,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | specced | 5/6 |
-| S-stamina | [System: Stamina (olives) and food](systems/stamina.md) | built | – |
+| S-stamina | [System: Stamina, fatigue and food (shown on the body)](systems/stamina.md) | built | – |
 | S-wishlist | [System: Wishlists (what she is saving for)](systems/wishlist.md) | candidate | 0/4 |
 
 ### Almanac entries

@@ -10,6 +10,7 @@ import {
     FATHER_STARTS,
     ruinedHome,
     schoolInterior,
+    medicalInterior,
     TENT_START,
     tentInterior,
     type PlaceId
@@ -97,7 +98,8 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         home: ruinedHome(),
         tent: tentInterior,
         blue: blueInterior,
-        school: schoolInterior
+        school: schoolInterior,
+        medical: medicalInterior
     };
     const place: PlaceId = "tent";
     const map = maps[place];

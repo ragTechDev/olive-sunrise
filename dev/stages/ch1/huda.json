@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "story": {
     "state": {
       "phase": "errand",
@@ -21,7 +21,11 @@
       "lowSaid": false,
       "flatSaid": false,
       "stamina": 6.5,
-      "staminaShown": true,
+      "fatigue": 0,
+      "seen": {
+        "tiredness": "fine",
+        "wear": "none"
+      },
       "aidOpen": false,
       "aidDay": 0,
       "aidServed": false,
@@ -54,7 +58,6 @@
       "stash": {},
       "contacts": [],
       "contactsOpen": false,
-      "tiredSaid": false,
       "keyboardHandoff": false,
       "laptopFound": false,
       "laptopChecked": false,

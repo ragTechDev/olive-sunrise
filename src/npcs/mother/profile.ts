@@ -18,7 +18,7 @@ export const MOTHER_LOOK: AvatarConfig = {
 export const MOTHER: PersonDef = {
     id: "mother",
     name: "Hala",
-    look: { ...MOTHER_LOOK, bodyPose: "sitFloor", legs: "tucked" },
+    look: { ...MOTHER_LOOK, bodyPose: "sitFloor", legs: "crossed" },
     place: "tent",
     x: 3,
     y: 2,

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "story": {
     "state": {
       "phase": "clearing",
@@ -36,7 +36,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 71.42685770153165
+        "charge": 71.36187575207282
       },
       "coins": 0,
       "cash": 3,
@@ -44,7 +44,11 @@
       "lowSaid": false,
       "flatSaid": false,
       "stamina": 4.5,
-      "staminaShown": true,
+      "fatigue": 0,
+      "seen": {
+        "tiredness": "tired",
+        "wear": "none"
+      },
       "aidOpen": false,
       "aidDay": 0,
       "aidServed": false,
@@ -81,7 +85,6 @@
       "stash": {},
       "contacts": [],
       "contactsOpen": false,
-      "tiredSaid": false,
       "keyboardHandoff": false,
       "laptopFound": false,
       "laptopChecked": false,
@@ -91,7 +94,7 @@
       "pages": []
     },
     "day": 1,
-    "hour": 12.68069344164359
+    "hour": 12.702354091463139
   },
   "place": "house",
   "hero": {

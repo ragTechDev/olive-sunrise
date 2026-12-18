@@ -2,6 +2,7 @@
 import { DARK, SUNRISE, SUNSET } from "../../../../systems/day-clock/tuning.ts";
 import { DUSK_LINES, NOT_SLEEPY, TOO_DARK } from "../../../../systems/day-clock/text.ts";
 import type { StoryContext } from "../../../../story/context.ts";
+import { sleepOff } from "../../../../systems/stamina/rules.ts";
 
 export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: () => boolean) {
     /** Wholly dark: the clock holds, and she can only use the map, walk, and lie down. */
@@ -31,6 +32,7 @@ export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: 
         /** She sleeps: the next morning begins at sunrise, with everything she did kept. */
         sleep() {
             clock.nextDay(SUNRISE);
+            sleepOff(s);
             s.duskSaid = false;
             s.bedtime = false;
             s.bedStage = undefined;

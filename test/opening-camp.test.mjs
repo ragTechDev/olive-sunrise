@@ -222,8 +222,8 @@ test("Tent City is by the sea: Nour can walk down the beach road to the water's 
     for (const x of [36, 38, 39]) assert.equal(w.canEnter(x, 9), false, `water at ${x}`);
 });
 
-test("the humanitarian tent is an exterior only for now: the family's, Huda's and the classroom tents have doors, and it has none", () => {
-    assert.deepEqual(DOORS.map((d) => d.to).sort(), ["blue", "school", "tent"]);
+test("the humanitarian tent is an exterior only for now: the family's, Huda's, the classroom and the medical tents have doors, and it has none", () => {
+    assert.deepEqual(DOORS.map((d) => d.to).sort(), ["blue", "medical", "school", "tent"]);
     const w = createWorld();
     outside(w);
     for (const t of w.map().tents.filter((t) => t.config.size === 5 && t.config.color === "white")) {

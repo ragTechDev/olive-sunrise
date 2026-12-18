@@ -49,7 +49,7 @@ export const hudaHint = (
     ].filter(Boolean);
     const extra = other > 0 ? " The rest I cannot draw on, so keep it for trading." : "";
     const more = tucked
-        ? ` Some are still in your pockets: open them (${touch ? "tap the row under the olives" : "press I"}) and take them into your hands.`
+        ? ` Some are still in your pockets: open them (${touch ? "tap the bag row" : "press I"}) and take them into your hands.`
         : "";
     return [
         {
@@ -156,7 +156,7 @@ export const hudaEquip = (touch: boolean): Line<Pick>[] => [
     {
         speaker: "huda",
         text: touch
-            ? "You have them, but they are tucked away in your pockets. Tap the row under the olives, choose each one with A to take it into your hands, shut it with B, and show me what you hold."
+            ? "You have them, but they are tucked away in your pockets. Tap the bag row, choose each one with A to take it into your hands, shut it with B, and show me what you hold."
             : "You have them, but they are tucked away in your pockets. Press I to open them, choose each one with Space or Z to take it into your hands, shut them with I or X, and show me what you hold."
     }
 ];

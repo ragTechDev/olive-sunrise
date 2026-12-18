@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "story": {
     "state": {
       "phase": "errand",
@@ -34,7 +34,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 96.41877256316275
+        "charge": 96.82190132369382
       },
       "coins": 0,
       "cash": 3,
@@ -42,7 +42,11 @@
       "lowSaid": false,
       "flatSaid": false,
       "stamina": 6.5,
-      "staminaShown": true,
+      "fatigue": 0,
+      "seen": {
+        "tiredness": "fine",
+        "wear": "none"
+      },
       "aidOpen": false,
       "aidDay": 0,
       "aidServed": false,
@@ -84,7 +88,6 @@
       "stash": {},
       "contacts": [],
       "contactsOpen": false,
-      "tiredSaid": false,
       "keyboardHandoff": false,
       "laptopFound": false,
       "laptopChecked": false,
@@ -94,7 +97,7 @@
       "pages": []
     },
     "day": 1,
-    "hour": 7.682310469318242
+    "hour": 7.6103489771399655
   },
   "place": "camp",
   "hero": {

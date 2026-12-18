@@ -8,7 +8,7 @@ import { handsStep } from "../../systems/hands/rules.ts";
 import { BAG_SLOTS, HAND_SLOTS, bagUsed, kept } from "../../systems/items/rules.ts";
 import { relationshipsStep } from "../../systems/relationships/rules.ts";
 import { phoneStep } from "../../systems/phone/rules.ts";
-import { staminaStep } from "../../systems/stamina/rules.ts";
+import { bodyOf, faintOver, staminaStep } from "../../systems/stamina/rules.ts";
 import { MAX_STAMINA } from "../../systems/stamina/tuning.ts";
 import type { Story } from "../../story/types.ts";
 import { dayStep } from "./opening/day/rules.ts";
@@ -20,6 +20,7 @@ import { aidStep } from "../../systems/aid/rules.ts";
 import { HINT_AID, HINT_BAG, HINT_MAZEN } from "../../systems/aid/text.ts";
 import { COPY_SECONDS } from "./opening/copy/tuning.ts";
 import { DARK, TRAVEL_HOURS } from "../../systems/day-clock/tuning.ts";
+import { WAKE } from "../../systems/stamina/text.ts";
 import { tentStep } from "./opening/tent/rules.ts";
 
 /** `touch` says whether the touch controls are showing right now; it only changes how the map is named in the words. */
@@ -137,6 +138,8 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.homeFound;
         },
         canClear: ruin.canClear,
+        practise: ruin.practise,
+        practicable: ruin.practicable,
         takeFind: ruin.takeFind,
         workTime: ruin.workTime,
         wedged: ruin.wedged,
@@ -256,8 +259,13 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.stamina;
         },
         maxStamina: MAX_STAMINA,
-        get staminaShown() {
-            return s.staminaShown;
+        heroStill: stamina.stand,
+        heroFree: stamina.free,
+        get fatigue() {
+            return s.fatigue;
+        },
+        get body() {
+            return bodyOf(s);
         },
         get eating() {
             return s.eating !== undefined;
@@ -382,6 +390,15 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.bedtime;
         },
         sleep: day.sleep,
+        get faintOver() {
+            return faintOver(s);
+        },
+        carryOff() {
+            s.fainted = undefined;
+            s.beat = undefined;
+            day.sleep();
+            ctx.say(WAKE);
+        },
         get openingTime() {
             return tent.openingTime();
         },
@@ -412,7 +429,6 @@ export function createStory(touch: () => boolean = () => false): Story {
             tent.tick(dt);
             errand.tickCopy(dt);
             stamina.tick(dt);
-            ruin.tick();
             phone.tick();
             aid.tick();
             // The day runs from sunrise to sunset and then holds there until she sleeps: no timer ends it on her.

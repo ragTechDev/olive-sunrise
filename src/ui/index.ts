@@ -19,7 +19,6 @@ import { KeepTip } from "./KeepTip.ts";
 import { SettingsIcon } from "./SettingsIcon.ts";
 import { SettingsSheet } from "./SettingsSheet.ts";
 import { SkipHint } from "./SkipHint.ts";
-import { StaminaMeter } from "./StaminaMeter.ts";
 import { TouchPad } from "./TouchPad.ts";
 
 /**
@@ -35,7 +34,6 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
     // Top right: the coins, then the map (once Huda has given it) beside them.
     const corner = el("div", "hud-corner", root);
     const components: Component[] = [
-        StaminaMeter(column),
         BagRow(column),
         DialogueBox(root),
         PhonePanel(root),

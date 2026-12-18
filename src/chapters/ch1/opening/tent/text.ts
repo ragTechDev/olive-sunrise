@@ -70,7 +70,7 @@ export const TENT_AFTER: Talk[] = [
     }
 ];
 
-/** After Nour has eaten the bread her mother passed her: the meter of olives is full, and she sets out. */
+/** After Nour has eaten the bread her mother passed her: she stands straight again, and sets out. */
 export const TENT_FED: Talk[] = [
     { speaker: "nour", text: "", emote: "sparkle_eyes" },
     {

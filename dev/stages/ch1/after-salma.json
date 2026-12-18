@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "story": {
     "state": {
       "phase": "parts",
@@ -39,7 +39,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 61.31627933209199
+        "charge": 61.25129738263316
       },
       "coins": 0,
       "cash": 3,
@@ -47,7 +47,11 @@
       "lowSaid": false,
       "flatSaid": false,
       "stamina": 3.5,
-      "staminaShown": true,
+      "fatigue": 0,
+      "seen": {
+        "tiredness": "tired",
+        "wear": "none"
+      },
       "aidOpen": true,
       "aidDay": 1,
       "aidServed": false,
@@ -89,7 +93,6 @@
         "salma"
       ],
       "contactsOpen": false,
-      "tiredSaid": false,
       "keyboardHandoff": false,
       "laptopFound": false,
       "laptopChecked": false,
@@ -100,7 +103,7 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 14.70280911553122
+    "hour": 14.724469765350769
   },
   "place": "house",
   "hero": {

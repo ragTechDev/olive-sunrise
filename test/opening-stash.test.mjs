@@ -12,7 +12,7 @@ import { thingRaster } from "../src/ui/thing.ts";
 import { trimRaster } from "@ragtechdev/pixel-sprites";
 import { ITEM_ABOUT } from "../src/systems/trade/text.ts";
 import { advance, faceTile, leaveTent, talk, tap } from "./helpers.mjs";
-import { POCKETS_FULL, STAMINA_LOW } from "../src/chapters/ch1/opening/ruin/text.ts";
+import { POCKETS_FULL } from "../src/chapters/ch1/opening/ruin/text.ts";
 
 /** Reads whatever is being said to its end. */
 const finish = (ctx) => {
@@ -83,28 +83,6 @@ test("her family tell her where to put it when her pockets and her hands are bot
     roomy.s.items = { book: 1 };
     assert.equal(handsStep(roomy).stashHint("mother"), false, "there is room in her pockets: no hint");
     assert.equal(handsStep(full()).stashHint("huda"), false, "only the family");
-});
-
-test("with her arms getting heavy she tells herself, once, until she has eaten", () => {
-    const ctx = createContext(() => false);
-    ctx.s.phase = "clearing";
-    const ruin = ruinStep(ctx, () => {});
-    ctx.s.stamina = 3;
-    ruin.tick();
-    assert.equal(ctx.dialogue.active, false, "plenty left");
-    ctx.s.stamina = 2;
-    ruin.tick();
-    assert.equal(ctx.dialogue.active, true);
-    assert.equal(ctx.dialogue.line.emote, STAMINA_LOW[0].emote);
-    for (let i = 0; i < 20 && ctx.dialogue.active; i += 1) ctx.dialogue.advance();
-    ctx.afterUpdate(0);
-    ruin.tick();
-    assert.equal(ctx.dialogue.active, false, "once");
-    ctx.s.stamina = 6.5; // she eats
-    ruin.tick();
-    ctx.s.stamina = 1.5;
-    ruin.tick();
-    assert.equal(ctx.dialogue.active, true, "and again after a meal");
 });
 
 test("looking at a thing in the pockets says what it is", () => {
