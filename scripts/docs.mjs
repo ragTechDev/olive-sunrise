@@ -71,7 +71,10 @@ for (const path of files) {
     if (!TYPES.includes(h.type)) problems.push(`${rel}: type "${h.type}" is not one of ${TYPES.join(", ")}`);
     if (!STATUSES.includes(h.status)) problems.push(`${rel}: status "${h.status}" is not one of ${STATUSES.join(", ")}`);
     const title = (text.match(/^# (.+)$/m) ?? [])[1] ?? rel;
-    const code = (h.code ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+    const code = (h.code ?? "")
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean);
     for (const c of code) if (!existsSync(resolve(ROOT, c))) problems.push(`${rel}: code path ${c} does not exist`);
     const section = (text.match(/^## Build status\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m) ?? [])[1] ?? "";
     const done = (section.match(/^\s*- \[x\]/gim) ?? []).length;
@@ -151,7 +154,9 @@ const index = () => {
         out.push("### To build", "", "Approved or specced but not built, or built in part (see each item's Build status).", "");
         out.push("| Id | Title | Status | Done |", "|---|---|---|---|");
         for (const r of todo.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })))
-            out.push(`| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`);
+            out.push(
+                `| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`
+            );
         out.push("");
     }
     for (const type of ORDER) {
@@ -159,7 +164,9 @@ const index = () => {
         if (!rows.length) continue;
         out.push(`### ${LABEL[type] ?? type}`, "", "| Id | Title | Status | Done |", "|---|---|---|---|");
         for (const r of rows)
-            out.push(`| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`);
+            out.push(
+                `| ${r.id} | [${r.title.replace(/\|/g, "/")}](${r.rel}) | ${r.status} | ${r.done + r.left ? `${r.done}/${r.done + r.left}` : "–"} |`
+            );
         out.push("");
     }
     return out.join("\n");
