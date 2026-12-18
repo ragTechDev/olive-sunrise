@@ -75,8 +75,10 @@ pnpm docs:index    # rewrites the index below
 | C-fouad | [Character: Fouad](characters/fouad.md) | candidate |
 | C-ghada | [Character: Ghada](characters/ghada.md) | candidate |
 | C-hadi | [Character: Hadi](characters/hadi.md) | candidate |
+| C-hiba | [Character: Hiba](characters/hiba.md) | built |
 | C-huda | [Character: Huda](characters/huda.md) | candidate |
 | C-ibtisam | [Character: Ibtisam](characters/ibtisam.md) | candidate |
+| C-idris | [Character: Idris](characters/idris.md) | built |
 | C-jad | [Character: Jad](characters/jad.md) | candidate |
 | C-jamal | [Character: Jamal](characters/jamal.md) | candidate |
 | C-jana | [Character: Jana](characters/jana.md) | candidate |
@@ -97,12 +99,14 @@ pnpm docs:index    # rewrites the index below
 | C-walid | [Character: Walid](characters/walid.md) | candidate |
 | C-wardeh | [Character: Teta Wardeh](characters/wardeh.md) | candidate |
 | C-zaid | [Character: Zaid](characters/zaid.md) | candidate |
+| C-zeina | [Character: Zeina](characters/zeina.md) | built |
 
 ### Places
 
 | Id | Title | Status |
 |---|---|---|
 | P-fig-lane | [Place: Fig Lane (proposal)](world/places/fig-lane.md) | idea |
+| P-medical-tent | [Place: The medical tent](world/places/medical-tent.md) | built |
 | P-ruined-home | [Place: The ruined house (Nour's old home)](world/places/ruined-home.md) | built |
 | P-tent-city | [Place: Tent City (proposal)](world/places/tent-city.md) | idea |
 | P-world-map | [Place: the world map (proposal)](world/places/world-map.md) | idea |

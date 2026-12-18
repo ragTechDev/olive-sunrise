@@ -20,9 +20,8 @@ export const DRAINED_AT = 6;
 /** Fatigue a piece of heavy work adds when she is already spent, and a pass-out adds. */
 export const SPENT_WORK_FATIGUE = 1;
 export const FAINT_FATIGUE = 2;
-/** She goes down (a slow fall) and lies for this many seconds in all after she passes out, then wakes with WAKE_STAMINA olives. */
+/** She goes down (a slow fall) and lies for this many seconds in all after she passes out; then she is carried to the cot in the medical tent and wakes the next morning. */
 export const FAINT_SECONDS = 6;
-export const WAKE_STAMINA = 2;
 /** What a night's sleep does: it brings stamina up to MORNING_STAMINA (never full) and takes only part of the fatigue off. */
 export const MORNING_STAMINA = 8;
 export const SLEEP_FATIGUE_RELIEF = 4;

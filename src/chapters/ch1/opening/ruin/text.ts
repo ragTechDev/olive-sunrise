@@ -263,10 +263,6 @@ export const MAZEN_LAPTOP_HOME: Talk[] = [
 ];
 
 /** Her thoughts when she is tired, and when her pockets are full or her hands are: all in her own box, when she is alone. */
-export const STAMINA_LOW: Talk[] = [
-    { speaker: "nour", text: "", emote: "sleepy" },
-    { speaker: "nour", text: "My arms are getting heavy. A few more piles and I will have to stop and eat something." }
-];
 export const POCKETS_FULL: Talk[] = [
     { speaker: "nour", text: "My pockets are full. I will have to leave something at home, in the box in our tent." }
 ];

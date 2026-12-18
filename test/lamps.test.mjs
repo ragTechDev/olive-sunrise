@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ambientAt, flameLevel, flickered, lampsOf } from "../src/render/lamps.ts";
-import { tentInterior, blueInterior, schoolInterior } from "../src/places/index.ts";
+import { tentInterior, blueInterior, schoolInterior, medicalInterior } from "../src/places/index.ts";
 
 test("every indoor place has a lantern, and its lamp hangs inside the room", () => {
-    for (const map of [tentInterior, blueInterior, schoolInterior]) {
+    for (const map of [tentInterior, blueInterior, schoolInterior, medicalInterior]) {
         const lamps = lampsOf(map);
         assert.ok(lamps.length >= 1);
         for (const l of lamps) assert.ok(l.x > 0 && l.x < 128 && l.y > 0 && l.y < 96);

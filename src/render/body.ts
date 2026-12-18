@@ -1,5 +1,5 @@
 // How Nour's strength shows on her body (docs/systems/stamina.md): there is no meter. When a state is reached she acts it out once, slowly (the kit's
-// tiredness gestures, a frame at a time), and then holds the pose: stooped, sitting, lying, or sitting, the blue drained down her face; a small one (a brow wiped, a head shaken) ends.
+// tiredness gestures, a frame at a time), and then she is upright again, walking as usual: only a fall holds (lying), and being drained leaves the blue on her face.
 import { gestures, type AvatarConfig, type Raster } from "@ragtechdev/pixel-sprites";
 import type { Direction } from "@ragtechdev/pixel-engine";
 import type { Body } from "../systems/stamina/rules.ts";
@@ -43,16 +43,13 @@ const frameOf = <T>(frames: readonly T[], seconds: number): T =>
     frames[Math.min(frames.length - 1, Math.floor(seconds / BEAT_FRAME_SECONDS))];
 
 /**
- * Her body this moment. Lying where she fell (a slow fall, green); else, standing still, the state she has just reached being acted out; else the
- * pose it leaves her in: drained and sitting with her head in her hands (blue), spent and sitting, worn and stooped. Walking, she is on her feet,
- * stooped or head down, the acting waits for her to stop.
+ * Her body this moment. Lying where she fell (a slow fall, green); else, standing still, the state she has just reached being acted out; else upright, drained
+ * only tinting her face blue. The slouch belongs to the acting, nothing holds it.
  */
 export function bodyLook(body: Body, moving: boolean): BodyLook {
     if (body.fainted) return show(frameOf(gestures.faint, body.lying));
-    if (!moving && body.beat) return show(frameOf(SEQUENCE[body.beat.kind], body.beat.time));
-    if (body.wear === "drained")
-        return moving ? { look: { drain: "low", headPose: "lowered", expression: "frown" } } : show(gestures.drained.at(-1)!);
-    if (body.tiredness === "spent") return moving ? { look: { headPose: "lowered", expression: "frown" } } : show(gestures.slump.at(-1)!);
-    if (body.tiredness === "worn") return moving ? { look: { headPose: "lowered" } } : show(gestures.stoop.at(-1)!);
+    // The acting is done facing front, whichever way she was walking.
+    if (!moving && body.beat) return { ...show(frameOf(SEQUENCE[body.beat.kind], body.beat.time)), facing: "down" };
+    if (body.wear === "drained") return { look: { drain: "low" } };
     return { look: {} };
 }

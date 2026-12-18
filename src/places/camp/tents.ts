@@ -24,6 +24,8 @@ export const TENTS: PlacedTent[] = [
     { config: { style: "ridge", size: 3, color: "brown" }, x: 8, y: 27 },
     { config: { style: "dome", size: 4, color: "red" }, x: 1, y: 29 },
     { config: { style: "ridge", size: 4, color: "purple" }, x: 15, y: 28 },
+    // The medical tent, south-west of the give-out, among the olives: white and plain, so it can be told from the others.
+    { config: { style: "ridge", size: 4, color: "white" }, x: 19, y: 26 },
     // The classroom: a long tent, bigger than any other, with a board and benches outside.
     { config: { style: "ridge", size: 5, color: "green" }, x: 21, y: 1 },
     // The humanitarian tent: white and large, with its supplies stacked beside it.
@@ -33,3 +35,5 @@ export const TENTS: PlacedTent[] = [
 /** The classroom tent and the humanitarian tent (exteriors only for now). */
 export const CLASSROOM = { x: 21, y: 1 } as const;
 export const HUMANITARIAN = { x: 22, y: 18 } as const;
+/** The medical tent: a doctor and two nurses, and a cot for anyone carried in. */
+export const MEDICAL = { x: 19, y: 26 } as const;

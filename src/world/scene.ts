@@ -2,7 +2,7 @@
 import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { avatarHandPoint, TILE_SIZE, type AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { NOUR_LOOK } from "../player/index.ts";
-import { CAMP_SPAWN, CARDBOARD, TENT_START, YARD_SPAWN } from "../places/index.ts";
+import { CAMP_SPAWN, CARDBOARD, COT_WAKE, TENT_START, YARD_SPAWN } from "../places/index.ts";
 import { GAIN_SECONDS } from "./constants.ts";
 import { campWarming } from "../render/camp-ground.ts";
 import { render, roomsWarming } from "../render/draw.ts";
@@ -183,6 +183,8 @@ export function createScene(rt: Runtime) {
             }
             if (story.takeNewGame()) rt.newGame?.();
             if (game.input.wasPressed("start")) story.toggleMap();
+            // Only the last two branches below leave her free, so a find, a conversation or a new place plays out before a tired state is acted.
+            story.heroFree(false);
             if (transition.leaving || rt.passage.active || rt.night.active) {
                 // The screen is darkening: she waits for the other side.
                 rt.hero.step(dt, null, walkable);
@@ -246,7 +248,14 @@ export function createScene(rt: Runtime) {
             } else if (story.salma && story.salma !== "talk") {
                 // Salma climbs out of the rubble, walks to Nour, and later goes back: Nour waits and watches.
                 salmaScene(rt, dt);
+            } else if (story.body.beat) {
+                // A tired animation is playing: she stops where she is, facing front, and the player cannot move her until it ends.
+                // She can still keep what she holds.
+                story.heroFree(true);
+                if (game.input.wasPressed("b")) story.keepHeld();
+                rt.hero.step(dt, null, walkable);
             } else {
+                story.heroFree(true);
                 // B keeps what she holds; with empty hands it runs.
                 if (game.input.wasPressed("b")) story.keepHeld();
                 rt.hero.step(dt, game.input.heldDirection(), walkable, game.input.isDown("b") && !story.holding ? 2 : 1);
@@ -274,6 +283,13 @@ export function createScene(rt: Runtime) {
                 rt.night.start(() => {
                     story.sleep();
                     go(rt, "tent", TENT_START.x, TENT_START.y, "right");
+                });
+            }
+            // She has lain where she fell her time: the screen goes dark, and she is carried to the cot in the medical tent. The day is gone.
+            if (story.faintOver && !rt.night.active && !rt.passage.active && !transition.active && !story.busy) {
+                rt.night.start(() => {
+                    story.carryOff();
+                    go(rt, "medical", COT_WAKE.x, COT_WAKE.y, "down");
                 });
             }
             shoreShove(rt);

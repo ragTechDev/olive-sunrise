@@ -156,6 +156,8 @@ export interface Story {
     readonly body: Body;
     /** Whether Nour stands still this frame: what her body does when a state is reached waits while she walks. */
     heroStill(still: boolean): void;
+    /** Nothing else is going on (no talking, no hand-over, no fade): a tired state she has reached may be acted out now. */
+    heroFree(free: boolean): void;
     /** Nour is eating: she chews, with the food in her hand, and her olives fill. */
     readonly eating: boolean;
     /** Her mother has just passed her bread. Read once. */
@@ -204,6 +206,10 @@ export interface Story {
     tooDark(): void;
     /** Nour sleeps: the next morning begins at sunrise, with everything she did kept. */
     sleep(): void;
+    /** She has lain where she fell her time: the scene carries her off to Huda's tent. */
+    readonly faintOver: boolean;
+    /** Nour is carried to the cot: the day is gone, the next morning begins, and she says so. */
+    carryOff(): void;
     /** Seconds into the opening shot over the camp and into the tent, or undefined once the first words have begun. */
     readonly openingTime: number | undefined;
     readonly cleared: number;

@@ -107,8 +107,6 @@ export interface StoryState {
     /** The people whose numbers are in her phone, and whether the contact book is open. */
     contacts: string[];
     contactsOpen: boolean;
-    /** She has said her arms are heavy (until she has eaten, she says it once). */
-    tiredSaid: boolean;
     /** A stretch of time passes (the screen fades slowly out and in): what it was for, read once. */
     passage: "read" | undefined;
     /** Salma climbing out of a neighbour's rubble with the keyboard: where she is in it. */
@@ -192,7 +190,6 @@ export const createState = (): StoryState => ({
     stash: {},
     contacts: [],
     contactsOpen: false,
-    tiredSaid: false,
     passage: undefined,
     salma: undefined,
     keyboardHandoff: false,

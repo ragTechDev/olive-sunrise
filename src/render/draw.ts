@@ -251,7 +251,7 @@ export const roomsWarming = (): boolean => warming > 0;
 export function warmRooms(rt: Runtime) {
     if (typeof OffscreenCanvas === "undefined") return;
     const { view } = rt;
-    for (const place of ["tent", "blue", "school"] as const) {
+    for (const place of ["tent", "blue", "school", "medical"] as const) {
         warming += 1;
         const timer = setTimeout(() => {
             try {
@@ -424,7 +424,15 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     clipped(ROOM.side, ROOM.wall, ROOM.width - 2 * ROOM.side, ROOM.height - ROOM.wall, () => {
         for (const surface of surfaces) drawRaster(ctx, surface, -camera.x, -camera.y);
     });
-    const tarp = !inside(place) ? undefined : place === "blue" ? "blue" : place === "school" ? "green" : "canvas";
+    const tarp = !inside(place)
+        ? undefined
+        : place === "blue"
+          ? "blue"
+          : place === "school"
+            ? "green"
+            : place === "medical"
+              ? "white"
+              : "canvas";
     if (tarp) {
         drawRaster(ctx, buildTentWalls({ ...ROOM, color: tarp }).back, -camera.x, -camera.y);
         clipped(ROOM.side, 0, ROOM.width - 2 * ROOM.side, ROOM.wall, () => {

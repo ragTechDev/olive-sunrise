@@ -38,7 +38,6 @@ import {
     SALMA_BYE,
     SALMA_NUMBERS,
     SALMA_REPLY,
-    STAMINA_LOW,
     TIRED,
     questClearing
 } from "./text.ts";
@@ -61,8 +60,6 @@ export const LAPTOP_AT = RUBBLE_GOAL + HOME_GOAL;
 /** The pile the book is under, counting the ones she has cleared. */
 export const BOOK_AT = 3;
 export const PARTS_GOAL = 5;
-/** She says her arms are heavy when she has this many olives left or fewer. */
-const STAMINA_LOW_AT = 2;
 
 export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: string, points: number) => void) {
     let notNextHers = 0;
@@ -319,14 +316,6 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             if (s.contactsOpen) return closeContacts();
             if (dialogue.active || s.contacts.length === 0 || s.phone.state === "none") return;
             s.contactsOpen = true;
-        },
-        /** Run every frame: when her arms are heavy, she says so once, alone. */
-        tick() {
-            if (s.stamina >= 5) s.tiredSaid = false;
-            if (s.tiredSaid || s.stamina > STAMINA_LOW_AT || dialogue.active || s.salma || s.eating) return;
-            if (s.phase !== "clearing" && s.phase !== "parts") return;
-            s.tiredSaid = true;
-            say(STAMINA_LOW);
         }
     };
 }

@@ -13,11 +13,10 @@ import {
     SPENT_AT,
     SPENT_WORK_FATIGUE,
     TIRED_AT,
-    WAKE_STAMINA,
     WEARY_AT,
     WORN_AT
 } from "./tuning.ts";
-import { WAKE } from "./text.ts";
+import { AFTER } from "./text.ts";
 import type { StoryContext } from "../../story/context.ts";
 
 type State = StoryContext["s"];
@@ -46,6 +45,8 @@ const WEAR_RANK: Record<Wear, number> = { none: 0, weary: 1, drained: 2 };
 export const tirednessOf = (stamina: number): Tiredness =>
     stamina <= SPENT_AT ? "spent" : stamina <= WORN_AT ? "worn" : stamina <= TIRED_AT ? "tired" : "fine";
 export const wearOf = (fatigue: number): Wear => (fatigue >= DRAINED_AT ? "drained" : fatigue >= WEARY_AT ? "weary" : "none");
+/** She has lain on the ground her time: neighbours carry her off, and the rest of the day is lost. */
+export const faintOver = (s: Pick<State, "fainted">): boolean => !!s.fainted && s.fainted.left <= 0;
 export const bodyOf = (s: Pick<State, "stamina" | "fatigue" | "fainted" | "beat">): Body => ({
     tiredness: tirednessOf(s.stamina),
     wear: wearOf(s.fatigue),
@@ -83,7 +84,15 @@ export function sleepOff(s: State) {
 export function staminaStep({ s, say }: StoryContext) {
     let then: (() => void) | undefined;
     let still = true;
+    let free = true;
     return {
+        /**
+         * Whether nothing else is going on: nobody is talking, nothing is flying to her hands, no fade is under way. A state she reaches is acted out
+         * only then, so what her action brought (a find, a scene, a new place) is seen first.
+         */
+        free(isFree: boolean) {
+            free = isFree;
+        },
         /** Whether Nour is standing still: a state she has just reached is acted out only then, and waits while she walks. */
         stand(isStill: boolean) {
             still = isStill;
@@ -103,19 +112,22 @@ export function staminaStep({ s, say }: StoryContext) {
                     : TIREDNESS_RANK[now.tiredness] > TIREDNESS_RANK[s.seen.tiredness] && now.tiredness !== "fine"
                       ? (now.tiredness as Beat)
                       : undefined;
-            s.seen = { tiredness: now.tiredness, wear: now.wear };
-            if (worse && !s.fainted) s.beat = { kind: worse, time: 0 };
+            // A state she has reached waits (unseen) until the moment is free; getting better is only noticed.
+            if (!worse || s.fainted || (free && !s.beat)) s.seen = { tiredness: now.tiredness, wear: now.wear };
+            if (worse && free && !s.beat && !s.fainted) s.beat = { kind: worse, time: 0 };
             if (s.beat && still && !s.fainted) {
                 s.beat.time += dt;
-                if (s.beat.time >= BEAT_FRAMES[s.beat.kind] * BEAT_FRAME_SECONDS) s.beat = undefined;
+                if (s.beat.time >= BEAT_FRAMES[s.beat.kind] * BEAT_FRAME_SECONDS) {
+                    const kind = s.beat.kind;
+                    s.beat = undefined;
+                    // When the acting is over she says a few words, alone, in her box.
+                    say(AFTER[kind]);
+                }
             }
             const lying = s.fainted;
             if (lying) {
                 lying.left = Math.max(0, lying.left - dt);
-                if (lying.left > 0) return;
-                s.fainted = undefined;
-                s.stamina = Math.max(s.stamina, WAKE_STAMINA);
-                say(WAKE);
+                // When she has lain her time, she stays where she fell until the scene carries her off (`faintOver`, then `carryOff`).
                 return;
             }
             const e = s.eating;
