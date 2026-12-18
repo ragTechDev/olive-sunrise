@@ -1,5 +1,5 @@
-// Makes the ready-made stages in dev/stages/: a saved game for a moment of the story, played headlessly with real input, so a stage can be opened
-// with `?stage=name` without replaying the day. Run it again (`pnpm stages`) after a change to the story or to what a save holds.
+// Makes the ready-made stages in dev/stages/<chapter>/: a saved game for a moment of the story, played headlessly with real input, so a stage can be opened
+// with `?stage=ch1/name` without replaying the day. Run it again (`pnpm stages`) after a change to the story or to what a save holds.
 //
 // One headless run plays the opening from the camp to the end of Salma's visit and keeps a stage just before each beat. The stages are written in
 // the order they are met, and docs/story/chapters/ch1/stages.md lists them in the same order. The tent opening is played by `?new` (the game
@@ -29,7 +29,8 @@ import {
     walk
 } from "../test/helpers.mjs";
 
-const out = new URL("../dev/stages/", import.meta.url);
+const CHAPTER = "ch1";
+const out = new URL(`../dev/stages/${CHAPTER}/`, import.meta.url);
 mkdirSync(out, { recursive: true });
 
 const w = createWorld();
@@ -44,7 +45,7 @@ const stage = (name) => {
     }
     if (!text) throw new Error(`not a quiet moment to keep the game at the stage "${name}"`);
     writeFileSync(new URL(`${name}.json`, out), `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
-    console.log(`wrote dev/stages/${name}.json`);
+    console.log(`wrote dev/stages/${CHAPTER}/${name}.json`);
 };
 
 /** Tries a walk again after a moment if a neighbour strolls across the only way (the helpers give up at once). */
@@ -116,7 +117,7 @@ stage("fig-lane");
 
 /** She knows the house is hers: the rubble is hers to clear and the book is under it. */
 findHome(w);
-stage("rubble");
+stage("house-found");
 
 /** One pile of rubble from the book. */
 for (let i = 0; i < BOOK_AT - 1; i += 1) {
@@ -124,9 +125,9 @@ for (let i = 0; i < BOOK_AT - 1; i += 1) {
     play(w);
     tap(w, "b");
 }
-stage("book");
+stage("before-book");
 
 /** The book is read, Salma has come out of the yellow door and gone back in, and the laptop is on its way. */
 clearOne(w);
 play(w, 1);
-stage("parts");
+stage("after-salma");

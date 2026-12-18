@@ -124,7 +124,7 @@ test("slots are named, listed and cleared; a broken or old save is refused and c
 
 test("the ready-made Fig Lane stage opens at the arrival, with every pile still there and her house not yet found", async () => {
     const { readFileSync } = await import("node:fs");
-    const text = readFileSync(new URL("../dev/stages/fig-lane.json", import.meta.url), "utf8");
+    const text = readFileSync(new URL("../dev/stages/ch1/fig-lane.json", import.meta.url), "utf8");
     const w = createWorld();
     assert.equal(w.load(text), true, "run `pnpm stages` if the saved shape changed");
     assert.equal(w.place(), "house");
@@ -141,12 +141,12 @@ test("the ready-made Fig Lane stage opens at the arrival, with every pile still 
 
 test("every ready-made stage opens, is quiet, and the game goes on from it", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
-    const dir = new URL("../dev/stages/", import.meta.url);
-    const names = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    const root = new URL("../dev/stages/", import.meta.url);
+    const names = readdirSync(root, { recursive: true }).filter((f) => f.endsWith(".json"));
     assert.ok(names.length > 1, "stages found");
     for (const file of names) {
         const w = createWorld();
-        assert.equal(w.load(readFileSync(new URL(file, dir), "utf8")), true, `${file}: run \`pnpm stages\` if the saved shape changed`);
+        assert.equal(w.load(readFileSync(new URL(file, root), "utf8")), true, `${file}: run \`pnpm stages\` if the saved shape changed`);
         assert.equal(w.story.openingTime, undefined, `${file}: the opening is not played again`);
         advance(w, 120);
         assert.equal(w.story.busy, false, `${file}: nothing starts by itself`);
