@@ -13,6 +13,19 @@ export type Message = string;
 /** A message that changes with a count: a form for each plural category the language has (`Intl.PluralRules`); `other` is always given. */
 export type Counted = { readonly other: Message } & { readonly [K in Exclude<Intl.LDMLPluralRule, "other">]?: Message };
 
+/**
+ * What a language's file gives for an English export (`text.ar.ts` beside `text.ts`): the same shape, any part of it. A line may give only
+ * its `text`; a choice keeps its `value` and a dialogue set its `id`, which name them. What it leaves out stays English:
+ * `export const QUEST_ASK: Translated<typeof EN.QUEST_ASK> = "..."`, with `import type * as EN from "./text.ts"`.
+ */
+export type Translated<T> = T extends string
+    ? string
+    : T extends readonly (infer U)[]
+      ? readonly Translated<U>[]
+      : T extends object
+        ? { readonly [K in keyof T]?: Translated<T[K]> }
+        : T;
+
 /** Words that are not the same on a touch screen as with a keyboard: which buttons to press. A message, or lines of a conversation. */
 export interface ByInput<T = Message> {
     readonly touch: T;
