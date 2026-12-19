@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "old-street",
         who: "hana",
         when: { ...ARC },
         lines: ["Wait, are you really going to the old street? Take a photo in your head for me."]

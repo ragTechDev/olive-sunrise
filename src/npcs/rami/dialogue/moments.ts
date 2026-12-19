@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "maryam-copying",
         who: "rami",
         when: { ...ARC, phase: "errand" },
         lines: ["I saw Maryam bent over a flour sack with a pen. She said it was serious."]
