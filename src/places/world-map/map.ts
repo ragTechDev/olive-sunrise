@@ -1,4 +1,4 @@
-import { AREA_NAMES } from "./text.ts";
+import * as textEn from "./text.ts";
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { AREA_RECTS, WORLD } from "./ground.ts";
 import {
@@ -14,6 +14,9 @@ import {
     type NodeId,
     type Unlock
 } from "./routes.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 /**
  * The map Huda gives is the real world, seen from above: the camp and the old house are the very maps the game plays on (`camp()` and
@@ -70,7 +73,7 @@ export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Tr
 
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
-    name: AREA_NAMES[id],
+    name: text.AREA_NAMES[id],
     ...AREA_RECTS[id]
 }));
 

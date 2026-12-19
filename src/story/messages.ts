@@ -28,8 +28,20 @@ export function prefixOf(path: string): string {
 /** A person's dialogue file has one export, the list of lines or of sets, and its id is the file's own (`npcs.huda.moments`). */
 const unwrapped = (prefix: string) => /^npcs\.[^.]+\.(anyday|moments)$/.test(prefix);
 
-/** A conversation's line: whoever speaks, and the words. */
-const isLine = (v: object): v is { text: string; choices?: unknown } => "speaker" in v && "text" in v;
+/** The plural forms a counted message may give (`Intl.PluralRules`): `{ one, other }` in English, all six in Arabic. */
+const PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"] as const;
+const isCounted = (v: object): v is Partial<Record<(typeof PLURAL_FORMS)[number], string>> =>
+    "other" in v && Object.keys(v).every((k) => (PLURAL_FORMS as readonly string[]).includes(k));
+
+/** The id of one export of a words file. */
+export const exportId = (prefix: string, name: string): string => (unwrapped(prefix) ? prefix : `${prefix}.${name}`);
+
+/**
+ * A conversation's line: whoever speaks, the words and any choices, and nothing else (a notebook page has a `text` too, but also an `id` and
+ * a `source`). A translation may give only the words, `{ text }`, and it is still the line.
+ */
+const LINE_KEYS = new Set(["speaker", "text", "emote", "choices"]);
+const isLine = (v: object): v is { text: string; choices?: unknown } => "text" in v && Object.keys(v).every((k) => LINE_KEYS.has(k));
 
 /**
  * A list's item is known by its own `id` where it has one (a set, an event), and a choice by its `value`, so adding one to the list does
@@ -42,28 +54,66 @@ const keyOf = (item: unknown, index: number): string | number => {
 };
 
 /**
- * Every message in a words file, by id. An empty string is not a message (Nour's beats with only a mark). `duplicates` lists any id
- * given twice, such as two sets of one person with the same `id`.
+ * The value with each message passed through `each`, which gives back the words to put in its place (the same words, or another
+ * language's), rebuilt only where something changed. `seen` is told the id of every list and object on the way, so a value can later be
+ * found by what it is rather than by name. An empty string is not a message (Nour's beats with only a mark).
+ */
+export function mapMessages<T>(
+    value: T,
+    id: string,
+    each: (id: string, text: Message | undefined) => string | undefined,
+    seen?: (value: object, id: string) => void
+): T {
+    if (typeof value === "string") return (value === "" ? value : (each(id, value) ?? value)) as T;
+    if (!value || typeof value !== "object") return value;
+    seen?.(value, id);
+    if (isCounted(value)) {
+        // Every plural form is asked for, not only the ones English has: Arabic has six where English has two.
+        const out: Record<string, string> = {};
+        for (const form of PLURAL_FORMS) {
+            const text = each(`${id}.${form}`, value[form]);
+            if (text !== undefined) out[form] = text;
+        }
+        return (PLURAL_FORMS.every((form) => out[form] === value[form]) ? value : out) as T;
+    }
+    let changed = false;
+    const keep = <V>(before: V, after: V) => {
+        if (after !== before) changed = true;
+        return after;
+    };
+    if (Array.isArray(value)) {
+        const out = value.map((item, i) => keep(item, mapMessages(item, `${id}.${keyOf(item, i)}`, each, seen)));
+        return (changed ? out : value) as T;
+    }
+    const out: Record<string, unknown> = {};
+    const line = isLine(value);
+    for (const [key, inner] of Object.entries(value)) {
+        const at = line
+            ? key === "text"
+                ? id
+                : key === "choices"
+                  ? `${id}.choices`
+                  : undefined
+            : NOT_WORDS.has(key)
+              ? undefined
+              : `${id}.${key}`;
+        out[key] = at === undefined ? inner : keep(inner, mapMessages(inner, at, each, seen));
+    }
+    return (changed ? out : value) as T;
+}
+
+/**
+ * Every message in a words file, by id. `duplicates` lists any id given twice, such as two sets of one person with the same `id`.
  */
 export function messagesOf(prefix: string, exports: Readonly<Record<string, unknown>>) {
     const messages = new Map<string, Message>();
     const duplicates: string[] = [];
-    const visit = (value: unknown, id: string) => {
-        if (typeof value === "string") {
-            if (value === "") return;
-            if (messages.has(id)) duplicates.push(id);
-            messages.set(id, value);
-        } else if (Array.isArray(value)) {
-            value.forEach((item, i) => visit(item, `${id}.${keyOf(item, i)}`));
-        } else if (value && typeof value === "object") {
-            if (isLine(value)) {
-                visit(value.text, id);
-                if (value.choices) visit(value.choices, `${id}.choices`);
-                return;
-            }
-            for (const [key, inner] of Object.entries(value)) if (!NOT_WORDS.has(key)) visit(inner, `${id}.${key}`);
-        }
+    const collect = (id: string, text: Message | undefined) => {
+        if (text === undefined) return undefined;
+        if (messages.has(id)) duplicates.push(id);
+        messages.set(id, text);
+        return text;
     };
-    for (const [name, value] of Object.entries(exports)) visit(value, unwrapped(prefix) ? prefix : `${prefix}.${name}`);
+    for (const [name, value] of Object.entries(exports)) mapMessages(value, exportId(prefix, name), collect);
     return { messages, duplicates };
 }

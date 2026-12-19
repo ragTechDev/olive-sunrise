@@ -2,6 +2,10 @@
 // components that show them are beside this file.
 import type { ByInput, Counted, Message } from "../content/types.ts";
 
+/** The game's picture, for a screen reader: what it is, and how to play. */
+export const CANVAS: Message =
+    "Olive Sunrise. Walk with the arrow keys or WASD. Z or Space speaks to or clears what is in front of you. F toggles full screen.";
+
 /** Under the dialogue box: how to go on, and how to choose when there are choices. */
 export const PRESS: { readonly next: ByInput; readonly choose: ByInput } = {
     next: { touch: "Press A", keys: "Press Space" },

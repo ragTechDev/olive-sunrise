@@ -1,5 +1,8 @@
 // The settings sheet: Esc (or the cog) opens it and the game waits; it offers a new game, and asks first. Nothing here is saved with the game.
-import { SETTINGS_NEW, SETTINGS_NO, SETTINGS_RESUME, SETTINGS_YES } from "./text.ts";
+import * as textEn from "./text.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 export interface SettingsView {
     readonly open: boolean;
@@ -14,7 +17,7 @@ export function settingsStep() {
     let confirming = false;
     let cursor = 0;
     let wanted = false;
-    const options = () => (confirming ? [SETTINGS_NO, SETTINGS_YES] : [SETTINGS_RESUME, SETTINGS_NEW]);
+    const options = () => (confirming ? [text.SETTINGS_NO, text.SETTINGS_YES] : [text.SETTINGS_RESUME, text.SETTINGS_NEW]);
     const close = () => {
         open = false;
         confirming = false;

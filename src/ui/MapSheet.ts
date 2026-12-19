@@ -1,4 +1,4 @@
-import { MAP_SHEET } from "./text.ts";
+import * as textEn from "./text.ts";
 import { byInput } from "../story/tokens.ts";
 import {
     buildMap,
@@ -46,6 +46,9 @@ import { paintPortrait } from "./portraits.ts";
 import { random } from "./sketch.ts";
 import "./paper.css";
 import "./MapSheet.css";
+import { words } from "../i18n/index.ts";
+
+const text = words(textEn);
 
 /** The pixels a tile has on the map: the kit's 8x8 size, so the buildings stay small on a big sheet. */
 const SVG = "http://www.w3.org/2000/svg";
@@ -197,7 +200,7 @@ export function MapSheet(parent: HTMLElement): Component {
     const root = el("aside", "map-sheet", parent);
     root.hidden = true;
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", MAP_SHEET.label);
+    root.setAttribute("aria-label", text.MAP_SHEET.label);
     // Painting the whole world takes the better part of a second or more, and the map is not wanted until Nour has it, so it is not built
     // while the opening plays (the pan would stall), nor while the family speaks in the tent (their words would stop for a second): it is built
     // when the page is idle once Nour has left the tent, or at once if it is asked for sooner.
@@ -223,7 +226,7 @@ export function MapSheet(parent: HTMLElement): Component {
 /** The sheet itself: paper, the ground of the world, the places, the routes and Nour's head. Returns what to do each frame. */
 function buildSheet(root: HTMLElement, unlocked: readonly Unlock[]): (story: import("../story/index.ts").Story) => void {
     fitPaper(createPaper(root, 83), root);
-    el("p", "map-sheet__title", root).textContent = MAP_SHEET.title;
+    el("p", "map-sheet__title", root).textContent = text.MAP_SHEET.title;
     const world = el("div", "map-sheet__world", root);
     // The ground of the whole sheet; it sets the sheet's size and shape.
     const ground = paintGround(unlocked, document.createElement("canvas"));
@@ -356,7 +359,7 @@ function buildSheet(root: HTMLElement, unlocked: readonly Unlock[]): (story: imp
             refresh(next.unlocked);
             if (next.mapCursor !== heading) putHead((heading = next.mapCursor));
             root.hidden = !next.mapOpen;
-            hint.textContent = byInput(MAP_SHEET.how, isTouch());
+            hint.textContent = byInput(text.MAP_SHEET.how, isTouch());
         }
     };
 }

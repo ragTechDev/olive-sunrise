@@ -1,9 +1,12 @@
 // What Nour holds and what she keeps (docs/systems/items-trade.md): a thing she picks up is in her hands; B (or E) keeps it in her pockets, which
 // hold five things. The pockets panel (I, or a tap on the row under the olives) lets her take things out again. A neighbour she hands things to
 // is given everything in her hands. Nothing is ever lost: full pockets leave things in her hands.
-import { CANNOT_SLEEP_BAG, CANNOT_SLEEP_HOLDING, POCKETS_FULL, STASH_FULL, STASH_HINTS } from "../../chapters/ch1/opening/ruin/text.ts";
+import * as ruinTextEn from "../../chapters/ch1/opening/ruin/text.ts";
 import { BAG_SLOTS, HAND_SLOTS, bagSpace, handSpace, keep, kept, pickUp, putAway, take, takeOut } from "../items/rules.ts";
 import type { StoryContext } from "../../story/context.ts";
+import { words } from "../../i18n/index.ts";
+
+const ruinText = words(ruinTextEn);
 
 /** One thing in the panel: what it is, and whether it is in her hands (shown after the kept ones). */
 export interface Unit {
@@ -40,7 +43,7 @@ export function handsStep({ s, dialogue, say }: StoryContext, taken?: () => void
             if (s.panel || dialogue.active || s.held.length === 0) return;
             const { stayed } = keep(s);
             // Her pockets are full: she tells herself, in her own box.
-            if (stayed > 0 && s.held.some((id) => id !== "food-bag")) say(POCKETS_FULL);
+            if (stayed > 0 && s.held.some((id) => id !== "food-bag")) say(ruinText.POCKETS_FULL);
         },
         /** The box in the family tent opens like the pockets panel, with a third row: she moves things between the box, her pockets and her hands. */
         useBox() {
@@ -49,7 +52,7 @@ export function handsStep({ s, dialogue, say }: StoryContext, taken?: () => void
         },
         /** Her family sees her hands full and her pockets full too: they say where to put it. True if they did. */
         stashHint(who: string): boolean {
-            const lines = STASH_HINTS[who];
+            const lines = ruinText.STASH_HINTS[who];
             if (dialogue.active || !lines || boxable().length === 0 || bagSpace(s) > 0) return false;
             say(lines);
             return true;
@@ -57,7 +60,7 @@ export function handsStep({ s, dialogue, say }: StoryContext, taken?: () => void
         /** She tries to lie down with her arms full: she says why not, and what to do. True if she did. */
         cannotSleep(): boolean {
             if (dialogue.active || s.held.length === 0) return false;
-            say(s.held.includes("food-bag") && boxable().length === 0 ? CANNOT_SLEEP_BAG : CANNOT_SLEEP_HOLDING);
+            say(s.held.includes("food-bag") && boxable().length === 0 ? ruinText.CANNOT_SLEEP_BAG : ruinText.CANNOT_SLEEP_HOLDING);
             return true;
         },
         /** The contents of the box, by id. */
@@ -99,11 +102,11 @@ export function handsStep({ s, dialogue, say }: StoryContext, taken?: () => void
             const unit = units()[s.panel.cursor];
             if (!unit) return;
             if (unit.boxed) {
-                if (handSpace(s) === 0 && bagSpace(s) === 0) return void say(POCKETS_FULL);
+                if (handSpace(s) === 0 && bagSpace(s) === 0) return void say(ruinText.POCKETS_FULL);
                 if (!pickUp(s, unit.id)) return;
                 s.stash = Object.fromEntries(Object.entries({ ...s.stash, [unit.id]: s.stash[unit.id]! - 1 }).filter(([, n]) => n > 0));
             } else if (s.panel.box && unit.id !== "food-bag") {
-                if (stashed() >= STASH_SLOTS) return void say(STASH_FULL);
+                if (stashed() >= STASH_SLOTS) return void say(ruinText.STASH_FULL);
                 if (unit.held) take(s, unit.id);
                 else {
                     takeOut(s, unit.id);

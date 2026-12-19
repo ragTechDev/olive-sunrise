@@ -1,45 +1,22 @@
 // The opening, in the camp: asking around, then two favours for the camp (Huda's kettle for Yousef, Sami's battery for Mazen's solar station),
 // which earn the trust that gets Nour the map. See docs/story/chapters/ch1/quests/Q-map.md.
-import {
-    HUDA_AFTER,
-    HUDA_ASK,
-    HUDA_MORE,
-    HUDA_WAIT,
-    QUEST_ASK,
-    QUEST_BATTERY,
-    QUEST_KETTLE,
-    QUEST_RETURN,
-    QUEST_SAMI,
-    YOUSEF_KETTLE
-} from "./text.ts";
-import { MAZEN_PHONE, MAZEN_STATION, SAMI_BATTERY, SAMI_WAIT } from "./favours.text.ts";
-import { HINT_ASK, HINT_BATTERY, HINT_KETTLE, HINT_RETURN, HINT_SAMI } from "../hints.text.ts";
-import {
-    AMAL_AFTER,
-    AMAL_BACK,
-    AMAL_TUCKED,
-    HUDA_PENCIL,
-    AMAL_PENCIL,
-    AMAL_REPLY,
-    HUDA_DONE,
-    HUDA_GATHER,
-    HUDA_SEES,
-    HUDA_EQUIP,
-    HUDA_COPY,
-    HUDA_READY,
-    QUEST_COPY,
-    QUEST_COPYING,
-    QUEST_PENCIL,
-    HINT_CARDBOARD,
-    HINT_PENCIL,
-    QUEST_CARDBOARD
-} from "../copy/text.ts";
+import * as textEn from "./text.ts";
+import * as favoursTextEn from "./favours.text.ts";
+import * as hintsTextEn from "../hints.text.ts";
+import * as copyTextEn from "../copy/text.ts";
 import { byInput, format, formatLines, plural } from "../../../../story/tokens.ts";
 import { CARDBOARD_GOAL, COPY_HOURS, COPY_SECONDS } from "../copy/tuning.ts";
 import { DARK } from "../../../../systems/day-clock/tuning.ts";
-import { MAP_GOT } from "../map/text.ts";
+import * as mapTextEn from "../map/text.ts";
 import { count, pickUp, take } from "../../../../systems/items/rules.ts";
 import type { StoryContext } from "../../../../story/context.ts";
+import { words } from "../../../../i18n/index.ts";
+
+const text = words(textEn);
+const favoursText = words(favoursTextEn);
+const hintsText = words(hintsTextEn);
+const copyText = words(copyTextEn);
+const mapText = words(mapTextEn);
 
 /** Trust a favour earns: a plain one, and one that helps the whole camp (the station). */
 const FAVOUR = 3;
@@ -59,7 +36,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
      * or a pencil, and `tucked` says some of it is still in her pockets.
      */
     const hudaSees = (goal: number, cardboard: number, pencil: boolean, other: number, tucked: boolean, touchScreen: boolean) => {
-        const w = HUDA_SEES;
+        const w = copyText.HUDA_SEES;
         const and = (parts: string[]) => parts.reduce((a, b) => format(w.and, { a, b }));
         const pieces = (n: number) => plural(w.pieces, n);
         const seen = and([cardboard > 0 ? pieces(cardboard) : w.noCardboard, pencil ? w.pencil : w.noPencil]);
@@ -79,64 +56,64 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
         s.copy
             ? ""
             : count(s, "cardboard") < CARDBOARD_GOAL
-              ? byInput(HINT_CARDBOARD, touchScreen)
+              ? byInput(copyText.HINT_CARDBOARD, touchScreen)
               : count(s, "pencil") < 1
-                ? byInput(HINT_PENCIL, touchScreen)
-                : byInput(HINT_RETURN, touchScreen);
+                ? byInput(copyText.HINT_PENCIL, touchScreen)
+                : byInput(hintsText.HINT_RETURN, touchScreen);
     return {
         hint: () =>
             s.errand === "ask"
-                ? byInput(HINT_ASK, touch())
+                ? byInput(hintsText.HINT_ASK, touch())
                 : s.errand === "kettle"
-                  ? byInput(HINT_KETTLE, touch())
+                  ? byInput(hintsText.HINT_KETTLE, touch())
                   : s.errand === "sami"
-                    ? byInput(HINT_SAMI, touch())
+                    ? byInput(hintsText.HINT_SAMI, touch())
                     : s.errand === "battery"
-                      ? byInput(HINT_BATTERY, touch())
+                      ? byInput(hintsText.HINT_BATTERY, touch())
                       : s.errand === "return"
-                        ? byInput(HINT_RETURN, touch())
+                        ? byInput(hintsText.HINT_RETURN, touch())
                         : gathering(touch()),
         quest: () =>
             s.errand === "ask"
-                ? QUEST_ASK
+                ? text.QUEST_ASK
                 : s.errand === "kettle"
-                  ? QUEST_KETTLE
+                  ? text.QUEST_KETTLE
                   : s.errand === "sami"
-                    ? QUEST_SAMI
+                    ? text.QUEST_SAMI
                     : s.errand === "battery"
-                      ? QUEST_BATTERY
+                      ? text.QUEST_BATTERY
                       : s.errand === "return"
-                        ? QUEST_RETURN
+                        ? text.QUEST_RETURN
                         : s.copy
-                          ? QUEST_COPYING
+                          ? copyText.QUEST_COPYING
                           : count(s, "cardboard") < CARDBOARD_GOAL
-                            ? format(QUEST_CARDBOARD, { found: count(s, "cardboard"), goal: CARDBOARD_GOAL })
+                            ? format(copyText.QUEST_CARDBOARD, { found: count(s, "cardboard"), goal: CARDBOARD_GOAL })
                             : count(s, "pencil") < 1
-                              ? QUEST_PENCIL
-                              : QUEST_COPY,
+                              ? copyText.QUEST_PENCIL
+                              : copyText.QUEST_COPY,
         /** Talking to Huda, the neighbour who has the committee's map, in the blue tent's doorway. */
         huda() {
             if (dialogue.active) return;
             if (s.phase !== "errand") {
-                say(HUDA_AFTER);
+                say(text.HUDA_AFTER);
                 return;
             }
             if (s.errand === "ask") {
                 firstChat("huda");
                 // The favour first: the kettle passes from her hands to Nour's as the talk ends.
-                say(HUDA_ASK, () => {
+                say(text.HUDA_ASK, () => {
                     s.errand = "kettle";
                     s.kettleHandoff = "huda";
                 });
                 return;
             }
             if (s.errand === "kettle") {
-                say(HUDA_WAIT);
+                say(text.HUDA_WAIT);
                 return;
             }
             if (s.errand === "return") {
                 // She will show the map but cannot give hers away: Nour must find what a second copy needs.
-                say(HUDA_COPY, () => {
+                say(copyText.HUDA_COPY, () => {
                     s.errand = "gather";
                 });
                 return;
@@ -144,9 +121,9 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             if (s.errand === "gather") {
                 if (s.copy) return;
                 // Whatever is in her hands is what she gives: no choosing. Huda says if it is not what she needs.
-                if (count(s, "cardboard") + count(s, "pencil") === 0) return void say(HUDA_GATHER);
+                if (count(s, "cardboard") + count(s, "pencil") === 0) return void say(copyText.HUDA_GATHER);
                 // They are in her pockets, not in her hands: Huda tells her how to take them out.
-                if (s.held.length === 0) return void say(byInput(HUDA_EQUIP, touch()));
+                if (s.held.length === 0) return void say(byInput(copyText.HUDA_EQUIP, touch()));
                 const ids = [...s.held];
                 const cardboard = ids.filter((id) => id === "cardboard").length;
                 const pencil = ids.includes("pencil");
@@ -168,7 +145,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
                 s.giveHandoff = "huda";
                 return;
             }
-            say(HUDA_MORE);
+            say(text.HUDA_MORE);
         },
         /** Nour picks up a piece of cardboard lying in Tent City. */
         pickCardboard(i: number) {
@@ -187,7 +164,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             take(s, "cardboard", CARDBOARD_GOAL);
             take(s, "pencil");
             s.offering = [];
-            say(HUDA_READY, () => {
+            say(copyText.HUDA_READY, () => {
                 s.copy = { stage: "walk", left: COPY_SECONDS };
             });
         },
@@ -197,26 +174,26 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             // The pencil comes back: whatever is in her hands is what she gives.
             if (s.pencilOwed && s.phase !== "errand" && count(s, "pencil") > 0) {
                 if (!s.held.includes("pencil")) {
-                    say(AMAL_TUCKED);
+                    say(copyText.AMAL_TUCKED);
                     return true;
                 }
                 take(s, "pencil");
                 s.pencilOwed = false;
                 firstChat("amal");
-                say(AMAL_BACK, () => fill("amal")); // a full heart for the pencil kept safe
+                say(copyText.AMAL_BACK, () => fill("amal")); // a full heart for the pencil kept safe
                 return true;
             }
             if (s.phase !== "errand" || s.errand !== "gather") return false;
             firstChat("amal");
             if (count(s, "pencil") > 0) {
-                say(AMAL_AFTER);
+                say(copyText.AMAL_AFTER);
                 return true;
             }
-            say(AMAL_PENCIL, () => {
+            say(copyText.AMAL_PENCIL, () => {
                 // She passes it across: it flies from her hand to Nour's.
                 s.pencilHandoff = "amal";
                 s.pencilOwed = true;
-                say(AMAL_REPLY[dialogue.picks[dialogue.picks.length - 1] === "teach" ? "teach" : "warm"]);
+                say(copyText.AMAL_REPLY[dialogue.picks[dialogue.picks.length - 1] === "teach" ? "teach" : "warm"]);
             });
             return true;
         },
@@ -232,12 +209,12 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             s.copy = { stage: "work", left: s.copy.left - used };
             if (s.copy.left > 0) return;
             s.copy = undefined;
-            say(HUDA_DONE, () => {
+            say(copyText.HUDA_DONE, () => {
                 fill("huda"); // a chat was a third; the map together fills the heart
                 s.phase = "map";
                 // She gives the pencil back, to be returned to Amal.
                 s.pencilHandoff = "huda";
-                say([...HUDA_PENCIL, ...MAP_GOT]);
+                say([...copyText.HUDA_PENCIL, ...mapText.MAP_GOT]);
             });
         },
         /** Nour speaks to Yousef: true if it was the kettle he was given (the game then draws the hand-over). */
@@ -245,7 +222,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             if (dialogue.active || s.phase !== "errand" || s.errand !== "kettle") return false;
             s.kettleHandoff = "yousef";
             firstChat("yousef");
-            say(YOUSEF_KETTLE, () => {
+            say(text.YOUSEF_KETTLE, () => {
                 fill("yousef");
                 s.errand = "sami";
             });
@@ -256,11 +233,11 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             if (dialogue.active || s.phase !== "errand") return false;
             if (s.errand === "battery" || s.errand === "sami") firstChat("sami");
             if (s.errand === "battery") {
-                say(SAMI_WAIT);
+                say(favoursText.SAMI_WAIT);
                 return true;
             }
             if (s.errand !== "sami") return false;
-            say(SAMI_BATTERY, () => {
+            say(favoursText.SAMI_BATTERY, () => {
                 s.errand = "battery";
                 s.batteryHandoff = "sami";
             });
@@ -271,7 +248,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
             if (dialogue.active || s.phase !== "errand" || s.errand !== "battery") return false;
             // He holds the phone out: the game draws it flying to Nour, and `phoneArrived` follows when it lands.
             firstChat("mazen");
-            say(MAZEN_STATION, () => {
+            say(favoursText.MAZEN_STATION, () => {
                 s.phoneHandoff = "mazen";
             });
             return true;
@@ -280,7 +257,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
         phoneArrived() {
             receivePhone();
             s.phoneReceiving = true;
-            say(MAZEN_PHONE, () => {
+            say(favoursText.MAZEN_PHONE, () => {
                 fill("sami"); // she carried his battery to the station: his heart is full
                 s.heartsShown = true;
                 s.phoneReceiving = false;
