@@ -1,56 +1,20 @@
 // The opening, Fig Lane: finding her house, clearing the rubble about it, the book, Salma's keyboard and her old laptop. See docs/story/chapters/ch1/opening.md.
 import { HOUSES, HOME } from "../../../../places/index.ts";
-import {
-    ARRIVE,
-    BOOK_FOUND,
-    BOOK_READ,
-    BOOK_REALISE,
-    CLUES,
-    FOUND_HOME,
-    HOME_AGAIN,
-    HOME_CLEARED,
-    KEYBOARD_GOT,
-    KETTLE,
-    LAPTOP_FIT,
-    LAPTOP_FOUND,
-    LAPTOP_NEEDS,
-    MAZEN_LAPTOP,
-    MAZEN_LAPTOP_AGAIN,
-    MAZEN_LAPTOP_HOME,
-    MAZEN_LAPTOP_POCKET,
-    HINT_BUILD,
-    QUEST_BUILD,
-    QUEST_EXPERT,
-    SAMI_LAPTOP,
-    SAMI_LAPTOP_AGAIN,
-    SAMI_LAPTOP_POCKET,
-    HINT_EXPERT,
-    LAPTOP_MISSING,
-    NOT_HERS,
-    QUEST_FIND,
-    QUEST_FIT,
-    QUEST_ENTER,
-    QUEST_INSIDE,
-    WEDGED,
-    HOME_ENTER,
-    FIND,
-    SALMA,
-    SALMA_BYE,
-    SALMA_NUMBERS,
-    SALMA_REPLY,
-    TIRED,
-    QUEST_CLEARING
-} from "./text.ts";
+import * as textEn from "./text.ts";
 import { byInput, format, formatLines } from "../../../../story/tokens.ts";
 import { BATTERY_PRICE, RUBBLE_HOURS, READ_HOURS } from "./tuning.ts";
 import { SCRAP_DROPS } from "../../../../systems/trade/tuning.ts";
 import { spend, stopsWork } from "../../../../systems/stamina/rules.ts";
-import { WORN_OUT } from "../../../../systems/stamina/text.ts";
+import * as staminaTextEn from "../../../../systems/stamina/text.ts";
 import { RUBBLE_COST } from "../../../../systems/stamina/tuning.ts";
 import { DARK } from "../../../../systems/day-clock/tuning.ts";
 import type { StoryContext } from "../../../../story/context.ts";
 import { add, count, pickUp, take } from "../../../../systems/items/rules.ts";
 import type { Outcome } from "../../../../story/types.ts";
+import { words } from "../../../../i18n/index.ts";
+
+const text = words(textEn);
+const staminaText = words(staminaTextEn);
 
 /** The piles heaped against her door: clearing the three opens it. */
 export const RUBBLE_GOAL = 3;
@@ -73,17 +37,17 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         after = undefined;
         next?.();
     };
-    const goodbye = () => say(SALMA_BYE, () => void (s.salma = "leave"));
+    const goodbye = () => say(text.SALMA_BYE, () => void (s.salma = "leave"));
     /** The keyboard fits the laptop, if she has both (in her pockets or her hands); she says so, or that it is missing. */
     const fit = (saySoon: boolean) => {
         if (!s.laptopFound || s.parts.includes("keyboard")) return;
         if (count(s, "keyboard") === 0) {
-            if (saySoon) say(LAPTOP_MISSING);
+            if (saySoon) say(text.LAPTOP_MISSING);
             return;
         }
         take(s, "keyboard");
         s.parts = [...s.parts, "keyboard"];
-        say([...LAPTOP_FIT, ...LAPTOP_NEEDS]);
+        say([...text.LAPTOP_FIT, ...text.LAPTOP_NEEDS]);
     };
     return {
         /** Clearing rubble is heavy work: with no strength left she passes out for a moment, worn out she sleeps first, and the pile waits. True when she cannot. */
@@ -92,29 +56,31 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             const why = stopsWork(s);
             if (!why) return false;
             // Lying where she fell, she says nothing more; worn out, she says so; and with nothing left she passes out (a mark, then she wakes).
-            if (why === "faint") say(TIRED);
-            else if (why === "worn-out") say(WORN_OUT);
+            if (why === "faint") say(text.TIRED);
+            else if (why === "worn-out") say(staminaText.WORN_OUT);
             return true;
         },
         quest: () =>
             s.phase === "clearing"
                 ? s.homeFound || s.cleared > 0
-                    ? format(QUEST_CLEARING, { cleared: Math.min(s.cleared, RUBBLE_GOAL), goal: RUBBLE_GOAL })
-                    : QUEST_FIND
+                    ? format(text.QUEST_CLEARING, { cleared: Math.min(s.cleared, RUBBLE_GOAL), goal: RUBBLE_GOAL })
+                    : text.QUEST_FIND
                 : s.laptopFound
                   ? s.parts.includes("keyboard")
                       ? s.buildArc
-                          ? QUEST_BUILD
-                          : QUEST_EXPERT
-                      : QUEST_FIT
+                          ? text.QUEST_BUILD
+                          : text.QUEST_EXPERT
+                      : text.QUEST_FIT
                   : s.enteredHome
-                    ? format(QUEST_INSIDE, { cleared: Math.min(s.cleared - RUBBLE_GOAL, HOME_GOAL), goal: HOME_GOAL })
-                    : QUEST_ENTER,
+                    ? format(text.QUEST_INSIDE, { cleared: Math.min(s.cleared - RUBBLE_GOAL, HOME_GOAL), goal: HOME_GOAL })
+                    : text.QUEST_ENTER,
         /** What to do next while she has the laptop: show Mazen, then find a battery. Empty until then. */
         hint(touch: boolean): string {
             if (!s.laptopFound || !s.parts.includes("keyboard")) return "";
-            if (s.buildArc) return format(HINT_BUILD, { price: BATTERY_PRICE });
-            return format(s.laptopChecked ? HINT_EXPERT.checked : HINT_EXPERT.unchecked, { how: byInput(HINT_EXPERT.how, touch) });
+            if (s.buildArc) return format(text.HINT_BUILD, { price: BATTERY_PRICE });
+            return format(s.laptopChecked ? text.HINT_EXPERT.checked : text.HINT_EXPERT.unchecked, {
+                how: byInput(text.HINT_EXPERT.how, touch)
+            });
         },
         /** Time passes as she works at a pile: a fraction of its hours (the share of the work done since the last frame). */
         workTime(fraction: number) {
@@ -124,19 +90,19 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         mazenLaptop(): boolean {
             if (dialogue.active || !s.laptopFound) return false;
             if (count(s, "laptop") === 0) {
-                say(MAZEN_LAPTOP_HOME);
+                say(text.MAZEN_LAPTOP_HOME);
                 return true;
             }
             if (s.laptopChecked) {
-                say(MAZEN_LAPTOP_AGAIN);
+                say(text.MAZEN_LAPTOP_AGAIN);
                 return true;
             }
             // What is in her hands is what she shows him.
             if (!s.held.includes("laptop")) {
-                say(MAZEN_LAPTOP_POCKET);
+                say(text.MAZEN_LAPTOP_POCKET);
                 return true;
             }
-            say(MAZEN_LAPTOP, () => {
+            say(text.MAZEN_LAPTOP, () => {
                 s.laptopChecked = true;
                 gain("mazen", 1);
             });
@@ -146,14 +112,14 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         samiLaptop(): boolean {
             if (dialogue.active || !s.laptopFound || !s.parts.includes("keyboard")) return false;
             if (s.buildArc) {
-                say(SAMI_LAPTOP_AGAIN);
+                say(text.SAMI_LAPTOP_AGAIN);
                 return true;
             }
             if (!s.held.includes("laptop")) {
-                say(SAMI_LAPTOP_POCKET);
+                say(text.SAMI_LAPTOP_POCKET);
                 return true;
             }
-            say(formatLines(SAMI_LAPTOP, { price: BATTERY_PRICE }), () => {
+            say(formatLines(text.SAMI_LAPTOP, { price: BATTERY_PRICE }), () => {
                 s.buildArc = true;
                 gain("sami", 2);
             });
@@ -162,7 +128,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         /** The hero walked into Fig Lane. */
         arrive() {
             if (dialogue.active || s.phase !== "walk") return;
-            say(ARRIVE, () => {
+            say(text.ARRIVE, () => {
                 s.phase = "clearing";
             });
         },
@@ -172,12 +138,12 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             const house = HOUSES[index];
             if (!house) return;
             if (index === HOME) {
-                if (s.homeFound) return void say(s.cleared >= RUBBLE_GOAL ? HOME_CLEARED : HOME_AGAIN);
-                return void say(FOUND_HOME, () => {
+                if (s.homeFound) return void say(s.cleared >= RUBBLE_GOAL ? text.HOME_CLEARED : text.HOME_AGAIN);
+                return void say(text.FOUND_HOME, () => {
                     s.homeFound = true;
                 });
             }
-            const clue = CLUES[house.id];
+            const clue = text.CLUES[house.id];
             if (clue) say(clue);
         },
         /** Can she clear this pile? Hers, yes, whether or not she has worked out which house is hers; the neighbours' are theirs. */
@@ -185,7 +151,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             if (dialogue.active) return false;
             if (s.phase !== "clearing" && s.phase !== "parts") return false;
             if (!mine) {
-                say(NOT_HERS[notNextHers % NOT_HERS.length]!);
+                say(text.NOT_HERS[notNextHers % text.NOT_HERS.length]!);
                 notNextHers += 1;
                 return false;
             }
@@ -202,7 +168,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         /** She tries the pile wedged in the doorway while the ones beside it still stand: it will not shift. True if it was the talk. */
         wedged(): boolean {
             if (dialogue.active || s.cleared >= RUBBLE_GOAL - 1) return false;
-            say(WEDGED);
+            say(text.WEDGED);
             return true;
         },
         /** The door is clear: she can go in. */
@@ -213,11 +179,11 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         homeEntered() {
             if (s.enteredHome) return;
             s.enteredHome = true;
-            say(HOME_ENTER);
+            say(text.HOME_ENTER);
         },
         /** The kettle in the ruin was spoken to. */
         kettle() {
-            if (!dialogue.active) say(KETTLE);
+            if (!dialogue.active) say(text.KETTLE);
         },
         /** A pile of her rubble was cleared. */
         rubble(pile: { x: number; y: number }): Outcome {
@@ -247,18 +213,18 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         closeBook() {
             if (!s.bookOpen) return;
             s.bookOpen = false;
-            say(BOOK_READ, () => void (s.passage = "read"));
+            say(text.BOOK_READ, () => void (s.passage = "read"));
         },
         /** A thing has landed in her hands: she holds it, and says what it is. It is not in her pockets until she keeps it. */
         itemArrived(item: string) {
             // Her hands first, then her pockets; if both are full it goes in the box in the tent, so nothing is ever lost.
             if (!pickUp(s, item) && !add(s, item)) s.stash = { ...s.stash, [item]: (s.stash[item] ?? 0) + 1 };
             if (item === "book") {
-                say(BOOK_FOUND, () => void (s.bookOpen = true));
+                say(text.BOOK_FOUND, () => void (s.bookOpen = true));
             } else if (item === "keyboard") {
                 // Salma stays while they swap numbers and say goodbye; the words about the keyboard are for after she has gone.
                 s.phase = "parts";
-                say(SALMA_NUMBERS, () => {
+                say(text.SALMA_NUMBERS, () => {
                     const open = dialogue.picks[dialogue.picks.length - 1] === "open";
                     if (!s.contacts.includes("salma")) s.contacts = [...s.contacts, "salma"];
                     if (open) {
@@ -269,9 +235,9 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             } else if (item === "laptop") {
                 s.laptopFound = true;
                 if (!s.parts.includes("main board")) s.parts = [...s.parts, "main board"];
-                say(LAPTOP_FOUND, () => fit(true));
+                say(text.LAPTOP_FOUND, () => fit(true));
             } else {
-                const lines = FIND[item];
+                const lines = text.FIND[item];
                 if (lines) say(lines);
             }
         },
@@ -284,7 +250,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         passed(kind: "read") {
             if (kind !== "read") return;
             clock.set(clock.day, Math.min(DARK, clock.hour + READ_HOURS));
-            say(BOOK_REALISE, () => void (s.salma = "emerge"));
+            say(text.BOOK_REALISE, () => void (s.salma = "emerge"));
         },
         salmaWalks() {
             if (s.salma === "emerge") s.salma = "walk";
@@ -293,9 +259,9 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
             if (s.salma !== "walk" || dialogue.active) return;
             s.salma = "talk";
             gain("salma", 1);
-            say(SALMA, () => {
+            say(text.SALMA, () => {
                 s.answer = dialogue.picks[dialogue.picks.length - 1] === "teach" ? "teach" : "warm";
-                say(SALMA_REPLY[s.answer], () => void (s.keyboardHandoff = true));
+                say(text.SALMA_REPLY[s.answer], () => void (s.keyboardHandoff = true));
             });
         },
         takeKeyboardHandoff() {
@@ -306,7 +272,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         salmaLeft() {
             s.salma = undefined;
             // Alone again: she says what the keyboard is.
-            say(KEYBOARD_GOT);
+            say(text.KEYBOARD_GOT);
         },
         /** She has the laptop and the keyboard (now, say, out of the box): the keyboard fits. */
         tryFit() {

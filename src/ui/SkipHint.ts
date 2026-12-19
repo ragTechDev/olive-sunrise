@@ -1,6 +1,9 @@
-import { SKIP } from "./text.ts";
+import * as textEn from "./text.ts";
 import { el, type Component } from "./dom.ts";
 import "./SkipHint.css";
+import { words } from "../i18n/index.ts";
+
+const text = words(textEn);
 
 /**
  * A small, faint line at the foot of the picture while the opening plays, saying how to skip it. It is the first words on the page, which also
@@ -8,7 +11,7 @@ import "./SkipHint.css";
  */
 export function SkipHint(parent: HTMLElement): Component {
     const root = el("div", "skip-hint", parent);
-    root.textContent = SKIP;
+    root.textContent = text.SKIP;
     return {
         root,
         update(story) {

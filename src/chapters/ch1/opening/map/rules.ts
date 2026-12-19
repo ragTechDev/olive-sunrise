@@ -1,8 +1,11 @@
 // The opening, the map: opening it, choosing the house or the camp, and being taken there. See docs/story/chapters/ch1/README.md, "Opening flow".
-import { QUEST_MAP } from "./text.ts";
+import * as textEn from "./text.ts";
 import { byInput } from "../../../../story/tokens.ts";
 import { nextPlace, reachable, type Travel, type Unlock } from "../../../../places/index.ts";
 import type { StoryContext } from "../../../../story/context.ts";
+import { words } from "../../../../i18n/index.ts";
+
+const text = words(textEn);
 
 export function mapStep({ s, dialogue, touch }: StoryContext) {
     /** The player chose the house on the map. */
@@ -24,7 +27,7 @@ export function mapStep({ s, dialogue, touch }: StoryContext) {
         s.trip = "camp";
     };
     return {
-        quest: () => byInput(QUEST_MAP, touch()),
+        quest: () => byInput(text.QUEST_MAP, touch()),
         /** The map opens or closes (only once Nour has it). */
         toggleMap() {
             if (dialogue.active || (s.phase !== "map" && s.phase !== "walk" && s.phase !== "clearing" && s.phase !== "parts")) return;

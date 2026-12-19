@@ -1,11 +1,15 @@
-import { SLOT_EMPTY } from "./text.ts";
+import * as textEn from "./text.ts";
 import { buildIcon, buildLeaf, stampRasters, trimRaster, type Raster } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
-import { BAG_EMPTY, BAG_KEYS_KEYBOARD, BAG_KEYS_PAD, BAG_TITLE, ROW_BAG, ROW_BOX, ROW_HANDS } from "../systems/items/text.ts";
+import * as itemsTextEn from "../systems/items/text.ts";
 import { el, type Component } from "./dom.ts";
 import { thingRaster } from "./thing.ts";
 import { panelView, type SlotView } from "./view.ts";
 import "./InventoryPanel.css";
+import { words } from "../i18n/index.ts";
+
+const text = words(textEn);
+const itemsText = words(itemsTextEn);
 
 /** A sprig of olive in pixels for the frame's corners: three leaves of the kit's `buildLeaf` and an olive, on one small grid. */
 const sprigRaster = (): Raster => {
@@ -45,7 +49,7 @@ export function InventoryPanel(parent: HTMLElement): Component {
             const cell = el("div", "inventory__slot", grid);
             if (!slot.id) {
                 cell.classList.add("inventory__slot--empty");
-                cell.setAttribute("aria-label", SLOT_EMPTY);
+                cell.setAttribute("aria-label", text.SLOT_EMPTY);
                 continue;
             }
             if (slot.cursor) cell.classList.add("inventory__slot--cursor");
@@ -67,14 +71,15 @@ export function InventoryPanel(parent: HTMLElement): Component {
             paint(top, sprigRaster());
             const bottom = el("canvas", "inventory__sprig inventory__sprig--bottom", root);
             paint(bottom, sprigRaster());
-            el("div", "inventory__title", root).textContent = BAG_TITLE;
-            row(root, ROW_BAG, view.bag);
-            row(root, ROW_HANDS, view.hands);
-            if (view.box.length > 0) row(root, ROW_BOX, view.box);
-            if (!view.hands.some((s) => s.id) && !view.bag.some((s) => s.id)) el("div", "inventory__note", root).textContent = BAG_EMPTY;
+            el("div", "inventory__title", root).textContent = itemsText.BAG_TITLE;
+            row(root, itemsText.ROW_BAG, view.bag);
+            row(root, itemsText.ROW_HANDS, view.hands);
+            if (view.box.length > 0) row(root, itemsText.ROW_BOX, view.box);
+            if (!view.hands.some((s) => s.id) && !view.bag.some((s) => s.id))
+                el("div", "inventory__note", root).textContent = itemsText.BAG_EMPTY;
             el("div", "inventory__about", root).textContent = view.about;
-            el("div", "inventory__keys", root).textContent = BAG_KEYS_KEYBOARD;
-            el("div", "inventory__keys", root).textContent = BAG_KEYS_PAD;
+            el("div", "inventory__keys", root).textContent = itemsText.BAG_KEYS_KEYBOARD;
+            el("div", "inventory__keys", root).textContent = itemsText.BAG_KEYS_PAD;
         }
     };
 }

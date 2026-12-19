@@ -1,21 +1,14 @@
 // Trade with neighbours (docs/systems/items-trade.md): a neighbour makes a fixed offer as a choice, and a no costs nothing. Maryam swaps scrap
 // for a flatbread (to eat now or take home); Mazen buys copper for digital coins, and only the phone in her hand can take them.
 import { BREAD_OLIVES, MARYAM_PRICE, MAZEN_PAYS } from "./tuning.ts";
-import {
-    MARYAM_BREAD,
-    MARYAM_EAT,
-    MARYAM_KEEP,
-    MARYAM_NOT_NOW,
-    MARYAM_OFFER,
-    MAZEN_NOT_NOW,
-    MAZEN_NO_PHONE,
-    MAZEN_OFFER,
-    MAZEN_PAID
-} from "./text.ts";
+import * as textEn from "./text.ts";
 import { NEVER_FULL } from "../aid/tuning.ts";
 import type { StoryContext } from "../../story/context.ts";
 import { add, count, pickUp, scrap, take } from "../items/rules.ts";
 import type { Way } from "../../story/types.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 export function tradeStep(
     { s, dialogue, say }: StoryContext,
@@ -34,16 +27,16 @@ export function tradeStep(
         trade(who: string): boolean {
             if (dialogue.active) return false;
             if (who === "maryam" && scrap(s) >= MARYAM_PRICE) {
-                say(MARYAM_OFFER, () => {
-                    if (picked() !== "swap") return void say(MARYAM_NOT_NOW);
+                say(text.MARYAM_OFFER, () => {
+                    if (picked() !== "swap") return void say(text.MARYAM_NOT_NOW);
                     takeScrap(MARYAM_PRICE);
                     gain("maryam", 1);
-                    say(MARYAM_BREAD, () => {
+                    say(text.MARYAM_BREAD, () => {
                         if (picked() === "eat")
-                            eat(Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BREAD_OLIVES)), () => say(MARYAM_EAT));
+                            eat(Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BREAD_OLIVES)), () => say(text.MARYAM_EAT));
                         else {
                             pickUp(s, "bread") || add(s, "bread");
-                            say(MARYAM_KEEP);
+                            say(text.MARYAM_KEEP);
                         }
                     });
                 });
@@ -52,14 +45,14 @@ export function tradeStep(
             if (who === "mazen" && count(s, "copper-scrap") > 0) {
                 // The coins can only land on a phone in her hand with some charge.
                 if (cannotPay("digital", 0)) {
-                    say(MAZEN_NO_PHONE);
+                    say(text.MAZEN_NO_PHONE);
                     return true;
                 }
-                say(MAZEN_OFFER, () => {
-                    if (picked() !== "sell") return void say(MAZEN_NOT_NOW);
+                say(text.MAZEN_OFFER, () => {
+                    if (picked() !== "sell") return void say(text.MAZEN_NOT_NOW);
                     if (!take(s, "copper-scrap") || !earn("digital", MAZEN_PAYS)) return;
                     gain("mazen", 1);
-                    say(MAZEN_PAID);
+                    say(text.MAZEN_PAID);
                 });
                 return true;
             }

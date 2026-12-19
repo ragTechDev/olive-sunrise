@@ -16,8 +16,11 @@ import {
     WEARY_AT,
     WORN_AT
 } from "./tuning.ts";
-import { AFTER } from "./text.ts";
+import * as textEn from "./text.ts";
 import type { StoryContext } from "../../story/context.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 type State = StoryContext["s"];
 
@@ -121,7 +124,7 @@ export function staminaStep({ s, say }: StoryContext) {
                     const kind = s.beat.kind;
                     s.beat = undefined;
                     // When the acting is over she says a few words, alone, in her box.
-                    say(AFTER[kind]);
+                    say(text.AFTER[kind]);
                 }
             }
             const lying = s.fainted;

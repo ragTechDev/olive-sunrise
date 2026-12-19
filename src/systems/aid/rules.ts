@@ -2,21 +2,13 @@
 // gives Nour a bowl (she eats it there) and a bag for her family; she carries the bag to her mother; at night the whole family sits to supper
 // before she sleeps. Nothing here can be missed for good: a neighbour brings the bag if she never came, and the supper is had either way.
 import { AID_CLOSE, AID_OPEN, BOWL_OLIVES, NEVER_FULL } from "./tuning.ts";
-import {
-    DALIA_BAG,
-    DALIA_DONE,
-    DALIA_SERVE,
-    MOTHER_BAG,
-    MOTHER_BREAD,
-    BED_GOODNIGHT,
-    BED_MEAL,
-    NOTE_RATIONS,
-    SUPPER,
-    SUPPER_BROUGHT
-} from "./text.ts";
+import * as textEn from "./text.ts";
 import { MAX_STAMINA } from "../stamina/tuning.ts";
 import type { StoryContext } from "../../story/context.ts";
 import { add, count, take } from "../items/rules.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (to: number, done?: () => void) => void) {
     return {
@@ -33,16 +25,16 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
         serve(): boolean {
             if (dialogue.active || !s.aidOpen) return false;
             if (s.aidServed) {
-                say(DALIA_DONE);
+                say(text.DALIA_DONE);
                 return true;
             }
-            say(DALIA_SERVE, () => {
+            say(text.DALIA_SERVE, () => {
                 const to = Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BOWL_OLIVES));
                 eat(to, () => {
                     add(s, "food-bag");
                     s.aidServed = true;
-                    note(NOTE_RATIONS);
-                    say(DALIA_BAG);
+                    note(text.NOTE_RATIONS);
+                    say(text.DALIA_BAG);
                 });
             });
             return true;
@@ -53,21 +45,21 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
             const bag = take(s, "food-bag");
             const bread = take(s, "bread");
             s.aidDelivered = true;
-            say([...(bag ? MOTHER_BAG : []), ...(bread ? MOTHER_BREAD : [])]);
+            say([...(bag ? text.MOTHER_BAG : []), ...(bread ? text.MOTHER_BREAD : [])]);
             return true;
         },
         /** After supper, at bedtime: her mother gives her a little more to eat (the bread flies across), then she goes to bed. Once per lying down. */
         beginBed() {
             if (s.bedStage !== undefined || dialogue.active) return;
             s.bedStage = "meal";
-            say(BED_MEAL, () => {
+            say(text.BED_MEAL, () => {
                 s.breadHandoff = "mother";
             });
         },
         /** The bread has landed in her hands: she eats it, her mother wishes her goodnight, and she walks to her mattress. */
         bedMealArrived() {
             eat(Math.min(MAX_STAMINA, s.stamina + 2), () => {
-                say(BED_GOODNIGHT, () => {
+                say(text.BED_GOODNIGHT, () => {
                     s.bedStage = "walk";
                 });
             });
@@ -84,7 +76,7 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
             const brought = [take(s, "food-bag"), take(s, "bread")].some(Boolean);
             const fromHer = brought || s.aidDelivered;
             s.aidDelivered = true;
-            say(fromHer ? SUPPER : SUPPER_BROUGHT);
+            say(fromHer ? text.SUPPER : text.SUPPER_BROUGHT);
             return true;
         }
     };

@@ -1,13 +1,20 @@
-import { DATE, PHONE, POCKETS, PRESS, PURSE } from "./text.ts";
+import * as textEn from "./text.ts";
 import { byInput, format, plural } from "../story/tokens.ts";
-import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
+import * as calendarEn from "../content/calendar.ts";
 import type { Story } from "../story/index.ts";
 import { STASH_SLOTS } from "../systems/hands/rules.ts";
-import { ITEM_ABOUT, ITEM_NAMES } from "../systems/trade/text.ts";
-import { SETTINGS_KEYS, SETTINGS_PAUSED, SETTINGS_SURE, SETTINGS_TITLE } from "../systems/settings/text.ts";
+import * as tradeTextEn from "../systems/trade/text.ts";
+import * as settingsTextEn from "../systems/settings/text.ts";
 import { nameOf } from "../npcs/index.ts";
-import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE } from "../systems/relationships/text.ts";
+import * as relationshipsTextEn from "../systems/relationships/text.ts";
 import { FAMILY } from "../systems/relationships/rules.ts";
+import { words } from "../i18n/index.ts";
+
+const text = words(textEn);
+const calendar = words(calendarEn);
+const tradeText = words(tradeTextEn);
+const settingsText = words(settingsTextEn);
+const relationshipsText = words(relationshipsTextEn);
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;
@@ -84,7 +91,7 @@ export function createDialogueHint(boxes = HINT_BOXES) {
             }
             if (seen > boxes) return "";
             const choosing = (dialogue.line?.choices?.length ?? 0) > 0;
-            return byInput(choosing ? PRESS.choose : PRESS.next, touch);
+            return byInput(choosing ? text.PRESS.choose : text.PRESS.next, touch);
         }
     };
 }
@@ -162,8 +169,8 @@ export interface PhoneView {
 /** `Day 1 Spring`: the day counts on through the seasons, and the season changes every DAYS_PER_SEASON days. */
 export function dateText(day: number): string {
     const index = Math.max(0, day - 1);
-    const season = SEASONS[Math.floor(index / DAYS_PER_SEASON) % SEASONS.length]!;
-    return format(DATE, { day: (index % DAYS_PER_SEASON) + 1, season });
+    const season = calendar.SEASONS[Math.floor(index / calendar.DAYS_PER_SEASON) % calendar.SEASONS.length]!;
+    return format(text.DATE, { day: (index % calendar.DAYS_PER_SEASON) + 1, season });
 }
 
 export function phoneView(story: Story): PhoneView {
@@ -179,7 +186,7 @@ export function phoneView(story: Story): PhoneView {
         flat,
         date: dateText(story.clock.day),
         coins,
-        summary: flat ? PHONE.flat : format(PHONE.summary, { date: dateText(story.clock.day), time, battery, coins: story.coins })
+        summary: flat ? text.PHONE.flat : format(text.PHONE.summary, { date: dateText(story.clock.day), time, battery, coins: story.coins })
     };
 }
 
@@ -191,7 +198,7 @@ export interface PurseView {
 }
 
 export function purseView(story: Story): PurseView {
-    return { visible: story.cashShown, cash: story.cash, summary: plural(PURSE, story.cash) };
+    return { visible: story.cashShown, cash: story.cash, summary: plural(text.PURSE, story.cash) };
 }
 
 /** Her pockets: what Nour keeps, in a row, shown once she has something kept. Bread (to take home) is told apart from scrap and wire. */
@@ -204,18 +211,18 @@ export interface BagView {
 export function bagView(story: Story): BagView {
     const things = Object.entries(story.bag)
         .filter(([, count]) => count > 0)
-        .map(([id, count]) => ({ id, count, name: ITEM_NAMES[id] ?? id }));
+        .map(([id, count]) => ({ id, count, name: tradeText.ITEM_NAMES[id] ?? id }));
     const used = story.bagUsed;
     return {
         visible: things.length > 0,
         things,
         summary: things.length
-            ? format(POCKETS.summary, {
+            ? format(text.POCKETS.summary, {
                   used,
                   size: story.bagSize,
-                  things: things.map((t) => format(POCKETS.thing, t)).reduce((a, b) => format(POCKETS.list, { a, b }))
+                  things: things.map((t) => format(text.POCKETS.thing, t)).reduce((a, b) => format(text.POCKETS.list, { a, b }))
               })
-            : POCKETS.empty
+            : text.POCKETS.empty
     };
 }
 
@@ -246,7 +253,7 @@ export function panelView(story: Story): PanelView {
     const hands: SlotView[] = [];
     const box: SlotView[] = [];
     panel.units.forEach((u, i) =>
-        (u.boxed ? box : u.held ? hands : bag).push({ id: u.id, name: ITEM_NAMES[u.id] ?? u.id, cursor: panel.cursor === i })
+        (u.boxed ? box : u.held ? hands : bag).push({ id: u.id, name: tradeText.ITEM_NAMES[u.id] ?? u.id, cursor: panel.cursor === i })
     );
     const fill = (slots: SlotView[], n: number) => Array.from({ length: n }, (_, i) => slots[i] ?? NONE);
     const under = panel.units[panel.cursor];
@@ -255,7 +262,7 @@ export function panelView(story: Story): PanelView {
         bag: fill(bag, story.bagSize),
         hands: fill(hands, story.handSize),
         box: panel.box ? fill(box, STASH_SLOTS) : [],
-        about: under ? (ITEM_ABOUT[under.id] ?? "") : ""
+        about: under ? (tradeText.ITEM_ABOUT[under.id] ?? "") : ""
     };
 }
 
@@ -278,11 +285,11 @@ export function settingsView(story: Story): SettingsSheetView {
     const s = story.settings;
     return {
         open: s.open,
-        title: SETTINGS_TITLE,
-        question: s.confirming ? SETTINGS_SURE : "",
-        note: SETTINGS_PAUSED,
+        title: settingsText.SETTINGS_TITLE,
+        question: s.confirming ? settingsText.SETTINGS_SURE : "",
+        note: settingsText.SETTINGS_PAUSED,
         options: s.options.map((label, i) => ({ label, on: i === s.cursor })),
-        keys: SETTINGS_KEYS
+        keys: settingsText.SETTINGS_KEYS
     };
 }
 
@@ -299,16 +306,16 @@ export interface ContactsView {
 }
 
 export function contactsView(story: Story): ContactsView {
-    const entries = story.contacts.flatMap((id) => (CONTACT_BOOK[id] ? [CONTACT_BOOK[id]!] : []));
+    const entries = story.contacts.flatMap((id) => (relationshipsText.CONTACT_BOOK[id] ? [relationshipsText.CONTACT_BOOK[id]!] : []));
     const flat = Math.round(story.phoneCharge) <= 0;
     return {
         open: story.contactsOpen,
-        title: CONTACTS_TITLE,
+        title: relationshipsText.CONTACTS_TITLE,
         time: flat ? "--:--" : formatTime(story.clock.hour),
         battery: Math.round(story.phoneCharge),
         entries,
-        empty: CONTACTS_EMPTY,
-        call: CONTACTS_CALL,
-        keys: CONTACTS_KEYS
+        empty: relationshipsText.CONTACTS_EMPTY,
+        call: relationshipsText.CONTACTS_CALL,
+        keys: relationshipsText.CONTACTS_KEYS
     };
 }
