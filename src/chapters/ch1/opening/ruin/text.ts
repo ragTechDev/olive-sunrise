@@ -1,6 +1,6 @@
 // Words only: what Nour thinks about Fig Lane, what people say, what the quest line says. Edit freely; the rules that use these are in `rules.ts` beside it.
 // Nour speaks aloud here only when she is alone: these are her inner thoughts, in a box with her face. With a neighbour she answers in marks.
-import type { Book, Talk } from "../../../../content/types.ts";
+import type { Book, ByInput, Message, Talk } from "../../../../content/types.ts";
 
 /** She walks into Fig Lane for the first time since she left. */
 export const ARRIVE: Talk[] = [
@@ -295,30 +295,28 @@ export const STASH_HINTS: Readonly<Record<string, Talk[]>> = {
 
 /** What the quest line says while Nour looks for her house, and while she clears the rubble about it. */
 export const QUEST_FIND = "Find your old house on Fig Lane. Look at each door, or clear the rubble heaped against one.";
-export const questClearing = (cleared: number, goal: number): string =>
-    `Clear the rubble about your house: ${Math.min(cleared, goal)} of ${goal}.`;
+export const QUEST_CLEARING: Message = "Clear the rubble about your house: {cleared} of {goal}.";
 
 /** What the quest line says once the book and the first part are found. */
 export const QUEST_ENTER = "The door is clear. Go in through your front door.";
-export const questInside = (cleared: number, goal: number): string =>
-    `Look through the house, and clear what has fallen: ${Math.min(cleared, goal)} of ${goal}.`;
+export const QUEST_INSIDE: Message = "Look through the house, and clear what has fallen: {cleared} of {goal}.";
 export const QUEST_FIT = "Your laptop needs a keyboard: take it out of the box in the tent.";
 /** After the keyboard is plugged in: she needs someone who knows electronics, and the player must work out who. */
 export const QUEST_EXPERT = "Find someone in the camp who knows electronics well, and show them your laptop.";
 /** Once Sami has taken it on. */
 export const QUEST_BUILD = "Repair your laptop with Sami: earn coins for a battery, and find a screen and a case.";
 /** How to do it. */
-export const hintExpert = (touch: boolean, checked: boolean): string => {
-    const how = touch ? "Hold the laptop (tap the bag row) and press A beside them." : "Hold the laptop (I) and press Space beside them.";
-    return checked
-        ? `Think of who the whole camp brings radios to. ${how}`
-        : `Who mends things that run on power? Ask around, or try Mazen at the station. ${how}`;
+export const HINT_EXPERT: { readonly how: ByInput; readonly checked: Message; readonly unchecked: Message } = {
+    how: { touch: "Hold the laptop (tap the bag row) and press A beside them.", keys: "Hold the laptop (I) and press Space beside them." },
+    /** Once Mazen has looked at it and said who to ask. */
+    checked: "Think of who the whole camp brings radios to. {how}",
+    unchecked: "Who mends things that run on power? Ask around, or try Mazen at the station. {how}"
 };
-export const hintBuild = (price: number) =>
-    `A good battery is ${price} coins at Sami's bench: run errands for the camp and sell scrap to earn them. A screen and a case can be found or traded for.`;
+export const HINT_BUILD: Message =
+    "A good battery is {price} coins at Sami's bench: run errands for the camp and sell scrap to earn them. A screen and a case can be found or traded for.";
 
 /** Sami, when she holds her laptop out to him: he looks at it properly, says what is wrong, and the repair begins. */
-export const samiLaptop = (price: number): Talk[] => [
+export const SAMI_LAPTOP: Talk[] = [
     { speaker: "nour", text: "", emote: "question" },
     { speaker: "sami", text: "A laptop? Out of that lane? Let me hold it. Gently, gently." },
     {
@@ -328,7 +326,7 @@ export const samiLaptop = (price: number): Talk[] => [
     { speaker: "nour", text: "", emote: "exclamation" },
     {
         speaker: "sami",
-        text: `A good cell from my shelf is ${price} coins. I am not giving it away; the shelf is how I eat. Earn it: the camp always has errands, and scrap sells.`
+        text: "A good cell from my shelf is {price} coins. I am not giving it away; the shelf is how I eat. Earn it: the camp always has errands, and scrap sells."
     },
     {
         speaker: "sami",

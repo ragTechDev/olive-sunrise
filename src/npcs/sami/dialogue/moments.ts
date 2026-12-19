@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "east-then-up",
         who: "sami",
         when: { ...ARC, phase: "errand" },
         lines: ["Safe paths? Huda has the map. East of here, then up, to the blue tent."]

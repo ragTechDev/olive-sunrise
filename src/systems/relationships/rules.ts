@@ -1,6 +1,6 @@
 // Trust between Nour and her neighbours (docs/systems/relationships.md): points that only ever go up, four to a heart, and special scenes
 // (heart events) that open at a number of hearts. No decay and no penalty: a neighbour is never worse off for anything she does.
-import { FAMILY, FRIENDS } from "./text.ts";
+import { FRIENDS } from "./text.ts";
 import type { HeartEvent } from "../../content/types.ts";
 import type { StoryContext } from "../../story/context.ts";
 import { add } from "../items/rules.ts";
@@ -10,6 +10,9 @@ import type { HeartPop, Relationship } from "../../story/types.ts";
 export const POINTS_PER_HEART = 3;
 /** The most hearts a neighbour can give (docs/systems/relationships.md). */
 export const MAX_HEARTS = 5;
+
+/** Nour's own family, by person id: they have no hearts. */
+export const FAMILY: readonly string[] = ["mother", "father", "sister", "lina", "nour"];
 
 export const heartsOf = (points: number) => Math.min(MAX_HEARTS, Math.floor(points / POINTS_PER_HEART));
 

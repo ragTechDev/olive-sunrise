@@ -1,3 +1,5 @@
+import { PAMPHLET_CLOSE } from "./text.ts";
+import { byInput } from "../story/tokens.ts";
 import { PAMPHLET } from "../chapters/ch1/opening/tent/text.ts";
 import { isTouch } from "../touch.ts";
 import { el, type Component } from "./dom.ts";
@@ -75,9 +77,7 @@ export function PamphletSheet(parent: HTMLElement): Component {
             const wasHidden = root.hidden;
             root.hidden = !next.pamphletOpen;
             if (wasHidden && !root.hidden) page.scrollTop = 0;
-            hint.textContent = isTouch()
-                ? "Drag to read on. Tap or press A to put it down."
-                : "Arrow keys, the wheel or a drag to read on. Click, or press A or B, to put it down.";
+            hint.textContent = byInput(PAMPHLET_CLOSE, isTouch());
         }
     };
 }

@@ -1,3 +1,4 @@
+import { AREA_NAMES } from "./text.ts";
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { AREA_RECTS, WORLD } from "./ground.ts";
 import {
@@ -33,14 +34,6 @@ export interface MapArea {
     readonly width: number;
     readonly height: number;
 }
-const NAMES = {
-    house: "Fig Lane",
-    camp: "Tent City",
-    school: "The school",
-    market: "The market",
-    orchard: "The orchard",
-    shore: "The shore"
-} as const;
 /** The places the map can take Nour to, for now: where there is a map of the place to play on. */
 export type Travel = "house" | "camp";
 export const TRAVEL: readonly Travel[] = ["house", "camp"];
@@ -77,7 +70,7 @@ export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Tr
 
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
-    name: NAMES[id],
+    name: AREA_NAMES[id],
     ...AREA_RECTS[id]
 }));
 

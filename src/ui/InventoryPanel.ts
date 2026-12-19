@@ -1,3 +1,4 @@
+import { SLOT_EMPTY } from "./text.ts";
 import { buildIcon, buildLeaf, stampRasters, trimRaster, type Raster } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { BAG_EMPTY, BAG_KEYS_KEYBOARD, BAG_KEYS_PAD, BAG_TITLE, ROW_BAG, ROW_BOX, ROW_HANDS } from "../systems/items/text.ts";
@@ -44,7 +45,7 @@ export function InventoryPanel(parent: HTMLElement): Component {
             const cell = el("div", "inventory__slot", grid);
             if (!slot.id) {
                 cell.classList.add("inventory__slot--empty");
-                cell.setAttribute("aria-label", "empty");
+                cell.setAttribute("aria-label", SLOT_EMPTY);
                 continue;
             }
             if (slot.cursor) cell.classList.add("inventory__slot--cursor");
