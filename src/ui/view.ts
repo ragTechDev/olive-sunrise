@@ -1,3 +1,5 @@
+import { DATE, PHONE, POCKETS, PRESS, PURSE } from "./text.ts";
+import { byInput, format, plural } from "../story/tokens.ts";
 import { DAYS_PER_SEASON, SEASONS } from "../content/calendar.ts";
 import type { Story } from "../story/index.ts";
 import { STASH_SLOTS } from "../systems/hands/rules.ts";
@@ -81,8 +83,7 @@ export function createDialogueHint(boxes = HINT_BOXES) {
             }
             if (seen > boxes) return "";
             const choosing = (dialogue.line?.choices?.length ?? 0) > 0;
-            if (touch) return choosing ? "Up or down on the pad to choose, then press A" : "Press A";
-            return choosing ? "Up or down to choose, then press Space" : "Press Space";
+            return byInput(choosing ? PRESS.choose : PRESS.next, touch);
         }
     };
 }
@@ -161,7 +162,7 @@ export interface PhoneView {
 export function dateText(day: number): string {
     const index = Math.max(0, day - 1);
     const season = SEASONS[Math.floor(index / DAYS_PER_SEASON) % SEASONS.length]!;
-    return `Day ${(index % DAYS_PER_SEASON) + 1} ${season}`;
+    return format(DATE, { day: (index % DAYS_PER_SEASON) + 1, season });
 }
 
 export function phoneView(story: Story): PhoneView {
@@ -177,9 +178,7 @@ export function phoneView(story: Story): PhoneView {
         flat,
         date: dateText(story.clock.day),
         coins,
-        summary: flat
-            ? "Phone: flat. Charge it at the station."
-            : `Phone: ${dateText(story.clock.day)}, ${time}, battery ${battery} percent, ${story.coins} coins.`
+        summary: flat ? PHONE.flat : format(PHONE.summary, { date: dateText(story.clock.day), time, battery, coins: story.coins })
     };
 }
 
@@ -191,7 +190,7 @@ export interface PurseView {
 }
 
 export function purseView(story: Story): PurseView {
-    return { visible: story.cashShown, cash: story.cash, summary: `Purse: ${story.cash} ${story.cash === 1 ? "note" : "notes"}.` };
+    return { visible: story.cashShown, cash: story.cash, summary: plural(PURSE, story.cash) };
 }
 
 /** Her pockets: what Nour keeps, in a row, shown once she has something kept. Bread (to take home) is told apart from scrap and wire. */
@@ -210,8 +209,12 @@ export function bagView(story: Story): BagView {
         visible: things.length > 0,
         things,
         summary: things.length
-            ? `Pockets, ${used} of ${story.bagSize}: ${things.map((t) => `${t.count} ${t.name}`).join(", ")}.`
-            : "Pockets: empty."
+            ? format(POCKETS.summary, {
+                  used,
+                  size: story.bagSize,
+                  things: things.map((t) => format(POCKETS.thing, t)).reduce((a, b) => format(POCKETS.list, { a, b }))
+              })
+            : POCKETS.empty
     };
 }
 

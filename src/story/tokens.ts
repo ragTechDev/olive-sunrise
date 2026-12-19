@@ -20,7 +20,17 @@ export const PARAMS = [
     "tucked",
     "a",
     "b",
-    "pieces"
+    "pieces",
+    "day",
+    "season",
+    "date",
+    "time",
+    "battery",
+    "coins",
+    "used",
+    "size",
+    "things",
+    "name"
 ] as const;
 
 /** What fills the slots of a message, by name. */
