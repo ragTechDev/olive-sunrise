@@ -97,7 +97,7 @@ export interface When {
 export interface DialogueSet {
     /**
      * A short name for the set, unique among the person's sets (`"ask-maryam"`). With the person's folder it makes the set's message id,
-     * `npcs.<folder>.moments.<id>`, and its lines are `.0`, `.1`...: rename it and every translation of it must be renamed too.
+     * `npcs.<folder>.moments.<id>`, and its lines are `.lines.0`, `.lines.1`...: rename it and every translation of it must be renamed too.
      */
     readonly id: string;
     /** The person's id (`PersonDef.id`). */
