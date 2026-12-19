@@ -41,6 +41,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | Q-food-home | [Quest: Bring food home](story/chapters/ch1/quests/Q-food-home.md) | specced | 4/5 |
 | Q-laptop | [Quest: Repair your laptop with Sami](story/chapters/ch1/quests/Q-laptop.md) | specced | 2/5 |
 | S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/7 |
+| S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
@@ -161,6 +162,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-day-clock | [System: Day Clock, light and shadow](systems/day-clock.md) | built | – |
 | S-food-storage | [System: Storing food at home](systems/food-storage.md) | idea | – |
 | S-items-trade | [System: Items and trade](systems/items-trade.md) | built | – |
+| S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
 | S-money | [System: Money (cash and digital coins)](systems/money.md) | built | – |
 | S-phone | [System: Phone (the clock and the wallet)](systems/phone.md) | built | – |
