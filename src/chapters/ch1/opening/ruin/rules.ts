@@ -18,19 +18,19 @@ import {
     MAZEN_LAPTOP_AGAIN,
     MAZEN_LAPTOP_HOME,
     MAZEN_LAPTOP_POCKET,
-    hintBuild,
+    HINT_BUILD,
     QUEST_BUILD,
     QUEST_EXPERT,
-    samiLaptop,
+    SAMI_LAPTOP,
     SAMI_LAPTOP_AGAIN,
     SAMI_LAPTOP_POCKET,
-    hintExpert,
+    HINT_EXPERT,
     LAPTOP_MISSING,
     NOT_HERS,
     QUEST_FIND,
     QUEST_FIT,
     QUEST_ENTER,
-    questInside,
+    QUEST_INSIDE,
     WEDGED,
     HOME_ENTER,
     FIND,
@@ -39,8 +39,9 @@ import {
     SALMA_NUMBERS,
     SALMA_REPLY,
     TIRED,
-    questClearing
+    QUEST_CLEARING
 } from "./text.ts";
+import { byInput, format, formatLines } from "../../../../story/tokens.ts";
 import { BATTERY_PRICE, RUBBLE_HOURS, READ_HOURS } from "./tuning.ts";
 import { SCRAP_DROPS } from "../../../../systems/trade/text.ts";
 import { spend, stopsWork } from "../../../../systems/stamina/rules.ts";
@@ -98,7 +99,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
         quest: () =>
             s.phase === "clearing"
                 ? s.homeFound || s.cleared > 0
-                    ? questClearing(s.cleared, RUBBLE_GOAL)
+                    ? format(QUEST_CLEARING, { cleared: Math.min(s.cleared, RUBBLE_GOAL), goal: RUBBLE_GOAL })
                     : QUEST_FIND
                 : s.laptopFound
                   ? s.parts.includes("keyboard")
@@ -107,12 +108,13 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
                           : QUEST_EXPERT
                       : QUEST_FIT
                   : s.enteredHome
-                    ? questInside(s.cleared - RUBBLE_GOAL, HOME_GOAL)
+                    ? format(QUEST_INSIDE, { cleared: Math.min(s.cleared - RUBBLE_GOAL, HOME_GOAL), goal: HOME_GOAL })
                     : QUEST_ENTER,
         /** What to do next while she has the laptop: show Mazen, then find a battery. Empty until then. */
         hint(touch: boolean): string {
             if (!s.laptopFound || !s.parts.includes("keyboard")) return "";
-            return s.buildArc ? hintBuild(BATTERY_PRICE) : hintExpert(touch, s.laptopChecked);
+            if (s.buildArc) return format(HINT_BUILD, { price: BATTERY_PRICE });
+            return format(s.laptopChecked ? HINT_EXPERT.checked : HINT_EXPERT.unchecked, { how: byInput(HINT_EXPERT.how, touch) });
         },
         /** Time passes as she works at a pile: a fraction of its hours (the share of the work done since the last frame). */
         workTime(fraction: number) {
@@ -151,7 +153,7 @@ export function ruinStep({ s, dialogue, say, clock }: StoryContext, gain: (who: 
                 say(SAMI_LAPTOP_POCKET);
                 return true;
             }
-            say(samiLaptop(BATTERY_PRICE), () => {
+            say(formatLines(SAMI_LAPTOP, { price: BATTERY_PRICE }), () => {
                 s.buildArc = true;
                 gain("sami", 2);
             });

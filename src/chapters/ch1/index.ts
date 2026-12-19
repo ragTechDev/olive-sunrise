@@ -1,5 +1,6 @@
 // Chapter 1: the opening arc as a story. Each step in `opening/<step>/` has its rules (`rules.ts`) and its words (`text.ts`).
-import { HINT_PARTS, hintClearing, hintFind, hintKeepKeyboard, hintMap } from "./opening/hints.text.ts";
+import { HINT_CLEARING, HINT_FIND, HINT_KEEP_KEYBOARD, HINT_MAP, HINT_PARTS } from "./opening/hints.text.ts";
+import { byInput } from "../../story/tokens.ts";
 import { MAZEN_BATTERY_EVENT } from "./opening/errand/favours.text.ts";
 import { createContext } from "../../story/context.ts";
 import { createState } from "../../story/state.ts";
@@ -57,7 +58,7 @@ export function createStory(touch: () => boolean = () => false): Story {
             : relations.eventNear("mazen")
               ? HINT_MAZEN
               : s.held.includes("keyboard")
-                ? hintKeepKeyboard(touch())
+                ? byInput(HINT_KEEP_KEYBOARD, touch())
                 : s.held.includes("food-bag")
                   ? HINT_BAG
                   : s.aidOpen && !s.aidServed
@@ -68,11 +69,11 @@ export function createStory(touch: () => boolean = () => false): Story {
         s.phase === "errand"
             ? errand.hint()
             : s.phase === "map"
-              ? hintMap(touch())
+              ? byInput(HINT_MAP, touch())
               : s.phase === "clearing"
                 ? s.homeFound
-                    ? hintClearing(touch())
-                    : hintFind(touch())
+                    ? byInput(HINT_CLEARING, touch())
+                    : byInput(HINT_FIND, touch())
                 : s.phase === "parts"
                   ? ruin.hint(touch()) || HINT_PARTS
                   : "";

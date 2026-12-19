@@ -13,10 +13,10 @@ export type Message = string;
 /** A message that changes with a count: a form for each plural category the language has (`Intl.PluralRules`); `other` is always given. */
 export type Counted = { readonly other: Message } & { readonly [K in Exclude<Intl.LDMLPluralRule, "other">]?: Message };
 
-/** Words that are not the same on a touch screen as with a keyboard: which buttons to press. */
-export interface ByInput {
-    readonly touch: Message;
-    readonly keys: Message;
+/** Words that are not the same on a touch screen as with a keyboard: which buttons to press. A message, or lines of a conversation. */
+export interface ByInput<T = Message> {
+    readonly touch: T;
+    readonly keys: T;
 }
 
 /** The marks Nour answers with, drawn above her head: she never speaks in a box. */

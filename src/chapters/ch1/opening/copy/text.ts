@@ -1,7 +1,7 @@
 // Words and numbers only: the second copy of the committee's map. Huda cannot give hers away, so Nour finds cardboard in Tent City and a pencil
 // at the classroom tent, and the two of them copy the map side by side (docs/story/chapters/ch1/quests/Q-map.md).
 import type { Line } from "@ragtechdev/pixel-engine";
-import type { Pick, Talk } from "../../../../content/types.ts";
+import type { ByInput, Counted, Message, Pick, Talk } from "../../../../content/types.ts";
 
 /** Huda, once Nour has done well by the camp: she will show the map, but cannot give it away. */
 export const HUDA_COPY: Talk[] = [
@@ -31,32 +31,39 @@ export const HUDA_GATHER: Line<Pick>[] = [
 ];
 /**
  * Huda, looking at what Nour holds out when it is not what she needs: she says what she sees and what is still missing, so the numbers are
- * never a guess. `other` is anything held out that is not cardboard or a pencil.
+ * never a guess. The line is put together from the pieces below: `{seen}` and `{missing}` are lists of them joined by `and`, `{extra}` is
+ * `rest` when she holds out anything that is not cardboard or a pencil, and `{tucked}` is said when some of it is still in her pockets.
  */
-export const hudaHint = (
-    goal: number,
-    cardboard: number,
-    pencil: boolean,
-    other: number,
-    tucked: boolean,
-    touch: boolean
-): Line<Pick>[] => {
-    const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"} of cardboard`;
-    const seen = [cardboard > 0 ? pieces(cardboard) : "no cardboard", pencil ? "a pencil" : "no pencil"].join(" and ");
-    const missing = [
-        cardboard < goal ? `${pieces(goal - cardboard)} more` : "",
-        pencil ? "" : "a pencil, from Amal at the classroom tent"
-    ].filter(Boolean);
-    const extra = other > 0 ? " The rest I cannot draw on, so keep it for trading." : "";
-    const more = tucked
-        ? ` Some are still in your pockets: open them (${touch ? "tap the bag row" : "press I"}) and take them into your hands.`
-        : "";
-    return [
+export const HUDA_SEES: {
+    readonly line: Line<Pick>[];
+    readonly pieces: Counted;
+    readonly noCardboard: Message;
+    readonly pencil: Message;
+    readonly noPencil: Message;
+    readonly more: Message;
+    readonly needPencil: Message;
+    readonly and: Message;
+    readonly rest: Message;
+    readonly tucked: ByInput;
+} = {
+    line: [
         {
             speaker: "huda",
-            text: `I see ${seen} in your hands. I need ${goal} flat pieces and a pencil, so we still need ${missing.join(" and ")}.${extra}${more}`
+            text: "I see {seen} in your hands. I need {goal} flat pieces and a pencil, so we still need {missing}.{extra}{tucked}"
         }
-    ];
+    ],
+    pieces: { one: "{count} piece of cardboard", other: "{count} pieces of cardboard" },
+    noCardboard: "no cardboard",
+    pencil: "a pencil",
+    noPencil: "no pencil",
+    more: "{pieces} more",
+    needPencil: "a pencil, from Amal at the classroom tent",
+    and: "{a} and {b}",
+    rest: " The rest I cannot draw on, so keep it for trading.",
+    tucked: {
+        touch: " Some are still in your pockets: open them (tap the bag row) and take them into your hands.",
+        keys: " Some are still in your pockets: open them (press I) and take them into your hands."
+    }
 };
 
 /** Huda, with the cardboard and the pencil in front of her: they sit down to copy. */
@@ -101,21 +108,20 @@ export const AMAL_TUCKED: Talk[] = [
 ];
 
 /** The quest line at each step of finding what the copy needs. */
-export const questCardboard = (found: number, goal: number): string =>
-    `Find flat pieces of cardboard around Tent City: ${found} of ${goal}.`;
+export const QUEST_CARDBOARD: Message = "Find flat pieces of cardboard around Tent City: {found} of {goal}.";
 export const QUEST_PENCIL = "Find the classroom tent, the long green one on the east side, and ask Amal for a pencil.";
 export const QUEST_COPY = "Take the cardboard and the pencil to Huda in the blue tent.";
 export const QUEST_COPYING = "Copy the committee's map with Huda.";
 
 /** How to do each, shown with the quest line. */
-export const hintCardboard = (touch: boolean): string =>
-    touch
-        ? "Look for flat cardboard on the ground and press A beside a piece."
-        : "Look for flat cardboard on the ground and press Space beside a piece.";
-export const hintPencil = (touch: boolean): string =>
-    touch
-        ? "Follow the sound of the children to the long green tent, walk in and press A to speak to Amal."
-        : "Follow the sound of the children to the long green tent, walk in and press Space to speak to Amal.";
+export const HINT_CARDBOARD: ByInput = {
+    touch: "Look for flat cardboard on the ground and press A beside a piece.",
+    keys: "Look for flat cardboard on the ground and press Space beside a piece."
+};
+export const HINT_PENCIL: ByInput = {
+    touch: "Follow the sound of the children to the long green tent, walk in and press A to speak to Amal.",
+    keys: "Follow the sound of the children to the long green tent, walk in and press Space to speak to Amal."
+};
 
 /** Amal, the teacher, at the classroom tent: a pencil is lent, and Nour chooses how to promise it back. */
 export const AMAL_PENCIL: Talk[] = [
@@ -152,11 +158,17 @@ export const AMAL_AFTER: Line<Pick>[] = [
 ];
 
 /** Huda, when Nour comes with the things still in her pockets: how to open it and take them into her hands. */
-export const hudaEquip = (touch: boolean): Line<Pick>[] => [
-    {
-        speaker: "huda",
-        text: touch
-            ? "You have them, but they are tucked away in your pockets. Tap the bag row, choose each one with A to take it into your hands, shut it with B, and show me what you hold."
-            : "You have them, but they are tucked away in your pockets. Press I to open them, choose each one with Space or Z to take it into your hands, shut them with I or X, and show me what you hold."
-    }
-];
+export const HUDA_EQUIP: ByInput<Line<Pick>[]> = {
+    touch: [
+        {
+            speaker: "huda",
+            text: "You have them, but they are tucked away in your pockets. Tap the bag row, choose each one with A to take it into your hands, shut it with B, and show me what you hold."
+        }
+    ],
+    keys: [
+        {
+            speaker: "huda",
+            text: "You have them, but they are tucked away in your pockets. Press I to open them, choose each one with Space or Z to take it into your hands, shut them with I or X, and show me what you hold."
+        }
+    ]
+};
