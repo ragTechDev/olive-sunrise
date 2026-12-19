@@ -1,19 +1,6 @@
 // Words and numbers only: what Nour finds in the rubble and what neighbours give for it (docs/systems/items-trade.md).
 import type { Talk } from "../../content/types.ts";
 
-/**
- * What the rubble gives, by the number of the pile cleared (the first is 1): every pile gives something. The third gives the book alone
- * (the story's find), so it has no scrap with it.
- */
-export const SCRAP_DROPS: readonly (string | undefined)[] = [
-    "tin-scrap",
-    "copper-scrap",
-    undefined, // the third pile, in the doorway: the book
-    "copper-scrap",
-    "tin-scrap",
-    undefined // the last heap inside: her laptop
-];
-
 /** What an item is called, for the bag's label read aloud. */
 export const ITEM_NAMES: Readonly<Record<string, string>> = {
     "copper-scrap": "copper scrap",

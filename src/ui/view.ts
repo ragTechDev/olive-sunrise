@@ -6,7 +6,8 @@ import { STASH_SLOTS } from "../systems/hands/rules.ts";
 import { ITEM_ABOUT, ITEM_NAMES } from "../systems/trade/text.ts";
 import { SETTINGS_KEYS, SETTINGS_PAUSED, SETTINGS_SURE, SETTINGS_TITLE } from "../systems/settings/text.ts";
 import { nameOf } from "../npcs/index.ts";
-import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE, FAMILY } from "../systems/relationships/text.ts";
+import { CONTACT_BOOK, CONTACTS_CALL, CONTACTS_EMPTY, CONTACTS_KEYS, CONTACTS_TITLE } from "../systems/relationships/text.ts";
+import { FAMILY } from "../systems/relationships/rules.ts";
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;

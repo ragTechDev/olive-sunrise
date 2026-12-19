@@ -43,7 +43,7 @@ import {
 } from "./text.ts";
 import { byInput, format, formatLines } from "../../../../story/tokens.ts";
 import { BATTERY_PRICE, RUBBLE_HOURS, READ_HOURS } from "./tuning.ts";
-import { SCRAP_DROPS } from "../../../../systems/trade/text.ts";
+import { SCRAP_DROPS } from "../../../../systems/trade/tuning.ts";
 import { spend, stopsWork } from "../../../../systems/stamina/rules.ts";
 import { WORN_OUT } from "../../../../systems/stamina/text.ts";
 import { RUBBLE_COST } from "../../../../systems/stamina/tuning.ts";
