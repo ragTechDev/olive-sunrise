@@ -69,6 +69,13 @@
 /* Held sideways, both thumbs grip the long edges: the right one rests a little in from the side and about a third of the way up, so the
    cluster moves in and up from the corner. */
 @media (pointer: coarse) and (orientation: landscape) {
+  /* The picture is zoomed in on a phone, so the buttons are sized in screen pixels, not game pixels: a thumb does not grow with the zoom. */
+  .touch-pad__buttons { width: 168px; height: 128px; }
+  .touch-pad__big,
+  .touch-pad__mid { width: 76px; height: 76px; }
+  .touch-pad__big { bottom: 40px; }
+  .touch-pad__mid { right: 92px; }
+  .touch-pad__letter { font-size: 30px; }
   .touch-pad__buttons { margin-bottom: 12vh; margin-right: max(env(safe-area-inset-right, 0px), 5vw); }
 }
 /* Held upright on a phone the thumb sits higher and nearer the middle, so the cluster is lifted off the bottom edge. */
