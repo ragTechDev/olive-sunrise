@@ -123,8 +123,8 @@ test("a phone held sideways zooms in twice as far as the desktop rule", async ()
     assert.ok(phone.view.width * phone.scale >= win.width && phone.view.height * phone.scale >= win.height);
 });
 
-test("the touch buttons are sized in screen pixels, not by the game zoom, in landscape", () => {
+test("the touch buttons are sized in screen pixels, not by the game zoom, the same held either way", () => {
     const css = readFileSync(new URL("../src/ui/TouchPad.css", import.meta.url), "utf8");
-    const block = css.slice(css.indexOf("(pointer: coarse) and (orientation: landscape)"));
+    const block = css.slice(css.indexOf("@media (pointer: coarse) {\n  .touch-pad__buttons { width"));
     assert.match(block, /\.touch-pad__mid\s*\{\s*width:\s*\d+px/);
 });

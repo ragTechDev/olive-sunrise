@@ -18,11 +18,11 @@
 .settings-icon__image { width: calc(var(--scale, 4) * 6px); height: auto; image-rendering: pixelated; }
 /* Held sideways on a phone the A button is lifted off the corner and set in from the side (TouchPad.css): the cog sits in the bottom-right corner, under it. */
 @media (pointer: coarse) and (orientation: landscape) {
-  .settings-icon { right: max(env(safe-area-inset-right, 0px), 8px); bottom: 8px; padding: 4px; }
+  .settings-icon { right: env(safe-area-inset-right, 0px); bottom: 8px; padding: 4px; }
   .settings-icon__image { width: 48px; }
 }
 /* Held upright on a phone the cog is thumb-sized too, in screen pixels, so it does not follow the picture's zoom. */
 @media (pointer: coarse) and (orientation: portrait) {
   .settings-icon { padding: 4px; }
-  .settings-icon__image { width: 48px; }
+  .settings-icon__image { width: 36px; }
 }
