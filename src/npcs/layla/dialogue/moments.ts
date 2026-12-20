@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "blue-tent",
         who: "layla",
         when: { ...ARC, phase: "errand" },
         lines: ["The safe paths? Huda has the real one. Colours, {player}: blue, yellow, red. Find the blue tent and you are there."]

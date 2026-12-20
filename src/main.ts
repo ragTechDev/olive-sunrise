@@ -6,6 +6,9 @@ import { AUTO, createSaves } from "./saves.ts";
 import { isTouch } from "./touch.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
+import { setLocale } from "./i18n/load.ts";
+import { words } from "./i18n/index.ts";
+import * as uiTextEn from "./ui/text.ts";
 import "@fontsource/macondo/latin-400.css";
 import "@fontsource/vt323/latin-400.css";
 import "./page.css";
@@ -16,6 +19,11 @@ setFavicon();
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("index.html has no #game canvas");
+
+// The words are read in one language (src/i18n/): it is chosen before anything is made, so the story and the boxes start in it. English, for
+// now, loads nothing; the page's `lang` and `dir` follow it.
+await setLocale();
+canvas.setAttribute("aria-label", words(uiTextEn).CANVAS);
 
 // Zoomed out so the world and its people are drawn about as small as in the studio demo: the picture is about sixteen tiles tall.
 const TARGET_HEIGHT = 256;

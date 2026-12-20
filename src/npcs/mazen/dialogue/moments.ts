@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "free-sun",
         who: "mazen",
         when: { ...ARC },
         lines: ["The station is free to anyone with something to charge. The sun does not send a bill."]

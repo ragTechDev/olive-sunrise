@@ -3,6 +3,35 @@ import type { Emote } from "@ragtechdev/pixel-sprites";
 
 // The shapes the words are written in. `src/content/` imports nothing from outside itself, so the words can be edited without reading the rules.
 
+/**
+ * Words to show, in one language. A `{name}` in it is filled when it is shown: `{player}` is her name, and a message that takes numbers names
+ * them (`{found} of {goal}`). Its id is where it is written, the words file's path and the export's name (docs/systems/language.md), so no
+ * list of ids is kept by hand.
+ */
+export type Message = string;
+
+/** A message that changes with a count: a form for each plural category the language has (`Intl.PluralRules`); `other` is always given. */
+export type Counted = { readonly other: Message } & { readonly [K in Exclude<Intl.LDMLPluralRule, "other">]?: Message };
+
+/**
+ * What a language's file gives for an English export (`text.ar.ts` beside `text.ts`): the same shape, any part of it. A line may give only
+ * its `text`; a choice keeps its `value` and a dialogue set its `id`, which name them. What it leaves out stays English:
+ * `export const QUEST_ASK: Translated<typeof EN.QUEST_ASK> = "..."`, with `import type * as EN from "./text.ts"`.
+ */
+export type Translated<T> = T extends string
+    ? string
+    : T extends readonly (infer U)[]
+      ? readonly Translated<U>[]
+      : T extends object
+        ? { readonly [K in keyof T]?: Translated<T[K]> }
+        : T;
+
+/** Words that are not the same on a touch screen as with a keyboard: which buttons to press. A message, or lines of a conversation. */
+export interface ByInput<T = Message> {
+    readonly touch: T;
+    readonly keys: T;
+}
+
 /** The marks Nour answers with, drawn above her head: she never speaks in a box. */
 export type NourEmote = Extract<Emote, "question" | "exclamation" | "idea" | "love" | "sparkle_eyes" | "sleepy" | "gloom">;
 
@@ -79,12 +108,17 @@ export interface When {
 
 /** What one person says in turn when `when` holds, on top of what they say on any day (`dialogue/anyday.ts` in their folder under `src/npcs/`). */
 export interface DialogueSet {
+    /**
+     * A short name for the set, unique among the person's sets (`"ask-maryam"`). With the person's folder it makes the set's message id,
+     * `npcs.<folder>.moments.<id>`, and its lines are `.lines.0`, `.lines.1`...: rename it and every translation of it must be renamed too.
+     */
+    readonly id: string;
     /** The person's id (`PersonDef.id`). */
     readonly who: string;
     readonly when?: When;
     /** Which is heard first when several sets apply: higher first, whatever their `when` asks for (default 0). Equal ones go by how specific `when` is, then by the order written. */
     readonly priority?: number;
-    readonly lines: readonly string[];
+    readonly lines: readonly Message[];
 }
 
 /** A neighbour Nour builds trust with: the hearts system (docs/systems/relationships.md). */

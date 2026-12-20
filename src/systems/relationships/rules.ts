@@ -1,21 +1,27 @@
 // Trust between Nour and her neighbours (docs/systems/relationships.md): points that only ever go up, four to a heart, and special scenes
 // (heart events) that open at a number of hearts. No decay and no penalty: a neighbour is never worse off for anything she does.
-import { FAMILY, FRIENDS } from "./text.ts";
+import * as textEn from "./text.ts";
 import type { HeartEvent } from "../../content/types.ts";
 import type { StoryContext } from "../../story/context.ts";
 import { add } from "../items/rules.ts";
 import type { HeartPop, Relationship } from "../../story/types.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 /** Points to a heart: a first chat of the day is a third of one, a favour fills one, so hearts come slowly. */
 export const POINTS_PER_HEART = 3;
 /** The most hearts a neighbour can give (docs/systems/relationships.md). */
 export const MAX_HEARTS = 5;
 
+/** Nour's own family, by person id: they have no hearts. */
+export const FAMILY: readonly string[] = ["mother", "father", "sister", "lina", "nour"];
+
 export const heartsOf = (points: number) => Math.min(MAX_HEARTS, Math.floor(points / POINTS_PER_HEART));
 
 /** Anyone but the family can have a heart: a named friend, or any neighbour under their id with a capital. */
 const friendOf = (who: string) =>
-    FRIENDS.find((f) => f.id === who) ??
+    text.FRIENDS.find((f) => f.id === who) ??
     (FAMILY.includes(who) || !who ? undefined : { id: who, name: who[0]!.toUpperCase() + who.slice(1) });
 
 export function relationshipsStep(ctx: StoryContext, events: readonly HeartEvent[]) {

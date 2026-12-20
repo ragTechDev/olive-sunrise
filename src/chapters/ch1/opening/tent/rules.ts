@@ -1,8 +1,11 @@
 // The opening, in the family tent: the quiet opening, the father coming in with the pamphlet, and Nour taking it. See
 // docs/story/chapters/ch1/opening.md.
-import { QUEST_NEWSPAPER, TENT_AFTER, TENT_BEFORE, TENT_FED, TENT_PAMPHLET, TENT_TAKE } from "./text.ts";
+import * as textEn from "./text.ts";
 import { FIRST_MEAL } from "../../../../systems/stamina/tuning.ts";
 import type { StoryContext } from "../../../../story/context.ts";
+import { words } from "../../../../i18n/index.ts";
+
+const text = words(textEn);
 
 /**
  * The opening shot, in seconds: a slow pan down the right side of the camp (the shore), a fade, a slow pan down the left side, a fade, a zoom in on Nour's tent, then a quiet moment in the tent before the first line
@@ -18,7 +21,7 @@ export const OPENING_PAUSE = OPENING_PAN + OPENING_ZOOM + OPENING_HOLD;
 export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, done?: () => void) => void, receiveCash: () => void) {
     let openingIn: number | undefined = OPENING_PAUSE;
     return {
-        quest: () => (s.newspaperWith === "mother" ? QUEST_NEWSPAPER : ""),
+        quest: () => (s.newspaperWith === "mother" ? text.QUEST_NEWSPAPER : ""),
         /** Seconds into the opening shot, or undefined once the first words have begun. */
         openingTime: () => (openingIn === undefined ? undefined : OPENING_PAUSE - openingIn),
         /** Ends the quiet pause at the start of the day at once, so the first words come now. Does nothing once they have begun. */
@@ -35,7 +38,7 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
                 openingIn -= dt;
                 if (openingIn <= 0) {
                     openingIn = undefined;
-                    say(TENT_BEFORE, () => {
+                    say(text.TENT_BEFORE, () => {
                         s.fatherEntering = true;
                         s.fatherIn = true;
                     });
@@ -46,7 +49,7 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
         fatherArrived() {
             if (!s.fatherEntering) return;
             s.fatherEntering = false;
-            say(TENT_PAMPHLET, () => {
+            say(text.TENT_PAMPHLET, () => {
                 s.newspaperWith = "mother";
             });
         },
@@ -54,7 +57,7 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
         takePamphlet() {
             if (s.newspaperWith !== "mother" || dialogue.active) return false;
             s.newspaperWith = "nour";
-            say(TENT_TAKE, () => {
+            say(text.TENT_TAKE, () => {
                 s.pamphletOpen = true;
             });
             return true;
@@ -64,14 +67,14 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
             if (!s.pamphletOpen) return;
             s.pamphletOpen = false;
             // Her mother passes her bread: the game draws it flying across, and `breadArrived` follows when it lands.
-            say(TENT_AFTER, () => {
+            say(text.TENT_AFTER, () => {
                 s.breadHandoff = "mother";
             });
         },
         /** The bread has landed in Nour's hands: she eats it by herself, the olives fill, and she sets out. */
         breadArrived() {
             eat(FIRST_MEAL, () => {
-                say(TENT_FED, () => {
+                say(text.TENT_FED, () => {
                     // The notes from the family tin: the purse appears.
                     receiveCash();
                     s.phase = "errand";

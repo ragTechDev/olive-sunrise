@@ -1,8 +1,9 @@
 // What people say when Nour talks to them. The words are in each person's folder, `src/npcs/<id>/`; this picks which of them apply right now.
 //   - `dialogue/moments.ts` (in each person's folder): sets of lines for a moment of the story, by chapter, phase, hearts or hour.
 //   - `dialogue/anyday.ts`: what each person says on any day.
-// The sets that match are heard first, most specific first, then what the person says on any day.
+// The sets that match are heard first, most specific first, then what the person says on any day, in the language in use (src/i18n/).
 import { ANYDAY, MOMENTS } from "../npcs/index.ts";
+import { localized } from "../i18n/index.ts";
 import type { DialogueSet } from "./types.ts";
 import { matches, specificity, type Moment } from "./when.ts";
 
@@ -33,6 +34,6 @@ export function linesFor(
         );
     return {
         key: mine.map(({ index }) => index).join(","),
-        lines: [...mine.flatMap(({ set }) => set.lines), ...(anyday[who] ?? [])]
+        lines: [...mine.flatMap(({ set }) => localized(set.lines)), ...localized(anyday[who] ?? [])]
     };
 }

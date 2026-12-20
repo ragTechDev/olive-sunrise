@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "house-waiting",
         who: "huda",
         when: { ...ARC },
         lines: ["Go on, the house is waiting."]

@@ -1,8 +1,11 @@
 // The opening, the light: dusk, the dark that turns every action down, and sleeping in the family tent. See docs/systems/day-clock.md.
 import { DARK, SUNRISE, SUNSET } from "../../../../systems/day-clock/tuning.ts";
-import { DUSK_LINES, NOT_SLEEPY, TOO_DARK } from "../../../../systems/day-clock/text.ts";
+import * as dayClockTextEn from "../../../../systems/day-clock/text.ts";
 import type { StoryContext } from "../../../../story/context.ts";
 import { sleepOff } from "../../../../systems/stamina/rules.ts";
+import { words } from "../../../../i18n/index.ts";
+
+const dayClockText = words(dayClockTextEn);
 
 export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: () => boolean) {
     /** Wholly dark: the clock holds, and she can only use the map, walk, and lie down. */
@@ -13,18 +16,18 @@ export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: 
         tick() {
             if (s.duskSaid || s.phase === "tent" || dialogue.active || clock.hour < SUNSET) return;
             s.duskSaid = true;
-            say(DUSK_LINES);
+            say(dayClockText.DUSK_LINES);
         },
         /** She tries something after sunset: she says it is too dark. Does nothing while someone is already talking. */
         tooDark() {
             if (dialogue.active) return;
-            say(TOO_DARK[s.darkLine % TOO_DARK.length]);
+            say(dayClockText.TOO_DARK[s.darkLine % dayClockText.TOO_DARK.length]);
             s.darkLine += 1;
         },
         /** She lies on the mattress: from sunset on she is ready for bed (after supper, if it is not yet had); before that she says it is early. */
         layDown() {
             if (dialogue.active) return;
-            if (clock.hour < SUNSET) return void say(NOT_SLEEPY);
+            if (clock.hour < SUNSET) return void say(dayClockText.NOT_SLEEPY);
             // She lies down with empty hands: whatever she holds goes in the box first.
             if (cannotSleep()) return;
             s.bedtime = true;

@@ -1,3 +1,4 @@
+import * as textEn from "./text.ts";
 import { defineMap, townTileset } from "@ragtechdev/pixel-sprites";
 import { AREA_RECTS, WORLD } from "./ground.ts";
 import {
@@ -13,6 +14,9 @@ import {
     type NodeId,
     type Unlock
 } from "./routes.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 /**
  * The map Huda gives is the real world, seen from above: the camp and the old house are the very maps the game plays on (`camp()` and
@@ -33,14 +37,6 @@ export interface MapArea {
     readonly width: number;
     readonly height: number;
 }
-const NAMES = {
-    house: "Fig Lane",
-    camp: "Tent City",
-    school: "The school",
-    market: "The market",
-    orchard: "The orchard",
-    shore: "The shore"
-} as const;
 /** The places the map can take Nour to, for now: where there is a map of the place to play on. */
 export type Travel = "house" | "camp";
 export const TRAVEL: readonly Travel[] = ["house", "camp"];
@@ -77,7 +73,10 @@ export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Tr
 
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
-    name: NAMES[id],
+    // Read when shown, not when this file loads: the language is chosen after the imports run (`words` in `src/i18n`).
+    get name() {
+        return text.AREA_NAMES[id];
+    },
     ...AREA_RECTS[id]
 }));
 

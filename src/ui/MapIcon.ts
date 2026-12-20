@@ -1,14 +1,18 @@
+import * as textEn from "./text.ts";
 import { buildIcon } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { el, type Component } from "./dom.ts";
 import "./MapIcon.css";
+import { words } from "../i18n/index.ts";
+
+const text = words(textEn);
 
 /** The map in Nour's pocket, as an icon beside the coins once Huda has passed it to her. Click it (or press M) to open the map. */
 export function MapIcon(parent: HTMLElement): Component {
     const root = el("button", "map-icon", parent);
     root.type = "button";
     root.hidden = true;
-    root.setAttribute("aria-label", "Open the map");
+    root.setAttribute("aria-label", text.MAP_SHEET.open);
     const canvas = el("canvas", "map-icon__image", root);
     const icon = buildIcon("willage_map");
     canvas.width = icon.width;

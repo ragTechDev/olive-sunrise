@@ -4,6 +4,7 @@
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PlaceId } from "../places/types.ts";
 import { NOUR_LOOK, NOUR_NAME } from "../player/index.ts";
+import { t } from "../i18n/index.ts";
 import { MOTHER } from "./mother/profile.ts";
 import { LINA } from "./lina/profile.ts";
 import { RANA } from "./rana/profile.ts";
@@ -232,15 +233,15 @@ export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
     ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.look]))
 };
 
-/** The name each speaker is shown under, by person id. Today it is English; a language will bring its own. */
+/** The name each speaker is shown under in English, by person id. A language gives its own (`nameOf`). */
 export const NAME_OF: Readonly<Record<string, string>> = {
     nour: NOUR_NAME,
     salma: "Salma",
     ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.name]))
 };
 
-/** The name to show for a speaker id; an unknown one is shown as it is. */
-export const nameOf = (speaker: string): string => NAME_OF[speaker] ?? speaker;
+/** The name to show for a speaker id, in the language in use (`src/npcs/names.<locale>.ts`) or else the English; an unknown one is shown as it is. */
+export const nameOf = (speaker: string): string => t(`npcs.names.NAMES.${speaker}`) ?? NAME_OF[speaker] ?? speaker;
 
 /** What each person says on any day, by `PersonDef.id` (their `anyday.ts`). */
 export const ANYDAY: Readonly<Record<string, readonly string[]>> = {
