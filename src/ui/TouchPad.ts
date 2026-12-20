@@ -112,8 +112,12 @@ export function TouchPad(parent: HTMLElement, input: Input): Component {
     Key(buttons, input, "a", "touch-pad__big touch-pad__do", text.TOUCH_PAD.act);
     // A tap anywhere moves the words on (and shuts a page), so no button is needed for it.
     let reading = false;
+    // At a choice the stick and the cross are for moving the marker, so a touch on them must not also count as the tap that confirms it.
+    let choosing = false;
     document.addEventListener("pointerdown", (event) => {
-        if (!reading || !isTouch() || (event.target as HTMLElement | null)?.closest?.("button")) return;
+        const target = event.target as HTMLElement | null;
+        if (!reading || !isTouch() || target?.closest?.("button")) return;
+        if (choosing && target?.closest?.(".touch-pad__zone, .touch-pad__cross")) return;
         input.press("a");
         input.release("a");
     });
@@ -121,6 +125,7 @@ export function TouchPad(parent: HTMLElement, input: Input): Component {
         root,
         update(story) {
             // A tap anywhere moves the words on, so those are the moments it is read for.
+            choosing = (story.dialogue.line?.choices?.length ?? 0) > 0;
             reading = story.busy || story.contactsOpen || story.bookOpen || story.pamphletOpen || story.openingTime !== undefined;
         }
     };
