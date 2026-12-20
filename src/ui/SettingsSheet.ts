@@ -1,4 +1,4 @@
-import { CONTROLS_PAD, CONTROLS_STICK } from "../systems/settings/text.ts";
+import * as settingsTextEn from "../systems/settings/text.ts";
 import { isTouch } from "../touch.ts";
 import { getControls, setControls } from "./controls.ts";
 import { el, type Component } from "./dom.ts";
@@ -6,6 +6,9 @@ import { createPaper, fitPaper } from "./paper.ts";
 import { settingsView } from "./view.ts";
 import "./paper.css";
 import "./SettingsSheet.css";
+import { words } from "../i18n/index.ts";
+
+const settingsText = words(settingsTextEn);
 
 /**
  * The settings sheet, over the picture while the game waits: a way back, and a new game that asks first. The arrows and A choose (the story
@@ -42,7 +45,8 @@ export function SettingsSheet(parent: HTMLElement): Component {
             if (isTouch()) {
                 const controls = el("button", "settings-sheet__option", body);
                 controls.type = "button";
-                const label = () => (controls.textContent = getControls() === "stick" ? CONTROLS_STICK : CONTROLS_PAD);
+                const label = () =>
+                    (controls.textContent = getControls() === "stick" ? settingsText.CONTROLS_STICK : settingsText.CONTROLS_PAD);
                 label();
                 controls.addEventListener("click", () => {
                     setControls(getControls() === "stick" ? "pad" : "stick");

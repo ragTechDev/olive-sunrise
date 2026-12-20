@@ -1,7 +1,7 @@
 // Chapter 1: the opening arc as a story. Each step in `opening/<step>/` has its rules (`rules.ts`) and its words (`text.ts`).
-import { HINT_CLEARING, HINT_FIND, HINT_KEEP_KEYBOARD, HINT_MAP, HINT_PARTS } from "./opening/hints.text.ts";
+import * as hintsTextEn from "./opening/hints.text.ts";
 import { byInput } from "../../story/tokens.ts";
-import { MAZEN_BATTERY_EVENT } from "./opening/errand/favours.text.ts";
+import * as favoursTextEn from "./opening/errand/favours.text.ts";
 import { createContext } from "../../story/context.ts";
 import { createState } from "../../story/state.ts";
 import { settingsStep } from "../../systems/settings/rules.ts";
@@ -18,11 +18,17 @@ import { mapStep } from "./opening/map/rules.ts";
 import { ruinStep } from "./opening/ruin/rules.ts";
 import { tradeStep } from "../../systems/trade/rules.ts";
 import { aidStep } from "../../systems/aid/rules.ts";
-import { HINT_AID, HINT_BAG, HINT_MAZEN } from "../../systems/aid/text.ts";
+import * as aidTextEn from "../../systems/aid/text.ts";
 import { COPY_SECONDS } from "./opening/copy/tuning.ts";
 import { DARK, TRAVEL_HOURS } from "../../systems/day-clock/tuning.ts";
-import { WAKE } from "../../systems/stamina/text.ts";
+import * as staminaTextEn from "../../systems/stamina/text.ts";
 import { tentStep } from "./opening/tent/rules.ts";
+import { words } from "../../i18n/index.ts";
+
+const hintsText = words(hintsTextEn);
+const favoursText = words(favoursTextEn);
+const aidText = words(aidTextEn);
+const staminaText = words(staminaTextEn);
 
 /** `touch` says whether the touch controls are showing right now; it only changes how the map is named in the words. */
 export function createStory(touch: () => boolean = () => false): Story {
@@ -32,7 +38,7 @@ export function createStory(touch: () => boolean = () => false): Story {
     const stamina = staminaStep(ctx);
     const phone = phoneStep(ctx);
     const tent = tentStep(ctx, stamina.eat, phone.receiveCash);
-    const relations = relationshipsStep(ctx, [MAZEN_BATTERY_EVENT]);
+    const relations = relationshipsStep(ctx, [favoursText.MAZEN_BATTERY_EVENT]);
     const hands = handsStep(ctx, () => ruin.tryFit());
     const day = dayStep(ctx, () => hands.cannotSleep());
     const errand = errandStep(ctx, relations.gain, phone.receive);
@@ -56,26 +62,26 @@ export function createStory(touch: () => boolean = () => false): Story {
         s.phase === "tent"
             ? ""
             : relations.eventNear("mazen")
-              ? HINT_MAZEN
+              ? aidText.HINT_MAZEN
               : s.held.includes("keyboard")
-                ? byInput(HINT_KEEP_KEYBOARD, touch())
+                ? byInput(hintsText.HINT_KEEP_KEYBOARD, touch())
                 : s.held.includes("food-bag")
-                  ? HINT_BAG
+                  ? aidText.HINT_BAG
                   : s.aidOpen && !s.aidServed
-                    ? HINT_AID
+                    ? aidText.HINT_AID
                     : baseHint();
 
     const baseHint = () =>
         s.phase === "errand"
             ? errand.hint()
             : s.phase === "map"
-              ? byInput(HINT_MAP, touch())
+              ? byInput(hintsText.HINT_MAP, touch())
               : s.phase === "clearing"
                 ? s.homeFound
-                    ? byInput(HINT_CLEARING, touch())
-                    : byInput(HINT_FIND, touch())
+                    ? byInput(hintsText.HINT_CLEARING, touch())
+                    : byInput(hintsText.HINT_FIND, touch())
                 : s.phase === "parts"
-                  ? ruin.hint(touch()) || HINT_PARTS
+                  ? ruin.hint(touch()) || hintsText.HINT_PARTS
                   : "";
 
     return {
@@ -398,7 +404,7 @@ export function createStory(touch: () => boolean = () => false): Story {
             s.fainted = undefined;
             s.beat = undefined;
             day.sleep();
-            ctx.say(WAKE);
+            ctx.say(staminaText.WAKE);
         },
         get openingTime() {
             return tent.openingTime();

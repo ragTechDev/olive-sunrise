@@ -1,9 +1,12 @@
 // Nour's phone and her money (docs/systems/phone.md, docs/systems/money.md). The phone drains in her hand and charges on Mazen's solar
 // station; the digital wallet works only while it is in her hand with some charge; paper cash always works. Nothing is ever lost.
 import { PHONE_CHARGE_PER_HOUR, PHONE_DRAIN_PER_HOUR, PHONE_LOW, PHONE_NIGHT_DRAIN, START_CASH } from "./tuning.ts";
-import { PHONE_FLAT_LINE, PHONE_LOW_LINE, STATION_LEAVE, STATION_NONE, STATION_TAKE, WHY_NOT } from "./text.ts";
+import * as textEn from "./text.ts";
 import type { StoryContext } from "../../story/context.ts";
 import type { Way } from "../../story/types.ts";
+import { words } from "../../i18n/index.ts";
+
+const text = words(textEn);
 
 export function phoneStep(ctx: StoryContext) {
     const { s, clock, dialogue, say } = ctx;
@@ -13,11 +16,11 @@ export function phoneStep(ctx: StoryContext) {
     const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
     const cannotPay = (way: Way, price: number): string | undefined => {
-        if (way === "cash") return s.cash >= price ? undefined : WHY_NOT.nonotes;
-        if (s.phone.state === "none") return WHY_NOT.nophone;
-        if (s.phone.state === "station") return WHY_NOT.atstation;
-        if (s.phone.charge <= 0) return WHY_NOT.flat;
-        return s.coins >= price ? undefined : WHY_NOT.nocoins;
+        if (way === "cash") return s.cash >= price ? undefined : text.WHY_NOT.nonotes;
+        if (s.phone.state === "none") return text.WHY_NOT.nophone;
+        if (s.phone.state === "station") return text.WHY_NOT.atstation;
+        if (s.phone.charge <= 0) return text.WHY_NOT.flat;
+        return s.coins >= price ? undefined : text.WHY_NOT.nocoins;
     };
 
     return {
@@ -51,13 +54,13 @@ export function phoneStep(ctx: StoryContext) {
         /** Nour uses the station: she leaves her phone to charge, or takes it back. */
         station() {
             if (dialogue.active) return;
-            if (s.phone.state === "none") return void say(STATION_NONE);
+            if (s.phone.state === "none") return void say(text.STATION_NONE);
             if (s.phone.state === "held") {
                 s.phone = { ...s.phone, state: "station" };
-                return void say(STATION_LEAVE);
+                return void say(text.STATION_LEAVE);
             }
             s.phone = { ...s.phone, state: "held" };
-            say(STATION_TAKE);
+            say(text.STATION_TAKE);
         },
         /** Run every frame: the phone drains in her hand and charges on the station as the day goes by, and a night passes. */
         tick() {
@@ -81,10 +84,10 @@ export function phoneStep(ctx: StoryContext) {
             if (s.phone.state !== "held" || dialogue.active) return;
             if (s.phone.charge <= 0 && !s.flatSaid) {
                 s.flatSaid = true;
-                say(PHONE_FLAT_LINE);
+                say(text.PHONE_FLAT_LINE);
             } else if (s.phone.charge <= PHONE_LOW && !s.lowSaid) {
                 s.lowSaid = true;
-                say(PHONE_LOW_LINE);
+                say(text.PHONE_LOW_LINE);
             }
         }
     };
