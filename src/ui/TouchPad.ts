@@ -1,3 +1,4 @@
+import { TOUCH_PAD } from "./text.ts";
 import { isTouch } from "../touch.ts";
 import type { Action, Direction, Input } from "@ragtechdev/pixel-engine";
 import { attachCross, attachHoldButton, attachStick } from "@ragtechdev/pixel-engine/dom";
@@ -14,7 +15,7 @@ const GLYPH: Readonly<Record<Direction, string>> = { up: "▲", down: "▼", lef
 function Cross(parent: HTMLElement, input: Input): void {
     const cross = el("div", "touch-pad__cross", parent);
     cross.setAttribute("role", "group");
-    cross.setAttribute("aria-label", "Directional pad");
+    cross.setAttribute("aria-label", TOUCH_PAD.cross);
     const arms = {} as Record<Direction, HTMLElement>;
     for (const direction of Object.keys(GLYPH) as Direction[]) {
         const arm = el("span", `touch-pad__arm touch-pad__arm--${direction}`, cross);
@@ -44,7 +45,7 @@ const THUMB_RADIUS = 18;
 function Stick(parent: HTMLElement, input: Input): void {
     const zone = el("div", "touch-pad__zone", parent);
     zone.setAttribute("role", "group");
-    zone.setAttribute("aria-label", "Move: touch and drag");
+    zone.setAttribute("aria-label", TOUCH_PAD.stick);
     const base = el("span", "touch-pad__base", zone);
     const thumb = el("span", "touch-pad__thumb", zone);
     base.setAttribute("aria-hidden", "true");
@@ -96,16 +97,16 @@ export function TouchPad(parent: HTMLElement, input: Input): Component {
     for (const type of ["touchstart", "touchmove", "touchend"])
         root.addEventListener(type, (event) => event.preventDefault(), { passive: false });
     root.setAttribute("role", "group");
-    root.setAttribute("aria-label", "Touch controls");
+    root.setAttribute("aria-label", TOUCH_PAD.controls);
     Stick(root, input);
     Cross(root, input);
     const show = (controls: Controls) => void (root.dataset.mode = controls);
     show(getControls());
     window.addEventListener("olive-controls", (event) => show((event as CustomEvent<Controls>).detail));
     const buttons = el("div", "touch-pad__buttons", root);
-    Key(buttons, input, "b", "touch-pad__mid touch-pad__run", "Keep what you hold; hold to run");
+    Key(buttons, input, "b", "touch-pad__mid touch-pad__run", TOUCH_PAD.run);
     // A is always there, in the same place under the right thumb: it speaks, clears, and in the pockets panel moves a thing to her hands.
-    Key(buttons, input, "a", "touch-pad__big touch-pad__do", "Speak, clear or choose");
+    Key(buttons, input, "a", "touch-pad__big touch-pad__do", TOUCH_PAD.act);
     // A tap anywhere moves the words on (and shuts a page), so no button is needed for it.
     let reading = false;
     document.addEventListener("pointerdown", (event) => {

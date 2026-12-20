@@ -1,3 +1,5 @@
+import { BOOK_CLOSE } from "./text.ts";
+import { byInput } from "../story/tokens.ts";
 import { BOOK } from "../chapters/ch1/opening/ruin/text.ts";
 import { isTouch } from "../touch.ts";
 import { trimRaster } from "@ragtechdev/pixel-sprites";
@@ -85,7 +87,7 @@ export function BookSheet(parent: HTMLElement): Component {
         update(next) {
             story = next;
             root.hidden = !next.bookOpen;
-            hint.textContent = isTouch() ? "Tap or press A to close the book." : "Click, or press A or B, to close the book.";
+            hint.textContent = byInput(BOOK_CLOSE, isTouch());
         }
     };
 }

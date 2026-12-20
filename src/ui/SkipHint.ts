@@ -1,3 +1,4 @@
+import { SKIP } from "./text.ts";
 import { el, type Component } from "./dom.ts";
 import "./SkipHint.css";
 
@@ -7,7 +8,7 @@ import "./SkipHint.css";
  */
 export function SkipHint(parent: HTMLElement): Component {
     const root = el("div", "skip-hint", parent);
-    root.textContent = "Space or A to skip";
+    root.textContent = SKIP;
     return {
         root,
         update(story) {

@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "strong-back",
         who: "karim",
         when: { ...ARC },
         lines: ["If the house needs a strong back, I have two. Ask me."]

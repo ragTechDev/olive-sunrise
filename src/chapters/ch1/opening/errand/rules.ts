@@ -13,7 +13,7 @@ import {
     YOUSEF_KETTLE
 } from "./text.ts";
 import { MAZEN_PHONE, MAZEN_STATION, SAMI_BATTERY, SAMI_WAIT } from "./favours.text.ts";
-import { hintAsk, hintBattery, hintKettle, hintReturn, hintSami } from "../hints.text.ts";
+import { HINT_ASK, HINT_BATTERY, HINT_KETTLE, HINT_RETURN, HINT_SAMI } from "../hints.text.ts";
 import {
     AMAL_AFTER,
     AMAL_BACK,
@@ -23,17 +23,18 @@ import {
     AMAL_REPLY,
     HUDA_DONE,
     HUDA_GATHER,
-    hudaHint,
-    hudaEquip,
+    HUDA_SEES,
+    HUDA_EQUIP,
     HUDA_COPY,
     HUDA_READY,
     QUEST_COPY,
     QUEST_COPYING,
     QUEST_PENCIL,
-    hintCardboard,
-    hintPencil,
-    questCardboard
+    HINT_CARDBOARD,
+    HINT_PENCIL,
+    QUEST_CARDBOARD
 } from "../copy/text.ts";
+import { byInput, format, formatLines, plural } from "../../../../story/tokens.ts";
 import { CARDBOARD_GOAL, COPY_HOURS, COPY_SECONDS } from "../copy/tuning.ts";
 import { DARK } from "../../../../systems/day-clock/tuning.ts";
 import { MAP_GOT } from "../map/text.ts";
@@ -53,27 +54,47 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
         s.chatDay = { ...s.chatDay, [who]: clock.day };
         gain(who, 1);
     };
+    /**
+     * Huda says what she sees in Nour's hands and what is still missing (`HUDA_SEES`): `other` is anything held out that is not cardboard
+     * or a pencil, and `tucked` says some of it is still in her pockets.
+     */
+    const hudaSees = (goal: number, cardboard: number, pencil: boolean, other: number, tucked: boolean, touchScreen: boolean) => {
+        const w = HUDA_SEES;
+        const and = (parts: string[]) => parts.reduce((a, b) => format(w.and, { a, b }));
+        const pieces = (n: number) => plural(w.pieces, n);
+        const seen = and([cardboard > 0 ? pieces(cardboard) : w.noCardboard, pencil ? w.pencil : w.noPencil]);
+        const missing = [cardboard < goal ? format(w.more, { pieces: pieces(goal - cardboard) }) : "", pencil ? "" : w.needPencil].filter(
+            Boolean
+        );
+        return formatLines(w.line, {
+            seen,
+            goal,
+            missing: missing.length ? and(missing) : "",
+            extra: other > 0 ? w.rest : "",
+            tucked: tucked ? byInput(w.tucked, touchScreen) : ""
+        });
+    };
     /** How to do whatever is next while she gathers what the copy needs. */
     const gathering = (touchScreen: boolean) =>
         s.copy
             ? ""
             : count(s, "cardboard") < CARDBOARD_GOAL
-              ? hintCardboard(touchScreen)
+              ? byInput(HINT_CARDBOARD, touchScreen)
               : count(s, "pencil") < 1
-                ? hintPencil(touchScreen)
-                : hintReturn(touchScreen);
+                ? byInput(HINT_PENCIL, touchScreen)
+                : byInput(HINT_RETURN, touchScreen);
     return {
         hint: () =>
             s.errand === "ask"
-                ? hintAsk(touch())
+                ? byInput(HINT_ASK, touch())
                 : s.errand === "kettle"
-                  ? hintKettle(touch())
+                  ? byInput(HINT_KETTLE, touch())
                   : s.errand === "sami"
-                    ? hintSami(touch())
+                    ? byInput(HINT_SAMI, touch())
                     : s.errand === "battery"
-                      ? hintBattery(touch())
+                      ? byInput(HINT_BATTERY, touch())
                       : s.errand === "return"
-                        ? hintReturn(touch())
+                        ? byInput(HINT_RETURN, touch())
                         : gathering(touch()),
         quest: () =>
             s.errand === "ask"
@@ -89,7 +110,7 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
                         : s.copy
                           ? QUEST_COPYING
                           : count(s, "cardboard") < CARDBOARD_GOAL
-                            ? questCardboard(count(s, "cardboard"), CARDBOARD_GOAL)
+                            ? format(QUEST_CARDBOARD, { found: count(s, "cardboard"), goal: CARDBOARD_GOAL })
                             : count(s, "pencil") < 1
                               ? QUEST_PENCIL
                               : QUEST_COPY,
@@ -125,14 +146,14 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
                 // Whatever is in her hands is what she gives: no choosing. Huda says if it is not what she needs.
                 if (count(s, "cardboard") + count(s, "pencil") === 0) return void say(HUDA_GATHER);
                 // They are in her pockets, not in her hands: Huda tells her how to take them out.
-                if (s.held.length === 0) return void say(hudaEquip(touch()));
+                if (s.held.length === 0) return void say(byInput(HUDA_EQUIP, touch()));
                 const ids = [...s.held];
                 const cardboard = ids.filter((id) => id === "cardboard").length;
                 const pencil = ids.includes("pencil");
                 if (cardboard !== CARDBOARD_GOAL || !pencil) {
                     const tucked = count(s, "cardboard") > cardboard || (count(s, "pencil") > 0 && !pencil);
                     return void say(
-                        hudaHint(
+                        hudaSees(
                             CARDBOARD_GOAL,
                             cardboard,
                             pencil,

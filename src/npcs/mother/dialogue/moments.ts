@@ -6,6 +6,7 @@ const ARC = { chapter: 1 } as const;
 
 export const moments: readonly DialogueSet[] = [
     {
+        id: "ask-neighbours",
         who: "mother",
         when: { ...ARC, phase: "errand" },
         lines: ["Ask the neighbours, {player}. Someone is keeping the committee's map."]
