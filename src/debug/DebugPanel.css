@@ -1,0 +1,112 @@
+/* The dev-only debug panel. It is deliberately not the game's paper: a dark, compact, monospace panel docked on the right, like a browser's
+   dev tools, so nobody takes it for part of the game. Colours and font come from the theme (--dev-*, --font-mono). */
+.debug-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, 100vw);
+  background: var(--dev-bg);
+  color: var(--dev-ink);
+  border-left: 1px solid var(--dev-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+.debug-panel[hidden] { display: none; }
+.debug-panel__section { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px; }
+.debug-panel__section[hidden] { display: none; }
+
+/* The bar along the top: the tabs, then the shortcuts and the close button. */
+.debug-head { display: flex; align-items: stretch; background: var(--dev-bar); border-bottom: 1px solid var(--dev-line); }
+.debug-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+.debug-tab {
+  font: inherit;
+  padding: 6px 10px;
+  color: var(--dev-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.debug-tab:hover { color: var(--dev-ink); background: var(--dev-line); }
+.debug-tab[aria-selected="true"] { color: var(--dev-ink); border-bottom-color: var(--dev-accent); }
+.debug-tab:focus-visible,
+.debug-close:focus-visible,
+.debug-panel__button:focus-visible,
+.debug-panel__input:focus-visible { outline: 1px solid var(--dev-accent); outline-offset: -1px; }
+.debug-close { font: inherit; font-size: 18px; line-height: 1; padding: 0 10px; color: var(--dev-muted); background: none; border: 0; cursor: pointer; }
+.debug-close:hover { color: var(--dev-ink); background: var(--dev-line); }
+
+.debug-panel__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.debug-panel__label { min-width: 120px; color: var(--dev-muted); }
+.debug-panel__input {
+  font: inherit;
+  padding: 2px 4px;
+  color: var(--dev-ink);
+  background: var(--dev-bar);
+  border: 1px solid var(--dev-line);
+  border-radius: 2px;
+  color-scheme: dark;
+}
+.debug-panel__number { width: 64px; }
+.debug-panel__button {
+  font: inherit;
+  padding: 2px 10px;
+  color: var(--dev-ink);
+  background: var(--dev-line);
+  border: 1px solid var(--dev-line);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.debug-panel__button:hover { border-color: var(--dev-muted); }
+.debug-panel__value { color: var(--dev-muted); }
+.debug-panel__contacts { margin-top: 8px; }
+.debug-panel__contacts summary { cursor: pointer; color: var(--dev-muted); }
+.debug-panel__check { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; }
+
+/* A status line along the bottom, where a refusal says why. */
+.debug-foot { display: flex; align-items: baseline; gap: 10px; padding: 4px 10px; background: var(--dev-bar); border-top: 1px solid var(--dev-line); color: var(--dev-muted); }
+.debug-panel__message { flex: 1; min-width: 0; margin: 0; min-height: 1.4em; }
+.debug-hint { margin-left: auto; white-space: nowrap; opacity: 0.7; }
+.debug-panel__message--bad { color: var(--dev-bad); }
+
+/* The button that opens it: small, in the same dark chrome, with its shortcut. */
+.debug-toggle {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dev-ink);
+  background: var(--dev-bg);
+  border: 1px solid var(--dev-line);
+  border-radius: 2px;
+  opacity: 0.75;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.debug-toggle:hover,
+.debug-toggle:focus-visible { opacity: 1; outline: none; border-color: var(--dev-accent); }
+.debug-kbd { padding: 0 3px; font: inherit; color: var(--dev-muted); border: 1px solid var(--dev-line); border-radius: 2px; }
+.debug-people__head { color: var(--dev-muted); border-bottom: 1px solid var(--dev-line); }
+.debug-people__head .debug-panel__label,
+.debug-people__row .debug-panel__label { min-width: 0; width: 120px; }
+.debug-people__head .debug-panel__label:nth-child(2) { width: 64px; }
+.debug-people__row .debug-panel__number { width: 64px; margin-right: 0; }
+.debug-people__row .debug-panel__label { color: var(--dev-ink); }
+.debug-search { display: block; width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+.debug-people__row[hidden] { display: none; }

@@ -12,6 +12,8 @@ pnpm docs:check     # the design docs' ids, statuses and links (`pnpm docs:index
 pnpm build          # type-checks and builds into dist/, which runs from any folder or address
 ```
 
+Under `pnpm dev` there is a debug panel for jumping to a story state without playing to it: press the backtick key (or click the small "dev" button, bottom left); Esc, the backtick or × closes it. Tabs: Stage (pick a chapter, then a ready-made stage), Story (phase, errand step, map, time), Things (items, cash, coins), People (everyone's hearts and whether they are in her phone, with search) and Body (stamina, the phone). A request the story does not allow is refused with a message. The build leaves it out. See [the design](docs/systems/debug-panel.md).
+
 The project uses [pnpm](https://pnpm.io), pinned in `package.json` (`corepack enable` if you do not have it).
 
 ## How the repo is organised
@@ -33,6 +35,7 @@ src/
   world/                the world as code: walking, interaction, people moving, saves
   render/               the picture: ground, sun, lamps, marks, item art
   ui/                   the words on screen (dialogue box, quest line, map, notebook), over the canvas
+  debug/                the dev-only debug panel (left out of the build)
   theme.ts, main.ts     the fonts and colours; connecting the game to the page
 dev/stages/            ready-made saved games for testing (`pnpm stages`); not part of the build
 test/                   the opening arc played headlessly, one file per step, plus the checks on content and docs

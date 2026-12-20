@@ -55,6 +55,11 @@ if (stage && !stageText && import.meta.env.DEV) {
 if (params.has("new")) saves.clear();
 else if (stageText) world.load(stageText);
 else saves.load(params.get("slot") ?? AUTO);
+// The debug panel (docs/systems/debug-panel.md): dev only, and imported on demand so the build leaves it out.
+if (import.meta.env.DEV)
+    void import("./debug/DebugPanel.ts").then(({ mountDebugPanel }) =>
+        mountDebugPanel({ host: world, stages }, document.querySelector<HTMLElement>("#hud") ?? document.body)
+    );
 let saveOff = false;
 const keepSaved = () => void (saveOff || saves.save());
 window.setInterval(keepSaved, 4000);
