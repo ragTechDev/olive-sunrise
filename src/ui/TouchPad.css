@@ -61,7 +61,7 @@
 /* The action buttons sit as on a Game Boy, on a slant for a right thumb that rests at the bottom corner: A upper right, B lower left of it (the
    same size, a thumb's width apart). */
 .touch-pad__buttons { grid-column: 3; justify-self: end; position: relative; width: calc(var(--scale, 4) * 44px); height: calc(var(--scale, 4) * 40px); margin-bottom: calc(var(--scale, 4) * 2px); margin-right: env(safe-area-inset-right, 0px); }
-.touch-pad__key { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: calc(var(--scale, 4) * 0.5px) solid var(--sketch); border-radius: 50%; background: var(--paper); box-shadow: 0 calc(var(--scale, 4) * 1px) 0 var(--ink); cursor: pointer; touch-action: none; }
+.touch-pad__key { opacity: 0.35; position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: var(--paper); cursor: pointer; touch-action: none; }
 .touch-pad__big,
 .touch-pad__mid { width: calc(var(--scale, 4) * 18px); height: calc(var(--scale, 4) * 18px); }
 .touch-pad__big { right: 0; bottom: calc(var(--scale, 4) * 8px); background: var(--ink-accent); }
@@ -69,6 +69,13 @@
 /* Held sideways, both thumbs grip the long edges: the right one rests a little in from the side and about a third of the way up, so the
    cluster moves in and up from the corner. */
 @media (pointer: coarse) and (orientation: landscape) {
+  /* The picture is zoomed in on a phone, so the buttons are sized in screen pixels, not game pixels: a thumb does not grow with the zoom. */
+  .touch-pad__buttons { width: 168px; height: 128px; }
+  .touch-pad__big,
+  .touch-pad__mid { width: 76px; height: 76px; }
+  .touch-pad__big { bottom: 40px; }
+  .touch-pad__mid { right: 92px; }
+  .touch-pad__letter { font-size: 40px; }
   .touch-pad__buttons { margin-bottom: 12vh; margin-right: max(env(safe-area-inset-right, 0px), 5vw); }
 }
 /* Held upright on a phone the thumb sits higher and nearer the middle, so the cluster is lifted off the bottom edge. */
@@ -76,12 +83,19 @@
   .touch-pad__buttons { margin-bottom: calc(var(--scale, 4) * 6px); margin-right: calc(var(--scale, 4) * 2px); }
 }
 .touch-pad__key[hidden] { display: none; }
-.touch-pad__letter { font: calc(var(--scale, 4) * 8px) / 1 var(--font); color: var(--ink); pointer-events: none; user-select: none; }
+.touch-pad__letter { font: calc(var(--scale, 4) * 10px) / 1 var(--font-label); color: var(--ink); pointer-events: none; user-select: none; }
 .touch-pad__big .touch-pad__letter { color: var(--paper-light); }
-.touch-pad__key[data-down] { transform: translateY(calc(var(--scale, 4) * 0.8px)); box-shadow: none; filter: brightness(0.85); }
+.touch-pad__key[data-down] { filter: brightness(0.85); }
 .touch-pad__key:focus-visible { outline: calc(var(--scale, 4) * 0.7px) solid var(--ink); outline-offset: calc(var(--scale, 4) * 0.7px); }
 
 /* With the pad up, lift the dialogue above it. */
 @media (pointer: coarse) {
   .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
+}
+
+/* Held sideways the window is short, and the picture is zoomed in: the box sits near the bottom (the buttons are at the right, beside it, and the
+   stick is on the left), and the speaker's portrait is drawn smaller, so the whole of it fits above the box and none is cut off. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .dialogue-box { bottom: 12px; }
+  .dialogue-box > .dialogue-box__figure { --scale: 2.5; }
 }

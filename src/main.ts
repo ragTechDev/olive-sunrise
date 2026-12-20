@@ -1,9 +1,9 @@
-import { fitWindow } from "@ragtechdev/pixel-engine";
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
 import { AUTO, createSaves } from "./saves.ts";
 import { isTouch } from "./touch.ts";
+import { fit as fitView } from "./fit.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
 import { setLocale } from "./i18n/load.ts";
@@ -25,8 +25,6 @@ if (!canvas) throw new Error("index.html has no #game canvas");
 await setLocale();
 canvas.setAttribute("aria-label", words(uiTextEn).CANVAS);
 
-// Zoomed out so the world and its people are drawn about as small as in the studio demo: the picture is about sixteen tiles tall.
-const TARGET_HEIGHT = 256;
 // The picture is rounded up, not down, so it covers the window: at most one zoomed pixel spills over the edge and is clipped, and no bare strip
 // of page is left beside it. The zoom itself is the same in every room.
 // The size is read from the box the page paints (`main`), not from `window.innerHeight`: on an iPhone the two differ (the toolbars, the notch, the
@@ -35,8 +33,7 @@ const page = document.querySelector("main") ?? document.body;
 const size = () => {
     const box = page.getBoundingClientRect();
     const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
-    const { scale } = fitWindow(win, TARGET_HEIGHT);
-    return { scale, view: { width: Math.max(1, Math.ceil(win.width / scale)), height: Math.max(1, Math.ceil(win.height / scale)) } };
+    return fitView(win, isTouch() && win.width > win.height);
 };
 let fit = size();
 const world = createWorld(fit.view, isTouch);
