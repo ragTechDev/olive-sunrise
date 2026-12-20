@@ -57,4 +57,4 @@ Constrained, per the carried-over rules: fixed palettes (wall, door, shutters, t
 - The brick maker and lorry owner in the game are invented characters, not portraits of any real person.
 
 ## Decision
-Not discussed yet.
+Not discussed yet. The collect-and-build mechanics (stockpiles, lots, helpers) are specced in [S-building](../systems/building.md); this idea is its first lot.

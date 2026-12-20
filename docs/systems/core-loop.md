@@ -19,6 +19,7 @@ code: src/chapters/ch1/, src/systems/
 - Hub power -> gigs and charging -> coins and community trust.
 - Power is shared between the hub and the still (tradeoff).
 - Water -> watering saplings; saplings -> orchard -> harvest and income.
+- Rubble -> typed materials on a stockpile -> a lot's stages, built with its owner, who then moves back from the camp ([S-building](building.md)).
 - Neighbours -> new skills and tasks -> faster loops.
 - Favours -> hearts -> heart events -> items and skills ([S-relationships](relationships.md)).
 - Food (from neighbours, trade and the shelter's give-outs) -> stamina -> work; scrap and goods -> trade or coins on the phone ([S-stamina](stamina.md), [S-items-trade](items-trade.md), [S-money](money.md), [S-shelter-aid](shelter-aid.md)).
@@ -38,6 +39,7 @@ She knows these streets and people; the loop is her continuing life, with the ne
 - [x] Morning to night in the camp: food, stamina, trade, the give-out, the evening and sleep
 - [x] Favours, hearts and heart events
 - [ ] Rubble to bricks (brick maker)
+- [ ] Typed finds, stockpiles and building a lot ([S-building](building.md))
 - [ ] Hub power shared between the hub and the still ([S-power-budget](power-budget.md))
 - [ ] Afternoon remote gigs and coins
 - [ ] Water, saplings, orchard and harvest

@@ -11,7 +11,7 @@ code: src/systems/items/, src/systems/trade/
 - **Player-facing goal (one sentence):** What Nour finds in the rubble has value: neighbours will swap it for food and other things.
 - **Pillars served:** 1 (her pockets fill; trades change what she carries); 2 (a neighbour makes the offer and says what they need); 4 (what things are worth is learned from the neighbour, not a tooltip).
 - **Rules:**
-  - Her pockets hold items with counts: scrap (copper, tin), bricks, bread, dates and the family's food bag. 
+  - Her pockets hold items with counts: scrap (copper, tin), bread, dates and the family's food bag. 
   - **Holding is not keeping.** A thing she picks up (cardboard, the pencil, a flatbread, the food bag) is *in her hands*, shown in her hand (several overlap in a small fan). E on the keyboard, or B on the pad, keeps what she holds in her pockets; a small + with the thing's picture floats over her head. With empty hands B still runs. The first time she holds something, a tip says how to keep it. Scrap and rewards go straight to her pockets.
   - **Her pockets hold five things** (she has no bag yet; a rucksack, later, will hold more). If they are full, what does not fit stays in her hands with a small gloom mark; nothing is lost. The food bag is hand-only.
   - **The pockets panel** (I, or a tap on the row under the olives) lists what she keeps, then what she holds; A takes a thing out into her hands or puts it back; B shuts it.
@@ -25,6 +25,7 @@ code: src/systems/items/, src/systems/trade/
 - **Data needed:** `items` (counts by id).
 - **Edge cases:** she can sell nothing and still finish Day 1 (the give-out feeds her family); her pockets have five slots, and full pockets never block a quest (things wait in her hands).
 - **Definition of done:** she collects scrap, swaps some for bread, and sells copper for coins.
+- **Materials are not pockets.** Bricks, glass, beams and the other building materials go to a stockpile on the map, not into her pockets, so the five-slot limit never stops clearing: [S-building](building.md).
 - **Out of scope:** haggling, shops, crafting, Keeping food at home for days (and it spoiling) is a later system: [S-food-storage](food-storage.md).
 
 ## Assets and engine actions needed

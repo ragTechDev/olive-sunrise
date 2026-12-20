@@ -40,7 +40,8 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | CH1-ARC-opening | [Opening arc: the first morning (revised)](story/chapters/ch1/opening.md) | specced | 6/11 |
 | Q-food-home | [Quest: Bring food home](story/chapters/ch1/quests/Q-food-home.md) | specced | 4/5 |
 | Q-laptop | [Quest: Repair your laptop with Sami](story/chapters/ch1/quests/Q-laptop.md) | specced | 2/5 |
-| S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/7 |
+| S-building | [System: Building (materials, stockpiles and lots)](systems/building.md) | candidate | 0/9 |
+| S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/8 |
 | S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
@@ -158,7 +159,8 @@ Approved or specced but not built, or built in part (see each item's Build statu
 
 | Id | Title | Status | Done |
 |---|---|---|---|
-| S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/7 |
+| S-building | [System: Building (materials, stockpiles and lots)](systems/building.md) | candidate | 0/9 |
+| S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/8 |
 | S-day-clock | [System: Day Clock, light and shadow](systems/day-clock.md) | built | – |
 | S-debug-panel | [System: Debug panel (dev only)](systems/debug-panel.md) | built | – |
 | S-food-storage | [System: Storing food at home](systems/food-storage.md) | idea | – |

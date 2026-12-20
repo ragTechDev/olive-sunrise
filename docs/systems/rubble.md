@@ -12,7 +12,7 @@ status: candidate
 - **Pillars served:** 1 (every cleared pile changes the map); 2 (neighbours ask, share and open the deeper work); 3 (the rubble is context, not spectacle); 5 (no timer, nothing regrows to spite her).
 - **Rules:**
   - **Many piles.** Fig Lane is a large map with dozens of piles, in zones that open as the street is cleared.
-  - **Two tiers.** *Surface piles* take one olive and 0.75 of an hour, and give scrap. *Deep piles* take more (two olives, a neighbour's tool or help) and give better finds: bricks to press, glass, beams, a door frame.
+  - **Two tiers.** *Surface piles* take one olive and 0.75 of an hour, and give scrap. *Deep piles* take more (two olives, a neighbour's tool or help) and give better finds: bricks to press, glass, beams, a door frame. These building materials are sorted onto a stack at the lot, not into her pockets ([S-building](building.md)).
   - **A drop table, not a fixed order.** What a pile gives is drawn from a small weighted table for its tier. The draw is seeded by the pile's place, so a saved game reloads the same piles. The first pile always drops something, so the player learns that piles pay.
   - **Neighbours' piles are asked for.** Nour does not clear someone's pile unasked ("Somebody's door is under there"). The neighbour asks for help or agrees; they keep a share of what comes out and Nour keeps the rest, and the neighbour gains a heart ([S-relationships](relationships.md)).
   - **Rubble is finite, and the supply is large.** A cleared pile stays cleared. Income is sustained by the size of the street and by later income (remote gigs once the laptop works), never by regrowth. A story event (rain, a wall) may add a few piles, never as a punishment.
