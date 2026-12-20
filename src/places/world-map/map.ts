@@ -73,7 +73,10 @@ export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Tr
 
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
-    name: text.AREA_NAMES[id],
+    // Read when shown, not when this file loads: the language is chosen after the imports run (`words` in `src/i18n`).
+    get name() {
+        return text.AREA_NAMES[id];
+    },
     ...AREA_RECTS[id]
 }));
 
