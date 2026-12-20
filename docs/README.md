@@ -160,6 +160,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 |---|---|---|---|
 | S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/7 |
 | S-day-clock | [System: Day Clock, light and shadow](systems/day-clock.md) | built | – |
+| S-debug-panel | [System: Debug panel (dev only)](systems/debug-panel.md) | built | – |
 | S-food-storage | [System: Storing food at home](systems/food-storage.md) | idea | – |
 | S-items-trade | [System: Items and trade](systems/items-trade.md) | built | – |
 | S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |

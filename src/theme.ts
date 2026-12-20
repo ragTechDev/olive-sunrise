@@ -14,6 +14,8 @@ export interface Theme {
      * this repository by `@fontsource/vt323`, so a name is as many pixels wide as its letters and sits on the ribbon without a gap.
      */
     readonly fontLabel: string;
+    /** The dev tools (the debug panel): a neutral monospace, the system's own (nothing to download). */
+    readonly fontMono: string;
     /** The phone's screens: the system's own sans, the face a smartphone uses (nothing to download). */
     readonly fontPhone: string;
     /** The page behind the game, and the type on it. */
@@ -40,11 +42,20 @@ export interface Theme {
     readonly inkAccent: string;
     /** The soft shadow under a box. */
     readonly shadow: string;
+    /** The dev tools (the debug panel) have a look of their own, a dark editor-like grey, so nobody takes them for part of the game. */
+    readonly devBg: string;
+    readonly devBar: string;
+    readonly devInk: string;
+    readonly devMuted: string;
+    readonly devLine: string;
+    readonly devAccent: string;
+    readonly devBad: string;
 }
 
 export const theme: Theme = {
     font: '"Macondo", Georgia, "Times New Roman", serif',
     fontLabel: '"VT323", "Courier New", monospace',
+    fontMono: 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
     fontPhone: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     page: "#3f2e20",
     pageInk: "#fffaf0",
@@ -60,7 +71,14 @@ export const theme: Theme = {
     ink: "#3b2a1a",
     redPen: "#c0281c",
     inkAccent: "#8a4f12",
-    shadow: "rgb(43 33 24 / 0.35)"
+    shadow: "rgb(43 33 24 / 0.35)",
+    devBg: "#202124",
+    devBar: "#292a2d",
+    devInk: "#e8eaed",
+    devMuted: "#9aa0a6",
+    devLine: "#3c4043",
+    devAccent: "#8ab4f8",
+    devBad: "#f28b82"
 };
 
 /** The CSS custom properties that carry a theme, by name. Components use `var(--ink)` and the like, never a colour. */
@@ -68,6 +86,7 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
     return {
         "--font": t.font,
         "--font-label": t.fontLabel,
+        "--font-mono": t.fontMono,
         "--font-phone": t.fontPhone,
         "--page": t.page,
         "--page-ink": t.pageInk,
@@ -83,7 +102,14 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
         "--ink": t.ink,
         "--red-pen": t.redPen,
         "--ink-accent": t.inkAccent,
-        "--shadow": t.shadow
+        "--shadow": t.shadow,
+        "--dev-bg": t.devBg,
+        "--dev-bar": t.devBar,
+        "--dev-ink": t.devInk,
+        "--dev-muted": t.devMuted,
+        "--dev-line": t.devLine,
+        "--dev-accent": t.devAccent,
+        "--dev-bad": t.devBad
     };
 }
 

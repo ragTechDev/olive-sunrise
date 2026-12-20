@@ -1,0 +1,155 @@
+// The dev-only debug panel (docs/systems/debug-panel.md): its checked edits, what it shows, how it changes a running game, and that the build leaves it out.
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import { createWorld } from "../src/world/index.ts";
+import * as rules from "../src/debug/rules.ts";
+import { groupStages, panelView, clock } from "../src/debug/view.ts";
+import { advance } from "./helpers.mjs";
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const stageText = (name) => read(`dev/stages/ch1/${name}.json`);
+
+/** A game at a quiet moment, and its save as the panel takes it. */
+const open = (name = "camp") => {
+    const w = createWorld();
+    assert.ok(w.load(stageText(name)), "the stage loads");
+    advance(w, 120);
+    const text = w.save();
+    assert.ok(text, "a stage is a quiet moment");
+    return { w, save: JSON.parse(text) };
+};
+/** Applies an edit the way the panel does: save, change, load. */
+const apply = (w, change) => {
+    const result = change(JSON.parse(w.save()));
+    if (result.ok) assert.ok(w.load(JSON.stringify(result.save)));
+    return result;
+};
+
+test("the stages are grouped by chapter, in the names ?stage= takes", () => {
+    const paths = readdirSync(new URL("../dev/stages/ch1", import.meta.url)).map((f) => `../dev/stages/ch1/${f}`);
+    const [group, ...rest] = groupStages([...paths, "../dev/stages/ch2/x.json", "../elsewhere/y.json"]);
+    assert.equal(group.chapter, "ch1");
+    assert.ok(group.stages.includes("huda") && group.stages.includes("fig-lane"));
+    assert.deepEqual(
+        rest.map((g) => g.chapter),
+        ["ch2"]
+    );
+});
+
+test("the panel shows the game as it is: phase, errand, map, time, body, phone, pockets, hearts and contacts", () => {
+    const { save } = open("camp");
+    const view = panelView(save);
+    assert.equal(view.phase, save.story.state.phase);
+    assert.equal(view.errand, save.story.state.errand);
+    assert.equal(view.hasMap, view.phase !== "errand");
+    assert.equal(view.stamina, save.story.state.stamina);
+    assert.equal(view.phone.state, save.story.state.phone.state);
+    assert.equal(clock(6.5), "06:30");
+    const later = panelView(open("map").save);
+    assert.equal(later.hasMap, true, "a later stage updates what the panel shows");
+});
+
+test("an edit changes the running game at once: hearts, stamina, phone, items, cash and coins", () => {
+    const { w } = open("camp");
+    assert.equal(apply(w, (s) => rules.setStamina(s, 7)).ok, true);
+    assert.equal(w.story.stamina, 7);
+    assert.equal(apply(w, (s) => rules.setHearts(s, "huda", 3)).ok, true);
+    assert.equal(w.story.relationships.find((r) => r.id === "huda")?.hearts, 3);
+    assert.equal(apply(w, (s) => rules.setPhone(s, { state: "held", charge: 40 })).ok, true);
+    assert.equal(apply(w, (s) => rules.setCoins(s, 12)).ok, true);
+    assert.equal(apply(w, (s) => rules.setCash(s, 30)).ok, true);
+    assert.equal(apply(w, (s) => rules.grantItem(s, "pencil", 2)).ok, true);
+    const view = panelView(JSON.parse(w.save()));
+    assert.deepEqual([view.phone.state, view.phone.charge, view.coins, view.cash], ["held", 40, 12, 30]);
+    assert.equal(view.items.find((i) => i.id === "pencil")?.count, 2);
+    assert.equal(apply(w, (s) => rules.clearItem(s, "pencil")).ok, true);
+    assert.equal(panelView(JSON.parse(w.save())).items.length, 0);
+});
+
+test("the clock, the phase, the errand step, the map and the contacts can be set", () => {
+    const { w } = open("camp");
+    assert.equal(apply(w, (s) => rules.setHour(s, 15.5)).ok, true);
+    assert.equal(w.story.clock.hour, 15.5);
+    assert.equal(apply(w, (s) => rules.setErrand(s, "sami")).ok, true);
+    assert.equal(panelView(JSON.parse(w.save())).errand, "sami");
+    assert.equal(apply(w, (s) => rules.setMap(s, true)).ok, true);
+    assert.equal(w.story.hasMap, true);
+    assert.equal(apply(w, (s) => rules.setPhase(s, "clearing")).ok, true);
+    assert.equal(w.story.phase, "clearing");
+    assert.equal(apply(w, (s) => rules.setContacts(s, ["huda", "sami", "huda"])).ok, true);
+    assert.deepEqual(panelView(JSON.parse(w.save())).contacts, ["huda", "sami"]);
+});
+
+test("a request the story does not allow is refused with a message, and the game is left as it was", () => {
+    const { w, save } = open("camp");
+    const before = w.save();
+    const refused = [
+        (s) => rules.setPhase(s, "tent"),
+        (s) => rules.setPhase(s, "nonsense"),
+        (s) => rules.setErrand(s, "nonsense"),
+        (s) => rules.setHour(s, 3),
+        (s) => rules.setHour(s, 23),
+        (s) => rules.setHearts(s, "nobody", 1),
+        (s) => rules.setHearts(s, "huda", 9),
+        (s) => rules.setStamina(s, 11),
+        (s) => rules.setStamina(s, 1.5),
+        (s) => rules.setPhone(s, { state: "lost", charge: 10 }),
+        (s) => rules.setPhone(s, { state: "held", charge: 101 }),
+        (s) => rules.setCash(s, -1),
+        (s) => rules.setCoins(s, 10000),
+        (s) => rules.grantItem(s, "gold", 1),
+        (s) => rules.grantItem(s, "pencil", 6),
+        (s) => rules.setContacts(s, ["nobody"])
+    ];
+    for (const change of refused) {
+        const result = change(save);
+        assert.equal(result.ok, false);
+        assert.ok(result.message.length > 0);
+    }
+    assert.equal(w.save(), before, "nothing was loaded");
+    assert.deepEqual(save, JSON.parse(before), "the save that was given is not changed either");
+});
+
+test("the errand step is refused once the errand is over, and the pockets only hold five things", () => {
+    const { save } = open("map");
+    assert.equal(rules.setErrand(save, "sami").ok, false);
+    assert.equal(rules.setMap(save, false).ok, false, "the map is not taken back");
+    const full = rules.grantItem(save, "bread", 5);
+    assert.equal(full.ok, true);
+    assert.equal(rules.grantItem(full.save, "pencil", 1).ok, false);
+});
+
+test("the panel is dev only: nothing in the game imports it except behind import.meta.env.DEV, and as a dynamic import", () => {
+    const main = read("src/main.ts");
+    assert.match(main, /if \(import\.meta\.env\.DEV\)\s*void import\("\.\/debug\/DebugPanel\.ts"\)/);
+    const walk = (dir) =>
+        readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]
+        );
+    for (const file of walk("src").filter((f) => /\.(ts|css)$/.test(f) && !f.startsWith("src/debug/"))) {
+        const text = read(file).replace(file === "src/main.ts" ? /void import\("\.\/debug\/DebugPanel\.ts"\)/ : /$^/, "");
+        assert.doesNotMatch(text, /debug\//, `${file} does not reach into the debug panel`);
+    }
+});
+
+test("the panel has its own dark look from the theme, and its text keeps its contrast", async () => {
+    const { theme, contrast } = await import("../src/theme.ts");
+    for (const [ink, ground] of [
+        ["devInk", "devBg"],
+        ["devInk", "devBar"],
+        ["devMuted", "devBg"],
+        ["devMuted", "devBar"],
+        ["devAccent", "devBg"],
+        ["devBad", "devBar"]
+    ])
+        assert.ok(contrast(theme[ink], theme[ground]) >= 4.5, `${ink} on ${ground}`);
+    assert.match(theme.fontMono, /monospace$/);
+});
+
+test("Esc and the backquote are heard before the game hears them, so Esc shuts the panel without opening the settings", () => {
+    const panel = read("src/debug/DebugPanel.ts");
+    assert.match(panel, /addEventListener\("keydown", onKey, true\)/);
+    assert.match(panel, /Escape[\s\S]*stopImmediatePropagation/);
+    assert.match(panel, /debug-close/);
+});
