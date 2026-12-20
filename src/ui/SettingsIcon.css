@@ -1,18 +1,28 @@
-/* Just a cog, top-left, drawn faint so it does not pull the eye from the game. */
+/* Just a cog, bottom-right (below the A button on a phone), drawn faint so it does not pull the eye from the game. */
 .settings-icon {
   position: absolute;
-  left: calc(var(--scale, 4) * 2px);
-  top: calc(var(--scale, 4) * 2px);
+  right: max(env(safe-area-inset-right, 0px), calc(var(--scale, 4) * 2px));
+  bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--scale, 4) * 2px));
   padding: 0;
   border: 0;
   background: none;
   line-height: 0;
   cursor: pointer;
   pointer-events: auto;
-  opacity: 0.55;
+  opacity: 0.35;
   filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
 }
 .settings-icon[hidden] { display: none; }
 .settings-icon:hover,
 .settings-icon:focus-visible { outline: none; opacity: 1; }
 .settings-icon__image { width: calc(var(--scale, 4) * 6px); height: auto; image-rendering: pixelated; }
+/* Held sideways on a phone the A button is lifted off the corner and set in from the side (TouchPad.css): the cog sits in the bottom-right corner, under it. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .settings-icon { right: max(env(safe-area-inset-right, 0px), 8px); bottom: 8px; padding: 4px; }
+  .settings-icon__image { width: 48px; }
+}
+/* Held upright on a phone the cog is thumb-sized too, in screen pixels, so it does not follow the picture's zoom. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .settings-icon { padding: 4px; }
+  .settings-icon__image { width: 48px; }
+}

@@ -4,7 +4,7 @@ import type { Size } from "@ragtechdev/pixel-engine";
 /** About how tall the picture is in game pixels: about sixteen tiles. */
 export const TARGET_HEIGHT = 256;
 /** A phone held sideways shows the picture this many times larger than a desktop would, so people, tiles and text can be read in a short window. */
-export const PHONE_LANDSCAPE_ZOOM = 3;
+export const PHONE_LANDSCAPE_ZOOM = 2;
 
 /**
  * The whole-number zoom and the view for a window. The picture is rounded up, not down, so it covers the window: at most one zoomed pixel

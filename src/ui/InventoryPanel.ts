@@ -5,6 +5,7 @@ import * as itemsTextEn from "../systems/items/text.ts";
 import { el, type Component } from "./dom.ts";
 import { thingRaster } from "./thing.ts";
 import { panelView, type SlotView } from "./view.ts";
+import type { Story } from "../story/index.ts";
 import "./InventoryPanel.css";
 import { words } from "../i18n/index.ts";
 
@@ -41,6 +42,13 @@ export function InventoryPanel(parent: HTMLElement): Component {
     root.hidden = true;
     root.setAttribute("role", "dialog");
     let shown = "";
+    let current: Story | undefined;
+    // A click or a tap anywhere outside the frame closes it, like B. The bag row opens it again, so a tap on that does not close it first.
+    document.addEventListener("pointerdown", (event) => {
+        const target = event.target as Node | null;
+        if (!current?.panel || (target && (root.contains(target) || (target as Element).closest?.(".bag-row")))) return;
+        current.closePanel();
+    });
     const row = (box: HTMLElement, label: string, slots: readonly SlotView[]) => {
         const section = el("div", "inventory__row", box);
         el("div", "inventory__label", section).textContent = label;
@@ -61,6 +69,7 @@ export function InventoryPanel(parent: HTMLElement): Component {
     return {
         root,
         update(story) {
+            current = story;
             const view = panelView(story);
             root.hidden = !view.open;
             const key = JSON.stringify(view);

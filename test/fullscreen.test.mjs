@@ -114,12 +114,12 @@ test("the dialogue box's olives are thick in one corner, a thin wisp in the oppo
     assert.match(readFileSync(new URL("../src/ui/DialogueBox.ts", import.meta.url), "utf8"), /olives: "corners"/);
 });
 
-test("a phone held sideways zooms in three times further than the desktop rule", async () => {
+test("a phone held sideways zooms in twice as far as the desktop rule", async () => {
     const { fit } = await import("../src/fit.ts");
     const win = { width: 852, height: 393 };
     const desk = fit(win, false);
     const phone = fit(win, true);
-    assert.equal(phone.scale, desk.scale * 3);
+    assert.equal(phone.scale, desk.scale * 2);
     assert.ok(phone.view.width * phone.scale >= win.width && phone.view.height * phone.scale >= win.height);
 });
 
