@@ -69,17 +69,17 @@
 /* The picture is zoomed to the window, so on a phone the buttons are sized in screen pixels, not game pixels: a thumb does not grow with the zoom,
    and A and B are the same size held either way. */
 @media (pointer: coarse) {
-  .touch-pad__buttons { width: 168px; height: 128px; }
+  .touch-pad__buttons { width: 140px; height: 108px; }
   .touch-pad__big,
-  .touch-pad__mid { width: 76px; height: 76px; }
-  .touch-pad__big { bottom: 40px; }
-  .touch-pad__mid { right: 92px; }
+  .touch-pad__mid { width: 60px; height: 60px; }
+  .touch-pad__big { bottom: 32px; }
+  .touch-pad__mid { right: 76px; }
   .touch-pad__letter { font-size: 40px; }
 }
 /* Held sideways, both thumbs grip the long edges: the right one rests a little in from the side. B is level with the middle of the stick's
    ring (a ring of 26 units, 4 units up from the pad's own 3 above the edge), so the cluster sits low, on the same line as the stick. */
 @media (pointer: coarse) and (orientation: landscape) {
-  .touch-pad__buttons { margin-bottom: calc(var(--scale, 4) * 17px - 38px); margin-right: max(env(safe-area-inset-right, 0px), 5vw); }
+  .touch-pad__buttons { margin-bottom: calc(var(--scale, 4) * 17px - 30px); margin-right: max(env(safe-area-inset-right, 0px), 5vw); }
 }
 /* Held upright on a phone the thumb sits higher and nearer the middle, so the cluster is lifted off the bottom edge. */
 @media (pointer: coarse) and (orientation: portrait) {
