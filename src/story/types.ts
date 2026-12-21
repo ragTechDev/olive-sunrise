@@ -240,6 +240,10 @@ export interface Story {
     closePamphlet(): void;
     /** Nour has the map, so it can be opened. */
     readonly hasMap: boolean;
+    /** The card in the middle of the screen (an item received, an achievement), while it is open. */
+    readonly notice: import("../content/types.ts").Notice | undefined;
+    /** The card is put away (A, B or a tap) and the story goes on. */
+    closeNotice(): void;
     /** The map icon is on the HUD: it appears once the map has flown there from Nour's hands. */
     readonly mapIconShown: boolean;
     /** Nour has been told she has the map and it is to fly to the icon. Read once. */

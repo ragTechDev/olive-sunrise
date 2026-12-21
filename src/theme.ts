@@ -28,6 +28,8 @@ export interface Theme {
     readonly paperEdge: string;
     /** The lit side of a fold in the paper. */
     readonly paperLight: string;
+    /** A warm, yellowy paper, for what is to be noticed (the name of an item received). */
+    readonly paperWarm: string;
     /** The pencil-and-ink line drawn round the paper by hand. */
     readonly sketch: string;
     /** Olive leaves (two greens) and olives (the fruit and its glint) on the borders of the HUD. */
@@ -63,6 +65,7 @@ export const theme: Theme = {
     paper: "#f6ecd2",
     paperEdge: "#b79b6a",
     paperLight: "#fffaf0",
+    paperWarm: "#f3d98a",
     sketch: "#4a3320",
     leaf: "#5f7030",
     leafLight: "#8a9a48",
@@ -94,6 +97,7 @@ export function themeVariables(t: Theme = theme): Readonly<Record<string, string
         "--paper": t.paper,
         "--paper-edge": t.paperEdge,
         "--paper-light": t.paperLight,
+        "--paper-warm": t.paperWarm,
         "--sketch": t.sketch,
         "--leaf": t.leaf,
         "--leaf-light": t.leafLight,

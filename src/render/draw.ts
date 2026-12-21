@@ -33,12 +33,15 @@ import { theme } from "../theme.ts";
 import { inHand, small, whole } from "./item-art.ts";
 import { campGround } from "./camp-ground.ts";
 import { CARDBOARD, DOORS, ROOM, THEME } from "../places/index.ts";
-import { GAIN_SECONDS, standing } from "../world/constants.ts";
+import { GAIN_SECONDS, MAP_FADE, standing } from "../world/constants.ts";
 import { markOf } from "./marks.ts";
 import { bodyLook, handkerchief } from "./body.ts";
 import { ambientAt, flameLevel, flickered, lampsOf } from "./lamps.ts";
 import { skyTint, sunAt } from "./sun.ts";
 import { openingShot } from "../chapters/ch1/opening/tent/choreography.ts";
+import { scribbleLook } from "../chapters/ch1/opening/copy/choreography.ts";
+import { STROKE_SECONDS } from "../chapters/ch1/opening/copy/tuning.ts";
+import { COPY_SEATS } from "../places/index.ts";
 import { lookOf } from "../world/people.ts";
 import { here, inside } from "../world/rooms.ts";
 import { mapSize, type Runtime } from "../world/runtime.ts";
@@ -177,6 +180,8 @@ const carriedBag = buildHeldObject("sack", THEME);
 /** A piece of cardboard lying on the ground, to be found, and the pencil Amal lends. */
 const groundCardboard = whole("cardboard");
 const heldPencil = whole("pencil");
+/** Huda's own map, open on the table, small enough to lie in front of her seat. */
+const tableMap = trimRaster(toVariant(buildIcon("willage_map"), { size: 8 }));
 
 /**
  * Nour at work on the rubble: her hands go out and back, over and over, and her eyes close and open with the effort (a sweatdrop shows over
@@ -333,10 +338,10 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
             ? { ...NOUR_LOOK, ...nourBody?.look }
             : rt.work
               ? workLook(rt.time)
-              : toss.flight?.item === "map"
+              : toss.flight?.item === "map" && !rt.mapFlying
                 ? { ...NOUR_LOOK, emote: "idea" }
                 : story.copying === "work"
-                  ? { ...NOUR_LOOK, armPose: "work" }
+                  ? { ...NOUR_LOOK, ...scribbleLook(rt.time, 0) }
                   : story.eating
                     ? {
                           ...NOUR_LOOK,
@@ -455,6 +460,29 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
                 paintOn(c, i);
             }
         })),
+        // Copying the map: the cardboard lies on Huda's table in front of Nour, and her pencil goes over it with each stroke.
+        ...(place === "blue" && story.copying === "work"
+            ? [
+                  {
+                      sortY: 4 * TILE_SIZE,
+                      draw: (c: Ctx) => {
+                          const x = COPY_SEATS.nour.x * TILE_SIZE + Math.floor((TILE_SIZE - groundCardboard.width) / 2) - camera.x;
+                          const y = COPY_SEATS.nour.y * TILE_SIZE + TILE_SIZE + 2 - camera.y;
+                          drawRaster(c, groundCardboard, x, y);
+                          const stroke = Math.floor(rt.time / STROKE_SECONDS) % 2;
+                          drawRaster(c, heldPencil, x + 3 + stroke * 3, y + 1 + stroke);
+                          // Huda's own map lies open in front of her, the one being copied.
+                          const hers = tableMap;
+                          drawRaster(
+                              c,
+                              hers,
+                              COPY_SEATS.huda.x * TILE_SIZE + Math.floor((TILE_SIZE - hers.width) / 2) - camera.x,
+                              COPY_SEATS.huda.y * TILE_SIZE + TILE_SIZE + 2 - camera.y
+                          );
+                      }
+                  }
+              ]
+            : []),
         ...people.map((m, n) => ({
             sortY: lineOf(m),
             draw: (c: Ctx) => {
@@ -638,6 +666,16 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
         // Passed to her: it comes to rest over her hand at the size it will have there, centred, so it seems to stop in her hands.
         const r = inHand(flight.item);
         drawRaster(ctx, r, Math.round(flight.x - r.width / 2) - camera.x, Math.round(flight.y - r.height / 2) - camera.y);
+    } else if (flight && flight.item === "map" && rt.mapFlying) {
+        // On its way to the icon: centred on its point, so it comes to rest over the icon's centre.
+        const r = buildIcon("willage_map");
+        drawRaster(ctx, r, Math.round(flight.x - r.width / 2) - camera.x, Math.round(flight.y - r.height / 2) - camera.y);
+    } else if (!flight && rt.mapFlying && rt.mapAt && rt.mapFade !== undefined) {
+        // Stopped there, it fades out.
+        const r = buildIcon("willage_map");
+        ctx.globalAlpha = Math.max(0, rt.mapFade / MAP_FADE);
+        drawRaster(ctx, r, Math.round(rt.mapAt.x - r.width / 2) - camera.x, Math.round(rt.mapAt.y - r.height / 2) - camera.y);
+        ctx.globalAlpha = 1;
     } else if (flight) {
         drawRaster(
             ctx,

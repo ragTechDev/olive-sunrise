@@ -337,7 +337,7 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.answer;
         },
         get busy() {
-            return dialogue.active;
+            return dialogue.active || s.notice !== undefined;
         },
         get nourEmote() {
             return ctx.emote();
@@ -361,6 +361,10 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.bookOpen;
         },
         closeBook: ruin.closeBook,
+        get notice() {
+            return s.notice;
+        },
+        closeNotice: ctx.closeNotice,
         get mapIconShown() {
             return s.mapStowed;
         },

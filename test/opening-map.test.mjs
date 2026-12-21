@@ -183,21 +183,23 @@ const untilMapBox = (w) => {
     advance(w, 90);
     talk(w); // "sit beside me"
     for (let i = 0; i < 2400 && !w.story.busy && w.story.phase !== "map"; i += 1) advance(w);
-    for (let i = 0; i < 400 && !/received a map/i.test(w.story.dialogue.line?.text ?? ""); i += 1) tap(w, "a");
+    for (let i = 0; i < 400 && !w.story.notice; i += 1) tap(w, "a");
 };
 
 test("the map is shown moving to the icon on first receipt: a box, then the flight, and the icon only once it lands", () => {
     const w = createWorld();
     untilMapBox(w);
-    assert.match(w.story.dialogue.line.text, /received a map/i, "Nour is told she has the map");
-    assert.equal(w.story.dialogue.line.speaker, "nour");
+    assert.match(`${w.story.notice.title} ${w.story.notice.item}`, /received map/i, "a card tells her she has the map");
+    assert.equal(w.story.notice.icon, "map");
+    assert.equal(w.story.dialogue.active, false, "it is a card in the middle of the screen, not a speaker's line");
+    assert.equal(w.save(), undefined, "nothing is kept while it is open");
     assert.equal(w.story.hasMap, true);
     assert.equal(w.story.mapIconShown, false, "no icon while the box is up");
     advance(w, 60);
     assert.equal(w.story.mapIconShown, false, "the box waits for the player");
     // Dismiss it (a tap moves the words on): the map leaves her hands for the icon.
     tap(w, "a");
-    while (w.story.busy) tap(w, "a");
+    assert.equal(w.story.notice, undefined, "A puts the card away");
     assert.equal(w.story.mapIconShown, false, "the map is in the air: no icon yet");
     assert.equal(w.save(), undefined, "and it is no moment to keep the game");
     advance(w, 120);

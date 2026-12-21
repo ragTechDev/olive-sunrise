@@ -21,6 +21,8 @@ export const PAMPHLET_CLOSE: ByInput = {
     touch: "Drag to read on. Tap or press A to put it down.",
     keys: "Arrow keys, the wheel or a drag to read on. Click, or press A or B, to put it down."
 };
+/** Under the card in the middle of the screen when she is given something: how to put it away. */
+export const NOTICE_CLOSE: ByInput = { touch: "Tap to go on.", keys: "Click, or press A or B, to go on." };
 export const MAP_SHEET: { readonly label: Message; readonly title: Message; readonly open: Message; readonly how: ByInput } = {
     label: "Map",
     title: "The committee's map",

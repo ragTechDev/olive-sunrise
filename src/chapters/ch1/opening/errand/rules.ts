@@ -214,8 +214,11 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
                 s.phase = "map";
                 // She gives the pencil back, to be returned to Amal.
                 s.pencilHandoff = "huda";
-                say([...copyText.HUDA_PENCIL, ...mapText.MAP_GOT, ...mapText.MAP_RECEIVED], () => {
-                    s.mapStowAsked = true;
+                say([...copyText.HUDA_PENCIL, ...mapText.MAP_GOT], () => {
+                    // She holds it: the card tells her so, and on closing it the map goes to its icon.
+                    ctx.notify(mapText.MAP_NOTICE, () => {
+                        s.mapStowAsked = true;
+                    });
                 });
             });
         },
