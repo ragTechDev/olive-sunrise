@@ -1,4 +1,4 @@
-/* Just the map, with no box and no label. It arrives a moment after the map leaves Huda's hand. */
+/* Just the map, with no box and no label. It shows once the map has flown to its place. */
 .map-icon {
   padding: 0;
   border: 0;
@@ -6,14 +6,9 @@
   line-height: 0;
   cursor: pointer;
   pointer-events: auto;
-  animation: map-icon-pop 0.5s 0.9s both cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition: opacity 0.3s ease-out;
 }
 .map-icon[hidden] { display: none; }
 .map-icon:hover,
 .map-icon:focus-visible { outline: none; filter: brightness(1.15) drop-shadow(0 0 calc(var(--scale, 4) * 1px) var(--paper-light)); }
 .map-icon__image { width: calc(var(--scale, 4) * 9px); height: auto; image-rendering: pixelated; }
-@keyframes map-icon-pop {
-  from { transform: scale(0); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .map-icon { animation: none; } }

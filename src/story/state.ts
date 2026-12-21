@@ -1,5 +1,6 @@
 import type { Travel, Unlock } from "../places/index.ts";
 import { STAMINA_START } from "../systems/stamina/tuning.ts";
+import type { Notice } from "../content/types.ts";
 import type { Errand, HeartPop, PhoneState, Page, Phase, Pick } from "./types.ts";
 
 /** Everything the opening arc remembers. The steps in `ch1/opening/` read and change it; `createStory` shows it to the rest of the game. */
@@ -12,6 +13,11 @@ export interface StoryState {
     batteryHandoff: "sami" | undefined;
     /** Mazen has just held out Nour's phone, until the game has drawn it flying to her. */
     phoneHandoff: "mazen" | undefined;
+    /** The map has been told of and is to fly from Nour's hands to the icon (read once), and has landed there: only then is the icon shown. */
+    mapStowAsked: boolean;
+    /** The card in the middle of the screen, while one is open (words: `Notice`). */
+    notice: Notice | undefined;
+    mapStowed: boolean;
     /** The phone has landed and Nour holds it while she is glad of it. */
     phoneReceiving: boolean;
     /** Trust in each neighbour, in points (two to a heart). Only ever goes up. */
@@ -162,6 +168,9 @@ export const createState = (): StoryState => ({
     cardboardTaken: [],
     cardboardHandoff: undefined,
     pencilHandoff: undefined,
+    mapStowAsked: false,
+    notice: undefined,
+    mapStowed: false,
     pencilOwed: false,
     gained: [],
     held: [],

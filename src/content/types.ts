@@ -146,3 +146,13 @@ export interface HeartEvent {
     readonly note: Page;
     readonly reward: Reward;
 }
+
+/** A card shown in the middle of the screen when Nour is given something or an achievement is unlocked: no speaker, no portrait. */
+export interface Notice {
+    readonly title: Message;
+    readonly text?: Message;
+    /** The name of what she has received, for a receipt: shown on a ribbon like a place's name on the world map, with a starburst behind the picture. */
+    readonly item?: Message;
+    /** A picture for it: "map", or the id of a thing she can carry. */
+    readonly icon?: string;
+}

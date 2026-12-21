@@ -54,9 +54,11 @@ export const quiet = (rt: Runtime): boolean => {
         !story.contactsOpen &&
         !story.settings.open &&
         !story.pamphletOpen &&
+        !story.notice &&
         !story.bookOpen &&
         story.bedStage === undefined &&
         !rt.breadFlying &&
+        !rt.mapFlying &&
         !rt.phoneFlying
     );
 };

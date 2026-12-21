@@ -3,9 +3,10 @@ import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { avatarHandPoint, TILE_SIZE, type AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { NOUR_LOOK } from "../player/index.ts";
 import { CAMP_SPAWN, CARDBOARD, COT_WAKE, TENT_START, YARD_SPAWN } from "../places/index.ts";
-import { GAIN_SECONDS } from "./constants.ts";
+import { GAIN_SECONDS, MAP_FADE } from "./constants.ts";
 import { campWarming } from "../render/camp-ground.ts";
 import { render, roomsWarming } from "../render/draw.ts";
+import { PASS_FROM } from "../chapters/ch1/opening/copy/tuning.ts";
 import { copyScene } from "../chapters/ch1/opening/copy/choreography.ts";
 import { pileCentre, working } from "../chapters/ch1/opening/ruin/work.ts";
 import { salmaScene } from "../chapters/ch1/opening/ruin/salma.ts";
@@ -55,7 +56,7 @@ export function createScene(rt: Runtime) {
             rt.night.update(dt);
             // Copying the map takes an afternoon: the picture fades slowly out and in, once, as the hours go by.
             if (story.copying === "work") {
-                if (rt.passes < 1 && story.copyProgress >= 0.35 && rt.passage.start(() => {})) rt.passes += 1;
+                if (rt.passes < 1 && story.copyProgress >= PASS_FROM && rt.passage.start(() => {})) rt.passes += 1;
             } else if (!story.copying) rt.passes = 0;
             if (story.fatherEntering) fatherWalks(rt, dt);
             evening(rt, dt);
@@ -77,6 +78,25 @@ export function createScene(rt: Runtime) {
                 rt.handedOver = true;
                 const huda = rt.mobs.find((m) => m.def.id === "huda")!;
                 toss.start("map", { x: huda.x, y: huda.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
+            }
+            // She has put the box away: the map leaves her hands for the icon at the top right, which shows once it lands.
+            if (!toss.flight && story.takeMapStow()) {
+                rt.mapFlying = true;
+                toss.start("map", { x: rt.hero.x, y: rt.hero.y }, () => {
+                    // Where the icon is (the page says), else the corner it sits in.
+                    const at = rt.mapIconAt?.() ?? { x: 1 - 14 / rt.view.width, y: 10 / rt.view.height };
+                    rt.mapAt = { x: rt.camera.x + at.x * rt.view.width, y: rt.camera.y + at.y * rt.view.height };
+                    return rt.mapAt;
+                });
+            }
+            // It stops at the icon's centre and fades out quickly; then the icon fades in.
+            if (rt.mapFlying && !toss.flight) {
+                rt.mapFade = (rt.mapFade ?? MAP_FADE + dt) - dt;
+                if (rt.mapFade <= 0) {
+                    rt.mapFade = undefined;
+                    rt.mapFlying = false;
+                    story.mapStowed();
+                }
             }
             // Huda has passed her kettle to Nour: it flies from her to Nour.
             if (story.takeKettleHandoff() === "huda") {
@@ -191,6 +211,10 @@ export function createScene(rt: Runtime) {
             } else if (story.openingTime !== undefined) {
                 // The opening shot: the player only watches, and A skips it.
                 rt.hero.step(dt, null, walkable);
+            } else if (story.notice) {
+                // A card is up in the middle of the screen: the hero waits, and A or B puts it away.
+                rt.hero.step(dt, null, walkable);
+                if (game.input.wasPressed("a") || game.input.wasPressed("b")) story.closeNotice();
             } else if (story.contactsOpen) {
                 // The contact book is open: the hero waits, and A, B or C shuts it.
                 rt.hero.step(dt, null, walkable);

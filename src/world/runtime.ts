@@ -16,6 +16,7 @@ import {
     type PlaceId
 } from "../places/index.ts";
 import { createStory, type Story } from "../story/index.ts";
+import { PASS_SECONDS } from "../chapters/ch1/opening/copy/tuning.ts";
 import { HANDOFF, random } from "./constants.ts";
 import type { Mob, View } from "./types.ts";
 
@@ -50,6 +51,13 @@ export interface Runtime {
     /** Things passing from one pair of hands to another: the map, the newspaper, the kettle. */
     readonly toss: ReturnType<typeof createToss<"map" | "newspaper" | "kettle" | "battery" | "bread" | "phone" | "bundle" | HeldThing>>;
     handedOver: boolean;
+    /** The map is in the air from Nour to the icon. */
+    mapFlying: boolean;
+    /** Where the map is heading (the icon's centre, in the world), and the seconds it has left to fade out once it has stopped there. */
+    mapAt: { x: number; y: number } | undefined;
+    mapFade: number | undefined;
+    /** Where the map icon sits on the screen, as a fraction of the picture's width and height to its centre, if the page knows. */
+    mapIconAt: (() => { x: number; y: number } | undefined) | undefined;
     /** The bread her mother passed her is in the air: Nour waits for it. */
     breadFlying: boolean;
     /** The tent's table has been laid with the food Nour brought. */
@@ -136,6 +144,10 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
             arc: 10
         }),
         handedOver: false,
+        mapFlying: false,
+        mapAt: undefined,
+        mapFade: undefined,
+        mapIconAt: undefined,
         breadFlying: false,
         tableSet: false,
         phoneFlying: false,
@@ -149,7 +161,7 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         bedTime: 0,
         toTable: 0,
         passes: 0,
-        passage: createTransition({ out: 0.9, in: 0.9 }),
+        passage: createTransition({ out: PASS_SECONDS, in: PASS_SECONDS }),
         night: createTransition({ out: 2.4, in: 3 })
     };
 }

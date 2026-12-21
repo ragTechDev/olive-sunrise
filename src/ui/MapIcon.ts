@@ -28,7 +28,10 @@ export function MapIcon(parent: HTMLElement): Component {
         root,
         update(next) {
             story = next;
+            // Its place is kept from the moment she has the map, so the map can fly to where it will be; it shows once the map lands.
             root.hidden = !next.hasMap;
+            root.style.opacity = next.mapIconShown ? "1" : "0";
+            root.style.pointerEvents = next.mapIconShown ? "" : "none";
         }
     };
 }

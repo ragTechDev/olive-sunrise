@@ -3,7 +3,7 @@ import { DAY_SECONDS, SUNRISE } from "../systems/day-clock/tuning.ts";
 import { createClock, createDialogue, type Clock, type Dialogue, type Line } from "@ragtechdev/pixel-engine";
 import { createState, type StoryState } from "./state.ts";
 import type { Page, Pick } from "./types.ts";
-import type { NourEmote, Talk } from "../content/types.ts";
+import type { NourEmote, Notice, Talk } from "../content/types.ts";
 
 /** Seconds a mark of Nour's stays over her head before the talk moves on by itself (A moves it on sooner). */
 export const EMOTE_SECONDS = 1.2;
@@ -17,6 +17,10 @@ export interface StoryContext {
     readonly touch: () => boolean;
     /** Says the lines, and runs `then` when the last one is finished. */
     say(lines: readonly Talk[], then?: () => void): void;
+    /** Shows a card in the middle of the screen; the game waits, and `then` runs when it is closed. One at a time: a second waits. */
+    notify(notice: Notice, then?: () => void): void;
+    /** Closes the card. */
+    closeNotice(): void;
     /** The mark Nour is showing now, while her beat of a conversation lasts. */
     emote(): NourEmote | undefined;
     /** Adds a page to the notebook, once. */
@@ -34,6 +38,13 @@ export function createContext(touch: () => boolean): StoryContext {
     let wasActive = false;
     let shown = 0;
     let beat: unknown;
+    const queue: { notice: Notice; then?: () => void }[] = [];
+    let noticeThen: (() => void) | undefined;
+    const show = () => {
+        const next = queue.shift();
+        s.notice = next?.notice;
+        noticeThen = next?.then;
+    };
     return {
         s,
         dialogue,
@@ -42,6 +53,16 @@ export function createContext(touch: () => boolean): StoryContext {
         say(lines, then) {
             after = then ? [then] : [];
             dialogue.start((lines as Line<Pick>[]).map((line) => filled(line)));
+        },
+        notify(notice, then) {
+            queue.push({ notice, then });
+            if (!s.notice) show();
+        },
+        closeNotice() {
+            if (!s.notice) return;
+            const run = noticeThen;
+            show();
+            run?.();
         },
         emote() {
             return dialogue.active ? (dialogue.line as Talk | undefined)?.emote : undefined;

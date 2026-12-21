@@ -1,0 +1,84 @@
+/* The card for something received or unlocked: in the middle of the screen, on the dialogue box's paper, with no portrait. */
+.notice-modal {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100% - var(--scale, 4) * 12px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 2px);
+  min-width: calc(var(--scale, 4) * 70px);
+  padding: calc(var(--scale, 4) * 6px) calc(var(--scale, 4) * 8px);
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 4.5px) / 1.3 var(--font);
+  text-align: center;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: notice-open 0.3s both ease-out;
+}
+.notice-modal[hidden],
+.notice-modal [hidden] { display: none; }
+.notice-modal > :not(.paper) { position: relative; margin: 0; }
+.notice-modal__picture { width: calc(var(--scale, 4) * 20px); height: auto; image-rendering: pixelated; }
+.notice-modal__title { font-size: calc(var(--scale, 4) * 6px); font-weight: normal; line-height: 1.15; }
+.notice-modal__hint { color: var(--ink-accent); font-size: 0.7em; }
+@keyframes notice-open {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .notice-modal { animation: none; } }
+
+/* The picture sits on a square stage, so a starburst can glow behind it without leaving the card. */
+.notice-modal__stage { display: grid; place-items: center; width: calc(var(--scale, 4) * 36px); height: calc(var(--scale, 4) * 36px); }
+.notice-modal__stage > * { grid-area: 1 / 1; }
+.notice-modal__burst { display: none; }
+/* Receiving an item: rays turn slowly behind it, in a soft glow that fades to nothing at the stage's edge. */
+.notice-modal--item .notice-modal__burst {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--paper-light) 90%, transparent) 0, transparent 62%),
+    repeating-conic-gradient(color-mix(in srgb, var(--paper-light) 95%, transparent) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, var(--ink) 25%, transparent 70%);
+  mask-image: radial-gradient(circle, var(--ink) 25%, transparent 70%);
+  animation: notice-burst 14s linear infinite;
+}
+.notice-modal--item .notice-modal__picture { position: relative; filter: drop-shadow(0 0 calc(var(--scale, 4) * 1.5px) var(--paper-light)); }
+/* The name of what she was given, as a place is named on the world map: a paper ribbon with notched ends in the pixel font, outlined in ink. */
+.notice-modal .notice-modal__ribbon { margin-top: calc(var(--scale, 4) * -3.5px); --u: calc(var(--scale, 4) * 0.75px); display: grid; }
+.notice-modal__ribbon > * { grid-area: 1 / 1; }
+.notice-modal__item {
+  filter: drop-shadow(var(--u) 0 0 var(--ink)) drop-shadow(calc(var(--u) * -1) 0 0 var(--ink)) drop-shadow(0 var(--u) 0 var(--ink)) drop-shadow(0 calc(var(--u) * -1) 0 var(--ink));
+}
+@keyframes notice-burst { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .notice-modal--item .notice-modal__burst { animation: none; } }
+/* The ribbon is on a warm yellow paper, lit along the top and shaded along the bottom like the map's. */
+.notice-modal .notice-modal__strip {
+  background: linear-gradient(
+    color-mix(in srgb, color-mix(in srgb, var(--paper-warm) 55%, var(--paper-light)) 70%, transparent) 0 var(--u),
+    color-mix(in srgb, var(--paper-warm) 70%, transparent) var(--u) calc(100% - var(--u)),
+    color-mix(in srgb, color-mix(in srgb, var(--paper-warm) 70%, var(--ink)) 70%, transparent) calc(100% - var(--u)) 100%
+  );
+}
+/* The name itself: solid ink over the ribbon, so it stands out against the paper whatever the ribbon's see-through. */
+.notice-modal .notice-modal__strip { color: transparent; }
+.notice-modal__label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 calc(var(--u) * 5);
+  height: calc(var(--u) * 7);
+  align-self: center;
+  color: var(--ink);
+  font: calc(var(--u) * 9) / calc(var(--u) * 7) var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
