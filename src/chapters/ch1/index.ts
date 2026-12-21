@@ -90,6 +90,8 @@ export function createStory(touch: () => boolean = () => false): Story {
             // The state is changed in place: every step of the story holds this very object.
             for (const key of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[key];
             Object.assign(s, createState(), save.state);
+            // A save from before the map flew to the icon, with the map already hers: the icon was there.
+            if (save.state.mapStowed === undefined && s.phase !== "tent" && s.phase !== "errand") s.mapStowed = true;
             clock.set(save.day, save.hour);
             dialogue.close();
             tent.endOpening();
@@ -359,6 +361,11 @@ export function createStory(touch: () => boolean = () => false): Story {
             return s.bookOpen;
         },
         closeBook: ruin.closeBook,
+        get mapIconShown() {
+            return s.mapStowed;
+        },
+        takeMapStow: map.takeMapStow,
+        mapStowed: map.mapStowed,
         get hasMap() {
             return s.phase !== "tent" && s.phase !== "errand";
         },

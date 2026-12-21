@@ -240,6 +240,12 @@ export interface Story {
     closePamphlet(): void;
     /** Nour has the map, so it can be opened. */
     readonly hasMap: boolean;
+    /** The map icon is on the HUD: it appears once the map has flown there from Nour's hands. */
+    readonly mapIconShown: boolean;
+    /** Nour has been told she has the map and it is to fly to the icon. Read once. */
+    takeMapStow(): boolean;
+    /** The map has landed at the icon. */
+    mapStowed(): void;
     /** The map is open: the hero stands still and the sheet is shown. */
     readonly mapOpen: boolean;
     /** The keys that have opened routes on the map, from `"start"` on. A place is open when open routes lead to it (`reachable`). */

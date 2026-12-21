@@ -57,6 +57,7 @@ export const quiet = (rt: Runtime): boolean => {
         !story.bookOpen &&
         story.bedStage === undefined &&
         !rt.breadFlying &&
+        !rt.mapFlying &&
         !rt.phoneFlying
     );
 };

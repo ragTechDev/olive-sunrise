@@ -214,7 +214,9 @@ export function errandStep(ctx: StoryContext, gain: (who: string, points: number
                 s.phase = "map";
                 // She gives the pencil back, to be returned to Amal.
                 s.pencilHandoff = "huda";
-                say([...copyText.HUDA_PENCIL, ...mapText.MAP_GOT]);
+                say([...copyText.HUDA_PENCIL, ...mapText.MAP_GOT, ...mapText.MAP_RECEIVED], () => {
+                    s.mapStowAsked = true;
+                });
             });
         },
         /** Nour speaks to Yousef: true if it was the kettle he was given (the game then draws the hand-over). */

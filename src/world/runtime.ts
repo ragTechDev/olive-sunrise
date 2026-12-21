@@ -50,6 +50,8 @@ export interface Runtime {
     /** Things passing from one pair of hands to another: the map, the newspaper, the kettle. */
     readonly toss: ReturnType<typeof createToss<"map" | "newspaper" | "kettle" | "battery" | "bread" | "phone" | "bundle" | HeldThing>>;
     handedOver: boolean;
+    /** The map is in the air from Nour to the icon. */
+    mapFlying: boolean;
     /** The bread her mother passed her is in the air: Nour waits for it. */
     breadFlying: boolean;
     /** The tent's table has been laid with the food Nour brought. */
@@ -136,6 +138,7 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
             arc: 10
         }),
         handedOver: false,
+        mapFlying: false,
         breadFlying: false,
         tableSet: false,
         phoneFlying: false,

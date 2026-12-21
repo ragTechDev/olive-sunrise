@@ -28,7 +28,7 @@ export function MapIcon(parent: HTMLElement): Component {
         root,
         update(next) {
             story = next;
-            root.hidden = !next.hasMap;
+            root.hidden = !next.mapIconShown;
         }
     };
 }

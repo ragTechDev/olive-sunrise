@@ -78,6 +78,15 @@ export function createScene(rt: Runtime) {
                 const huda = rt.mobs.find((m) => m.def.id === "huda")!;
                 toss.start("map", { x: huda.x, y: huda.y }, () => ({ x: rt.hero.x, y: rt.hero.y }));
             }
+            // She has put the box away: the map leaves her hands for the icon at the top right, which shows once it lands.
+            if (!toss.flight && story.takeMapStow()) {
+                rt.mapFlying = true;
+                toss.start("map", { x: rt.hero.x, y: rt.hero.y }, () => ({ x: rt.camera.x + rt.view.width - 12, y: rt.camera.y + 12 }));
+            }
+            if (rt.mapFlying && !toss.flight) {
+                rt.mapFlying = false;
+                story.mapStowed();
+            }
             // Huda has passed her kettle to Nour: it flies from her to Nour.
             if (story.takeKettleHandoff() === "huda") {
                 const huda = rt.mobs.find((m) => m.def.id === "huda")!;

@@ -51,6 +51,15 @@ export function mapStep({ s, dialogue, touch }: StoryContext) {
         unlock(key: Unlock) {
             if (!s.unlocked.includes(key)) s.unlocked = [...s.unlocked, key];
         },
+        takeMapStow() {
+            const asked = s.mapStowAsked;
+            s.mapStowAsked = false;
+            return asked;
+        },
+        /** The map has landed at the icon, which now shows. */
+        mapStowed() {
+            s.mapStowed = true;
+        },
         markHouse,
         markCamp,
         /** Where the map is taking Nour, until the game has taken her: the camp or the house. */
