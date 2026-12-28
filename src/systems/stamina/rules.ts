@@ -78,10 +78,14 @@ export function stopsWork(s: State): "lying" | "faint" | "worn-out" | undefined 
     return "faint";
 }
 
-/** A night's sleep: stamina comes up (never to full), and fatigue only part of the way down. */
+/** A night's sleep: fatigue comes only part of the way down. It feeds nobody: stamina comes back with the morning meal (`wakeFed`). */
 export function sleepOff(s: State) {
-    s.stamina = Math.max(s.stamina, MORNING_STAMINA);
     s.fatigue = Math.max(0, s.fatigue - SLEEP_FATIGUE_RELIEF);
+}
+
+/** The morning's food: stamina comes up (never to full). */
+export function wakeFed(s: State) {
+    s.stamina = Math.max(s.stamina, MORNING_STAMINA);
 }
 
 export function staminaStep({ s, say }: StoryContext) {

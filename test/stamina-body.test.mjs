@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createContext } from "../src/story/context.ts";
-import { bodyOf, faintOver, sleepOff, spend, stopsWork, tirednessOf, wearOf } from "../src/systems/stamina/rules.ts";
+import { bodyOf, faintOver, sleepOff, wakeFed, spend, stopsWork, tirednessOf, wearOf } from "../src/systems/stamina/rules.ts";
 import { staminaStep } from "../src/systems/stamina/rules.ts";
 import { BEAT_FRAMES, BEAT_FRAME_SECONDS, DRAINED_AT, FAINT_SECONDS, MAX_FATIGUE, MORNING_STAMINA } from "../src/systems/stamina/tuning.ts";
 
@@ -51,6 +51,8 @@ test("worn out over days, heavy work waits for sleep, and sleep takes only part 
     assert.equal(stopsWork(s), "worn-out");
     s.stamina = 1;
     sleepOff(s);
+    assert.equal(s.stamina, 1, "sleep alone feeds nobody: her mother does that at wake-up");
+    wakeFed(s);
     assert.equal(s.stamina, MORNING_STAMINA, "strength comes back, never to full");
     assert.ok(s.fatigue > 0 && s.fatigue < DRAINED_AT, "some of it stays: a few hard days in a row catch up");
     assert.equal(stopsWork(s), undefined);

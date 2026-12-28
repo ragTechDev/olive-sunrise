@@ -1,4 +1,4 @@
-// The opening, the shelter's give-out and the family's supper: the queue forms at 13:00, a bowl and a bag, the bag taken home, the table filled.
+// The opening, the shelter's give-out and the family's meal: the queue forms at 13:00, a bowl and a bag, the bag taken home, the table filled.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
@@ -18,6 +18,14 @@ const chat = (w, id) => {
     advance(w, 3);
 };
 
+/** A press of A without letting a fade finish, so the frames after it can be watched. */
+const pressA = (w) => {
+    w.game.input.press("a");
+    advance(w);
+    w.game.input.release("a");
+    advance(w);
+};
+
 test("the give-out opens at 13:00: Dalia stands at the table and neighbours queue out of their tents", () => {
     const w = createWorld();
     toCamp(w);
@@ -34,7 +42,7 @@ test("the give-out opens at 13:00: Dalia stands at the table and neighbours queu
     assert.equal(w.story.aidOpen, false, "closed at dusk");
 });
 
-test("a bowl on the spot (never to full) and a bag to carry; her mother fills the table and the supper follows", () => {
+test("a bowl on the spot (never to full) and a bag to carry; her mother fills the table", () => {
     const w = createWorld();
     toCamp(w);
     w.story.clock.set(1, 14);
@@ -81,7 +89,7 @@ test("she takes the bag home: her mother lays the table", () => {
     );
 });
 
-test("a missed give-out costs nothing: the day still ends in a supper and a new morning", () => {
+test("a missed give-out costs nothing: the day still ends in a night's sleep and a morning meal", () => {
     const w = createWorld();
     toCamp(w);
     w.story.clock.set(1, 19);
@@ -90,15 +98,14 @@ test("a missed give-out costs nothing: the day still ends in a supper and a new 
     home(w);
     goTo(w, 6, 3);
     walk(w, "right", 8); // facing her own mattress
-    tap(w, "a"); // she lies down
-    let supper = false;
-    for (let i = 0; i < 1500 && w.story.clock.day === 1; i += 1) {
+    tap(w, "a"); // the go-to-bed question
+    let ate = false;
+    for (let i = 0; i < 3000 && !(w.story.clock.day === 2 && ate && !w.story.eating); i += 1) {
         advance(w);
-        if (w.story.busy) {
-            supper = true;
-            if (w.story.dialogue.complete) talk(w);
-        }
+        if (w.story.eating) ate = true;
+        if (w.story.busy && w.story.dialogue.complete) pressA(w); // frame by frame, so the eating is seen
     }
-    assert.equal(supper, true, "the family eats what the camp brought");
-    assert.equal(w.story.clock.day, 2, "and then she sleeps");
+    assert.equal(ate, true, "she eats in the morning");
+    assert.equal(w.story.clock.day, 2);
+    assert.equal(w.story.tableFilled, true, "the family's table is filled");
 });

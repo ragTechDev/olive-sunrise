@@ -46,31 +46,3 @@ export const MOTHER_BAG: Talk[] = [
 export const MOTHER_BREAD: Talk[] = [
     { speaker: "mother", text: "Flatbread, still soft! Someone has been charming Maryam. Put it on the table." }
 ];
-
-/** Supper, at night: the table filled by many hands. */
-export const SUPPER: Talk[] = [
-    { speaker: "mother", text: "Sit, all of you. Look at this table." },
-    { speaker: "father", text: "Lentils from the shelter, and a daughter who made friends in a day." },
-    { speaker: "sister", text: "Is there enough? Is there enough for seconds?" },
-    { speaker: "mother", text: "There is enough for tonight. Tomorrow we find tomorrow's." },
-    { speaker: "nour", text: "", emote: "love" },
-    { speaker: "father", text: "Tomorrow, the whole street. We walk it together, with the map." },
-    { speaker: "lina", text: "And I get to see the olive tree?" },
-    { speaker: "mother", text: "If it is still there, you will be the first to hear it. Now eat, and then sleep." }
-];
-/** Supper when she was out all day and a neighbour brought the bag to the tent. */
-export const SUPPER_BROUGHT: Talk[] = [
-    { speaker: "mother", text: "Dalia's boy brought the family's bag to the tent when he did not see you. Nobody here goes without." },
-    { speaker: "nour", text: "", emote: "love" },
-    ...SUPPER.slice(0)
-];
-
-/** At bedtime, after supper: her mother gives her a little more to eat before she lies down. */
-export const BED_MEAL: Talk[] = [
-    { speaker: "mother", text: "Come here, habibti. A little more bread before you sleep. A full belly makes a quiet night." }
-];
-/** Once she has eaten it, and goes to her mattress. */
-export const BED_GOODNIGHT: Talk[] = [
-    { speaker: "nour", text: "", emote: "love" },
-    { speaker: "mother", text: "Now to bed. Tomorrow there is a long street to walk." }
-];

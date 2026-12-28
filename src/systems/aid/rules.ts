@@ -1,9 +1,9 @@
-// The shelter's give-out and the family's supper (docs/systems/shelter-aid.md): in the afternoon the table is set and the neighbours queue; Dalia
-// gives Nour a bowl (she eats it there) and a bag for her family; she carries the bag to her mother; at night the whole family sits to supper
-// before she sleeps. Nothing here can be missed for good: a neighbour brings the bag if she never came, and the supper is had either way.
+// The shelter's give-out and the family's morning meal (docs/systems/shelter-aid.md): in the afternoon the table is set and the neighbours queue; Dalia
+// gives Nour a bowl (she eats it there) and a bag for her family; she carries the bag to her mother; the next morning the whole family sits to a meal
+// before the day begins. Nothing here can be missed for good: a neighbour brings the bag if she never came, and the meal is had either way.
 import { AID_CLOSE, AID_OPEN, BOWL_OLIVES, NEVER_FULL } from "./tuning.ts";
 import * as textEn from "./text.ts";
-import { MAX_STAMINA } from "../stamina/tuning.ts";
+import { MORNING_STAMINA } from "../stamina/tuning.ts";
 import type { StoryContext } from "../../story/context.ts";
 import { add, count, take } from "../items/rules.ts";
 import { words } from "../../i18n/index.ts";
@@ -48,36 +48,13 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
             say([...(bag ? text.MOTHER_BAG : []), ...(bread ? text.MOTHER_BREAD : [])]);
             return true;
         },
-        /** After supper, at bedtime: her mother gives her a little more to eat (the bread flies across), then she goes to bed. Once per lying down. */
-        beginBed() {
-            if (s.bedStage !== undefined || dialogue.active) return;
-            s.bedStage = "meal";
-            say(text.BED_MEAL, () => {
-                s.breadHandoff = "mother";
-            });
-        },
-        /** The bread has landed in her hands: she eats it, her mother wishes her goodnight, and she walks to her mattress. */
-        bedMealArrived() {
-            eat(Math.min(MAX_STAMINA, s.stamina + 2), () => {
-                say(text.BED_GOODNIGHT, () => {
-                    s.bedStage = "walk";
-                });
-            });
-        },
-        /** She has reached her mattress and lain down. */
-        lieDown() {
-            s.bedStage = "lie";
-        },
-        /** Night, in the tent: supper, once a day. True if it began (and she sleeps when it ends). */
-        supper(): boolean {
-            if (s.supperDay === clock.day || dialogue.active) return false;
-            s.supperDay = clock.day;
-            // What she still carries goes on the table; if she brought nothing, a neighbour has brought the family's bag.
-            const brought = [take(s, "food-bag"), take(s, "bread")].some(Boolean);
-            const fromHer = brought || s.aidDelivered;
+        /** She wakes in the family tent already holding her mother's bread, and eats it (no one speaks): her olives fill. What she still carried goes to the family's table. */
+        morningMeal() {
+            if (dialogue.active) return;
+            take(s, "food-bag");
+            take(s, "bread");
             s.aidDelivered = true;
-            say(fromHer ? text.SUPPER : text.SUPPER_BROUGHT);
-            return true;
+            eat(MORNING_STAMINA);
         }
     };
 }

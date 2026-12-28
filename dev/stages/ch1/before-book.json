@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "story": {
     "state": {
       "phase": "clearing",
@@ -53,7 +53,6 @@
       "aidDay": 0,
       "aidServed": false,
       "aidDelivered": false,
-      "supperDay": 0,
       "cardboardTaken": [
         0,
         1,

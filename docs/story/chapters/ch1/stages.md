@@ -27,7 +27,7 @@ The list is in the same order as the stages in `scripts/make-stages.mjs`, so a s
 | `give-out` | `?stage=ch1/give-out` | The bowl eaten and the family's bag in her hands | [The give-out](scheduled/shelter-give-out.md), [Q-food-home](quests/Q-food-home.md) |
 | `mazen-dusk` | `?stage=ch1/mazen-dusk` | At Mazen's station at 16:30, the copper sold and her phone charging, his lesson not yet given | [E-mazen-battery](events/E-mazen-battery.md) |
 | `light-going` | `?stage=ch1/light-going` | Mazen has taught her; it is almost 19:00 and the light is about to go | [The light going, and home](scenes/d1-dusk-home.md) |
-| `supper` | `?stage=ch1/supper` | In the family tent after dark, the bag handed over and the table laid, before she lies down | [The light going, and home](scenes/d1-dusk-home.md), [Q-food-home](quests/Q-food-home.md) |
+| `bedtime` | `?stage=ch1/bedtime` | In the family tent after dark, the bag handed over and the table laid, before she lies down | [The light going, and home](scenes/d1-dusk-home.md), [Q-food-home](quests/Q-food-home.md) |
 | `day2-morning` | `?stage=ch1/day2-morning` | The second morning, in the tent after the night's sleep | [The light going, and home](scenes/d1-dusk-home.md) |
 
 The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). There is no `rainy-day` stage yet: the game has no rain, so it is added when it does.

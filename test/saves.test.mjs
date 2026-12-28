@@ -165,7 +165,7 @@ const openStage = async (name) => {
     return w;
 };
 
-test("the stages after Salma open at their step: the give-out, Mazen's dusk, the light going, supper and the second morning", async () => {
+test("the stages after Salma open at their step: the give-out, Mazen's dusk, the light going, bedtime and the second morning", async () => {
     const aid = await openStage("aid-open");
     assert.equal(aid.place(), "camp");
     assert.equal(aid.story.aidOpen, true, "the give-out is open");
@@ -186,11 +186,11 @@ test("the stages after Salma open at their step: the give-out, Mazen's dusk, the
     assert.ok(light.story.clock.hour >= 18.5 && light.story.clock.hour < 19, "just before sunset");
     assert.deepEqual(light.story.skills, ["read-battery"]);
 
-    const supper = await openStage("supper");
-    assert.equal(supper.place(), "tent");
-    assert.ok(supper.story.clock.hour >= 19, "after sunset");
-    assert.equal(supper.story.clock.day, 1);
-    assert.equal(supper.story.bedtime, false, "not yet lying down");
+    const bedtime = await openStage("bedtime");
+    assert.equal(bedtime.place(), "tent");
+    assert.ok(bedtime.story.clock.hour >= 19, "after sunset");
+    assert.equal(bedtime.story.clock.day, 1);
+    assert.equal(bedtime.story.bedtime, false, "not yet lying down");
 
     const morning = await openStage("day2-morning");
     assert.equal(morning.story.clock.day, 2);

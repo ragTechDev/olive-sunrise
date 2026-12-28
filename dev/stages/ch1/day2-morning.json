@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "story": {
     "state": {
       "phase": "parts",
@@ -52,7 +52,7 @@
       "cashShown": true,
       "lowSaid": false,
       "flatSaid": false,
-      "stamina": 8.5,
+      "stamina": 8,
       "fatigue": 0,
       "seen": {
         "tiredness": "fine",
@@ -62,7 +62,6 @@
       "aidDay": 1,
       "aidServed": true,
       "aidDelivered": true,
-      "supperDay": 1,
       "cardboardTaken": [
         0,
         1,
@@ -116,7 +115,7 @@
       "answer": "teach"
     },
     "day": 2,
-    "hour": 6.077015643802838
+    "hour": 6.120577617328818
   },
   "place": "tent",
   "hero": {

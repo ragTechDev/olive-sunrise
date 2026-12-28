@@ -60,6 +60,9 @@ test("the box takes what she holds and gives it back; and she cannot lie down wi
     // With her hands empty she can lie down.
     finish(ctx);
     day.layDown();
+    assert.equal(ctx.s.bedtime, false, "first she is asked");
+    assert.equal(ctx.dialogue.active, true);
+    finish(ctx); // Yes comes first
     assert.equal(ctx.s.bedtime, true);
     // And in the morning the box gives it back.
     finish(ctx);

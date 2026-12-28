@@ -52,8 +52,6 @@ export interface StoryState {
     aidDay: number;
     aidServed: boolean;
     aidDelivered: boolean;
-    /** The day the family's supper was had, so it is had once a day. */
-    supperDay: number;
     /** The pieces of cardboard Nour has picked up, by place in `CARDBOARD`. */
     cardboardTaken: number[];
     /** A piece of cardboard Nour has just picked up (its place in `CARDBOARD`) and the pencil Amal has just passed her, until the game has drawn them flying to her. */
@@ -88,9 +86,7 @@ export interface StoryState {
     bookOpen: boolean;
     /** The dusk line has been said today. */
     duskSaid: boolean;
-    /** The bedtime routine after supper: her mother's bread (`meal`), the walk to her mattress (`walk`), and lying on it (`lie`). */
-    bedStage: "meal" | "walk" | "lie" | undefined;
-    /** She has lain down on the mattress: supper, if it is not yet had, and then sleep. */
+    /** She said Yes to "go to bed?": the night begins. */
     bedtime: boolean;
     /** Which "too dark" answer comes next. */
     darkLine: number;
@@ -157,8 +153,6 @@ export const createState = (): StoryState => ({
     aidDay: 0,
     aidServed: false,
     aidDelivered: false,
-    supperDay: 0,
-    bedStage: undefined,
     cardboardTaken: [],
     cardboardHandoff: undefined,
     pencilHandoff: undefined,

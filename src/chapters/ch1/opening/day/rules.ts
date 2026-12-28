@@ -24,13 +24,15 @@ export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: 
             say(dayClockText.TOO_DARK[s.darkLine % dayClockText.TOO_DARK.length]);
             s.darkLine += 1;
         },
-        /** She lies on the mattress: from sunset on she is ready for bed (after supper, if it is not yet had); before that she says it is early. */
+        /** She uses the mattress: from sunset on she is asked whether to go to bed (Yes sleeps, No leaves her free); before that she says it is early. */
         layDown() {
             if (dialogue.active) return;
             if (clock.hour < SUNSET) return void say(dayClockText.NOT_SLEEPY);
             // She lies down with empty hands: whatever she holds goes in the box first.
             if (cannotSleep()) return;
-            s.bedtime = true;
+            say(dayClockText.BED_ASK, () => {
+                if (dialogue.picks[dialogue.picks.length - 1] === "sleep") s.bedtime = true;
+            });
         },
         /** She sleeps: the next morning begins at sunrise, with everything she did kept. */
         sleep() {
@@ -38,7 +40,6 @@ export function dayStep({ s, dialogue, clock, say }: StoryContext, cannotSleep: 
             sleepOff(s);
             s.duskSaid = false;
             s.bedtime = false;
-            s.bedStage = undefined;
         }
     };
 }

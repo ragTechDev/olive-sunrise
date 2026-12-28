@@ -164,10 +164,6 @@ export interface Story {
     takeBreadHandoff(): "mother" | undefined;
     /** The bread has landed in Nour's hands: she eats it. */
     breadArrived(): void;
-    /** Bedtime, after supper: her mother's bread, the walk to her mattress and lying on it. */
-    beginBed(): void;
-    lieDown(): void;
-    readonly bedStage: "meal" | "walk" | "lie" | undefined;
     /** Nour has her phone (in her hand or charging at the station). */
     readonly hasPhone: boolean;
     /** Where the phone is, and how charged (a percent). */
@@ -198,9 +194,9 @@ export interface Story {
     readonly hint: string;
     /** The sun has set: every action is turned down until Nour sleeps in the family tent. */
     readonly night: boolean;
-    /** She has lain down on the mattress: the game runs supper, then sleep. */
+    /** She said Yes to "go to bed?" at her mattress: the night begins. */
     readonly bedtime: boolean;
-    /** She uses the mattress. */
+    /** She uses the mattress: after sunset she is asked "go to bed?". */
     layDown(): void;
     /** Nour tries something in the dark: she says it is too dark. */
     tooDark(): void;
@@ -340,8 +336,8 @@ export interface Story {
     aidServe(): boolean;
     /** Nour speaks to her mother with food in the bag: true if she handed it over. */
     deliver(): boolean;
-    /** Night in the tent: the family's supper, once a day; true if it began. */
-    supper(): boolean;
+    /** She has woken in the family tent already holding her mother's bread: she eats it at once, with no dialogue. */
+    morningMeal(): void;
     /** Nour speaks to a neighbour who trades: true if an offer began. */
     trade(who: string): boolean;
 
