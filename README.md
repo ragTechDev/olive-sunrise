@@ -2,6 +2,10 @@
 
 A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: arrow keys or WASD to walk, Z or Space to speak or clear. The game saves itself in the browser (localStorage) and picks up where you left off; press Esc (or click the cog) for Settings, where you can start a new game, or open the page with `?new`.
 
+ ![The opening scene of Olive Sunrise](public/olive-sunrise-gif.gif)
+
+![Walking around the tent camp, into Huda's tent and talking with Yousef](public/olive-sunrise-2-gif.gif)
+
 ```sh
 pnpm install
 pnpm dev            # play it, with live reload
@@ -55,6 +59,12 @@ scripts/                the docs check and index
 | Change the pictures, fonts or colours | `src/ui/`, `src/theme.ts` |
 
 The guides for the kit are at <https://ragtechdev.github.io/pixel-kit/#/docs/start>: the sprites (tiles, objects, avatars, colours) and the engine (the loop, input, camera, walking, doors and scenes).
+
+## Built with pixel-kit
+
+Olive Sunrise is built on two packages from [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit): `@ragtechdev/pixel-sprites` draws the maps, tiles, objects and avatars, and `@ragtechdev/pixel-engine` runs the loop, input, camera, walking, doors and scenes. The game keeps only what is its own (the story, the words, the rules) and anything another game could reuse goes back into the kit.
+
+![A pixel-kit scene](public/pixel-kit-gif.gif)
 
 ## Contributing
 
