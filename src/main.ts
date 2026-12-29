@@ -1,7 +1,8 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
-import { createSaves } from "./saves.ts";
+import { clearSave, createSaves, saveStatus } from "./saves.ts";
+import { setPlayerChoice } from "./player/index.ts";
 import { startFrom } from "./start.ts";
 import { isTouch } from "./touch.ts";
 import { fit as fitView } from "./fit.ts";
@@ -48,9 +49,15 @@ const stages = (
 // made only once the player leaves it, so nothing plays or saves behind it.
 const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
 const hud = document.querySelector<HTMLElement>("#hud") ?? document.body;
-if (opening.kind === "title") {
-    mountPaperFilters();
-    await runTitle({ canvas, hud, page, size, touch: isTouch() });
+// New game from the title scene, once any save is erased: the hand-over to the customization screen (#51 to #53, docs/systems/player-choice.md),
+// which is to resolve once the player has confirmed a look and names. Until it is built the default choice is kept and the opening starts exactly
+// as `?new` does.
+const customize = async (): Promise<void> => setPlayerChoice({});
+const titled =
+    opening.kind === "title" ? await runTitle({ canvas, hud, page, size, touch: isTouch() }, saveStatus(window.localStorage)) : undefined;
+if (titled === "new") {
+    clearSave(window.localStorage);
+    await customize();
 }
 
 let fit = size();
@@ -71,7 +78,8 @@ if (stage && !stageText && import.meta.env.DEV) {
 }
 if (opening.kind === "new") saves.clear();
 else if (opening.kind === "stage") world.load(stages[`../dev/stages/${opening.stage}.json`]!);
-else saves.load(opening.slot);
+// Continue on the title scene, or `?slot=name`; a new game from the title scene has nothing to load.
+else if (titled !== "new") saves.load(opening.slot);
 // The debug panel (docs/systems/debug-panel.md): dev only, and imported on demand so the build leaves it out.
 if (import.meta.env.DEV) void import("./debug/DebugPanel.ts").then(({ mountDebugPanel }) => mountDebugPanel({ host: world, stages }, hud));
 let saveOff = false;

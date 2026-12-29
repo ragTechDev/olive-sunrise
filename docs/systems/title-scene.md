@@ -1,7 +1,7 @@
 ---
 id: S-title-scene
 type: system
-status: specced
+status: built
 code: src/systems/title/
 ---
 
@@ -38,6 +38,6 @@ code: src/systems/title/
 - **The hand-over to the customization screen:** New game, once allowed, calls one function in `src/main.ts` (`customize`). Until the customization screen is built (#51 to #53) it keeps the default choice and the opening starts exactly as `?new` does.
 
 ## Build status
-- [x] The backdrop, the gathering and the sign; the plain address opens on it, and it refits (one Begin button goes on as before: the auto save if there is one, else a new game)
-- [ ] New game and Continue, with a message for a save that cannot be read
-- [ ] Asking before New game erases a save
+- [x] The backdrop, the gathering and the sign; the plain address opens on it, and it refits
+- [x] New game and Continue, with a message for a save that cannot be read (`titleMenu`, `saveStatus`)
+- [x] Asking before New game erases a save

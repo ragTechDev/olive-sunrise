@@ -3,6 +3,8 @@
 import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
+import type { SaveStatus } from "./saves.ts";
+import { titleMenu, type TitleChoice } from "./systems/title/rules.ts";
 import type { Ctx } from "./world/types.ts";
 
 /** The zoom and the picture's size in game pixels, as `src/fit.ts` works them out for the window. */
@@ -22,8 +24,22 @@ export interface TitleHost {
     readonly touch: boolean;
 }
 
-/** Shows the title scene until the player chooses to begin. */
-export function runTitle(host: TitleHost): Promise<void> {
+/** The keys of the title scene's buttons, as the settings sheet's: the arrows or WASD move, Space, Z or Enter choose, Esc or X go back. */
+const MOVES: Readonly<Record<string, "up" | "down" | "left" | "right">> = {
+    ArrowUp: "up",
+    KeyW: "up",
+    ArrowDown: "down",
+    KeyS: "down",
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right"
+};
+const CHOOSE = ["Enter", "NumpadEnter", "Space", "KeyZ"];
+const BACK = ["Escape", "KeyX"];
+
+/** Shows the title scene until the player chooses to continue the auto save or to start a new game (`save` says what the auto save is). */
+export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice> {
     const { canvas, hud, page, touch } = host;
     const ctx = canvas.getContext("2d") as unknown as Ctx | null;
     if (!ctx) throw new Error("the canvas has no 2D context");
@@ -66,7 +82,7 @@ export function runTitle(host: TitleHost): Promise<void> {
         const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : undefined;
         observer?.observe(page);
 
-        const done = () => {
+        const done = (chosen: TitleChoice) => {
             cancelAnimationFrame(frame);
             window.clearTimeout(pending);
             window.removeEventListener("resize", onResize);
@@ -75,17 +91,30 @@ export function runTitle(host: TitleHost): Promise<void> {
             observer?.disconnect();
             screen.remove();
             canvas.removeAttribute("aria-hidden");
-            resolve();
+            resolve(chosen);
         };
-        const screen = TitleScreen(hud, done);
+        const menu = titleMenu(save);
+        const show = () => {
+            if (menu.chosen) return done(menu.chosen);
+            screen.show(titleView(menu.view, touch));
+        };
+        const screen = TitleScreen(hud, (index) => {
+            menu.choose(index);
+            show();
+        });
         const onKey = (event: KeyboardEvent) => {
-            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-            if (["Enter", "Space", "KeyZ"].includes(event.code)) {
-                event.preventDefault();
-                done();
-            }
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const move = MOVES[event.code];
+            if (move) menu.move(move);
+            else if (CHOOSE.includes(event.code)) {
+                if (!event.repeat) menu.choose();
+            } else if (BACK.includes(event.code)) menu.back();
+            else return;
+            // The keys are the menu's: Enter and Space do not also press the focused button.
+            event.preventDefault();
+            show();
         };
         window.addEventListener("keydown", onKey);
-        screen.show(titleView(touch));
+        show();
     });
 }

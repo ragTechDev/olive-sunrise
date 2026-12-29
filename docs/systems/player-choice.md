@@ -27,4 +27,5 @@ code: src/player/
 - [x] The choice is kept in the save, with defaults for old saves and bad parts
 - [x] `{camp}` in the words: dialogue, the quest line and the map's label (`fill` in `src/story/tokens.ts`)
 - [x] Links that say how to start skip the title scene (`startFrom`)
-- [ ] The title scene and the customization screen
+- [x] The title scene, with New game and Continue ([title scene](title-scene.md))
+- [ ] The customization screen
