@@ -27,7 +27,7 @@ import {
 import { drawRaster, paintRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { legPoseOf, type Direction } from "@ragtechdev/pixel-engine";
 import { SALMA_LOOK } from "../npcs/index.ts";
-import { NOUR_LOOK } from "../player/index.ts";
+import { playerLook } from "../player/index.ts";
 import { DUSK } from "../systems/day-clock/tuning.ts";
 import { theme } from "../theme.ts";
 import { inHand, small, whole } from "./item-art.ts";
@@ -189,7 +189,7 @@ const tableMap = trimRaster(toVariant(buildIcon("willage_map"), { size: 8 }));
  */
 const workLook = (time: number) => {
     const phase = (time % 0.9) / 0.9;
-    return { ...NOUR_LOOK, armPose: phase < 0.5 ? "work" : "reach", eyePose: phase > 0.55 && phase < 0.85 ? "closed" : "open" };
+    return { ...playerLook(), armPose: phase < 0.5 ? "work" : "reach", eyePose: phase > 0.55 && phase < 0.85 ? "closed" : "open" };
 };
 
 /** The camp's door to the family tent: where the opening shot comes to rest. */
@@ -331,25 +331,25 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const nourBody = showHero ? bodyLook(story.body, hero.moving) : undefined;
     const heroFacing = nourBody?.facing ?? hero.facing;
     const heroPose = !showHero
-        ? NOUR_LOOK
+        ? playerLook()
         : story.body.fainted
-          ? { ...NOUR_LOOK, ...nourBody?.look }
+          ? { ...playerLook(), ...nourBody?.look }
           : rt.work
             ? workLook(rt.time)
             : toss.flight?.item === "map" && !rt.mapFlying
-              ? { ...NOUR_LOOK, emote: "idea" }
+              ? { ...playerLook(), emote: "idea" }
               : story.copying === "work"
-                ? { ...NOUR_LOOK, ...scribbleLook(rt.time, 0) }
+                ? { ...playerLook(), ...scribbleLook(rt.time, 0) }
                 : story.eating
                   ? {
-                        ...NOUR_LOOK,
+                        ...playerLook(),
                         ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length],
                         armPose: "carry",
                         armSide: "right"
                     }
                   : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
-                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-                    : { ...NOUR_LOOK, ...nourBody?.look };
+                    ? { ...playerLook(), armPose: "carry", armSide: "right" }
+                    : { ...playerLook(), ...nourBody?.look };
     // Drained, her face is blue whatever she is doing.
     const heroLook = showHero && story.body.wear === "drained" ? { ...heroPose, complexion: "blue" as const } : heroPose;
     if (shadowed) {

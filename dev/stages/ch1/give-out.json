@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "story": {
     "state": {
       "phase": "parts",
@@ -40,7 +40,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 54.710984506574135
+        "charge": 54.31507596264963
       },
       "coins": 0,
       "cash": 3,
@@ -62,6 +62,8 @@
         1,
         2
       ],
+      "mapStowAsked": false,
+      "mapStowed": true,
       "pencilOwed": false,
       "gained": [],
       "held": [
@@ -110,6 +112,7 @@
     "day": 1,
     "hour": 13.452226233454294
   },
+  "player": {},
   "place": "camp",
   "hero": {
     "x": 336,

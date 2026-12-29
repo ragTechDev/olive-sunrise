@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "story": {
     "state": {
       "phase": "errand",
@@ -47,6 +47,8 @@
       "aidServed": false,
       "aidDelivered": false,
       "cardboardTaken": [],
+      "mapStowAsked": false,
+      "mapStowed": false,
       "pencilOwed": false,
       "gained": [],
       "held": [],
@@ -84,6 +86,7 @@
     "day": 1,
     "hour": 7.069795427198796
   },
+  "player": {},
   "place": "camp",
   "hero": {
     "x": 224,

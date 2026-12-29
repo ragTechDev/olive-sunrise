@@ -1,15 +1,19 @@
 // Saving and loading the game as one piece of text (the page keeps it in localStorage; see `src/saves.ts`). It holds the story (what the day
-// remembers and the time), where Nour is, and the rubble left in Fig Lane. People's strolling and the camp are made fresh on loading. A game is
+// remembers and the time), the player's choice of look and names, where Nour is, and the rubble left in Fig Lane. People's strolling and the camp are made fresh on loading. A game is
 // kept only at a quiet moment, never in the middle of a sentence, a fade, a hand-over or her work, so loading never lands half-way through one.
 import { createMover } from "@ragtechdev/pixel-engine";
 import { editMap } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH, type PlaceId } from "../places/index.ts";
+import { playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
 import type { StorySave } from "../story/index.ts";
 import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
-/** Bump this when the saved shape changes: an older save is then left alone, not loaded. */
-export const SAVE_VERSION = 4;
+/** Bump this when the saved shape changes: an older save is then left alone, not loaded, unless it is in `READS`. */
+export const SAVE_VERSION = 5;
+
+/** The versions a save may have and still load: 4 is 5 without the player's choice, which then takes the defaults. */
+const READS: readonly number[] = [4, SAVE_VERSION];
 
 interface Piece {
     readonly id: "rock_pile" | "rock_heap";
@@ -21,6 +25,8 @@ interface Piece {
 interface Save {
     readonly version: number;
     readonly story: StorySave;
+    /** Her look and the names the player chose (docs/systems/player-choice.md); cleaned on loading, and the defaults if it is missing. */
+    readonly player?: PlayerChoice;
     readonly place: PlaceId;
     readonly hero: { readonly x: number; readonly y: number; readonly facing: "up" | "down" | "left" | "right" };
     /** The rubble and the heap left in the yard. */
@@ -68,6 +74,7 @@ export const saveGame = (rt: Runtime): string | undefined => {
     const save: Save = {
         version: SAVE_VERSION,
         story: rt.story.snapshot(),
+        player: playerChoice(),
         place: rt.place,
         hero: { x: rt.hero.x, y: rt.hero.y, facing: rt.hero.facing },
         yard: rt.maps.house.objects
@@ -88,8 +95,9 @@ export const loadGame = (rt: Runtime, text: string): boolean => {
     } catch {
         return false;
     }
-    if (!save || save.version !== SAVE_VERSION || !save.story || !save.hero || !(save.place in rt.maps)) return false;
+    if (!save || !READS.includes(save.version) || !save.story || !save.hero || !(save.place in rt.maps)) return false;
     rt.story.restore(save.story);
+    setPlayerChoice(save.player);
     // The yard has the rubble the save has: the fresh map's piles come out, and the saved ones go in.
     const fresh = rt.maps.house;
     rt.maps.house = editMap(fresh, {

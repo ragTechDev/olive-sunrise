@@ -9,11 +9,12 @@ const cache = new Map<string, Raster | undefined>();
  * shown). Whatever they are doing in the world (sitting on the floor, lying down), the portrait stands neutral.
  */
 export const portraitOf = (speaker: string): Raster | undefined => {
-    if (!cache.has(speaker)) {
-        const look = LOOK_OF[speaker];
-        cache.set(speaker, look ? avatarPortrait({ ...look, bodyPose: "stand", legs: undefined, lieSide: undefined }) : undefined);
-    }
-    return cache.get(speaker);
+    const look = LOOK_OF[speaker];
+    // Kept by the look as well as the speaker: Nour's is the one the player chose, and may differ from the one drawn before.
+    const key = `${speaker}:${JSON.stringify(look)}`;
+    if (!cache.has(key))
+        cache.set(key, look ? avatarPortrait({ ...look, bodyPose: "stand", legs: undefined, lieSide: undefined }) : undefined);
+    return cache.get(key);
 };
 
 /** Paints a speaker's portrait on a canvas, or reports that there is none. */

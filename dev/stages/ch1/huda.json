@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "story": {
     "state": {
       "phase": "errand",
@@ -31,6 +31,8 @@
       "aidServed": false,
       "aidDelivered": false,
       "cardboardTaken": [],
+      "mapStowAsked": false,
+      "mapStowed": false,
       "pencilOwed": false,
       "gained": [],
       "held": [],
@@ -68,6 +70,7 @@
     "day": 1,
     "hour": 6.588929001204827
   },
+  "player": {},
   "place": "blue",
   "hero": {
     "x": 56,
