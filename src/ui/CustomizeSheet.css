@@ -1,0 +1,107 @@
+/*
+ * The customization screen: one sheet of paper with Nour's picture, a row per part of her look, and Begin and Back. Colours and font come
+ * from the theme (src/theme.ts). `--u` is one unit of the sheet: a game pixel at the page's zoom, but never more than a hundredth of the
+ * window's short side, so the whole sheet fits a phone held either way.
+ */
+.customize {
+  --u: min(calc(var(--scale, 4) * 1.25px), 1vmin);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100% - var(--u) * 6);
+  max-height: calc(100% - var(--u) * 6);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 5) calc(var(--u) * 6);
+  overflow: auto;
+  color: var(--ink);
+  font: calc(var(--u) * 3.6) / 1.25 var(--font);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.customize > :not(.paper) { position: relative; }
+.customize__body {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "title title"
+    "note note"
+    "preview rows"
+    "actions actions"
+    "keys keys";
+  align-items: center;
+  gap: calc(var(--u) * 1.5) calc(var(--u) * 5);
+}
+.customize__title { grid-area: title; margin: 0; font-size: calc(var(--u) * 6); font-weight: normal; text-align: center; color: var(--ink-accent); border-bottom: calc(var(--u) * 0.5) solid var(--sketch); padding-bottom: calc(var(--u) * 1); }
+.customize__note { grid-area: note; margin: 0; text-align: center; font-size: calc(var(--u) * 3); font-style: italic; color: var(--ink-accent); }
+
+/* Her picture: front and side, a fixed frame, the pixels kept square. */
+.customize__preview { grid-area: preview; margin: 0; display: flex; justify-content: center; gap: calc(var(--u) * 1); }
+.customize__figure { width: calc(var(--u) * 21 * 2.2); height: calc(var(--u) * 25 * 2.2); image-rendering: pixelated; }
+
+.customize__rows { grid-area: rows; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: calc(var(--u) * 0.6) calc(var(--u) * 1); }
+.customize__row { display: contents; }
+.customize__label { text-align: right; color: var(--ink-accent); padding-right: calc(var(--u) * 1); }
+.customize__middle { display: flex; flex-direction: column; align-items: center; min-width: calc(var(--u) * 34); }
+.customize__value { text-align: center; }
+.customize__row--idle .customize__value { font-style: italic; opacity: 0.6; }
+.customize__pips { display: flex; gap: calc(var(--u) * 0.8); height: calc(var(--u) * 1.2); }
+.customize__pip { width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; border: calc(var(--u) * 0.25) solid var(--sketch); box-sizing: border-box; }
+.customize__pip--on { background: var(--ink-accent); border-color: var(--ink-accent); }
+
+/* The arrows either side of a row: big enough for a thumb. */
+.customize__step {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--u) * 7);
+  min-height: calc(var(--u) * 7);
+  font: calc(var(--u) * 5) / 1 var(--font);
+  color: var(--ink);
+  border: calc(var(--u) * 0.4) solid transparent;
+  border-radius: calc(var(--u) * 1.5);
+}
+.customize__step:hover { color: var(--ink-accent); }
+.customize__step:focus-visible { border-color: var(--sketch); color: var(--ink-accent); background: var(--paper-warm); }
+.customize__row:focus-within .customize__label { text-decoration: underline; text-decoration-thickness: calc(var(--u) * 0.4); }
+
+.customize__actions { grid-area: actions; display: flex; justify-content: center; gap: calc(var(--u) * 6); padding-top: calc(var(--u) * 1); }
+.customize__button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-align: center;
+  min-height: calc(var(--u) * 8);
+  min-width: calc(var(--u) * 24);
+  padding: calc(var(--u) * 1) calc(var(--u) * 4);
+  color: var(--ink);
+  font: calc(var(--u) * 4.4) / 1.2 var(--font);
+  border: calc(var(--u) * 0.4) solid var(--sketch);
+  border-radius: calc(var(--u) * 1.5);
+}
+.customize__button--main { background: var(--paper-warm); color: var(--ink-accent); }
+.customize__button:hover,
+.customize__button:focus-visible { color: var(--ink-accent); outline: calc(var(--u) * 0.5) solid var(--ink-accent); outline-offset: calc(var(--u) * 0.5); }
+.customize__keys { grid-area: keys; margin: 0; text-align: center; font-size: calc(var(--u) * 2.8); color: var(--ink-accent); opacity: 0.8; }
+
+/* A tall window (a phone held upright): the picture over the rows. */
+@media (max-aspect-ratio: 4/5) {
+  .customize__body {
+    grid-template-columns: auto;
+    grid-template-areas: "title" "note" "preview" "rows" "actions" "keys";
+  }
+  .customize__figure { width: calc(var(--u) * 21 * 1.8); height: calc(var(--u) * 25 * 1.8); }
+}
+/* A short window (a phone held sideways): a smaller picture, the rows closer together. */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .customize { padding: calc(var(--u) * 3) calc(var(--u) * 5); }
+  .customize__body { gap: calc(var(--u) * 0.6) calc(var(--u) * 4); }
+  .customize__note { display: none; }
+  .customize__step { min-height: calc(var(--u) * 6); }
+  .customize__pips { display: none; }
+}

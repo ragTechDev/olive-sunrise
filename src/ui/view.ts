@@ -9,12 +9,15 @@ import { nameOf } from "../npcs/index.ts";
 import * as relationshipsTextEn from "../systems/relationships/text.ts";
 import { FAMILY } from "../systems/relationships/rules.ts";
 import { words } from "../i18n/index.ts";
+import * as playerTextEn from "../player/text.ts";
+import { LOOK_ROWS, rowApplies, type LookPick, type LookRowId } from "../player/rules.ts";
 
 const text = words(textEn);
 const calendar = words(calendarEn);
 const tradeText = words(tradeTextEn);
 const settingsText = words(settingsTextEn);
 const relationshipsText = words(relationshipsTextEn);
+const playerText = words(playerTextEn);
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;
@@ -317,5 +320,58 @@ export function contactsView(story: Story): ContactsView {
         empty: relationshipsText.CONTACTS_EMPTY,
         call: relationshipsText.CONTACTS_CALL,
         keys: relationshipsText.CONTACTS_KEYS
+    };
+}
+
+/** One row of the customization screen: a part of her look, the option it has and where that is in the list. */
+export interface LookRowView {
+    readonly id: LookRowId;
+    readonly label: string;
+    /** The option's name, or "Not worn" when the row changes nothing with the rest of the pick. */
+    readonly value: string;
+    readonly index: number;
+    readonly count: number;
+    readonly applies: boolean;
+    readonly previous: string;
+    readonly next: string;
+}
+
+/** What the customization screen shows for a pick of her look, with no DOM. */
+export interface CustomizeView {
+    readonly title: string;
+    readonly note: string;
+    readonly preview: string;
+    readonly rows: readonly LookRowView[];
+    readonly confirm: string;
+    readonly back: string;
+    readonly keys: string;
+}
+
+export function customizeView(pick: LookPick, touch: boolean): CustomizeView {
+    return {
+        title: playerText.TITLE,
+        note: playerText.NOTE,
+        preview: playerText.PREVIEW_LABEL,
+        rows: LOOK_ROWS.map((row) => {
+            const label = playerText.ROWS[row.id] ?? row.id;
+            const applies = rowApplies(pick, row.id);
+            const index = Math.max(
+                0,
+                row.options.findIndex((option) => option.id === pick[row.id])
+            );
+            return {
+                id: row.id,
+                label,
+                value: applies ? (playerText.OPTIONS[row.id]?.[pick[row.id]] ?? pick[row.id]) : playerText.NOT_WORN,
+                index,
+                count: row.options.length,
+                applies,
+                previous: format(playerText.PREVIOUS, { row: label }),
+                next: format(playerText.NEXT, { row: label })
+            };
+        }),
+        confirm: playerText.CONFIRM,
+        back: playerText.BACK,
+        keys: byInput(playerText.KEYS, touch)
     };
 }

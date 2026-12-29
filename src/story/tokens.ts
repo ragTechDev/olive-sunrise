@@ -33,7 +33,9 @@ export const PARAMS = [
     "used",
     "size",
     "things",
-    "name"
+    "name",
+    "row",
+    "max"
 ] as const;
 
 /** What fills the slots of a message, by name. */
