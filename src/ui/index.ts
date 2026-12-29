@@ -5,6 +5,7 @@ import "./HudColumn.css";
 import { el } from "./dom.ts";
 import { mountPaperFilters } from "./paper.ts";
 import { DialogueBox } from "./DialogueBox.ts";
+import { NoticeModal } from "./NoticeModal.ts";
 import { MapIcon } from "./MapIcon.ts";
 import { MapSheet } from "./MapSheet.ts";
 import { NotebookNote } from "./NotebookNote.ts";
@@ -42,6 +43,7 @@ export function mountUi(story: Story, input?: Input, root = document.querySelect
         NotebookNote(root),
         MapSheet(root),
         PamphletSheet(root),
+        NoticeModal(root),
         BookSheet(root),
         ContactsSheet(root),
         SettingsIcon(root),

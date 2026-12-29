@@ -104,6 +104,14 @@ run();
 requestAnimationFrame(() => setTimeout(() => world.warmCamp(), 0));
 canvas.parentElement?.setAttribute("data-ready", "");
 mountUi(world.story, world.game.input);
+// The map flies to the centre of where its icon sits, so the page tells the game where that is.
+world.setMapIconAt(() => {
+    const icon = document.querySelector<HTMLElement>(".map-icon");
+    const box = canvas.getBoundingClientRect();
+    if (!icon || icon.hidden || !box.width) return undefined;
+    const at = icon.getBoundingClientRect();
+    return { x: (at.left + at.width / 2 - box.left) / box.width, y: (at.top + at.height / 2 - box.top) / box.height };
+});
 
 const refit = () => {
     const next = size();
@@ -138,7 +146,8 @@ document.addEventListener(
 function escape() {
     const story = world.story;
     if (story.settings.open) story.backSettings();
-    else if (!(story.contactsOpen || story.bookOpen || story.pamphletOpen || story.mapOpen || story.panel)) story.toggleSettings();
+    else if (!(story.notice || story.contactsOpen || story.bookOpen || story.pamphletOpen || story.mapOpen || story.panel))
+        story.toggleSettings();
 }
 
 // M opens and closes the map once Nour has it; E keeps what she holds in her bag (B on the pad); I opens and closes the bag.

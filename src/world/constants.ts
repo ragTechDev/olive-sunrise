@@ -16,6 +16,8 @@ export const GAIN_SECONDS = 1.4;
 export const RUN_SPEED = 44;
 /** Seconds the map takes to pass from Huda's hand to Nour's. */
 export const HANDOFF = 0.9;
+/** Seconds the map takes to fade out over the icon's place, before the icon fades in. */
+export const MAP_FADE = 0.25;
 export const ACTIONS = ["a", "b", "start", "up", "down", "left", "right"] as const;
 /** Seconds she works at a pile of rubble while it shrinks. */
 export const WORK_SECONDS = 2.4;

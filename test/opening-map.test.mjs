@@ -3,7 +3,22 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import { PILES } from "../src/places/index.ts";
-import { advance, settle, tap, rubbleBlocks, walk, goTo, talk, outside, getMap, faceTile } from "./helpers.mjs";
+import {
+    advance,
+    settle,
+    tap,
+    rubbleBlocks,
+    walk,
+    goTo,
+    talk,
+    outside,
+    getMap,
+    faceTile,
+    toGather,
+    leaveBlue,
+    gatherCardboard,
+    getPencil
+} from "./helpers.mjs";
 import { TRAVEL_HOURS } from "../src/systems/day-clock/tuning.ts";
 
 test("choosing the house on the map takes her there at once, from inside a tent, and the clearing begins", () => {
@@ -153,4 +168,69 @@ test("Huda gives the pencil back with the map, and Amal's heart fills when Nour 
     assert.equal(w.story.items.pencil ?? 0, 0, "given back");
     const after = w.story.relationships.find((r) => r.id === "amal")?.points ?? 0;
     assert.ok(after > before && after >= 3, `a whole heart (${before} to ${after})`);
+});
+
+/** Plays on to the moment Nour has been given the map, and taps through what is said until the box about the map is up. */
+const untilMapBox = (w) => {
+    toGather(w);
+    leaveBlue(w);
+    gatherCardboard(w);
+    getPencil(w);
+    goTo(w, 14, 12);
+    walk(w, "up", 24);
+    faceTile(w, 3, 3, 1);
+    tap(w, "a");
+    advance(w, 90);
+    talk(w); // "sit beside me"
+    for (let i = 0; i < 2400 && !w.story.busy && w.story.phase !== "map"; i += 1) advance(w);
+    for (let i = 0; i < 400 && !w.story.notice; i += 1) tap(w, "a");
+};
+
+test("the map is shown moving to the icon on first receipt: a box, then the flight, and the icon only once it lands", () => {
+    const w = createWorld();
+    untilMapBox(w);
+    assert.match(`${w.story.notice.title} ${w.story.notice.item}`, /received map/i, "a card tells her she has the map");
+    assert.equal(w.story.notice.icon, "map");
+    assert.equal(w.story.dialogue.active, false, "it is a card in the middle of the screen, not a speaker's line");
+    assert.equal(w.save(), undefined, "nothing is kept while it is open");
+    assert.equal(w.story.hasMap, true);
+    assert.equal(w.story.mapIconShown, false, "no icon while the box is up");
+    advance(w, 60);
+    assert.equal(w.story.mapIconShown, false, "the box waits for the player");
+    // Dismiss it (a tap moves the words on): the map leaves her hands for the icon.
+    tap(w, "a");
+    assert.equal(w.story.notice, undefined, "A puts the card away");
+    assert.equal(w.story.mapIconShown, false, "the map is in the air: no icon yet");
+    assert.equal(w.save(), undefined, "and it is no moment to keep the game");
+    advance(w, 120);
+    assert.equal(w.story.mapIconShown, true, "the icon appears when the map lands");
+    assert.ok(w.save(), "a quiet moment again");
+});
+
+test("the map's journey to the icon plays once: a game loaded after it shows the icon at once and plays nothing", () => {
+    const w = createWorld();
+    untilMapBox(w);
+    tap(w, "a");
+    while (w.story.busy) tap(w, "a");
+    advance(w, 120);
+    const text = w.save();
+    assert.ok(text);
+    const b = createWorld();
+    assert.equal(b.load(text), true);
+    assert.equal(b.story.mapIconShown, true);
+    advance(b, 3);
+    assert.equal(b.save() !== undefined, true, "no flight begins by itself");
+    assert.equal(b.story.busy, false, "and no box is said again");
+});
+
+test("an older save that has the map keeps its icon", () => {
+    const w = createWorld();
+    getMap(w);
+    advance(w, 120);
+    assert.equal(w.story.mapIconShown, true);
+    const saved = JSON.parse(w.save());
+    delete saved.story.state.mapStowed;
+    const b = createWorld();
+    assert.equal(b.load(JSON.stringify(saved)), true);
+    assert.equal(b.story.mapIconShown, true);
 });

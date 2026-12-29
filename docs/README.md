@@ -168,6 +168,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
 | S-money | [System: Money (cash and digital coins)](systems/money.md) | built | – |
+| S-notice | [System: Notice (receiving an item, unlocking an achievement)](systems/notice.md) | built | – |
 | S-phone | [System: Phone (the clock and the wallet)](systems/phone.md) | built | – |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built | – |

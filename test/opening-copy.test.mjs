@@ -178,3 +178,29 @@ test("children are out at play by the classroom tent, so it can be found by ear,
         "the classroom is empty: they are out at play"
     );
 });
+
+test("while they copy, the two write and blink, out of step, and the picture's passing ends soon before Huda speaks", async () => {
+    const { scribbleLook } = await import("../src/chapters/ch1/opening/copy/choreography.ts");
+    const { PASS_FROM, PASS_SECONDS, COPY_SECONDS, STROKE_SECONDS } = await import("../src/chapters/ch1/opening/copy/tuning.ts");
+    const looks = Array.from({ length: 200 }, (_, i) => scribbleLook(i * 0.05, 0));
+    assert.ok(looks.some((l) => l.armPose === "work") && looks.some((l) => l.armPose === "reach"), "the hand goes out and back");
+    assert.ok(looks.some((l) => l.eyePose === "closed") && looks.some((l) => l.eyePose === "open"), "the eyes close now and then");
+    assert.notDeepEqual(scribbleLook(0.5, 0), scribbleLook(0.5, 1), "Huda is not in step with Nour");
+    assert.ok(STROKE_SECONDS > 0);
+    const w = createWorld();
+    toGather(w);
+    leaveBlue(w);
+    gatherCardboard(w);
+    getPencil(w);
+    hudaTalk(w);
+    advance(w, 90);
+    talk(w);
+    let passed;
+    for (let i = 0; i < 2400 && !w.story.busy; i += 1) {
+        advance(w);
+        if (passed === undefined && w.transitioning()) passed = w.story.copyProgress;
+    }
+    assert.ok(passed >= PASS_FROM - 0.02, "the fade starts late in the copying");
+    const gap = COPY_SECONDS - (passed * COPY_SECONDS + 2 * PASS_SECONDS);
+    assert.ok(gap >= 0 && gap < 1.5, "so Huda speaks soon after it");
+});

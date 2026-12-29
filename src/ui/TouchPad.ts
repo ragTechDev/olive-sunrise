@@ -126,7 +126,13 @@ export function TouchPad(parent: HTMLElement, input: Input): Component {
         update(story) {
             // A tap anywhere moves the words on, so those are the moments it is read for.
             choosing = (story.dialogue.line?.choices?.length ?? 0) > 0;
-            reading = story.busy || story.contactsOpen || story.bookOpen || story.pamphletOpen || story.openingTime !== undefined;
+            reading =
+                story.busy ||
+                story.notice !== undefined ||
+                story.contactsOpen ||
+                story.bookOpen ||
+                story.pamphletOpen ||
+                story.openingTime !== undefined;
         }
     };
 }

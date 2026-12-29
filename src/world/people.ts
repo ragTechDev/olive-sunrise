@@ -6,6 +6,7 @@ import { SUNSET } from "../systems/day-clock/tuning.ts";
 import { homeFrom, type Roam } from "../npcs/index.ts";
 import { FATHER_PATH } from "../places/index.ts";
 import { FATHER_SPEED, RUN_SPEED, STROLL_SPEED, feetOf, overlap } from "./constants.ts";
+import { scribbleLook } from "../chapters/ch1/opening/copy/choreography.ts";
 import { planOf } from "./plan.ts";
 import { intoSea, open } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
@@ -13,6 +14,7 @@ import type { Mob } from "./types.ts";
 
 /** How a person looks right now: their own look, in the pose their schedule gives them, or else the pose of their idle loop. */
 export const lookOf = (rt: Runtime, m: Mob): object => {
+    if (m.def.id === "huda" && rt.story.copying === "work") return { ...m.def.look, ...scribbleLook(rt.time, 1) };
     const pose = planOf(rt, m.def).pose;
     if (pose) return { ...m.def.look, ...pose };
     const idle = m.def.idle;

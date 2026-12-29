@@ -33,6 +33,8 @@ export interface World {
     readonly canAct: () => boolean;
     /** Where that thing is on the picture, as a fraction of its width and height from the top-left (the touch button floats there). */
     readonly actAt: () => { readonly x: number; readonly y: number } | undefined;
+    /** Tells the game where the map icon is on the screen (fractions of the picture, to its centre), for the map to fly to. */
+    readonly setMapIconAt: (at: () => { readonly x: number; readonly y: number } | undefined) => void;
     /** Whether the screen is fading between one place and another. */
     readonly transitioning: () => boolean;
     /** Whether the hero's feet fit on a tile right now. */

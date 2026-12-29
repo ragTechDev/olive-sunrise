@@ -61,7 +61,9 @@ button.map-sheet__area { cursor: pointer; outline: none; }
   pointer-events: none;
   filter: drop-shadow(var(--u) 0 0 var(--ink)) drop-shadow(calc(var(--u) * -1) 0 0 var(--ink)) drop-shadow(0 var(--u) 0 var(--ink)) drop-shadow(0 calc(var(--u) * -1) 0 var(--ink));
 }
-.map-sheet__strip {
+/* Also the name on a receipt card (NoticeModal), so an item is named the way a place is. */
+.map-sheet__strip,
+.notice-modal__strip {
   display: block;
   padding: 0 calc(var(--u) * 5);
   height: calc(var(--u) * 7);

@@ -5,7 +5,17 @@ import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { COPY_SEAT_DROP, COPY_SEATS, COPY_WAY } from "../../../../places/index.ts";
 import { STROLL_SPEED } from "../../../../world/constants.ts";
 import { heroOpen } from "../../../../world/rooms.ts";
+import { BLINK_EVERY, BLINK_SECONDS, STROKE_SECONDS } from "./tuning.ts";
 import type { Runtime } from "../../../../world/runtime.ts";
+
+/**
+ * How one of them looks while they copy: the hand goes out and back with each stroke of the pencil and the eyes close for a moment now and
+ * then. `seed` keeps the two from moving in step.
+ */
+export const scribbleLook = (time: number, seed: number) => ({
+    armPose: Math.floor((time + seed * 0.31) / STROKE_SECONDS) % 2 ? "reach" : "work",
+    eyePose: (time + seed * 1.7) % BLINK_EVERY < BLINK_SECONDS ? "closed" : "open"
+});
 
 /** If something holds them up for longer than this, they are put at their seats. */
 const WALK_LIMIT = 6;

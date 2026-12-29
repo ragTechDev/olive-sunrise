@@ -16,9 +16,10 @@
 .settings-icon:hover,
 .settings-icon:focus-visible { outline: none; opacity: 1; }
 .settings-icon__image { width: calc(var(--scale, 4) * 6px); height: auto; image-rendering: pixelated; }
-/* Held sideways on a phone the cog is the same size as upright, tucked just below the A button (TouchPad.css), centred under it. */
+/* Held sideways on a phone the cog is the same size as upright and sits just above the A button (TouchPad.css), centred over it, well off the bottom edge where
+   the system gestures take taps. A's top is the pad's 3 units and the cluster's lift (17 units less 30px) above the bottom, plus the button's 32px and 60px. */
 @media (pointer: coarse) and (orientation: landscape) {
-  .settings-icon { right: calc(max(env(safe-area-inset-right, 0px), 5vw) + 8px); bottom: 2px; padding: 4px; }
+  .settings-icon { right: calc(var(--scale, 4) * 4px + max(env(safe-area-inset-right, 0px), 5vw) + 8px); bottom: calc(var(--scale, 4) * 20px + 68px); padding: 4px; }
   .settings-icon__image { width: 36px; }
 }
 /* Held upright on a phone the cog is thumb-sized too, in screen pixels, so it does not follow the picture's zoom. */
