@@ -10,6 +10,7 @@ import { NAME_OF, nameOf } from "../src/npcs/index.ts";
 import * as maryam from "../src/npcs/maryam/dialogue/moments.ts";
 import * as dalia from "../src/npcs/dalia/dialogue/anyday.ts";
 import * as mapText from "../src/places/world-map/text.ts";
+import * as campText from "../src/places/camp/text.ts";
 import { MAP_AREAS } from "../src/places/index.ts";
 
 // A words file of the shapes the game uses, standing in for one under `src/`.
@@ -28,6 +29,7 @@ register({ path: "src/npcs/maryam/dialogue/moments.ts", exports: maryam });
 register({ path: "src/npcs/dalia/dialogue/anyday.ts", exports: dalia });
 register({ path: "src/npcs/names.ts", exports: { NAMES: NAME_OF } });
 register({ path: "src/places/world-map/text.ts", exports: mapText });
+register({ path: "src/places/camp/text.ts", exports: campText });
 
 const arabic = {
     path: "src/chapters/ch1/opening/test/text.ts",
@@ -127,7 +129,8 @@ test("a place's name on the map follows the language chosen after the module loa
     const camp = MAP_AREAS.find((a) => a.id === "camp");
     use("en");
     assert.equal(camp.name, "Tent City");
-    use("ar", [{ path: "src/places/world-map/text.ts", exports: { AREA_NAMES: { camp: "مدينة الخيام" } } }]);
+    // The camp's label is `{camp}`: a language names the camp in its own file, and the player's choice still comes first.
+    use("ar", [{ path: "src/places/camp/text.ts", exports: { NAME: "مدينة الخيام" } }]);
     assert.equal(camp.name, "مدينة الخيام");
     assert.equal(MAP_AREAS.find((a) => a.id === "house").name, "Fig Lane", "a name it lacks stays English");
     use("en");

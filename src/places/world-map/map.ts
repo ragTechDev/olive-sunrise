@@ -15,6 +15,7 @@ import {
     type Unlock
 } from "./routes.ts";
 import { words } from "../../i18n/index.ts";
+import { fill } from "../../story/tokens.ts";
 
 const text = words(textEn);
 
@@ -73,9 +74,10 @@ export function nextPlace(from: Travel, way: Way, open: ReadonlySet<string>): Tr
 
 export const MAP_AREAS: readonly MapArea[] = (Object.keys(AREA_RECTS) as (keyof typeof AREA_RECTS)[]).map((id) => ({
     id,
-    // Read when shown, not when this file loads: the language is chosen after the imports run (`words` in `src/i18n`).
+    // Read when shown, not when this file loads: the language is chosen after the imports run (`words` in `src/i18n`), and the camp's is the
+    // name the player chose (`{camp}`).
     get name() {
-        return text.AREA_NAMES[id];
+        return fill(text.AREA_NAMES[id]);
     },
     ...AREA_RECTS[id]
 }));

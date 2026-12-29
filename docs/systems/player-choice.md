@@ -24,5 +24,5 @@ code: src/player/
 
 ## Build status
 - [x] The choice is kept in the save, with defaults for old saves and bad parts
-- [ ] `{camp}` in the words
+- [x] `{camp}` in the words: dialogue, the quest line and the map's label (`fill` in `src/story/tokens.ts`)
 - [ ] The title scene and the customization screen

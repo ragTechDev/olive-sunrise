@@ -52,7 +52,8 @@ test("ids follow the folders, so they read as where the words are", () => {
     assert.equal(all.get("npcs.maryam.moments.dust-scarf.lines.0"), "You are going to the house? Take a scarf for the dust.");
     assert.equal(all.get("ch1.opening.hints.HINT_MAP.touch"), "Press Start, move with the pad and press A on the house.");
     assert.equal(all.get("ui.PRESS.next.keys"), "Press Space");
-    assert.equal(all.get("places.world-map.AREA_NAMES.camp"), "Tent City");
+    assert.equal(all.get("places.world-map.AREA_NAMES.camp"), "{camp}");
+    assert.equal(all.get("places.camp.NAME"), "Tent City");
     assert.equal(all.get("systems.stamina.AFTER.tired.0"), "Whew. I am slowing down. Something to eat would help.");
     assert.equal(all.get("ch1.opening.copy.HUDA_SEES.pieces.one"), "{count} piece of cardboard");
 });

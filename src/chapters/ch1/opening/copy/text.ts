@@ -1,4 +1,4 @@
-// Words and numbers only: the second copy of the committee's map. Huda cannot give hers away, so Nour finds cardboard in Tent City and a pencil
+// Words and numbers only: the second copy of the committee's map. Huda cannot give hers away, so Nour finds cardboard in {camp} and a pencil
 // at the classroom tent, and the two of them copy the map side by side (docs/story/chapters/ch1/quests/Q-map.md).
 import type { Line } from "@ragtechdev/pixel-engine";
 import type { ByInput, Counted, Message, Pick, Talk } from "../../../../content/types.ts";
@@ -20,7 +20,7 @@ export const HUDA_COPY: Talk[] = [
     },
     {
         speaker: "huda",
-        text: "The flattened boxes left over from the aid deliveries will do: they are lying about Tent City, where the unpacking was done. Pencils are harder: Amal keeps the only ones, at the classroom tent, the long green one on the east side. You will hear the children before you see it."
+        text: "The flattened boxes left over from the aid deliveries will do: they are lying about {camp}, where the unpacking was done. Pencils are harder: Amal keeps the only ones, at the classroom tent, the long green one on the east side. You will hear the children before you see it."
     },
     { speaker: "nour", text: "", emote: "idea" }
 ];
@@ -108,7 +108,7 @@ export const AMAL_TUCKED: Talk[] = [
 ];
 
 /** The quest line at each step of finding what the copy needs. */
-export const QUEST_CARDBOARD: Message = "Find flat pieces of cardboard around Tent City: {found} of {goal}.";
+export const QUEST_CARDBOARD: Message = "Find flat pieces of cardboard around {camp}: {found} of {goal}.";
 export const QUEST_PENCIL = "Find the classroom tent, the long green one on the east side, and ask Amal for a pencil.";
 export const QUEST_COPY = "Take the cardboard and the pencil to Huda in the blue tent.";
 export const QUEST_COPYING = "Copy the committee's map with Huda.";

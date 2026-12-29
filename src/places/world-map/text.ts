@@ -3,7 +3,7 @@ import type { Message } from "../../content/types.ts";
 
 export const AREA_NAMES: Readonly<Record<"house" | "camp" | "school" | "market" | "orchard" | "shore", Message>> = {
     house: "Fig Lane",
-    camp: "Tent City",
+    camp: "{camp}",
     school: "The school",
     market: "The market",
     orchard: "The orchard",

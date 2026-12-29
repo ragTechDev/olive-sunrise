@@ -9,6 +9,7 @@ status: idea
 > A proposal, not canon. Everything here is a layout and a look to react to; the names and what the tents are for are working names.
 
 - **What it was before, and what it is now:** the street's families, now living in tents by the sea. It was called the camp; it is now Tent City, a place people have made their own.
+- **Its name is the player's:** "Tent City" is the default; the player may name it before the opening ([player choice](../../systems/player-choice.md)). Words that name it write `{camp}` (the default is `src/places/camp/text.ts`), never the name itself; "the camp" as a plain noun stays as it is.
 - **Who passes through it, and when:** everyone Nour knows, from the first morning. The family tent and Huda's blue tent are where they were; the neighbours stroll between them.
 - **Objects on the ground that tell a story:** washing on a line, a stove with a pot on it, pails and jugs by the tents, a board outside the classroom with a book left on the ground, the humanitarian tent's crates, sacks and barrels, two ruined houses with rubble and stones at their feet, and sticks and stones along the beach.
 - **Colours and feel:** tents of every colour on bare earth, the sea along the east side, with a pale sand beach (the one bright ground in a dark, ash-coloured city) between the earth and the water, and rubble in the earth round the two ruins. Warm and lived in, not bleak.

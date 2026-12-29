@@ -1,13 +1,15 @@
-// Words that name the player are written with a token, so they follow whatever she is called (her name is a working name, and she will be
-// customized): `{player}` becomes her name when a line is shown. A message that takes numbers names its slots the same way (`{found} of
+// Words that name the player or the camp are written with a token, so they follow whatever the player chose (docs/systems/player-choice.md):
+// `{player}` becomes her name and `{camp}` the tent city's when a line is shown. A message that takes numbers names its slots the same way (`{found} of
 // {goal}`), and they are filled here, so the words themselves stay plain data.
 import { NOUR_NAME, playerChoice } from "../player/index.ts";
-import { locale, t } from "../i18n/index.ts";
+import * as campText from "../places/camp/text.ts";
+import { locale, t, words } from "../i18n/index.ts";
 import type { ByInput, Counted, Message, Talk } from "../content/types.ts";
 
 export const PLAYER_TOKEN = "{player}";
+export const CAMP_TOKEN = "{camp}";
 
-/** Every slot a message may name besides `{player}`. A slot not listed is a typo, shown to the player as written (`test/text.test.mjs`). */
+/** Every slot a message may name besides `{player}` and `{camp}`. A slot not listed is a typo, shown to the player as written (`test/text.test.mjs`). */
 export const PARAMS = [
     "count",
     "found",
@@ -40,15 +42,21 @@ export type Params = Readonly<Partial<Record<(typeof PARAMS)[number], string | n
 /** The name the player chose for her, or else her name in the language in use (`src/npcs/names.<locale>.ts`), or the English. */
 export const playerName = (): string => playerChoice().name ?? t("npcs.names.NAMES.nour") ?? NOUR_NAME;
 
-/** The words with the player's name put in. */
-export const fill = (text: string, player: string = playerName()): string => text.split(PLAYER_TOKEN).join(player);
+/** The name the player chose for the tent city, or else its name in the language in use (`src/places/camp/text.ts`). */
+export const campName = (): string => playerChoice().camp ?? words(campText).NAME;
+
+/**
+ * The words with her name and the camp's put in. Both in one pass, so a name is never read again as words: whatever it holds stays plain text.
+ */
+export const fill = (text: string, player: string = playerName(), camp: string = campName()): string =>
+    text.replace(/\{(player|camp)\}/g, (_, token: string) => (token === "player" ? player : camp));
 
 /** A line with its words filled. */
 export const filled = <T extends Pick<Talk, "text">>(line: T, player?: string): T => ({ ...line, text: fill(line.text, player) });
 
 /**
- * A message with its slots filled from `params`, numbers written as the language in use writes them. `{player}` and any slot not given are
- * left as written, for `fill` to do later.
+ * A message with its slots filled from `params`, numbers written as the language in use writes them. `{player}`, `{camp}` and any slot not given
+ * are left as written, for `fill` to do later.
  */
 export const format = (text: Message, params: Params): string =>
     text.replace(/\{(\w+)\}/g, (slot, name: string) => {

@@ -1,6 +1,6 @@
 // Chapter 1: the opening arc as a story. Each step in `opening/<step>/` has its rules (`rules.ts`) and its words (`text.ts`).
 import * as hintsTextEn from "./opening/hints.text.ts";
-import { byInput } from "../../story/tokens.ts";
+import { byInput, fill } from "../../story/tokens.ts";
 import * as favoursTextEn from "./opening/errand/favours.text.ts";
 import { createContext } from "../../story/context.ts";
 import { createState } from "../../story/state.ts";
@@ -317,7 +317,8 @@ export function createStory(touch: () => boolean = () => false): Story {
         },
         yousef: errand.yousef,
         get quest() {
-            return quest();
+            // Her name and the camp's are put in as it is shown (`{player}`, `{camp}`).
+            return fill(quest());
         },
         get cleared() {
             return s.cleared;
