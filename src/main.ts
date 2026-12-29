@@ -7,6 +7,8 @@ import { isTouch } from "./touch.ts";
 import { fit as fitView } from "./fit.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
+import { mountPaperFilters } from "./ui/paper.ts";
+import { runTitle } from "./title.ts";
 import { setLocale } from "./i18n/load.ts";
 import { words } from "./i18n/index.ts";
 import * as uiTextEn from "./ui/text.ts";
@@ -36,6 +38,21 @@ const size = () => {
     const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
     return fitView(win, isTouch() && win.width > win.height);
 };
+const params = new URLSearchParams(window.location.search);
+// Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the
+// build leaves them out.
+const stages = (
+    import.meta.env.DEV ? import.meta.glob("../dev/stages/*/*.json", { query: "?raw", import: "default", eager: true }) : {}
+) as Record<string, string>;
+// A link that says how to start skips the title scene (src/start.ts). The plain address opens on it (docs/systems/title-scene.md), and the game is
+// made only once the player leaves it, so nothing plays or saves behind it.
+const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
+const hud = document.querySelector<HTMLElement>("#hud") ?? document.body;
+if (opening.kind === "title") {
+    mountPaperFilters();
+    await runTitle({ canvas, hud, page, size, touch: isTouch() });
+}
+
 let fit = size();
 const world = createWorld(fit.view, isTouch);
 // The sea's pictures are made just after the page first appears, not before it: the opening waits, in the dark, until they are all made, so its slow
@@ -46,29 +63,17 @@ attachKeyboard(window, world.game.input);
 // Saved games (src/saves.ts): the game is kept as she plays and comes back where she left it. `?new` starts again; `?slot=name` opens a slot made
 // from the console (`oliveSave.save("name")`), to test a stage without replaying the day.
 const saves = createSaves(world, window.localStorage);
-const params = new URLSearchParams(window.location.search);
-// Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the
-// build leaves them out.
-const stages = (
-    import.meta.env.DEV ? import.meta.glob("../dev/stages/*/*.json", { query: "?raw", import: "default", eager: true }) : {}
-) as Record<string, string>;
 const stage = params.get("stage");
 const stageText = stage ? stages[`../dev/stages/${stage}.json`] : undefined;
 if (stage && !stageText && import.meta.env.DEV) {
     const names = Object.keys(stages).map((path) => path.replace("../dev/stages/", "").replace(/\.json$/, ""));
     console.warn(`No stage "${stage}". The stages that exist: ${names.join(", ")}.`);
 }
-// A link that says how to start skips the title scene (src/start.ts). Until the title scene is built, the plain address goes on as before: the
-// auto save, if there is one.
-const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
 if (opening.kind === "new") saves.clear();
 else if (opening.kind === "stage") world.load(stages[`../dev/stages/${opening.stage}.json`]!);
 else saves.load(opening.slot);
 // The debug panel (docs/systems/debug-panel.md): dev only, and imported on demand so the build leaves it out.
-if (import.meta.env.DEV)
-    void import("./debug/DebugPanel.ts").then(({ mountDebugPanel }) =>
-        mountDebugPanel({ host: world, stages }, document.querySelector<HTMLElement>("#hud") ?? document.body)
-    );
+if (import.meta.env.DEV) void import("./debug/DebugPanel.ts").then(({ mountDebugPanel }) => mountDebugPanel({ host: world, stages }, hud));
 let saveOff = false;
 const keepSaved = () => void (saveOff || saves.save());
 window.setInterval(keepSaved, 4000);
