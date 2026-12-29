@@ -203,3 +203,80 @@ test("an unknown stage name is named in the console and does not stop the game",
     const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
     assert.match(main, /console\.(warn|info|log)\([^)]*stage/s, "main.ts says which stages exist");
 });
+
+test("the player's choice of look and names is kept in the save and comes back on loading", async () => {
+    const { playerChoice, playerLook, setPlayerChoice, NOUR_LOOK } = await import("../src/player/index.ts");
+    const { fill, playerName } = await import("../src/story/tokens.ts");
+    const { nameOf } = await import("../src/npcs/index.ts");
+    try {
+        const w = midway();
+        setPlayerChoice({ name: "Layla", camp: "Sea Camp" });
+        const store = storage();
+        assert.equal(createSaves(w, store).save(), true);
+        const text = createSaves(w, store).export();
+        assert.equal(JSON.parse(text).version, 5);
+        assert.deepEqual(JSON.parse(text).player, { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" });
+        setPlayerChoice();
+        assert.equal(playerName(), "Nour");
+        const b = createWorld();
+        assert.equal(createSaves(b, store).load(), true);
+        assert.equal(playerChoice().name, "Layla");
+        assert.equal(playerChoice().camp, "Sea Camp");
+        assert.equal(fill("Thank you, {player}."), "Thank you, Layla.");
+        assert.equal(nameOf("nour"), "Layla");
+        assert.deepEqual(playerLook(), NOUR_LOOK);
+    } finally {
+        setPlayerChoice();
+    }
+});
+
+test("a save from before the player's choice loads with the default look and names", async () => {
+    const { playerChoice, playerLook, setPlayerChoice, NOUR_LOOK } = await import("../src/player/index.ts");
+    const { playerName } = await import("../src/story/tokens.ts");
+    try {
+        setPlayerChoice({ name: "Layla" });
+        const w = midway();
+        const old = JSON.parse(w.save());
+        delete old.player;
+        old.version = 4;
+        const b = createWorld();
+        assert.equal(b.load(JSON.stringify(old)), true, "version 4 still loads");
+        assert.equal(b.place(), "house");
+        assert.equal(playerChoice().name, undefined);
+        assert.equal(playerName(), "Nour");
+        assert.deepEqual(playerLook(), NOUR_LOOK);
+    } finally {
+        setPlayerChoice();
+    }
+});
+
+test("a save with a bad look or bad names gets the defaults for those parts, and still loads", async () => {
+    const { playerChoice, playerLook, setPlayerChoice, NOUR_LOOK } = await import("../src/player/index.ts");
+    try {
+        const w = midway();
+        const save = JSON.parse(w.save());
+        save.player = { look: { ...NOUR_LOOK, topColor: "#ff00ff", hat: "crown" }, name: "{camp}<b>", camp: "x".repeat(40) };
+        const b = createWorld();
+        assert.equal(b.load(JSON.stringify(save)), true);
+        assert.deepEqual(playerLook(), NOUR_LOOK, "a colour not offered, or a part she has no option for, is dropped");
+        assert.equal(playerChoice().name, undefined, "a token or markup is no name");
+        assert.equal(playerChoice().camp, undefined, "too long");
+        save.player = "junk";
+        assert.equal(createWorld().load(JSON.stringify(save)), true);
+        assert.deepEqual(playerLook(), NOUR_LOOK);
+    } finally {
+        setPlayerChoice();
+    }
+});
+
+test("names are letters of any script, with spaces, apostrophes and hyphens between them, up to the longest allowed", async () => {
+    const { cleanName } = await import("../src/player/index.ts");
+    const { NAME_MAX } = await import("../src/player/tuning.ts");
+    assert.equal(cleanName("  Nour  "), "Nour");
+    assert.equal(cleanName("نور"), "نور");
+    assert.equal(cleanName("Umm Ali"), "Umm Ali");
+    assert.equal(cleanName("O'Neill-Haddad"), "O'Neill-Haddad");
+    assert.equal(cleanName("a".repeat(NAME_MAX)), "a".repeat(NAME_MAX));
+    for (const bad of ["", "   ", "a".repeat(NAME_MAX + 1), "{player}", "<i>x</i>", "-Nour", "Nour1", 7, undefined])
+        assert.equal(cleanName(bad), undefined, String(bad));
+});

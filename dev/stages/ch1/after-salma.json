@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "story": {
     "state": {
       "phase": "parts",
@@ -39,7 +39,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 61.25129738263316
+        "charge": 60.98775947649497
       },
       "coins": 0,
       "cash": 3,
@@ -61,6 +61,8 @@
         1,
         2
       ],
+      "mapStowAsked": false,
+      "mapStowed": true,
       "pencilOwed": false,
       "gained": [],
       "held": [
@@ -102,8 +104,9 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 14.724469765350769
+    "hour": 14.777177346578338
   },
+  "player": {},
   "place": "house",
   "hero": {
     "x": 240,

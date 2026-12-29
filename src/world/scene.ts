@@ -1,7 +1,7 @@
 // One frame of the game: the story, the people, the hand-overs, the map, the doors, and what the buttons do.
 import type { Game, Scene } from "@ragtechdev/pixel-engine";
 import { avatarHandPoint, TILE_SIZE, type AvatarConfig } from "@ragtechdev/pixel-sprites";
-import { NOUR_LOOK } from "../player/index.ts";
+import { playerLook } from "../player/index.ts";
 import { CAMP_SPAWN, CARDBOARD, COT_WAKE, TENT_START, YARD_SPAWN } from "../places/index.ts";
 import { GAIN_SECONDS, MAP_FADE } from "./constants.ts";
 import { campWarming } from "../render/camp-ground.ts";
@@ -24,7 +24,7 @@ export function createScene(rt: Runtime) {
     const wanderers = createWanderers(rt);
     /** Where Nour's hand is now, in the world: what is passed to her comes to rest there, over her hands, and stops. */
     const handPoint = () => {
-        const look = { ...NOUR_LOOK, armPose: "carry", armSide: "right" } as AvatarConfig;
+        const look = { ...playerLook(), armPose: "carry", armSide: "right" } as AvatarConfig;
         const hand = avatarHandPoint(look, rt.hero.facing === "up" ? "right" : rt.hero.facing);
         return { x: rt.hero.x + hand.x, y: rt.hero.y + hand.y };
     };

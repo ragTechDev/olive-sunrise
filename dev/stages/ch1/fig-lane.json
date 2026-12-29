@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "story": {
     "state": {
       "phase": "clearing",
@@ -34,7 +34,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 81.1678700360778
+        "charge": 81.03549939829148
       },
       "coins": 0,
       "cash": 3,
@@ -56,6 +56,8 @@
         1,
         2
       ],
+      "mapStowAsked": false,
+      "mapStowed": true,
       "pencilOwed": false,
       "gained": [],
       "held": [],
@@ -91,8 +93,9 @@
       "pages": []
     },
     "day": 1,
-    "hour": 10.741155234662815
+    "hour": 10.76762936222004
   },
+  "player": {},
   "place": "house",
   "hero": {
     "x": 144,

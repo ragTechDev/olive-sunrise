@@ -3,7 +3,7 @@
 // `src/player/`. A new person is a new folder and one line in each list below.
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PlaceId } from "../places/types.ts";
-import { NOUR_LOOK, NOUR_NAME } from "../player/index.ts";
+import { NOUR_NAME, playerChoice, playerLook } from "../player/index.ts";
 import { t } from "../i18n/index.ts";
 import { MOTHER } from "./mother/profile.ts";
 import { LINA } from "./lina/profile.ts";
@@ -228,7 +228,10 @@ export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter(
 
 /** Who looks like what, by person id (`PersonDef.id`, "nour" and "salma" too): the dialogue box shows them above it. */
 export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
-    nour: NOUR_LOOK,
+    // Hers is the look the player chose, read each time.
+    get nour() {
+        return playerLook();
+    },
     salma: SALMA_LOOK,
     ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.look]))
 };
@@ -241,7 +244,8 @@ export const NAME_OF: Readonly<Record<string, string>> = {
 };
 
 /** The name to show for a speaker id, in the language in use (`src/npcs/names.<locale>.ts`) or else the English; an unknown one is shown as it is. */
-export const nameOf = (speaker: string): string => t(`npcs.names.NAMES.${speaker}`) ?? NAME_OF[speaker] ?? speaker;
+export const nameOf = (speaker: string): string =>
+    (speaker === "nour" ? playerChoice().name : undefined) ?? t(`npcs.names.NAMES.${speaker}`) ?? NAME_OF[speaker] ?? speaker;
 
 /** What each person says on any day, by `PersonDef.id` (their `anyday.ts`). */
 export const ANYDAY: Readonly<Record<string, readonly string[]>> = {

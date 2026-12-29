@@ -1,7 +1,7 @@
 // Words that name the player are written with a token, so they follow whatever she is called (her name is a working name, and she will be
 // customized): `{player}` becomes her name when a line is shown. A message that takes numbers names its slots the same way (`{found} of
 // {goal}`), and they are filled here, so the words themselves stay plain data.
-import { NOUR_NAME } from "../player/index.ts";
+import { NOUR_NAME, playerChoice } from "../player/index.ts";
 import { locale, t } from "../i18n/index.ts";
 import type { ByInput, Counted, Message, Talk } from "../content/types.ts";
 
@@ -37,8 +37,8 @@ export const PARAMS = [
 /** What fills the slots of a message, by name. */
 export type Params = Readonly<Partial<Record<(typeof PARAMS)[number], string | number>>>;
 
-/** Her name in the language in use (`src/npcs/names.<locale>.ts`), or the English. */
-export const playerName = (): string => t("npcs.names.NAMES.nour") ?? NOUR_NAME;
+/** The name the player chose for her, or else her name in the language in use (`src/npcs/names.<locale>.ts`), or the English. */
+export const playerName = (): string => playerChoice().name ?? t("npcs.names.NAMES.nour") ?? NOUR_NAME;
 
 /** The words with the player's name put in. */
 export const fill = (text: string, player: string = playerName()): string => text.split(PLAYER_TOKEN).join(player);
