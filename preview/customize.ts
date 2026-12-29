@@ -4,7 +4,7 @@
 import { avatarFrame } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { fit } from "../src/fit.ts";
-import { DEFAULT_PICK, LOOK_ROWS, lookOf, playerChoice, type PlayerChoice } from "../src/player/index.ts";
+import { DEFAULT_PICK, LOOK_ROWS, lookOf, pickOf, playerChoice, type PlayerChoice } from "../src/player/index.ts";
 import * as playerText from "../src/player/text.ts";
 import { applyTheme } from "../src/theme.ts";
 import { isTouch } from "../src/touch.ts";
@@ -32,7 +32,11 @@ const bar = document.createElement("output");
 bar.style.cssText =
     "position:fixed;top:4px;left:4px;z-index:10;font:12px ui-monospace,monospace;color:#fff8;max-width:98vw;white-space:pre-wrap";
 document.body.append(bar);
-const said = (what: string, choice?: PlayerChoice) => (bar.textContent = choice ? `${what}: ${JSON.stringify(choice)}` : what);
+// The look is shown as the option of each row it was made from, to keep the line short.
+const said = (what: string, choice?: PlayerChoice) =>
+    (bar.textContent = choice
+        ? `${what}: name ${JSON.stringify(choice.name ?? "(default)")}, camp ${JSON.stringify(choice.camp ?? "(default)")}, look ${Object.values(pickOf(choice.look)).join(" ")}`
+        : what);
 
 if (params.has("grid")) {
     const px = Number(params.get("px")) || 3;

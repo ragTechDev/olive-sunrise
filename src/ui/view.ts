@@ -10,7 +10,8 @@ import * as relationshipsTextEn from "../systems/relationships/text.ts";
 import { FAMILY } from "../systems/relationships/rules.ts";
 import { words } from "../i18n/index.ts";
 import * as playerTextEn from "../player/text.ts";
-import { LOOK_ROWS, rowApplies, type LookPick, type LookRowId } from "../player/rules.ts";
+import { LOOK_ROWS, rowApplies, type LookPick, type LookRowId, type NameProblem } from "../player/rules.ts";
+import { NAME_MAX } from "../player/tuning.ts";
 
 const text = words(textEn);
 const calendar = words(calendarEn);
@@ -336,18 +337,30 @@ export interface LookRowView {
     readonly next: string;
 }
 
+export interface NameFieldView {
+    readonly label: string;
+    readonly problem: string;
+}
+
 /** What the customization screen shows for a pick of her look, with no DOM. */
 export interface CustomizeView {
     readonly title: string;
     readonly note: string;
     readonly preview: string;
     readonly rows: readonly LookRowView[];
+    /** The two name fields: what each is called, and the message beside it when Begin found it cannot be kept ("" when it can). */
+    readonly names: { readonly name: NameFieldView; readonly camp: NameFieldView; readonly note: string; readonly max: number };
     readonly confirm: string;
     readonly back: string;
     readonly keys: string;
 }
 
-export function customizeView(pick: LookPick, touch: boolean): CustomizeView {
+export function customizeView(
+    pick: LookPick,
+    touch: boolean,
+    problems: { readonly name?: NameProblem; readonly camp?: NameProblem } = {}
+): CustomizeView {
+    const problem = (p: NameProblem | undefined) => (p ? format(playerText.NAME_PROBLEMS[p] ?? p, { max: NAME_MAX }) : "");
     return {
         title: playerText.TITLE,
         note: playerText.NOTE,
@@ -370,6 +383,12 @@ export function customizeView(pick: LookPick, touch: boolean): CustomizeView {
                 next: format(playerText.NEXT, { row: label })
             };
         }),
+        names: {
+            name: { label: playerText.NAME_LABEL, problem: problem(problems.name) },
+            camp: { label: playerText.CAMP_LABEL, problem: problem(problems.camp) },
+            note: format(playerText.NAMES_NOTE, { max: NAME_MAX }),
+            max: NAME_MAX
+        },
         confirm: playerText.CONFIRM,
         back: playerText.BACK,
         keys: byInput(playerText.KEYS, touch)

@@ -132,3 +132,77 @@ test("the screen keeps every key it hears from the game, and puts the look in us
     assert.doesNotMatch(sheet, /innerHTML/, "words go in as text");
     assert.equal(sheet.match(/setPlayerChoice\(/g)?.length, 1, "one place puts the choice in use");
 });
+
+test("a name typed on the screen is told apart as empty, too long or holding a character a name may not hold", async () => {
+    const { nameProblem } = await import("../src/player/index.ts");
+    const { NAME_MAX } = await import("../src/player/tuning.ts");
+    for (const good of ["Nour", "  Layla  ", "نور", "Umm Ali", "O'Neill-Haddad", "a".repeat(NAME_MAX), "مخيم البحر"])
+        assert.equal(nameProblem(good), undefined, good);
+    for (const empty of ["", "   ", "\t"]) assert.equal(nameProblem(empty), "empty", JSON.stringify(empty));
+    assert.equal(nameProblem("a".repeat(NAME_MAX + 1)), "long");
+    assert.equal(nameProblem("Camp of the Olive Grove"), "long");
+    for (const bad of ["{player}", "<b>Nour</b>", "Nour1", "-Nour", "Nour!", "Tent City 2", "{camp}"])
+        assert.equal(nameProblem(bad), "letters", bad);
+});
+
+test("Begin keeps nothing while a name is wrong, says which, and keeps a name left at its default out of the save", async () => {
+    const { confirmChoice } = await import("../src/player/index.ts");
+    const defaults = { name: "Nour", camp: "Tent City" };
+    const look = lookOf({ ...DEFAULT_PICK, skin: "deep" });
+    assert.deepEqual(confirmChoice(look, { name: "", camp: "x".repeat(40) }, defaults), {
+        ok: false,
+        problems: { name: "empty", camp: "long" }
+    });
+    assert.deepEqual(confirmChoice(look, { name: "Layla", camp: "{player}" }, defaults), { ok: false, problems: { camp: "letters" } });
+    assert.deepEqual(
+        confirmChoice(look, { name: " Nour ", camp: "Tent City" }, defaults),
+        { ok: true, choice: { look } },
+        "defaults are not kept"
+    );
+    assert.deepEqual(confirmChoice(look, { name: "  Umm   Ali ", camp: "Sea Camp" }, defaults), {
+        ok: true,
+        choice: { look, name: "Umm Ali", camp: "Sea Camp" }
+    });
+    assert.deepEqual(confirmChoice({ ...look, topColor: "#ff00ff" }, { name: "Nour", camp: "Tent City" }, defaults).choice.look, look);
+});
+
+test("the message beside a wrong field names the limit, and a field that is right has none", () => {
+    const view = customizeView(DEFAULT_PICK, false, { name: "long", camp: "letters" });
+    assert.equal(view.names.name.problem, "At most 16 letters.");
+    assert.equal(view.names.camp.problem, playerText.NAME_PROBLEMS.letters);
+    assert.equal(customizeView(DEFAULT_PICK, false, { name: "empty" }).names.camp.problem, "");
+    assert.equal(view.names.name.label, playerText.NAME_LABEL);
+    assert.equal(view.names.camp.label, playerText.CAMP_LABEL);
+    assert.match(view.names.note, /16/);
+});
+
+test("a name is only ever text: a token typed in one is never filled, and the lines round it are left alone", async () => {
+    const { fill } = await import("../src/story/tokens.ts");
+    assert.equal(fill("Thank you, {player}, from {camp}.", "{camp}", "{player}"), "Thank you, {camp}, from {player}.", "one pass");
+    assert.equal(fill("{player}", "<b>x</b>", "C"), "<b>x</b>", "markup is left as letters, for textContent to show");
+    const sheet = readFileSync(new URL("../src/ui/CustomizeSheet.ts", import.meta.url), "utf8");
+    assert.doesNotMatch(sheet, /innerHTML|insertAdjacentHTML|outerHTML/);
+});
+
+test("the name fields suit a phone's keyboard: no zoom on focus, a capital per word, no autocorrect, and room to paste", () => {
+    const sheet = readFileSync(new URL("../src/ui/CustomizeSheet.ts", import.meta.url), "utf8");
+    for (const attr of [
+        /autocapitalize", "words"/,
+        /autocorrect", "off"/,
+        /autocomplete = "off"/,
+        /spellcheck = false/,
+        /dir = "auto"/,
+        /enterKeyHint/,
+        /maxLength =/
+    ])
+        assert.match(sheet, attr);
+    const css = readFileSync(new URL("../src/ui/CustomizeSheet.css", import.meta.url), "utf8");
+    assert.match(css, /\.customize__input \{[^}]*font: max\(16px,/, "16px or more, so Safari does not zoom in");
+    assert.match(css, /\.customize__input \{[^}]*user-select: text/, "text can be selected in a field though not on the sheet");
+});
+
+test("the message of a wrong field reads on the paper", async () => {
+    const { contrast, theme } = await import("../src/theme.ts");
+    assert.ok(contrast(theme.redPen, theme.paper) >= 4.5);
+    assert.ok(contrast(theme.ink, theme.paperLight) >= 7, "the typed name in its field");
+});

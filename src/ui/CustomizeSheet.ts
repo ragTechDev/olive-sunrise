@@ -1,6 +1,7 @@
 import { avatarFrame, type AvatarConfig, type Facing } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import {
+    confirmChoice,
     DEFAULT_PICK,
     lookOf,
     pickOf,
@@ -8,8 +9,10 @@ import {
     stepPick,
     type LookPick,
     type LookRowId,
+    type NameProblem,
     type PlayerChoice
 } from "../player/index.ts";
+import { defaultCampName, defaultPlayerName } from "../story/tokens.ts";
 import { isTouch } from "../touch.ts";
 import { el } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
@@ -21,7 +24,7 @@ import "./CustomizeSheet.css";
 export interface CustomizeOptions {
     readonly onConfirm: (choice: PlayerChoice) => void;
     readonly onBack: () => void;
-    /** What the screen starts at: a choice made before (its look), or the defaults. */
+    /** What the screen starts at: a choice made before (its look and names), or the defaults. */
     readonly initial?: PlayerChoice;
     /** Whether to word the hints for a touch screen; the device's own answer when left out. */
     readonly touch?: boolean;
@@ -49,8 +52,10 @@ const paint = (canvas: HTMLCanvasElement, look: AvatarConfig, facing: Facing) =>
 
 /**
  * The customization screen (docs/systems/player-choice.md): paper over the page with a picture of Nour that follows the choices, a row
- * for each part of her look (the arrows either side step through its fixed options) and Begin and Back. It holds the pick while the player
- * chooses; Begin puts the look in use with `setPlayerChoice` and hands it to `onConfirm`. Keys typed here never reach the game.
+ * for each part of her look (the arrows either side step through its fixed options), her name and the tent city's, and Begin and Back. It
+ * holds the pick and the names while the player chooses; Begin checks both names, and only when both can be kept puts the choice in use
+ * with `setPlayerChoice` and hands it to `onConfirm`. Otherwise a message shows beside each field that is wrong, and nothing changes.
+ * Names are only ever text (`value`, `textContent`). Keys typed here never reach the game.
  */
 export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): CustomizeSheetHandle {
     let pick: LookPick = options.initial?.look ? pickOf(options.initial.look) : DEFAULT_PICK;
@@ -107,6 +112,38 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
         rows.set(row.id, { box, value, pips, prev, next });
     }
 
+    // The names: plain text fields with their defaults in them, the message for each beside it. The attributes are for a phone's keyboard:
+    // a capital at each word, no correcting a name into another word, and the return key moving on.
+    const defaults = { name: defaultPlayerName(), camp: defaultCampName() };
+    const namesBox = el("div", "customize__names", body);
+    const field = (key: "name" | "camp", label: string, value: string, last: boolean) => {
+        const box = el("label", "customize__field", namesBox);
+        el("span", "customize__label", box).textContent = label;
+        const input = el("input", "customize__input", box);
+        input.type = "text";
+        input.name = key;
+        input.value = value;
+        input.maxLength = view0.names.max * 2;
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.dir = "auto";
+        input.enterKeyHint = last ? "done" : "next";
+        input.setAttribute("autocapitalize", "words");
+        input.setAttribute("autocorrect", "off");
+        const message = el("span", "customize__problem", box);
+        message.id = `customize-${key}-problem`;
+        message.setAttribute("aria-live", "polite");
+        input.setAttribute("aria-describedby", message.id);
+        return { input, message };
+    };
+    const fields = {
+        name: field("name", view0.names.name.label, options.initial?.name ?? defaults.name, false),
+        camp: field("camp", view0.names.camp.label, options.initial?.camp ?? defaults.camp, true)
+    };
+    el("p", "customize__note customize__names-note", namesBox).textContent = view0.names.note;
+    let problems: { name?: NameProblem; camp?: NameProblem } = {};
+    const typed = () => ({ name: fields.name.input.value, camp: fields.camp.input.value });
+
     const actions = el("div", "customize__actions", body);
     const back = el("button", "customize__button", actions);
     back.type = "button";
@@ -117,7 +154,7 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
     el("p", "customize__keys", body).textContent = view0.keys;
 
     const show = () => {
-        const view = customizeView(pick, touch);
+        const view = customizeView(pick, touch, problems);
         const look = lookOf(pick);
         canvases.forEach((canvas, i) => paint(canvas, look, FACINGS[i]));
         for (const row of view.rows) {
@@ -130,16 +167,41 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
                 el("span", i === row.index ? "customize__pip customize__pip--on" : "customize__pip", parts.pips);
         }
     };
+    const showProblems = () => {
+        const view = customizeView(pick, touch, problems);
+        for (const key of ["name", "camp"] as const) {
+            const { input, message } = fields[key];
+            message.textContent = view.names[key].problem;
+            input.setAttribute("aria-invalid", String(Boolean(problems[key])));
+            input.closest(".customize__field")?.classList.toggle("customize__field--wrong", Boolean(problems[key]));
+        }
+    };
     const change = (id: LookRowId, by: number) => {
         pick = stepPick(pick, id, by);
         show();
     };
 
     const finish = () => {
-        const choice: PlayerChoice = { ...options.initial, look: lookOf(pick) };
-        setPlayerChoice(choice);
-        options.onConfirm(choice);
+        const result = confirmChoice(lookOf(pick), typed(), defaults);
+        if (!result.ok) {
+            problems = result.problems;
+            showProblems();
+            fields[problems.name ? "name" : "camp"].input.focus();
+            return;
+        }
+        problems = {};
+        showProblems();
+        setPlayerChoice(result.choice);
+        options.onConfirm(result.choice);
     };
+    // Once a field has been found wrong, its message follows the typing, so it goes as soon as the name can be kept.
+    for (const key of ["name", "camp"] as const)
+        fields[key].input.addEventListener("input", () => {
+            if (!problems[key]) return;
+            const result = confirmChoice(lookOf(pick), typed(), defaults);
+            problems = { ...problems, [key]: result.ok ? undefined : result.problems[key] };
+            showProblems();
+        });
     back.addEventListener("click", () => options.onBack());
     confirm.addEventListener("click", finish);
 
@@ -153,6 +215,18 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
     root.addEventListener("keydown", (e) => {
         e.stopPropagation();
         const id = rowAt(e.target);
+        if (e.target instanceof HTMLInputElement) {
+            // In a field the keys are the field's: the arrows move the caret, and return goes on to the next field, then begins.
+            if (e.key === "Enter") {
+                e.preventDefault();
+                if (e.target === fields.name.input) fields.camp.input.focus();
+                else finish();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                options.onBack();
+            }
+            return;
+        }
         if (e.key === "Escape") {
             e.preventDefault();
             options.onBack();
@@ -163,7 +237,7 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
             e.preventDefault();
             const to = order[order.indexOf(id) + (e.key === "ArrowUp" ? -1 : 1)];
             if (to) rows.get(to)?.next.focus();
-            else if (e.key === "ArrowDown") confirm.focus();
+            else if (e.key === "ArrowDown") fields.name.input.focus();
         } else if (!id && e.key === "ArrowUp" && (e.target === confirm || e.target === back)) {
             e.preventDefault();
             rows.get(order[order.length - 1])?.next.focus();

@@ -30,6 +30,7 @@
     "title title"
     "note note"
     "preview rows"
+    "names rows"
     "actions actions"
     "keys keys";
   align-items: center;
@@ -70,6 +71,36 @@
 .customize__step:focus-visible { border-color: var(--sketch); color: var(--ink-accent); background: var(--paper-warm); }
 .customize__row:focus-within .customize__label { text-decoration: underline; text-decoration-thickness: calc(var(--u) * 0.4); }
 
+/*
+ * The names: a label and a field each, the message beside it when it cannot be kept. The field's type is never under 16px, so Safari on an
+ * iPhone does not zoom the page in when it is tapped.
+ */
+.customize__names { grid-area: names; display: flex; flex-direction: column; gap: calc(var(--u) * 1); align-self: start; }
+.customize__field { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--u) * 0.4) calc(var(--u) * 2); }
+.customize__field .customize__label { min-width: calc(var(--u) * 18); }
+.customize__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: calc(var(--u) * 30);
+  min-height: calc(var(--u) * 7);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.5);
+  font: max(16px, calc(var(--u) * 3.6)) / 1.2 var(--font);
+  color: var(--ink);
+  background: var(--paper-light);
+  border: calc(var(--u) * 0.4) solid var(--sketch);
+  border-radius: calc(var(--u) * 1);
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.customize__input:focus { outline: calc(var(--u) * 0.5) solid var(--ink-accent); outline-offset: calc(var(--u) * 0.3); }
+.customize__field--wrong .customize__input { border-color: var(--red-pen); border-width: calc(var(--u) * 0.6); }
+.customize__problem { grid-column: 2; color: var(--red-pen); font-size: calc(var(--u) * 3); }
+.customize__problem:empty { display: none; }
+.customize__field--wrong .customize__label { color: var(--red-pen); }
+.customize__names-note { text-align: left; }
+
 .customize__actions { grid-area: actions; display: flex; justify-content: center; gap: calc(var(--u) * 6); padding-top: calc(var(--u) * 1); }
 .customize__button {
   all: unset;
@@ -93,7 +124,7 @@
 @media (max-aspect-ratio: 4/5) {
   .customize__body {
     grid-template-columns: auto;
-    grid-template-areas: "title" "note" "preview" "rows" "actions" "keys";
+    grid-template-areas: "title" "note" "preview" "rows" "names" "actions" "keys";
   }
   .customize__figure { width: calc(var(--u) * 21 * 1.8); height: calc(var(--u) * 25 * 1.8); }
 }
@@ -104,4 +135,6 @@
   .customize__note { display: none; }
   .customize__step { min-height: calc(var(--u) * 6); }
   .customize__pips { display: none; }
+  .customize__figure { width: calc(var(--u) * 21 * 1.5); height: calc(var(--u) * 25 * 1.5); }
+  .customize__names-note { display: none; }
 }
