@@ -1,7 +1,8 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
-import { AUTO, createSaves } from "./saves.ts";
+import { createSaves } from "./saves.ts";
+import { startFrom } from "./start.ts";
 import { isTouch } from "./touch.ts";
 import { fit as fitView } from "./fit.ts";
 import { applyTheme } from "./theme.ts";
@@ -57,9 +58,12 @@ if (stage && !stageText && import.meta.env.DEV) {
     const names = Object.keys(stages).map((path) => path.replace("../dev/stages/", "").replace(/\.json$/, ""));
     console.warn(`No stage "${stage}". The stages that exist: ${names.join(", ")}.`);
 }
-if (params.has("new")) saves.clear();
-else if (stageText) world.load(stageText);
-else saves.load(params.get("slot") ?? AUTO);
+// A link that says how to start skips the title scene (src/start.ts). Until the title scene is built, the plain address goes on as before: the
+// auto save, if there is one.
+const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
+if (opening.kind === "new") saves.clear();
+else if (opening.kind === "stage") world.load(stages[`../dev/stages/${opening.stage}.json`]!);
+else saves.load(opening.slot);
 // The debug panel (docs/systems/debug-panel.md): dev only, and imported on demand so the build leaves it out.
 if (import.meta.env.DEV)
     void import("./debug/DebugPanel.ts").then(({ mountDebugPanel }) =>
