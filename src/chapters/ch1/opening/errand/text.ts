@@ -18,9 +18,7 @@ export const HUDA_ASK: Talk[] = [
 ];
 
 /** Huda, while Nour is still carrying the kettle. */
-export const HUDA_WAIT: Line<Pick>[] = [
-    { speaker: "huda", text: "Yousef is out in Tent City, sitting by his tent. He will be glad of it." }
-];
+export const HUDA_WAIT: Line<Pick>[] = [{ speaker: "huda", text: "Yousef is out in {camp}, sitting by his tent. He will be glad of it." }];
 
 /** Nour hands the kettle to Yousef. He tells her whose trust counts, and sends her on to Sami. */
 export const YOUSEF_KETTLE: Talk[] = [
@@ -47,8 +45,8 @@ export const HUDA_MORE: Line<Pick>[] = [
 export const HUDA_AFTER: Line<Pick>[] = [{ speaker: "huda", text: "Go on, the map will show you the way." }];
 
 /** What the quest line says at each step of the errand for the map. */
-export const QUEST_ASK = "Ask around Tent City: which neighbour has the committee's map of the safe paths?";
-export const QUEST_KETTLE = "Take Huda's kettle to Yousef, out in Tent City.";
-export const QUEST_SAMI = "Yousef says Sami needs a hand. Find him at the water line, on the east side of Tent City.";
+export const QUEST_ASK = "Ask around {camp}: which neighbour has the committee's map of the safe paths?";
+export const QUEST_KETTLE = "Take Huda's kettle to Yousef, out in {camp}.";
+export const QUEST_SAMI = "Yousef says Sami needs a hand. Find him at the water line, on the east side of {camp}.";
 export const QUEST_BATTERY = "Take Sami's battery to Mazen at the solar station, south by the teal tent.";
 export const QUEST_RETURN = "Go back to Huda in the blue tent for the map.";

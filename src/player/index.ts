@@ -5,6 +5,3 @@ export { cleanChoice, cleanLook, cleanName, LOOK_OPTIONS, playerChoice, playerLo
 
 /** What she is called by default (a working name). Dialogue refers to her by the id "nour"; this is the label. */
 export const NOUR_NAME = "Nour";
-
-/** What the tent city is called by default (a working name). */
-export const CAMP_NAME = "Tent City";
