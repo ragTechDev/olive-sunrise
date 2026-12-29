@@ -1,15 +1,50 @@
-// What the player may choose for Nour, and the choice in use (docs/systems/player-choice.md). Only fixed options: a look is a value from a short
-// list for each part, and a name is plain letters, so a save edited by hand can bring in no colour, image, token or markup.
+// What the player may choose for Nour, and the choice in use (docs/systems/player-choice.md). Only fixed options: a look is one option from a short
+// list for each row (`LOOK_ROWS`), and a name is plain letters, so a save edited by hand can bring in no colour, image, token or markup.
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { NOUR_LOOK } from "./nour.ts";
-import { NAME_MAX, NAME_PATTERN } from "./tuning.ts";
+import { LOOK_ROWS, NAME_MAX, NAME_PATTERN, type LookRow, type LookRowId } from "./tuning.ts";
 
-type Part = keyof AvatarConfig;
+export { LOOK_ROWS, type LookRow, type LookRowId };
 
-/** The values each part of her look may take. Today only her own: the customization screen will add more. */
-export const LOOK_OPTIONS: Readonly<Partial<Record<Part, readonly unknown[]>>> = Object.fromEntries(
-    Object.entries(NOUR_LOOK).map(([part, value]) => [part, [value]])
-);
+/** Which option each row of her look has, by option id. Only ever held while choosing: what is kept is the look it makes. */
+export type LookPick = Readonly<Record<LookRowId, string>>;
+
+/** Every row at its first option: today's Nour. */
+export const DEFAULT_PICK: LookPick = Object.fromEntries(LOOK_ROWS.map((row) => [row.id, row.options[0].id])) as LookPick;
+
+const rowOf = (id: LookRowId): LookRow => LOOK_ROWS.find((row) => row.id === id) as LookRow;
+const optionOf = (row: LookRow, id: unknown) => row.options.find((option) => option.id === id) ?? row.options[0];
+
+/** The look a pick makes: her default look with each row's option laid over it. An option that does not exist is the row's default. */
+export const lookOf = (pick: Partial<Record<LookRowId, unknown>> = {}): AvatarConfig =>
+    LOOK_ROWS.reduce<AvatarConfig>((look, row) => ({ ...look, ...optionOf(row, pick[row.id]).parts }), { ...NOUR_LOOK });
+
+/** The pick a look was made from: for each row, the option whose every part the look has, or the row's default when none matches. */
+export const pickOf = (look: unknown): LookPick => {
+    const given = look && typeof look === "object" ? (look as Record<string, unknown>) : {};
+    return Object.fromEntries(
+        LOOK_ROWS.map((row) => {
+            const match = row.options.find((option) => Object.entries(option.parts).every(([part, value]) => given[part] === value));
+            return [row.id, (match ?? row.options[0]).id];
+        })
+    ) as LookPick;
+};
+
+/** The next or the previous option of a row (`by` is +1 or -1), going round at the ends. */
+export const stepPick = (pick: LookPick, id: LookRowId, by: number): LookPick => {
+    const options = rowOf(id).options;
+    const at = Math.max(
+        0,
+        options.findIndex((option) => option.id === pick[id])
+    );
+    return { ...pick, [id]: options[(at + by + options.length * 2) % options.length].id };
+};
+
+/** Whether a row changes anything with the rest of the pick (trousers have a colour only when she wears trousers). */
+export const rowApplies = (pick: LookPick, id: LookRowId): boolean => {
+    const needs = rowOf(id).needs;
+    return !needs || needs.options.includes(pick[needs.row]);
+};
 
 /** What the player chose. A part left out is the default: her look today, and the names in the language in use. */
 export interface PlayerChoice {
@@ -25,17 +60,11 @@ export const cleanName = (name: unknown): string | undefined => {
     return [...trimmed].length <= NAME_MAX && NAME_PATTERN.test(trimmed) ? trimmed : undefined;
 };
 
-/** The look with every part from the fixed options: a part that is missing or not allowed takes the default. */
-export const cleanLook = (look: unknown): AvatarConfig => {
-    const given = look && typeof look === "object" ? (look as Record<string, unknown>) : {};
-    const parts = Object.keys(NOUR_LOOK) as Part[];
-    return Object.fromEntries(
-        parts.map((part) => {
-            const value = given[part];
-            return [part, LOOK_OPTIONS[part]?.includes(value) ? value : NOUR_LOOK[part]];
-        })
-    ) as AvatarConfig;
-};
+/**
+ * The look made again from the fixed options: each row takes the option the look has, or its default when it has none, so a typed colour,
+ * a part no row offers or a mix of two options is dropped.
+ */
+export const cleanLook = (look: unknown): AvatarConfig => lookOf(pickOf(look));
 
 /** A choice read from anywhere (a save), cleaned: what is not allowed is left out, so it falls back to the default. */
 export const cleanChoice = (choice: unknown): PlayerChoice => {
