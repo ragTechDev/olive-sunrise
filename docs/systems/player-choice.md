@@ -15,6 +15,7 @@ code: src/player/
   - A name is plain text: 1 to 16 letters (Latin or Arabic script), with spaces, apostrophes and hyphens between them. Nothing else is accepted, so a name can hold no token (`{player}`) or markup.
   - The defaults are "Nour" and "Tent City" (in the language in use). A choice left at its default is not stored, so the default follows the language.
   - The choice is kept in the save beside the story (`player`). A save without one, from before this, or with a part that is missing or not allowed, gets the default for that part and still loads.
+  - Only the plain address opens on the title scene. `?new`, `?slot=name` and `?stage=...` (dev) skip it and start as they always have (`src/start.ts`), so stages, tests and shared links keep working.
   - Choices are made once, before the opening; they cannot change after the game has started.
 - **Inputs and actions used:** the customization screen (still to design: #51).
 - **Data needed:** `PlayerChoice` (`look`, `name`, `camp`) in `src/player/`; the rules in `src/player/rules.ts`, the numbers in `src/player/tuning.ts`.
@@ -25,4 +26,5 @@ code: src/player/
 ## Build status
 - [x] The choice is kept in the save, with defaults for old saves and bad parts
 - [x] `{camp}` in the words: dialogue, the quest line and the map's label (`fill` in `src/story/tokens.ts`)
+- [x] Links that say how to start skip the title scene (`startFrom`)
 - [ ] The title scene and the customization screen
