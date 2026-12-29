@@ -4,7 +4,7 @@ import type { ByInput, Message } from "../content/types.ts";
 
 export const TITLE: Message = "Before she goes home";
 /** Under the title. */
-export const NOTE: Message = "Choose how she looks. You can begin as she is.";
+export const NOTE: Message = "Choose her look and the names. You can begin as she is.";
 /** For a screen reader: the picture of her that follows the choices. */
 export const PREVIEW_LABEL: Message = "How she will look";
 
@@ -32,6 +32,19 @@ export const OPTIONS: Readonly<Record<string, Readonly<Record<string, Message>>>
     shoes: { shoes: "Shoes", sandals: "Sandals", boots: "Boots" }
 };
 
+/** The two name fields, each with its default already in it. */
+export const NAME_LABEL: Message = "Her name";
+export const CAMP_LABEL: Message = "The tent city";
+/** Under the fields. */
+export const NAMES_NOTE: Message = "Letters of any script, up to {max}.";
+
+/** Beside a name field when Begin finds it cannot be kept. Short: the field and what is in it stay as they are. */
+export const NAME_PROBLEMS: Readonly<Record<string, Message>> = {
+    empty: "A name, please.",
+    long: "At most {max} letters.",
+    letters: "Only letters, with spaces, apostrophes or hyphens between them."
+};
+
 /** Shown in a row that changes nothing with the clothes chosen (trousers under a long dress). */
 export const NOT_WORN: Message = "Not worn";
 
@@ -44,6 +57,6 @@ export const BACK: Message = "Back";
 
 /** At the foot of the screen: how to choose. */
 export const KEYS: ByInput = {
-    touch: "Tap the arrows to change a row.",
+    touch: "Tap the arrows to change a row, or a name to write one.",
     keys: "Up and down pick a row, left and right change it · Esc goes back"
 };

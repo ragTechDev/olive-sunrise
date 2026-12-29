@@ -60,6 +60,49 @@ export const cleanName = (name: unknown): string | undefined => {
     return [...trimmed].length <= NAME_MAX && NAME_PATTERN.test(trimmed) ? trimmed : undefined;
 };
 
+/** Why a name typed on the screen cannot be kept: nothing in it, more letters than `NAME_MAX`, or a character a name may not hold. */
+export type NameProblem = "empty" | "long" | "letters";
+
+/** What is wrong with a name as typed, or undefined if it can be kept (the same test as `cleanName`, told apart for the message). */
+export const nameProblem = (name: string): NameProblem | undefined => {
+    const trimmed = name.trim().replace(/\s+/g, " ");
+    if (trimmed === "") return "empty";
+    if ([...trimmed].length > NAME_MAX) return "long";
+    return NAME_PATTERN.test(trimmed) ? undefined : "letters";
+};
+
+/** What the screen hands over on Begin: the choice to put in use, or what is wrong with each name. Nothing is kept until both are right. */
+export type Confirmed =
+    | { readonly ok: true; readonly choice: PlayerChoice }
+    | { readonly ok: false; readonly problems: { readonly name?: NameProblem; readonly camp?: NameProblem } };
+
+/**
+ * The choice from what the screen holds: the look, and both names as typed. A name left at its default (`defaults`, in the language in
+ * use) is not stored, so it follows the language.
+ */
+export const confirmChoice = (
+    look: AvatarConfig,
+    typed: { readonly name: string; readonly camp: string },
+    defaults: { readonly name: string; readonly camp: string }
+): Confirmed => {
+    const problems = { name: nameProblem(typed.name), camp: nameProblem(typed.camp) };
+    if (problems.name || problems.camp)
+        return {
+            ok: false,
+            problems: { ...(problems.name ? { name: problems.name } : {}), ...(problems.camp ? { camp: problems.camp } : {}) }
+        };
+    const name = cleanName(typed.name);
+    const camp = cleanName(typed.camp);
+    return {
+        ok: true,
+        choice: {
+            look: cleanLook(look),
+            ...(name && name !== defaults.name ? { name } : {}),
+            ...(camp && camp !== defaults.camp ? { camp } : {})
+        }
+    };
+};
+
 /**
  * The look made again from the fixed options: each row takes the option the look has, or its default when it has none, so a typed colour,
  * a part no row offers or a mix of two options is dropped.

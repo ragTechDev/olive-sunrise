@@ -42,10 +42,16 @@ export const PARAMS = [
 export type Params = Readonly<Partial<Record<(typeof PARAMS)[number], string | number>>>;
 
 /** The name the player chose for her, or else her name in the language in use (`src/npcs/names.<locale>.ts`), or the English. */
-export const playerName = (): string => playerChoice().name ?? t("npcs.names.NAMES.nour") ?? NOUR_NAME;
+export const playerName = (): string => playerChoice().name ?? defaultPlayerName();
+
+/** Her name when the player has chosen none: the name in the language in use, or the English. */
+export const defaultPlayerName = (): string => t("npcs.names.NAMES.nour") ?? NOUR_NAME;
 
 /** The name the player chose for the tent city, or else its name in the language in use (`src/places/camp/text.ts`). */
-export const campName = (): string => playerChoice().camp ?? words(campText).NAME;
+export const campName = (): string => playerChoice().camp ?? defaultCampName();
+
+/** The tent city's name when the player has chosen none, in the language in use. */
+export const defaultCampName = (): string => words(campText).NAME;
 
 /**
  * The words with her name and the camp's put in. Both in one pass, so a name is never read again as words: whatever it holds stays plain text.

@@ -3,20 +3,24 @@
 export { NOUR_LOOK } from "./nour.ts";
 export {
     cleanChoice,
+    confirmChoice,
     cleanLook,
     cleanName,
     DEFAULT_PICK,
     LOOK_ROWS,
     lookOf,
+    nameProblem,
     pickOf,
     playerChoice,
     playerLook,
     rowApplies,
     setPlayerChoice,
     stepPick,
+    type Confirmed,
     type LookPick,
     type LookRow,
     type LookRowId,
+    type NameProblem,
     type PlayerChoice
 } from "./rules.ts";
 
