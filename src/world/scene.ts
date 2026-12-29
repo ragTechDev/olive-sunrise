@@ -10,7 +10,7 @@ import { PASS_FROM } from "../chapters/ch1/opening/copy/tuning.ts";
 import { copyScene } from "../chapters/ch1/opening/copy/choreography.ts";
 import { pileCentre, working } from "../chapters/ch1/opening/ruin/work.ts";
 import { salmaScene } from "../chapters/ch1/opening/ruin/salma.ts";
-import { actTarget, interact, walkToBed, walkToMother } from "./interact.ts";
+import { actTarget, interact, walkToMother } from "./interact.ts";
 import { arrangePlans, createWanderers, evening, fatherWalks, layTable, wander } from "./people.ts";
 import { checkDoors, follow, go, here, heroOpen, shoreShove, travel } from "./rooms.ts";
 import type { HeldThing, Runtime } from "./runtime.ts";
@@ -236,13 +236,6 @@ export function createScene(rt: Runtime) {
             } else if (story.newspaperWith === "mother" && !story.busy) {
                 // Mother holds out the newspaper: Nour goes to her by herself, up beside her, and takes it.
                 walkToMother(rt, dt);
-            } else if (story.bedStage === "walk" && !story.busy) {
-                // Bedtime: Nour goes to her mattress by herself and lies down.
-                walkToBed(rt, dt);
-            } else if (story.bedStage === "lie") {
-                // She is lying on her mattress, with her eyes closed.
-                rt.hero.step(dt, null, walkable);
-                rt.bedTime += dt;
             } else if (rt.work) {
                 // She is working at a pile of rubble: it shrinks while she does.
                 working(rt, dt);
@@ -297,16 +290,11 @@ export function createScene(rt: Runtime) {
                 !rt.night.active &&
                 story.openingTime === undefined
             ) {
-                // First the family's supper, once; then she sleeps.
-                if (story.supper()) return;
-                // Then her mother's bread, her walk to her mattress and lying down.
-                if (story.bedStage === undefined) return void story.beginBed();
-                // When she has lain a moment, the night begins.
-                if (story.bedStage !== "lie" || rt.bedTime < 1.5) return;
-                rt.bedTime = 0;
+                // She said Yes to "go to bed?": the night begins at once, and her mother feeds her when she wakes.
                 rt.night.start(() => {
                     story.sleep();
                     go(rt, "tent", TENT_START.x, TENT_START.y, "right");
+                    story.morningMeal();
                 });
             }
             // She has lain where she fell her time: the screen goes dark, and she is carried to the cot in the medical tent. The day is gone.

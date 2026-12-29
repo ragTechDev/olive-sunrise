@@ -42,7 +42,7 @@ export type NourEmote = Extract<Emote, "question" | "exclamation" | "idea" | "lo
 export type Talk = Line<Pick> & { readonly emote?: NourEmote };
 
 /** What Nour picks at a choice: how she answers Salma ("warm" or "teach", neither a wrong answer), or what she does in a trade. */
-export type Pick = "warm" | "teach" | "swap" | "eat" | "keep" | "sell" | "no" | "open" | "later";
+export type Pick = "warm" | "teach" | "swap" | "eat" | "keep" | "sell" | "no" | "open" | "later" | "sleep";
 
 /** Where the opening arc has got to. Each step opens the next, and no action can skip or undo one. */
 export type Phase = "tent" | "errand" | "map" | "walk" | "clearing" | "parts";

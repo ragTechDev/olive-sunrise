@@ -81,8 +81,6 @@ export interface Runtime {
     time: number;
     /** Seconds Nour has spent walking to her mother; if something in the way holds her up, she is put beside her. */
     toMother: number;
-    /** Seconds spent in the bedtime walk to her mattress and lying on it. */
-    bedTime: number;
     /** Seconds spent walking to Huda's table to copy the map. */
     toTable: number;
     /** The slow fades that show time passing while the two copy the map: how many have begun. */
@@ -158,7 +156,6 @@ export function createRuntime(initial: View, touch?: () => boolean): Runtime {
         updatedAt: 0,
         time: 0,
         toMother: 0,
-        bedTime: 0,
         toTable: 0,
         passes: 0,
         passage: createTransition({ out: PASS_SECONDS, in: PASS_SECONDS }),

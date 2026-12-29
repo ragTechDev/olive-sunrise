@@ -212,14 +212,14 @@ advance(w, 300);
 play(w);
 stage("light-going");
 
-/** The light has gone and she has thought of home; the family tent is ahead, and supper begins when she lies down. */
+/** The light has gone and she has thought of home; the family tent is ahead, and the go-to-bed question is asked when she uses her mattress. */
 w.story.clock.set(w.story.clock.day, 19);
 advance(w, 2);
 play(w);
 giveBag();
-stage("supper");
+stage("bedtime");
 
-/** She has lain down: the family's supper, her mother's bread, goodnight, and the morning of the second day. */
+/** She says Yes to going to bed: the morning of the second day, and her mother's bread. */
 goTo(w, 6, 3);
 walk(w, "right", 8);
 tap(w, "a");

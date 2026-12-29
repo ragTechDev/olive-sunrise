@@ -10,6 +10,14 @@ import { OPENING_HOLD, OPENING_PAN, OPENING_SIDE, OPENING_ZOOM } from "../src/ch
 import { PAMPHLET } from "../src/chapters/ch1/opening/tent/text.ts";
 import { TILE, advance, tap, rubbleBlocks, open, walk, goTo, faceTile, talk, takeNewspaper, leaveTent, outside } from "./helpers.mjs";
 
+/** A press of A without letting a fade finish, so the frames after it can be watched. */
+const pressA = (w) => {
+    w.game.input.press("a");
+    advance(w);
+    w.game.input.release("a");
+    advance(w);
+};
+
 test("the day opens in the family tent, with the family talking, and nothing to do yet", () => {
     const w = createWorld();
     assert.equal(w.place(), "tent");
@@ -271,8 +279,8 @@ test("at sunset Nour thinks it is time to head back, in a box with her face; and
     assert.notEqual(said[0], said[1], "a different mark each time");
 });
 
-test("at night she goes home and lies on the mattress: supper, then the next morning begins with everything kept; before sunset the mattress says it is early", () => {
-    const w = createWorld();
+/** Home to the family tent after dark, facing her own mattress. */
+const toMattress = (w) => {
     outside(w);
     w.story.clock.set(1, 21);
     advance(w, 2);
@@ -282,14 +290,31 @@ test("at night she goes home and lies on the mattress: supper, then the next mor
     walk(w, "up", 24); // the door of the family tent
     for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
     assert.equal(w.place(), "tent");
-    assert.equal(w.story.clock.day, 1, "she does not sleep by herself: the mattress is hers to use");
     goTo(w, 6, 3);
     walk(w, "right", 8); // facing her own mattress
+};
+
+test("at night she goes home and uses the mattress: a go-to-bed question, and Yes starts the next morning with everything kept; before sunset it says it is early", () => {
+    const w = createWorld();
+    toMattress(w);
+    assert.equal(w.story.clock.day, 1, "she does not sleep by herself: the mattress is hers to use");
     tap(w, "a");
+    assert.equal(w.story.busy, true, "the question is asked");
+    assert.deepEqual(
+        w.story.dialogue.line.choices.map((c) => c.label),
+        ["Yes, go to bed.", "Not yet."],
+        "Yes and No, from the words file"
+    );
+    let spoken = 0;
     for (let i = 0; i < 1500 && w.story.clock.day === 1; i += 1) {
         advance(w);
-        if (w.story.busy && w.story.dialogue.complete) talk(w); // the family's supper, said before she sleeps
+        if (w.story.busy && w.story.dialogue.complete) {
+            spoken += 1;
+            talk(w); // A takes the first choice: Yes
+        }
     }
+    assert.equal(spoken, 1, "only the question: no supper dialogue before bed");
+    assert.equal(w.story.eating, false, "and no food before she sleeps");
     for (let i = 0; i < 200 && w.transitioning(); i += 1) advance(w);
     assert.equal(w.place(), "tent");
     assert.equal(w.story.clock.day, 2, "a new day");
@@ -298,38 +323,44 @@ test("at night she goes home and lies on the mattress: supper, then the next mor
     assert.equal(w.story.phase, "errand", "what she had done is kept");
 });
 
-test("at bedtime her mother gives her food and she eats it, then she walks to her mattress and lies down, and only then does the night pass", () => {
+test("No closes the go-to-bed question and she is free to play on", () => {
     const w = createWorld();
-    outside(w);
-    w.story.clock.set(1, 21);
-    advance(w, 2);
-    talk(w);
-    advance(w, 90);
-    walk(w, "up", 24);
-    for (let i = 0; i < 200 && (w.place() !== "tent" || w.transitioning()); i += 1) advance(w);
-    goTo(w, 6, 3);
-    walk(w, "right", 8);
+    toMattress(w);
     tap(w, "a");
-    const stages = [];
+    assert.equal(w.story.busy, true);
+    talk(w, 1); // the second choice: No
+    assert.equal(w.story.busy, false, "the box has closed");
+    assert.equal(w.story.bedtime, false, "she did not lie down");
+    assert.equal(w.story.clock.day, 1);
+    const at = [w.hero.x, w.hero.y];
+    walk(w, "left", 8);
+    assert.notDeepEqual([w.hero.x, w.hero.y], at, "she can still walk");
+    advance(w, 300);
+    assert.equal(w.story.clock.day, 1, "and the night does not take her");
+});
+
+test("at wake-up she already holds the bread and eats it with no dialogue: the olives refill then, not at sleep", () => {
+    const w = createWorld();
+    toMattress(w);
+    tap(w, "a");
+    let before;
     let ate = false;
-    let lyingAt;
-    for (let i = 0; i < 4000 && w.story.clock.day === 1; i += 1) {
+    let spoke = false;
+    for (let i = 0; i < 4000 && !(w.story.clock.day === 2 && ate && !w.story.eating); i += 1) {
         advance(w);
-        if (w.story.busy && w.story.dialogue.complete) talk(w);
+        const morning = w.story.clock.day === 2;
+        if (!morning) before = w.story.stamina; // the last she had before the night
+        if (morning && w.story.busy) spoke = true;
         if (w.story.eating) ate = true;
-        const stage = w.story.bedStage;
-        if (stage && stages[stages.length - 1] !== stage) stages.push(stage);
-        if (stage === "lie" && !lyingAt) lyingAt = [w.hero.x, w.hero.y];
-        if (w.transitioning() && stage === "lie") break;
+        if (w.story.busy && w.story.dialogue.complete) pressA(w); // the go-to-bed question: Yes, frame by frame so the eating is seen
     }
-    assert.ok(ate, "she ate what her mother gave her");
-    assert.deepEqual(stages, ["meal", "walk", "lie"], "in order: the food, the walk to bed, lying down");
-    assert.ok(lyingAt, "she lay down");
-    assert.deepEqual(lyingAt, [112, 34], "on her own mattress");
-    for (let i = 0; i < 1500 && w.story.clock.day === 1; i += 1) advance(w);
-    for (let i = 0; i < 400 && w.transitioning(); i += 1) advance(w);
     assert.equal(w.story.clock.day, 2);
-    assert.equal(w.story.bedStage, undefined, "she wakes up out of bed");
+    assert.ok(before < 8, `the night alone does not feed her (had ${before})`);
+    assert.ok(ate, "the eating animation plays at wake-up");
+    assert.equal(spoke, false, "no one speaks in the morning");
+    assert.ok(w.story.stamina >= 8, "and the olives are refilled");
+    advance(w, 60);
+    assert.equal(w.story.busy, false, "no dialogue follows");
 });
 
 test("lying down in the middle of the day is turned down: it is too early to sleep", () => {

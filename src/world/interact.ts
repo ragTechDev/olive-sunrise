@@ -88,7 +88,7 @@ export const interact = (rt: Runtime) => {
         const board = cardboardAt(rt, tx, ty);
         if (board >= 0) return void story.pickCardboard(board);
         if (queryCell(map, tx, ty)?.object === "kettle") return void story.kettle();
-        // The family's mattress: she lies down to sleep (supper first, once it is evening).
+        // The family's mattress: she lies down to sleep (after dark she is asked whether to go to bed).
         if (rt.place === "tent" && queryCell(map, tx, ty)?.object === "mattress") return void story.layDown();
         // The box in the family tent: put what she holds in it, or take it out.
         if (rt.place === "tent" && queryCell(map, tx, ty)?.object === "box") return void story.useBox();
@@ -139,28 +139,6 @@ export const actTarget = (rt: Runtime): ActTarget | undefined => {
     }
     return undefined;
 };
-
-/** Where she climbs onto her mattress, and the spot on it where she lies (in pixels). */
-const BED_FOOT = { x: 112, y: 70 };
-const BED_LIE = { x: 112, y: 34 };
-
-/**
- * After her bread at bedtime, Nour goes to her mattress by herself, up to its foot, then climbs on and lies down. If something in the way
- * holds her up for too long, she is put on it.
- */
-export const walkToBed = (rt: Runtime, dt: number) => {
-    rt.bedTime += dt;
-    const { hero } = rt;
-    const toward = stepToward(hero, BED_FOOT, 1, hero.facing);
-    if (rt.bedTime < 6 && !toward.arrived) {
-        hero.step(dt, toward.facing, (box) => heroOpen(rt, box));
-        return;
-    }
-    rt.hero = createMover({ x: BED_LIE.x, y: BED_LIE.y, facing: "up", assist: 3 });
-    rt.bedTime = 0;
-    rt.story.lieDown();
-};
-
 /**
  * Nour goes to her mother by herself, up beside her, and takes the newspaper. If something in the way holds her up for too long, she is
  * put beside her.

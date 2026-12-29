@@ -9,7 +9,7 @@ import { handsStep } from "../../systems/hands/rules.ts";
 import { BAG_SLOTS, HAND_SLOTS, bagUsed, kept } from "../../systems/items/rules.ts";
 import { relationshipsStep } from "../../systems/relationships/rules.ts";
 import { phoneStep } from "../../systems/phone/rules.ts";
-import { bodyOf, faintOver, staminaStep } from "../../systems/stamina/rules.ts";
+import { bodyOf, faintOver, staminaStep, wakeFed } from "../../systems/stamina/rules.ts";
 import { MAX_STAMINA } from "../../systems/stamina/tuning.ts";
 import type { Story } from "../../story/types.ts";
 import { dayStep } from "./opening/day/rules.ts";
@@ -284,12 +284,7 @@ export function createStory(touch: () => boolean = () => false): Story {
             s.breadHandoff = undefined;
             return who;
         },
-        breadArrived: () => (s.bedStage === "meal" ? aid.bedMealArrived() : tent.breadArrived()),
-        beginBed: aid.beginBed,
-        lieDown: aid.lieDown,
-        get bedStage() {
-            return s.bedStage;
-        },
+        breadArrived: tent.breadArrived,
         get hasPhone() {
             return s.phone.state !== "none";
         },
@@ -415,6 +410,7 @@ export function createStory(touch: () => boolean = () => false): Story {
             s.fainted = undefined;
             s.beat = undefined;
             day.sleep();
+            wakeFed(s);
             ctx.say(staminaText.WAKE);
         },
         get openingTime() {
@@ -431,7 +427,7 @@ export function createStory(touch: () => boolean = () => false): Story {
         tired: ruin.tired,
         aidServe: aid.serve,
         deliver: aid.deliver,
-        supper: aid.supper,
+        morningMeal: aid.morningMeal,
         get aidOpen() {
             return s.aidOpen;
         },

@@ -332,26 +332,24 @@ function renderRoom(rt: Runtime, ctx: Ctx, showHero: boolean) {
     const heroFacing = nourBody?.facing ?? hero.facing;
     const heroPose = !showHero
         ? NOUR_LOOK
-        : story.bedStage === "lie"
-          ? { ...NOUR_LOOK, bodyPose: "lie", lieSide: "left", eyePose: "closed" }
-          : story.body.fainted
-            ? { ...NOUR_LOOK, ...nourBody?.look }
-            : rt.work
-              ? workLook(rt.time)
-              : toss.flight?.item === "map" && !rt.mapFlying
-                ? { ...NOUR_LOOK, emote: "idea" }
-                : story.copying === "work"
-                  ? { ...NOUR_LOOK, ...scribbleLook(rt.time, 0) }
-                  : story.eating
-                    ? {
-                          ...NOUR_LOOK,
-                          ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length],
-                          armPose: "carry",
-                          armSide: "right"
-                      }
-                    : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
-                      ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
-                      : { ...NOUR_LOOK, ...nourBody?.look };
+        : story.body.fainted
+          ? { ...NOUR_LOOK, ...nourBody?.look }
+          : rt.work
+            ? workLook(rt.time)
+            : toss.flight?.item === "map" && !rt.mapFlying
+              ? { ...NOUR_LOOK, emote: "idea" }
+              : story.copying === "work"
+                ? { ...NOUR_LOOK, ...scribbleLook(rt.time, 0) }
+                : story.eating
+                  ? {
+                        ...NOUR_LOOK,
+                        ...avatarEatCycle[Math.floor(rt.time * 3) % avatarEatCycle.length],
+                        armPose: "carry",
+                        armSide: "right"
+                    }
+                  : story.carrying || story.held.length || story.offering.length || (rt.itemFlying && rt.itemFlying !== "bundle")
+                    ? { ...NOUR_LOOK, armPose: "carry", armSide: "right" }
+                    : { ...NOUR_LOOK, ...nourBody?.look };
     // Drained, her face is blue whatever she is doing.
     const heroLook = showHero && story.body.wear === "drained" ? { ...heroPose, complexion: "blue" as const } : heroPose;
     if (shadowed) {

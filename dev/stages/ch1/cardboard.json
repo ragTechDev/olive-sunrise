@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "story": {
     "state": {
       "phase": "errand",
@@ -46,7 +46,6 @@
       "aidDay": 0,
       "aidServed": false,
       "aidDelivered": false,
-      "supperDay": 0,
       "cardboardTaken": [],
       "pencilOwed": false,
       "gained": [],

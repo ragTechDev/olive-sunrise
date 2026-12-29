@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "story": {
     "state": {
       "phase": "parts",
@@ -62,7 +62,6 @@
       "aidDay": 1,
       "aidServed": true,
       "aidDelivered": false,
-      "supperDay": 0,
       "cardboardTaken": [
         0,
         1,

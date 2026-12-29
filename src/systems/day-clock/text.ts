@@ -14,3 +14,15 @@ export const TOO_DARK: readonly Talk[][] = [
     [{ speaker: "nour", text: "", emote: "gloom" }],
     [{ speaker: "nour", text: "", emote: "sleepy" }]
 ];
+
+/** She uses her mattress after dark: a small question, Yes first, so A alone says yes. */
+export const BED_ASK: Talk[] = [
+    {
+        speaker: "nour",
+        text: "Go to bed?",
+        choices: [
+            { label: "Yes, go to bed.", value: "sleep" },
+            { label: "Not yet.", value: "no" }
+        ]
+    }
+];

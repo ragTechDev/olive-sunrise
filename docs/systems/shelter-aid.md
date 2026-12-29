@@ -20,7 +20,7 @@ code: src/systems/aid/, src/places/camp/aid.ts, src/npcs/aid.ts
 - **Inputs and actions used:** A at the table; carrying the bag home.
 - **Data needed:** `aid: { open, collected, delivered }`, items.
 - **Edge cases:** if she is at the ruin when it opens, it waits for her; nobody is turned away.
-- **Definition of done:** she receives a bowl and the family bag and delivers it at supper.
+- **Definition of done:** she receives a bowl and the family bag and delivers it, and the family eats it the next morning.
 - **Out of scope:** aid politics, scarcity events, ration cards.
 
 ## Later: give-outs on certain days of the week (a note for a future build, not in Day 1)
@@ -38,7 +38,7 @@ Objects: tarp table, crates and sacks (the humanitarian tent has crates, sacks a
 
 - The give-out opens at 13:00 and closes at dusk (17:30), once a day. Dalia stands behind a folding table at the camp's south-east edge; four neighbours (Adam, Amal, Aya, Basel) come out of their tents to queue and go home when it closes.
 - One talk with Dalia gives a bowl eaten on the spot (up to 80% of the olives, never full) and a family bag to carry home. Her notebook gains Almanac note A6.
-- Missing it costs nothing: at night the family's supper plays anyway, with what the neighbours brought.
+- Missing it costs nothing: the next morning the family's meal plays anyway, with what the neighbours brought.
 - Not built: Lina's treat (one paper note), later days' give-outs.
 
 ## Build status
@@ -46,5 +46,5 @@ Objects: tarp table, crates and sacks (the humanitarian tent has crates, sacks a
 - [x] Dalia's table and the four neighbours who queue and go home
 - [x] A bowl eaten on the spot and the family bag carried home
 - [x] Almanac note A6 unlocked by the first bowl
-- [x] Missing it costs nothing: supper plays anyway
+- [x] Missing it costs nothing: the morning meal plays anyway
 - [ ] Lina's treat (one paper note)
