@@ -96,7 +96,7 @@
 }
 .customize__input:focus { outline: calc(var(--u) * 0.5) solid var(--ink-accent); outline-offset: calc(var(--u) * 0.3); }
 .customize__field--wrong .customize__input { border-color: var(--red-pen); border-width: calc(var(--u) * 0.6); }
-.customize__problem { grid-column: 2; color: var(--red-pen); font-size: calc(var(--u) * 3); }
+.customize__problem { grid-column: 2; width: 0; min-width: 100%; color: var(--red-pen); font-size: calc(var(--u) * 3); }
 .customize__problem:empty { display: none; }
 .customize__field--wrong .customize__label { color: var(--red-pen); }
 .customize__names-note { text-align: left; }
