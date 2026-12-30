@@ -4,7 +4,7 @@
 import { createMover } from "@ragtechdev/pixel-engine";
 import { editMap } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH, type PlaceId } from "../places/index.ts";
-import { playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
+import { cleanChoice, playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
 import type { StorySave } from "../story/index.ts";
 import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
@@ -87,15 +87,33 @@ export const saveGame = (rt: Runtime): string | undefined => {
     return JSON.stringify(save);
 };
 
-/** Puts the game back as the text says. False, with nothing changed, if it is not a save of this version. */
-export const loadGame = (rt: Runtime, text: string): boolean => {
+/** The places a save may leave her in. */
+const PLACES: readonly PlaceId[] = ["camp", "house", "home", "tent", "blue", "school", "medical"];
+
+/** The save in the text, or undefined if it is damaged or of a version this game does not read. Needs no world, so the title scene can ask. */
+const parse = (text: string): Save | undefined => {
     let save: Save;
     try {
         save = JSON.parse(text) as Save;
     } catch {
-        return false;
+        return undefined;
     }
-    if (!save || !READS.includes(save.version) || !save.story || !save.hero || !(save.place in rt.maps)) return false;
+    if (!save || typeof save !== "object" || !READS.includes(save.version) || !save.story || !save.hero || !PLACES.includes(save.place))
+        return undefined;
+    return save;
+};
+
+/** Whether the text is a save this game can load. */
+export const readableSave = (text: string): boolean => parse(text) !== undefined;
+
+/** The player's choice a save holds, cleaned, read without making the world (the title scene draws her before the game is made): the defaults
+ * for a save that is damaged or of a version this game does not read, as loading it would leave them. */
+export const savedChoice = (text: string | null): PlayerChoice => cleanChoice(text === null ? undefined : parse(text)?.player);
+
+/** Puts the game back as the text says. False, with nothing changed, if it is not a save of this version. */
+export const loadGame = (rt: Runtime, text: string): boolean => {
+    const save = parse(text);
+    if (!save || !(save.place in rt.maps)) return false;
     rt.story.restore(save.story);
     setPlayerChoice(save.player);
     // The yard has the rubble the save has: the fresh map's piles come out, and the saved ones go in.

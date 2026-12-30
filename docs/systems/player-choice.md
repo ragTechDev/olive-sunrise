@@ -61,7 +61,8 @@ Each gender's start: a woman is Nour; a man has short swept hair, no scarf, a bl
 - [x] The choice is kept in the save, with defaults for old saves and bad parts
 - [x] `{camp}` in the words: dialogue, the quest line and the map's label (`fill` in `src/story/tokens.ts`)
 - [x] Links that say how to start skip the title scene (`startFrom`)
+- [x] The title scene, with New game and Continue ([title scene](title-scene.md))
 - [x] The customization screen's look: Nour or their own, tabs of the kit's values with sliders for lengths, the live picture, Begin and Back (`CustomizeSheet`, `preview/customize.html`)
 - [x] Gender, and the words that follow it (`{they}`, `{their}`, `{child}`, `{sibling}`...)
 - [ ] The name fields on the customization screen
-- [ ] The title scene, and New game opening the customization screen
+- [ ] New game opening the customization screen (`customize` in `src/main.ts`)
