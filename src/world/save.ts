@@ -110,11 +110,17 @@ const parse = (text: string): Save | undefined => {
     return upgrade(save);
 };
 
-/** An older save in this version's units: stamina in olives becomes the same fraction of full in percent. */
+/**
+ * An older save in this version's units: stamina in olives becomes the same fraction of full in percent, and so do the amounts a meal runs
+ * from and to (its `left` and `total` are seconds, and stay as they are).
+ */
 const upgrade = (save: Save): Save => {
     const stamina = save.story.state?.stamina;
     if (save.version >= OLIVES_UNTIL || typeof stamina !== "number") return save;
-    const state = { ...save.story.state, stamina: stamina * PERCENT_PER_OLIVE };
+    const state: Record<string, unknown> = { ...save.story.state, stamina: stamina * PERCENT_PER_OLIVE };
+    const eating = state.eating as { from?: unknown; to?: unknown } | undefined;
+    if (eating && typeof eating === "object" && typeof eating.from === "number" && typeof eating.to === "number")
+        state.eating = { ...eating, from: eating.from * PERCENT_PER_OLIVE, to: eating.to * PERCENT_PER_OLIVE };
     return { ...save, story: { ...save.story, state } };
 };
 

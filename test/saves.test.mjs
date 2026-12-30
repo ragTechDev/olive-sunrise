@@ -265,6 +265,15 @@ test("a save from when stamina was in olives loads with the same fraction of ful
     assert.equal(b.load(JSON.stringify(old)), true, "version 5 still loads");
     assert.equal(b.story.stamina, 45, "4.5 olives of 10 is 45%");
     assert.equal(b.story.body.tiredness, "tired", "and her body shows the same as it did");
+    const meal = JSON.parse(JSON.stringify(old));
+    meal.story.state.eating = { left: 1.2, total: 2.4, from: 4.5, to: 8 };
+    const m = createWorld();
+    assert.equal(m.load(JSON.stringify(meal)), true);
+    assert.deepEqual(
+        m.story.snapshot().state.eating,
+        { left: 1.2, total: 2.4, from: 45, to: 80 },
+        "a meal half eaten runs over the same fraction, in the same seconds"
+    );
     old.version = 4;
     delete old.player;
     const c = createWorld();
