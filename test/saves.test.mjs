@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import { createSaves, AUTO } from "../src/saves.ts";
+import { SAVE_VERSION } from "../src/world/save.ts";
 import { advance, clearOne, enterHome, findHome, heapCount, play, reachYard, rubbleBlocks, tap } from "./helpers.mjs";
 
 /** A stand-in for the browser's localStorage. */
@@ -148,6 +149,9 @@ test("every ready-made stage opens, is quiet, and the game goes on from it", asy
         const w = createWorld();
         assert.equal(w.load(readFileSync(new URL(file, root), "utf8")), true, `${file}: run \`pnpm stages\` if the saved shape changed`);
         assert.equal(w.story.openingTime, undefined, `${file}: the opening is not played again`);
+        const saved = JSON.parse(readFileSync(new URL(file, root), "utf8"));
+        assert.equal(saved.version, SAVE_VERSION, `${file}: run \`pnpm stages\`: it is of an older save version`);
+        assert.deepEqual(JSON.parse(w.save()).story, saved.story, `${file}: run \`pnpm stages\`: loading it changes what it holds`);
         advance(w, 120);
         assert.equal(w.story.busy, false, `${file}: nothing starts by itself`);
     }
