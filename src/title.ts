@@ -1,0 +1,107 @@
+// The title scene on the page (docs/systems/title-scene.md): its picture on the game's canvas, fitted to the window as the game is, and the sign
+// and the buttons over it. Nothing of the game is made while it shows; it resolves when the player has chosen, and leaves the page as it found it.
+import { paintTitle } from "./render/title.ts";
+import { TitleScreen } from "./ui/TitleScreen.ts";
+import { titleView } from "./ui/title-view.ts";
+import { titleLayout } from "./systems/title/rules.ts";
+import { createHandOver } from "./title-keys.ts";
+import type { Ctx } from "./world/types.ts";
+
+/** The zoom and the picture's size in game pixels, as `src/fit.ts` works them out for the window. */
+export interface Fit {
+    readonly scale: number;
+    readonly view: { readonly width: number; readonly height: number };
+}
+
+export interface TitleHost {
+    readonly canvas: HTMLCanvasElement;
+    /** Where the words go, over the canvas. */
+    readonly hud: HTMLElement;
+    /** The fit for the window as it is now. */
+    readonly size: () => Fit;
+    /** The box to watch for a change of size (the page's `main`). */
+    readonly page: Element;
+    readonly touch: boolean;
+}
+
+/** Shows the title scene until the player chooses to begin. */
+export function runTitle(host: TitleHost): Promise<void> {
+    const { canvas, hud, page, touch } = host;
+    const ctx = canvas.getContext("2d") as unknown as Ctx | null;
+    if (!ctx) throw new Error("the canvas has no 2D context");
+    canvas.setAttribute("aria-hidden", "true");
+    let fit = host.size();
+    const size = () => {
+        canvas.width = fit.view.width;
+        canvas.height = fit.view.height;
+        canvas.style.width = `${fit.view.width * fit.scale}px`;
+        canvas.style.height = `${fit.view.height * fit.scale}px`;
+        document.documentElement.style.setProperty("--scale", String(fit.scale));
+        (ctx as unknown as CanvasRenderingContext2D).imageSmoothingEnabled = false;
+    };
+    size();
+    canvas.parentElement?.setAttribute("data-ready", "");
+
+    return new Promise((resolve) => {
+        const started = performance.now();
+        let frame = 0;
+        const draw = (now: number) => {
+            paintTitle(ctx, fit.view, (now - started) / 1000);
+            frame = requestAnimationFrame(draw);
+        };
+        frame = requestAnimationFrame(draw);
+
+        const refit = () => {
+            const next = host.size();
+            if (next.scale === fit.scale && next.view.width === fit.view.width && next.view.height === fit.view.height) return;
+            fit = next;
+            size();
+            screen.layout(titleLayout(fit.view));
+        };
+        let pending = 0;
+        const onResize = () => {
+            window.clearTimeout(pending);
+            pending = window.setTimeout(refit, 120);
+        };
+        const onTurn = () => window.setTimeout(refit, 300);
+        window.addEventListener("resize", onResize);
+        window.addEventListener("orientationchange", onTurn);
+        const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : undefined;
+        observer?.observe(page);
+
+        const done = () => {
+            cancelAnimationFrame(frame);
+            window.clearTimeout(pending);
+            window.removeEventListener("resize", onResize);
+            window.removeEventListener("orientationchange", onTurn);
+            window.removeEventListener("keydown", onKey);
+            window.removeEventListener("keyup", onKeyUp);
+            window.removeEventListener("blur", onBlur);
+            observer?.disconnect();
+            screen.remove();
+            canvas.removeAttribute("aria-hidden");
+            resolve();
+        };
+        // A key that chooses leaves once it is released, so its keyup and auto-repeat stay here and never reach the game (src/title-keys.ts).
+        const handOver = createHandOver(done);
+        const screen = TitleScreen(hud, () => handOver.leave());
+        // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
+        screen.layout(titleLayout(fit.view));
+        const onKey = (event: KeyboardEvent) => {
+            if (handOver.waiting) return event.preventDefault();
+            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (["Enter", "Space", "KeyZ"].includes(event.code)) {
+                event.preventDefault();
+                handOver.leave(event.code);
+            }
+        };
+        const onKeyUp = (event: KeyboardEvent) => {
+            if (handOver.up(event.code)) event.preventDefault();
+        };
+        const onBlur = () => handOver.blur();
+        window.addEventListener("keydown", onKey);
+        window.addEventListener("keyup", onKeyUp);
+        window.addEventListener("blur", onBlur);
+        screen.show(titleView(touch));
+    });
+}

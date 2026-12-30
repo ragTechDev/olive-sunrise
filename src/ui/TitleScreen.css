@@ -1,0 +1,115 @@
+/* The title scene's words over its picture: the sign at the top, the buttons just under the gathering's feet (--feet, set by the code), or both on the left in a wide, short window (a phone
+   held sideways: the gathering stands on the right, src/systems/title/tuning.ts). Colours and font come from the theme (src/theme.ts); sizes follow
+   --scale, the zoom main.ts picked, so the words grow with the picture. */
+.title-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: calc(var(--scale, 4) * 5px) calc(var(--scale, 4) * 4px) calc(var(--scale, 4) * 3px);
+  color: var(--ink);
+  font: calc(var(--scale, 4) * 4.5px) / 1.3 var(--font);
+  line-height: 1.3;
+}
+.title-screen__head { display: contents; }
+.title-screen__sign {
+  position: relative;
+  box-sizing: border-box;
+  padding: calc(var(--scale, 4) * 3px) calc(var(--scale, 4) * 9px) calc(var(--scale, 4) * 4px);
+  transform: rotate(-1.5deg);
+  max-width: 100%;
+}
+.title-screen__sign > :not(.paper),
+.title-screen__ask > :not(.paper) { position: relative; }
+.title-screen__name {
+  margin: 0;
+  font-size: calc(var(--scale, 4) * 14px);
+  font-weight: normal;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ink-accent);
+  text-align: center;
+}
+.title-screen__menu {
+  position: absolute;
+  top: calc(var(--feet, 0.62) * 100% + var(--scale, 4) * 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 1.5px);
+}
+.title-screen__menu[hidden] { display: none; }
+.title-screen__option {
+  all: unset;
+  box-sizing: border-box;
+  min-width: calc(var(--scale, 4) * 44px);
+  cursor: pointer;
+  pointer-events: auto;
+  text-align: center;
+  padding: calc(var(--scale, 4) * 1.5px) calc(var(--scale, 4) * 4px);
+  border: calc(var(--scale, 4) * 0.5px) solid var(--sketch);
+  border-radius: calc(var(--scale, 4) * 1px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 calc(var(--scale, 4) * 0.8px) 0 var(--shadow);
+  font: inherit;
+}
+.title-screen__option--on,
+.title-screen__option:hover,
+.title-screen__option:focus-visible { color: var(--ink-accent); background: var(--paper-light); border-width: calc(var(--scale, 4) * 0.8px); }
+.title-screen__option--on::before { content: "› "; }
+.title-screen__option:active { transform: translateY(calc(var(--scale, 4) * 0.5px)); box-shadow: none; }
+.title-screen__option:disabled { cursor: default; opacity: 0.55; border-style: dashed; background: var(--paper); color: var(--ink); }
+.title-screen__option:disabled::before { content: none; }
+.title-screen__message {
+  margin: 0;
+  max-width: calc(var(--scale, 4) * 70px);
+  padding: calc(var(--scale, 4) * 1px) calc(var(--scale, 4) * 2.5px);
+  border-radius: calc(var(--scale, 4) * 1px);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: calc(var(--scale, 4) * 3.5px);
+  text-align: center;
+}
+.title-screen__message[hidden] { display: none; }
+.title-screen__keys { position: absolute; bottom: calc(var(--scale, 4) * 0.5px); margin: 0; color: var(--page-ink); opacity: 0.75; font-size: calc(var(--scale, 4) * 2.5px); }
+.title-screen__ask {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100% - var(--scale, 4) * 12px);
+  box-sizing: border-box;
+  padding: calc(var(--scale, 4) * 5px) calc(var(--scale, 4) * 7px);
+  transform: rotate(-0.5deg);
+}
+.title-screen__ask[hidden] { display: none; }
+.title-screen__ask-body { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 2px); }
+.title-screen__question { margin: 0; text-align: center; max-width: calc(var(--scale, 4) * 80px); }
+/* A wide, short window (a phone held sideways, an ultrawide screen): the sign and the buttons in a column that ends just left of the gathering,
+   level with the people and the two together near the middle. The code decides when and where (`titleLayout` in src/systems/title/rules.ts
+   sets data-wide, --column-end and --middle), so the words and the picture always agree. */
+.title-screen[data-wide] { padding: 0; }
+.title-screen[data-wide] .title-screen__menu { position: static; }
+.title-screen[data-wide] .title-screen__head {
+  position: absolute;
+  top: calc(var(--middle, 0.5) * 100%);
+  right: calc((1 - var(--column-end, 0.3)) * 100%);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 4px);
+}
+.title-screen[data-wide] .title-screen__name { font-size: calc(var(--scale, 4) * 8px); }
+.title-screen[data-wide] .title-screen__keys { display: none; }
+/* The question before New game erases a save stands level with the people, and the column steps out of sight while it is asked, so no part of the
+   sign shows from under it. */
+.title-screen[data-wide] .title-screen__ask { top: calc(var(--middle, 0.5) * 100%); bottom: auto; transform: translateY(-50%) rotate(-0.5deg); }
+.title-screen[data-wide]:has(.title-screen__ask:not([hidden])) .title-screen__head { visibility: hidden; }

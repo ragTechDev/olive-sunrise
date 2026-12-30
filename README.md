@@ -1,6 +1,6 @@
 # Olive Sunrise
 
-A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: arrow keys or WASD to walk, Z or Space to speak or clear. The game saves itself in the browser (localStorage) and picks up where you left off; press Esc (or click the cog) for Settings, where you can start a new game, or open the page with `?new`.
+A cozy, pixel-art rebuilding game built with [ragTech Pixel Kit](https://github.com/ragTechDev/pixel-kit). You play Nour, who stays on her street when the war leaves it in ruins, and rebuilds it with her neighbours: rubble becomes bricks, power becomes work, and one olive tree becomes an orchard. Chapter 1 (five days, one street) is playable: it opens on a title scene, the neighbours gathered under the Olive Sunrise sign, and then arrow keys or WASD walk, Z or Space speak or clear. The game saves itself in the browser (localStorage) and picks up where you left off; press Esc (or click the cog) for Settings, where you can start a new game, or open the page with `?new` (that, `?slot=name` and, in dev, `?stage=...` skip the title scene).
 
  ![The opening scene of Olive Sunrise](public/olive-sunrise-gif.gif)
 

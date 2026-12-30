@@ -48,6 +48,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | specced | 5/6 |
+| S-title-scene | [System: Title scene](systems/title-scene.md) | specced | 1/3 |
 | S-wishlist | [System: Wishlists (what she is saving for)](systems/wishlist.md) | candidate | 0/4 |
 
 ### Chapters
@@ -177,6 +178,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | specced | 5/6 |
 | S-stamina | [System: Stamina, fatigue and food (shown on the body)](systems/stamina.md) | built | – |
+| S-title-scene | [System: Title scene](systems/title-scene.md) | specced | 1/3 |
 | S-wishlist | [System: Wishlists (what she is saving for)](systems/wishlist.md) | candidate | 0/4 |
 
 ### Almanac entries
