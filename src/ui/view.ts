@@ -9,12 +9,26 @@ import { nameOf } from "../npcs/index.ts";
 import * as relationshipsTextEn from "../systems/relationships/text.ts";
 import { FAMILY } from "../systems/relationships/rules.ts";
 import { words } from "../i18n/index.ts";
+import * as playerTextEn from "../player/text.ts";
+import {
+    allowedValues,
+    controlApplies,
+    effectivePick,
+    GENDERS,
+    LOOK_CONTROLS,
+    LOOK_TABS,
+    type Gender,
+    type LookControlId,
+    type LookPick,
+    type LookTab
+} from "../player/rules.ts";
 
 const text = words(textEn);
 const calendar = words(calendarEn);
 const tradeText = words(tradeTextEn);
 const settingsText = words(settingsTextEn);
 const relationshipsText = words(relationshipsTextEn);
+const playerText = words(playerTextEn);
 
 /** Seconds a new notebook page stays on screen. */
 export const PAGE_SECONDS = 7;
@@ -317,5 +331,99 @@ export function contactsView(story: Story): ContactsView {
         empty: relationshipsText.CONTACTS_EMPTY,
         call: relationshipsText.CONTACTS_CALL,
         keys: relationshipsText.CONTACTS_KEYS
+    };
+}
+
+/** What the customization screen is showing: Nour as she is, or someone of the player's own on one of the tabs. */
+export interface CustomizeState {
+    readonly mode: "nour" | "own";
+    readonly tab: LookTab;
+    readonly pick: LookPick;
+    readonly gender: Gender;
+}
+
+/** One row of the customization screen: a control (or the gender), its value and where that is among what it may take now. */
+export interface LookControlView {
+    readonly id: LookControlId | "gender";
+    readonly label: string;
+    readonly kind: "step" | "slider";
+    /** The value's name. */
+    readonly value: string;
+    /** The value's id, and where it is among `options`. */
+    readonly valueId: string;
+    readonly index: number;
+    /** What it may take now, in order, by id and name: under a headscarf, the modest range only. */
+    readonly options: readonly { readonly id: string; readonly label: string }[];
+    /** Only one value is open to it now (long sleeves under a headscarf): shown, but it cannot change. */
+    readonly fixed: boolean;
+    readonly previous: string;
+    readonly next: string;
+}
+
+/** What the customization screen shows, with no DOM. */
+export interface CustomizeView {
+    readonly title: string;
+    readonly note: string;
+    readonly preview: string;
+    readonly who: { readonly label: string; readonly nour: string; readonly own: string };
+    readonly mode: "nour" | "own";
+    /** Said of Nour while she is chosen. */
+    readonly nourNote: string;
+    readonly tabs: readonly { readonly id: LookTab; readonly label: string; readonly selected: boolean }[];
+    /** The rows of the tab shown that change anything now; none while Nour is chosen. */
+    readonly rows: readonly LookControlView[];
+    /** A line in place of the hair's rows while they are under a headscarf. */
+    readonly aside?: string;
+    readonly confirm: string;
+    readonly back: string;
+    readonly keys: string;
+}
+
+const rowView = (
+    id: LookControlId | "gender",
+    label: string,
+    kind: "step" | "slider",
+    options: readonly string[],
+    valueId: string,
+    names: Readonly<Record<string, string>> | undefined
+): LookControlView => {
+    const named = options.map((option) => ({ id: option, label: names?.[option] ?? option }));
+    const index = Math.max(0, options.indexOf(valueId));
+    return {
+        id,
+        label,
+        kind,
+        value: named[index]?.label ?? valueId,
+        valueId,
+        index,
+        options: named,
+        fixed: options.length < 2,
+        previous: format(playerText.PREVIOUS, { row: label }),
+        next: format(playerText.NEXT, { row: label })
+    };
+};
+
+export function customizeView(state: CustomizeState, touch: boolean): CustomizeView {
+    const own = state.mode === "own";
+    const effective = effectivePick(state.pick);
+    const covered = effective.scarf === "on";
+    const label = (id: LookControlId) => (id === "accessoryColor" && !covered ? playerText.TIE_COLOUR : (playerText.CONTROLS[id] ?? id));
+    const controls = LOOK_CONTROLS.filter((c) => c.tab === state.tab && controlApplies(state.pick, c.id)).map((c) =>
+        rowView(c.id, label(c.id), c.kind, allowedValues(state.pick, c.id), effective[c.id], playerText.VALUES[c.id])
+    );
+    const gender = rowView("gender", playerText.GENDER_LABEL, "step", GENDERS, state.gender, playerText.GENDERS);
+    return {
+        title: playerText.TITLE,
+        note: playerText.NOTE,
+        preview: playerText.PREVIEW_LABEL,
+        who: { label: playerText.WHO_LABEL, nour: playerText.AS_NOUR, own: playerText.AS_OWN },
+        mode: state.mode,
+        nourNote: playerText.NOUR_NOTE,
+        tabs: LOOK_TABS.map((id) => ({ id, label: playerText.TABS[id] ?? id, selected: id === state.tab })),
+        rows: own ? (state.tab === "body" ? [gender, ...controls] : controls) : [],
+        ...(own && state.tab === "hair" && covered ? { aside: playerText.UNDER_SCARF } : {}),
+        confirm: playerText.CONFIRM,
+        back: playerText.BACK,
+        keys: byInput(playerText.KEYS, touch)
     };
 }

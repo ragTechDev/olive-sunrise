@@ -3,7 +3,19 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { CAMP_TOKEN, PARAMS, PLAYER_TOKEN, byInput, campName, fill, filled, format, formatLines, plural } from "../src/story/tokens.ts";
+import {
+    CAMP_TOKEN,
+    PARAMS,
+    PLAYER_TOKEN,
+    PRONOUN_TOKENS,
+    byInput,
+    campName,
+    fill,
+    filled,
+    format,
+    formatLines,
+    plural
+} from "../src/story/tokens.ts";
 import { setPlayerChoice } from "../src/player/index.ts";
 
 test("the token is replaced everywhere in a line, by her name or by one given", () => {
@@ -50,8 +62,8 @@ test("{camp} is the tent city's name: the default, or the one the player chose; 
     }
 });
 
-test("the only tokens in the words are {player}, {camp} and the named slots (a typo would be shown as it is written)", () => {
-    const tokens = new Set([PLAYER_TOKEN, CAMP_TOKEN, ...PARAMS.map((p) => `{${p}}`)]);
+test("the only tokens in the words are {player}, {camp}, the words for the gender and the named slots (a typo would be shown as it is written)", () => {
+    const tokens = new Set([PLAYER_TOKEN, CAMP_TOKEN, ...PRONOUN_TOKENS.map((p) => `{${p}}`), ...PARAMS.map((p) => `{${p}}`)]);
     const walk = (d) =>
         readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : n.endsWith(".ts") ? [join(d, n)] : []));
     const src = new URL("../src", import.meta.url).pathname;
