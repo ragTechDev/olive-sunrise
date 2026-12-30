@@ -1,11 +1,12 @@
 // The story order of a chapter's stages, read from the stage table of its stages.md (docs/story/chapters/<chapter>/stages.md). It imports
-// nothing, so `scripts/docs.mjs` uses it too and the docs check and the debug panel read the table the same way.
+// nothing, so the docs check (`scripts/docs.mjs`, under plain Node) and the dev-only debug panel (its `view.ts`) read the table the
+// same way.
 
 /**
  * The stage table is the first table whose header's first cell is `Stage`; it ends at the first line that is not a table row. Each row's
  * first cell names the stage in backticks, and the rows run in the order the story does. Stages named in the same row fall at the same
  * point and share a place. Only the first cell is read, so a column added to the table changes nothing, and a stage named anywhere else
- * in the file is not in the order. Lines inside a fenced code block (``` or ~~~) are not read, so an example table there is not the stage
+ * in the file is not in the order. Lines inside a fenced code block (``` or ~~~, closed by a fence of the same mark at least as long) are not read, so an example table there is not the stage
  * table. A cell is split at every `|`, so a stage name cannot hold an escaped pipe (`\|`).
  */
 export function stageOrder(markdown: string): ReadonlyMap<string, number> {
@@ -15,7 +16,7 @@ export function stageOrder(markdown: string): ReadonlyMap<string, number> {
 /** What the stage table holds, for the docs check: the order, whether there is a stage table at all, and any stage named in more than one row. */
 export interface StageTable {
     readonly order: ReadonlyMap<string, number>;
-    /** False when no row with the outer pipes (`| Stage | ... |`) heads a table. */
+    /** False when no row starting with a pipe (`| Stage | ... |`) heads a table. */
     readonly found: boolean;
     /** Stages named in more than one row (the order keeps the first). */
     readonly duplicates: readonly string[];
@@ -24,18 +25,25 @@ export interface StageTable {
 export function stageTable(markdown: string): StageTable {
     const order = new Map<string, number>();
     const duplicates = new Set<string>();
+    // A table row starts with a pipe; the closing pipe may be left off (`| Stage` still reads).
     const cellsOf = (line: string): string[] | undefined => {
-        const cells = line.trim().split("|");
-        return cells.length >= 3 && cells[0] === "" ? cells.slice(1, -1) : undefined;
+        const text = line.trim();
+        if (!text.startsWith("|")) return undefined;
+        const cells = text.split("|").slice(1);
+        if (cells.length > 1 && cells[cells.length - 1].trim() === "") cells.pop();
+        return cells;
     };
-    // A line inside a fence (and the fence itself) reads as a blank line: it is not a header and it ends a table.
-    let fenced = false;
+    // A line inside a fence (and the fence itself) reads as a blank line: it is not a header and it ends a table. A fence closes only on the
+    // same mark (` or ~), at least as long as the one that opened it.
+    let fence: { mark: string; length: number } | undefined;
     const lines = markdown.split("\n").map((line) => {
-        if (/^\s*(```|~~~)/.test(line)) {
-            fenced = !fenced;
-            return "";
+        const [, run] = /^\s*(`{3,}|~{3,})/.exec(line) ?? [];
+        if (!fence) {
+            if (run) fence = { mark: run[0], length: run.length };
+            return run ? "" : line;
         }
-        return fenced ? "" : line;
+        if (run && run[0] === fence.mark && run.length >= fence.length && line.trim() === run) fence = undefined;
+        return "";
     });
     const start = lines.findIndex((line) => cellsOf(line)?.[0].trim() === "Stage");
     if (start < 0) return { order, found: false, duplicates: [] };

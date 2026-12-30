@@ -5,7 +5,7 @@ import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import * as rules from "../src/debug/rules.ts";
 import { groupStages, stageOrder, stageOrders, panelView, clock } from "../src/debug/view.ts";
-import { stageTable } from "../src/debug/stage-order.ts";
+import { stageTable } from "../scripts/stage-order.ts";
 import { advance } from "./helpers.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -109,7 +109,7 @@ test("only the stage table counts: a stage named in prose or in another table is
         ]
     );
     assert.equal(stageOrder("no table, only `prose`").size, 0);
-    assert.match(read("scripts/docs.mjs"), /import \{ stageTable \} from "\.\.\/src\/debug\/stage-order\.ts"/);
+    assert.match(read("scripts/docs.mjs"), /import \{ stageTable \} from "\.\/stage-order\.ts"/);
 });
 
 test("a table in a fenced code block is not the stage table, and a fence ends the stage table", () => {
@@ -130,6 +130,30 @@ test("a table in a fenced code block is not the stage table, and a fence ends th
     ].join("\n");
     assert.deepEqual([...stageOrder(doc)], [["first", 0]]);
     assert.equal(stageTable(["```", "| Stage |", "|---|", "| `x` |", "```"].join("\n")).found, false);
+});
+
+test("a fence closes only on its own mark, at least as long, and a row may leave off its closing pipe", () => {
+    const doc = [
+        "~~~~",
+        "| Stage |",
+        "```",
+        "| `hidden` |",
+        "~~~",
+        "| `still-hidden` |",
+        "~~~~",
+        "",
+        "| Stage | Open with",
+        "|---|---",
+        "| `first` | x",
+        "| `second` | x |"
+    ].join("\n");
+    assert.deepEqual(
+        [...stageOrder(doc)],
+        [
+            ["first", 0],
+            ["second", 1]
+        ]
+    );
 });
 
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
@@ -254,11 +278,8 @@ test("the panel is dev only: nothing in the game imports it except behind import
         const text = read(file).replace(file === "src/main.ts" ? /void import\("\.\/debug\/DebugPanel\.ts"\)/ : /$^/, "");
         assert.doesNotMatch(text, /debug\//, `${file} does not reach into the debug panel`);
     }
-    // Scripts are not in the build; the one that may reach in is the docs check, for the stage-table parser only.
-    for (const file of walk("scripts").filter((f) => /\.[cm]?[jt]s$/.test(f))) {
-        const text = read(file).replace(file === "scripts/docs.mjs" ? /from "\.\.\/src\/debug\/stage-order\.ts"/ : /$^/, "");
-        assert.doesNotMatch(text, /src\/debug\//, `${file} does not reach into the debug panel`);
-    }
+    for (const file of walk("scripts").filter((f) => /\.[cm]?[jt]s$/.test(f)))
+        assert.doesNotMatch(read(file), /src\/debug\//, `${file} does not reach into the debug panel`);
 });
 
 test("the panel has its own dark look from the theme, and its text keeps its contrast", async () => {

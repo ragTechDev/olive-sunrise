@@ -3,10 +3,10 @@
 //   node scripts/docs.mjs index   rewrites the index in docs/README.md
 // A header may carry `code:`, a comma-separated list of repo paths that build the item (`code: src/systems/stamina/`).
 // An item may carry a `## Build status` section of `- [x]` / `- [ ]` lines, one per rule or beat; the index counts them.
-// Needs no dependencies. Items are the Markdown files under docs/ that start with a `---` header.
+// Needs no packages: it imports only the shared stage-table parser `./stage-order.ts`, so it needs Node 22.18 or later (type stripping). Items are the Markdown files under docs/ that start with a `---` header.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { stageTable } from "../src/debug/stage-order.ts";
+import { stageTable } from "./stage-order.ts";
 
 const DOCS = resolve(import.meta.dirname, "..", "docs");
 const STATUSES = ["idea", "candidate", "approved", "specced", "built", "shipped", "cut"];
@@ -121,18 +121,20 @@ const STAGES = resolve(ROOT, "dev", "stages");
 if (existsSync(STAGES)) {
     for (const chapter of readdirSync(STAGES).filter((d) => statSync(join(STAGES, d)).isDirectory())) {
         const doc = `story/chapters/${chapter}/stages.md`;
-        // Read the way the debug panel reads it: a stage counts only in the first cell of a row of the stage table.
+        const files = readdirSync(join(STAGES, chapter)).filter((f) => f.endsWith(".json"));
+        if (!files.length) continue;
         if (!existsSync(join(DOCS, doc))) {
             problems.push(`docs/${doc}: missing (dev/stages/${chapter}/ has stages, so the chapter needs its stage list)`);
             continue;
         }
+        // Read the way the debug panel reads it: a stage counts only in the first cell of a row of the stage table.
         const table = stageTable(readFileSync(join(DOCS, doc), "utf8"));
         if (!table.found) {
-            problems.push(`docs/${doc}: no stage table found (a table headed \`| Stage | ... |\`, with the outer pipes)`);
+            problems.push(`docs/${doc}: no stage table found (a table headed \`| Stage | ... |\`, starting with a pipe)`);
             continue;
         }
         for (const name of table.duplicates) problems.push(`docs/${doc}: stage "${name}" is named in more than one row of the stage table`);
-        for (const file of readdirSync(join(STAGES, chapter)).filter((f) => f.endsWith(".json"))) {
+        for (const file of files) {
             const name = file.replace(/\.json$/, "");
             if (!table.order.has(name))
                 problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not in the stage table of docs/${doc}`);

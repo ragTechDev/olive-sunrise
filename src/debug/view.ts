@@ -3,13 +3,13 @@ import { POINTS_PER_HEART, MAX_HEARTS } from "../systems/relationships/rules.ts"
 import { ITEM_NAMES } from "../systems/trade/text.ts";
 import { nameOf } from "../npcs/index.ts";
 import type { DebugSave } from "./rules.ts";
-import { stageOrder } from "./stage-order.ts";
+import { stageOrder } from "../../scripts/stage-order.ts";
 
 export { stageOrder };
 
 export interface StageGroup {
     readonly chapter: string;
-    /** The stage names, as `?stage=<chapter>/<name>` takes them, in story order (see `stageOrder` in `stage-order.ts`). */
+    /** The stage names, as `?stage=<chapter>/<name>` takes them, in story order (see `stageOrder` in `scripts/stage-order.ts`). */
     readonly stages: readonly string[];
 }
 
