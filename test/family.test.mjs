@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { avatarPortrait, buildAvatar } from "@ragtechdev/pixel-sprites";
+import { avatarPortrait, buildAvatar, hairPalettes } from "@ragtechdev/pixel-sprites";
 import { LOOK_OF, PEOPLE } from "../src/npcs/index.ts";
+import { NATURAL_HAIR } from "../src/npcs/family.ts";
 import { LINA_LOOK } from "../src/npcs/lina/profile.ts";
 import { MOTHER_LOOK } from "../src/npcs/mother/profile.ts";
 import { FATHER_LOOK } from "../src/npcs/father/profile.ts";
@@ -178,18 +179,41 @@ test("the father and Rana, who never wear a headscarf, look the same for any pla
     }
 });
 
-test("each family member takes only the hair colours she can: Lina, a teenager, keeps her own beside a grey- or white-haired player", () => {
+test("each family member takes only natural hair colours she can have: Lina, a teenager, no grey or white; a dyed colour keeps their own", () => {
     try {
+        for (const colour of ["black", "brown", "auburn", "red", "blonde"]) {
+            confirm(bare({ hairColor: colour }));
+            assert.equal(LOOK_OF.mother.hairColor, colour, `the mother takes ${colour}`);
+            assert.equal(LOOK_OF.lina.hairColor, colour, `Lina takes ${colour}`);
+        }
         for (const colour of ["grey", "white"]) {
             confirm(bare({ hairColor: colour }));
-            assert.equal(LOOK_OF.mother.hairColor, colour, "the mother takes any colour");
+            assert.equal(LOOK_OF.mother.hairColor, colour, `the mother takes ${colour}`);
             assert.equal(LOOK_OF.lina.hairColor, LINA_LOOK.hairColor, `Lina keeps her own beside ${colour}`);
             assert.notEqual(LOOK_OF.lina.hairAccessory, "headscarf", "and still goes bareheaded");
         }
-        for (const colour of ["brown", "black", "blonde", "red", "auburn", "pink", "blue"]) {
+        for (const colour of ["pink", "blue"]) {
             confirm(bare({ hairColor: colour }));
-            assert.equal(LOOK_OF.lina.hairColor, colour);
+            assert.equal(LOOK_OF.mother.hairColor, MOTHER_LOOK.hairColor, `the mother keeps her own beside ${colour}`);
+            assert.equal(LOOK_OF.lina.hairColor, LINA_LOOK.hairColor, `Lina keeps her own beside ${colour}`);
+            for (const id of ["mother", "lina"]) assert.notEqual(LOOK_OF[id].hairAccessory, "headscarf");
         }
+        const kit = Object.keys(hairPalettes);
+        for (const colour of NATURAL_HAIR) assert.ok(kit.includes(colour), `${colour} is the kit's own`);
+    } finally {
+        setPlayerChoice();
+    }
+});
+
+test("the mother's hair tie shows from the front, the back and the sides, and in her portrait", () => {
+    try {
+        confirm(bare());
+        for (const headOrientation of ["front", "back", "left", "right"]) {
+            const look = { ...LOOK_OF.mother, bodyPose: "stand", legs: undefined, headOrientation };
+            assert.notEqual(paint(buildAvatar(look)), paint(buildAvatar({ ...look, hairAccessory: "none" })), headOrientation);
+        }
+        const standing = { ...LOOK_OF.mother, bodyPose: "stand", legs: undefined };
+        assert.notEqual(paint(avatarPortrait(standing)), paint(avatarPortrait({ ...standing, hairAccessory: "none" })), "portrait");
     } finally {
         setPlayerChoice();
     }

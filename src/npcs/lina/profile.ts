@@ -2,7 +2,7 @@ import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PersonDef, Pose } from "../types.ts";
 import { SCHEDULE } from "./schedule.ts";
 import { SALMA_LOOK } from "../salma/profile.ts";
-import { followsPlayer, type FamilyColours, type FamilyHair } from "../family.ts";
+import { followsPlayer, NATURAL_HAIR, type FamilyColours, type FamilyHair } from "../family.ts";
 
 const STRETCH: readonly Pose[] = [
     { armPose: "work", eyePose: "closed", emote: "sleepy" },
@@ -34,8 +34,8 @@ export const LINA_HAIR: FamilyHair = {
     hairAccessory: "none"
 };
 
-/** A teenager's hair is never grey or white: beside a player with either, she keeps her own black. */
-export const LINA_COLOURS: FamilyColours = { never: ["grey", "white"] };
+/** The player's colours she takes: the natural ones but grey and white, as a teenager's hair is neither. Beside any other she keeps her own black. */
+export const LINA_COLOURS: FamilyColours = { takes: NATURAL_HAIR.filter((c) => c !== "grey" && c !== "white") };
 
 const linaLook = followsPlayer(LINA_LOOK, LINA_HAIR, LINA_COLOURS);
 
