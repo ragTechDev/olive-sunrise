@@ -256,14 +256,16 @@ test("a save from before the player's choice loads with the default look and nam
     }
 });
 
-test("a save from when stamina was in olives loads with the same fraction of full, in percent", () => {
+test("a save from when stamina was in olives loads with the same fraction of full, in percent", async () => {
     const w = midway();
     const old = JSON.parse(w.save());
     old.version = 5;
     old.story.state.stamina = 4.5;
     const b = createWorld();
     assert.equal(b.load(JSON.stringify(old)), true, "version 5 still loads");
-    assert.equal(b.story.stamina, 45, "4.5 olives of 10 is 45%");
+    const { MAX_STAMINA } = await import("../src/systems/stamina/tuning.ts");
+    assert.equal(b.story.stamina, (4.5 / 10) * MAX_STAMINA, "4.5 olives of 10 is the same fraction of MAX_STAMINA: 45%");
+    assert.equal(b.story.stamina, 45);
     assert.equal(b.story.body.tiredness, "tired", "and her body shows the same as it did");
     const meal = JSON.parse(JSON.stringify(old));
     meal.story.state.eating = { left: 1.2, total: 2.4, from: 4.5, to: 8 };
@@ -273,6 +275,15 @@ test("a save from when stamina was in olives loads with the same fraction of ful
         m.story.snapshot().state.eating,
         { left: 1.2, total: 2.4, from: 45, to: 80 },
         "a meal half eaten runs over the same fraction, in the same seconds"
+    );
+    const odd = JSON.parse(JSON.stringify(meal));
+    delete odd.story.state.stamina;
+    const o = createWorld();
+    assert.equal(o.load(JSON.stringify(odd)), true);
+    assert.deepEqual(
+        o.story.snapshot().state.eating,
+        { left: 1.2, total: 2.4, from: 45, to: 80 },
+        "the meal is turned into percent on its own, even with no stamina beside it"
     );
     old.version = 4;
     delete old.player;

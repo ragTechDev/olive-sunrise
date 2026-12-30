@@ -6,6 +6,7 @@ import { editMap } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH, type PlaceId } from "../places/index.ts";
 import { cleanChoice, playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
 import type { StorySave } from "../story/index.ts";
+import { MAX_STAMINA } from "../systems/stamina/tuning.ts";
 import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
@@ -18,9 +19,12 @@ export const SAVE_VERSION = 6;
  */
 const READS: readonly number[] = [4, 5, SAVE_VERSION];
 
-/** Stamina was counted in olives, out of 10, before version 6; it is now in percent of full. */
+/** Stamina was counted in olives, out of OLD_MAX_OLIVES, before version 6; it is now out of MAX_STAMINA (percent of full). */
 const OLIVES_UNTIL = 6;
-const PERCENT_PER_OLIVE = 10;
+const OLD_MAX_OLIVES = 10;
+const PERCENT_PER_OLIVE = MAX_STAMINA / OLD_MAX_OLIVES;
+/** An amount in olives in this version's units, or the value as it was if it is not a number. */
+const fromOlives = (v: unknown): unknown => (typeof v === "number" ? v * PERCENT_PER_OLIVE : v);
 
 interface Piece {
     readonly id: "rock_pile" | "rock_heap";
@@ -115,12 +119,12 @@ const parse = (text: string): Save | undefined => {
  * from and to (its `left` and `total` are seconds, and stay as they are).
  */
 const upgrade = (save: Save): Save => {
-    const stamina = save.story.state?.stamina;
-    if (save.version >= OLIVES_UNTIL || typeof stamina !== "number") return save;
-    const state: Record<string, unknown> = { ...save.story.state, stamina: stamina * PERCENT_PER_OLIVE };
+    if (save.version >= OLIVES_UNTIL || !save.story.state || typeof save.story.state !== "object") return save;
+    // Each amount on its own, wherever it is a number.
+    const state: Record<string, unknown> = { ...save.story.state };
+    if ("stamina" in state) state.stamina = fromOlives(state.stamina);
     const eating = state.eating as { from?: unknown; to?: unknown } | undefined;
-    if (eating && typeof eating === "object" && typeof eating.from === "number" && typeof eating.to === "number")
-        state.eating = { ...eating, from: eating.from * PERCENT_PER_OLIVE, to: eating.to * PERCENT_PER_OLIVE };
+    if (eating && typeof eating === "object") state.eating = { ...eating, from: fromOlives(eating.from), to: fromOlives(eating.to) };
     return { ...save, story: { ...save.story, state } };
 };
 
