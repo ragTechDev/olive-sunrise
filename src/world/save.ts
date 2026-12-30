@@ -10,10 +10,17 @@ import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
 /** Bump this when the saved shape changes: an older save is then left alone, not loaded, unless it is in `READS`. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
-/** The versions a save may have and still load: 4 is 5 without the player's choice, which then takes the defaults. */
-const READS: readonly number[] = [4, SAVE_VERSION];
+/**
+ * The versions a save may have and still load: 5 is 6 with stamina in olives (0 to 10), which `upgrade` turns into percent; 4 is 5 without the
+ * player's choice, which then takes the defaults.
+ */
+const READS: readonly number[] = [4, 5, SAVE_VERSION];
+
+/** Stamina was counted in olives, out of 10, before version 6; it is now in percent of full. */
+const OLIVES_UNTIL = 6;
+const PERCENT_PER_OLIVE = 10;
 
 interface Piece {
     readonly id: "rock_pile" | "rock_heap";
@@ -100,7 +107,15 @@ const parse = (text: string): Save | undefined => {
     }
     if (!save || typeof save !== "object" || !READS.includes(save.version) || !save.story || !save.hero || !PLACES.includes(save.place))
         return undefined;
-    return save;
+    return upgrade(save);
+};
+
+/** An older save in this version's units: stamina in olives becomes the same fraction of full in percent. */
+const upgrade = (save: Save): Save => {
+    const stamina = save.story.state?.stamina;
+    if (save.version >= OLIVES_UNTIL || typeof stamina !== "number") return save;
+    const state = { ...save.story.state, stamina: stamina * PERCENT_PER_OLIVE };
+    return { ...save, story: { ...save.story, state } };
 };
 
 /** Whether the text is a save this game can load. */

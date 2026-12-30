@@ -214,7 +214,7 @@ test("the player's choice of look and names is kept in the save and comes back o
         const store = storage();
         assert.equal(createSaves(w, store).save(), true);
         const text = createSaves(w, store).export();
-        assert.equal(JSON.parse(text).version, 5);
+        assert.equal(JSON.parse(text).version, 6);
         assert.deepEqual(JSON.parse(text).player, { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" });
         setPlayerChoice();
         assert.equal(playerName(), "Nour");
@@ -248,6 +248,27 @@ test("a save from before the player's choice loads with the default look and nam
     } finally {
         setPlayerChoice();
     }
+});
+
+test("a save from when stamina was in olives loads with the same fraction of full, in percent", () => {
+    const w = midway();
+    const old = JSON.parse(w.save());
+    old.version = 5;
+    old.story.state.stamina = 4.5;
+    const b = createWorld();
+    assert.equal(b.load(JSON.stringify(old)), true, "version 5 still loads");
+    assert.equal(b.story.stamina, 45, "4.5 olives of 10 is 45%");
+    assert.equal(b.story.body.tiredness, "tired", "and her body shows the same as it did");
+    old.version = 4;
+    delete old.player;
+    const c = createWorld();
+    assert.equal(c.load(JSON.stringify(old)), true, "version 4 too");
+    assert.equal(c.story.stamina, 45);
+    const now = JSON.parse(w.save());
+    now.story.state.stamina = 45;
+    const d = createWorld();
+    assert.equal(d.load(JSON.stringify(now)), true);
+    assert.equal(d.story.stamina, 45, "a save of this version is left as it is");
 });
 
 test("a save with a bad look or bad names gets the defaults for those parts, and still loads", async () => {
