@@ -7,8 +7,11 @@ import "./TitleScreen.css";
 export interface TitleScreen {
     readonly root: HTMLElement;
     show(view: TitleView): void;
-    /** Lays the sign and the buttons out for a wide, short window (on the left) or any other (top and bottom), as `isWide` decides. */
-    wide(on: boolean): void;
+    /**
+     * Lays the sign and the buttons out for a wide, short window (on the left) or any other (the sign at the top, the buttons just under the
+     * gathering), as `isWide` decides. `feet` is how far down the picture the front row's feet stand, as a share of its height.
+     */
+    wide(on: boolean, feet: number): void;
     remove(): void;
 }
 
@@ -67,8 +70,9 @@ export function TitleScreen(parent: HTMLElement, choose: (index: number) => void
             // The keyboard's cursor and the browser's focus are the same button, so Enter and a screen reader agree with what is lit.
             made.find((_, i) => view.options[i]!.on)?.focus({ preventScroll: true });
         },
-        wide(on) {
+        wide(on, feet) {
             root.toggleAttribute("data-wide", on);
+            root.style.setProperty("--feet", String(feet));
         },
         remove() {
             stopSign();
