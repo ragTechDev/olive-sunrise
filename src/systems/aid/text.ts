@@ -41,7 +41,7 @@ export const MOTHER_BAG: Talk[] = [
     },
     { speaker: "lina", text: "Did you bring me something from the house?" },
     { speaker: "nour", text: "", emote: "question" },
-    { speaker: "mother", text: "She brought us supper, little one. That is something from the camp." }
+    { speaker: "mother", text: "{They} brought us supper, little one. That is something from the camp." }
 ];
 export const MOTHER_BREAD: Talk[] = [
     { speaker: "mother", text: "Flatbread, still soft! Someone has been charming Maryam. Put it on the table." }
