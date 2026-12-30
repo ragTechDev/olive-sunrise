@@ -2,10 +2,11 @@ import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import type { PersonDef, Pose } from "../types.ts";
 import { SCHEDULE } from "./schedule.ts";
 import { SALMA_LOOK } from "../salma/profile.ts";
+import { followsPlayer, type FamilyHair } from "../family.ts";
 
 const FOLDING: readonly Pose[] = [{ armPose: "work" }, { armPose: "work" }, { armPose: "carry" }, { armPose: "work" }, { armPose: "work" }];
 
-/** Nour's mother: a long dress to the floor, a loose grey headscarf, sandals. */
+/** Nour's mother: a long dress to the floor, a loose grey headscarf, sandals. Beside a player without a headscarf she wears none (`../family.ts`). */
 export const MOTHER_LOOK: AvatarConfig = {
     ...SALMA_LOOK,
     skinTone: "tan",
@@ -14,11 +15,25 @@ export const MOTHER_LOOK: AvatarConfig = {
     shoeColor: "grey"
 };
 
+/** Her hair when she goes without the scarf: to the shoulder, parted in the middle, wavy, and tied back low with a grey tie. */
+export const MOTHER_HAIR: FamilyHair = {
+    frontHairStyle: "centerPart",
+    hairLength: "shoulder",
+    backHairStyle: "lowPonytailMiddle",
+    hairTexture: "wavy",
+    hairAccessory: "hairtie"
+};
+
+const motherLook = followsPlayer({ ...MOTHER_LOOK, bodyPose: "sitFloor", legs: "crossed" }, MOTHER_HAIR);
+
 /** Where Mother is in the game and what they say (docs/characters/). Names and words are placeholders. */
 export const MOTHER: PersonDef = {
     id: "mother",
     name: "Hala",
-    look: { ...MOTHER_LOOK, bodyPose: "sitFloor", legs: "crossed" },
+    // Read each time: it follows the player's choice of a headscarf.
+    get look() {
+        return motherLook();
+    },
     place: "tent",
     x: 3,
     y: 2,
