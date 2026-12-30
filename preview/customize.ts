@@ -19,7 +19,7 @@ import {
 } from "../src/player/index.ts";
 import * as playerText from "../src/player/text.ts";
 import { applyTheme } from "../src/theme.ts";
-import { isTouch } from "../src/touch.ts";
+import { isTouch, touchScreen } from "../src/touch.ts";
 import { CustomizeSheet } from "../src/ui/CustomizeSheet.ts";
 import { mountPaperFilters } from "../src/ui/paper.ts";
 import "@fontsource/macondo/latin-400.css";
@@ -31,8 +31,8 @@ applyTheme(document.documentElement);
 const zoom = () => {
     const win = { width: innerWidth, height: innerHeight };
     // `?touch` on a desktop treats the window as the whole screen, as a phone's home-screen web app is.
-    const screenSize = isTouch() ? { width: screen.width, height: screen.height } : params.has("touch") ? win : undefined;
-    document.documentElement.style.setProperty("--scale", String(fit(win, screenSize).scale));
+    const touch = touchScreen() ?? (params.has("touch") ? { screen: win, landscape: win.width > win.height } : undefined);
+    document.documentElement.style.setProperty("--scale", String(fit(win, touch).scale));
 };
 zoom();
 addEventListener("resize", zoom);

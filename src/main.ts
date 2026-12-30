@@ -4,7 +4,7 @@ import { createWorld } from "./world/index.ts";
 import { choiceIn, createSaves, saveStatus } from "./saves.ts";
 import { setPlayerChoice } from "./player/index.ts";
 import { startFrom } from "./start.ts";
-import { isTouch } from "./touch.ts";
+import { isTouch, touchScreen } from "./touch.ts";
 import { fit as fitView } from "./fit.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
@@ -40,7 +40,7 @@ const size = () => {
     const box = page.getBoundingClientRect();
     const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
     // A touch screen's zoom is read from the screen itself, which keeps still while the toolbars and the keyboard come and go (src/fit.ts).
-    return fitView(win, isTouch() ? { width: window.screen.width, height: window.screen.height } : undefined);
+    return fitView(win, touchScreen());
 };
 const params = new URLSearchParams(window.location.search);
 // Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the
@@ -168,6 +168,8 @@ window.addEventListener("resize", () => {
     pending = window.setTimeout(refit, 120);
 });
 window.addEventListener("orientationchange", () => window.setTimeout(refit, 300));
+// The screen can turn, or the page move to another screen, without the window changing size: the zoom follows the screen (src/fit.ts).
+window.screen.orientation?.addEventListener("change", () => window.setTimeout(refit, 120));
 // The toolbars of a phone's browser come and go without a window resize: watch the box itself.
 if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => refit()).observe(page);
 // A phone must never zoom the page: not by a pinch (iOS Safari ignores the viewport tag for it). The pad cancels the browser's own handling of
