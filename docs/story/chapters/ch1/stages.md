@@ -6,7 +6,7 @@ Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<
 
 ## The stages
 
-The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. The debug panel lists the stages in the order of these rows (by the stage named in the first column; stages named in the same row sort alphabetically), so keep the rows in story order. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
+The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. The debug panel lists the stages in the order of these rows (by the stage named in the first column; stages named in the same row sort alphabetically, and a stage the table does not name sorts last, alphabetically), so keep the rows in story order. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
 
 | Stage | Open with | Where it starts | Covers |
 |---|---|---|---|
