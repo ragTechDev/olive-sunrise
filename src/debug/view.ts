@@ -3,30 +3,14 @@ import { POINTS_PER_HEART, MAX_HEARTS } from "../systems/relationships/rules.ts"
 import { ITEM_NAMES } from "../systems/trade/text.ts";
 import { nameOf } from "../npcs/index.ts";
 import type { DebugSave } from "./rules.ts";
+import { stageOrder } from "./stage-order.ts";
+
+export { stageOrder };
 
 export interface StageGroup {
     readonly chapter: string;
-    /** The stage names, as `?stage=<chapter>/<name>` takes them, in story order (see `stageOrder`). */
+    /** The stage names, as `?stage=<chapter>/<name>` takes them, in story order (see `stageOrder` in `stage-order.ts`). */
     readonly stages: readonly string[];
-}
-
-/**
- * The story order of a chapter's stages, read from the table in its `stages.md` (docs/story/chapters/<chapter>/stages.md): each row's first
- * cell names the stage in backticks, and the rows run in the order the story does. Stages named in the same row fall at the same point and
- * share a place. Only the first cell is read, so a column added to the table changes nothing.
- */
-export function stageOrder(markdown: string): ReadonlyMap<string, number> {
-    const order = new Map<string, number>();
-    let row = 0;
-    for (const line of markdown.split("\n")) {
-        const cells = line.trim().split("|");
-        if (cells.length < 3 || cells[0] !== "") continue;
-        const names = [...cells[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-        if (!names.length) continue;
-        for (const name of names) if (!order.has(name)) order.set(name, row);
-        row++;
-    }
-    return order;
 }
 
 /**

@@ -39,10 +39,11 @@ test("the stages are grouped by chapter, in the names ?stage= takes", () => {
 
 test("the stages run in story order, the order of the rows in the chapter's stages.md", () => {
     const doc = read("docs/story/chapters/ch1/stages.md");
+    // Every name in a row's first cell, those in one row alphabetically.
     const rows = doc
         .split("\n")
-        .map((line) => /^\|\s*`([^`]+)`/.exec(line)?.[1])
-        .filter(Boolean);
+        .filter((line) => line.startsWith("|"))
+        .flatMap((line) => [...line.split("|")[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort((a, b) => a.localeCompare(b)));
     const paths = readdirSync(new URL("../dev/stages/ch1", import.meta.url)).map((f) => `../dev/stages/ch1/${f}`);
     const [group] = groupStages(paths, stageOrders({ "../../docs/story/chapters/ch1/stages.md": doc }));
     assert.deepEqual(
@@ -78,6 +79,36 @@ test("stages at the same point sort alphabetically, and a stage the order does n
     assert.deepEqual(group.stages, ["zebra", "apple", "mango", "kiwi", "loose", "stray"]);
     const [plain] = groupStages(names.map((n) => `../dev/stages/ch9/${n}.json`));
     assert.deepEqual(plain.stages, [...names].sort(), "with no order, alphabetically");
+});
+
+test("only the stage table counts: a stage named in prose or in another table is not in the order, and the docs check reads it the same way", () => {
+    const doc = [
+        "A stage such as `prose` named in a sentence.",
+        "",
+        "| Other | Table |",
+        "|---|---|",
+        "| `before` | x |",
+        "",
+        "| Stage | Open with |",
+        "|---|---|",
+        "| `first` | `?stage=ch9/first` |",
+        "| `second` | `?stage=ch9/second` |",
+        "",
+        "| Stage | Again |",
+        "|---|---|",
+        "| `later` | x |",
+        "",
+        "After the table, `after` in prose."
+    ].join("\n");
+    assert.deepEqual(
+        [...stageOrder(doc)],
+        [
+            ["first", 0],
+            ["second", 1]
+        ]
+    );
+    assert.equal(stageOrder("no table, only `prose`").size, 0);
+    assert.match(read("scripts/docs.mjs"), /import \{ stageOrder \} from "\.\.\/src\/debug\/stage-order\.ts"/);
 });
 
 test("the panel shows the game as it is: phase, errand, map, time, body, phone, pockets, hearts and contacts", () => {
