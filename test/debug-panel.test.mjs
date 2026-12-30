@@ -5,6 +5,7 @@ import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import * as rules from "../src/debug/rules.ts";
 import { groupStages, stageOrder, stageOrders, panelView, clock } from "../src/debug/view.ts";
+import { stageTable } from "../src/debug/stage-order.ts";
 import { advance } from "./helpers.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -108,7 +109,25 @@ test("only the stage table counts: a stage named in prose or in another table is
         ]
     );
     assert.equal(stageOrder("no table, only `prose`").size, 0);
-    assert.match(read("scripts/docs.mjs"), /import \{ stageOrder \} from "\.\.\/src\/debug\/stage-order\.ts"/);
+    assert.match(read("scripts/docs.mjs"), /import \{ stageTable \} from "\.\.\/src\/debug\/stage-order\.ts"/);
+});
+
+test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
+    const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
+    assert.deepEqual(stageTable(twice), {
+        order: new Map([
+            ["camp", 0],
+            ["huda", 1]
+        ]),
+        found: true,
+        duplicates: ["camp"]
+    });
+    const pipeless = ["Stage | Open with", "---|---", "`camp` | x"].join("\n");
+    assert.equal(stageTable(pipeless).found, false, "a table without the outer pipes is not read");
+    assert.equal(stageTable("").found, false);
+    const docs = read("scripts/docs.mjs");
+    assert.match(docs, /no stage table found in docs\/\$\{doc\}/);
+    assert.match(docs, /stage "\$\{name\}" is named in more than one row of the stage table/);
 });
 
 test("the panel shows the game as it is: phase, errand, map, time, body, phone, pockets, hearts and contacts", () => {
@@ -204,6 +223,11 @@ test("the panel is dev only: nothing in the game imports it except behind import
     for (const file of walk("src").filter((f) => /\.(ts|css)$/.test(f) && !f.startsWith("src/debug/"))) {
         const text = read(file).replace(file === "src/main.ts" ? /void import\("\.\/debug\/DebugPanel\.ts"\)/ : /$^/, "");
         assert.doesNotMatch(text, /debug\//, `${file} does not reach into the debug panel`);
+    }
+    // Scripts are not in the build; the one that may reach in is the docs check, for the stage-table parser only.
+    for (const file of walk("scripts").filter((f) => /\.(m?[jt]s)$/.test(f))) {
+        const text = read(file).replace(file === "scripts/docs.mjs" ? /from "\.\.\/src\/debug\/stage-order\.ts"/ : /$^/, "");
+        assert.doesNotMatch(text, /src\/debug\//, `${file} does not reach into the debug panel`);
     }
 });
 

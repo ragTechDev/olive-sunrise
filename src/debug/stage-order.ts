@@ -8,22 +8,39 @@
  * in the file is not in the order.
  */
 export function stageOrder(markdown: string): ReadonlyMap<string, number> {
+    return stageTable(markdown).order;
+}
+
+/** What the stage table holds, for the docs check: the order, whether there is a stage table at all, and any stage named in more than one row. */
+export interface StageTable {
+    readonly order: ReadonlyMap<string, number>;
+    /** False when no row with the outer pipes (`| Stage | ... |`) heads a table. */
+    readonly found: boolean;
+    /** Stages named in more than one row (the order keeps the first). */
+    readonly duplicates: readonly string[];
+}
+
+export function stageTable(markdown: string): StageTable {
     const order = new Map<string, number>();
+    const duplicates = new Set<string>();
     const cellsOf = (line: string): string[] | undefined => {
         const cells = line.trim().split("|");
         return cells.length >= 3 && cells[0] === "" ? cells.slice(1, -1) : undefined;
     };
     const lines = markdown.split("\n");
     const start = lines.findIndex((line) => cellsOf(line)?.[0].trim() === "Stage");
-    if (start < 0) return order;
+    if (start < 0) return { order, found: false, duplicates: [] };
     let row = 0;
     for (const line of lines.slice(start + 1)) {
         const cells = cellsOf(line);
         if (!cells) break;
         const names = [...cells[0].matchAll(/`([^`]+)`/g)].map((m) => m[1]);
         if (!names.length) continue;
-        for (const name of names) if (!order.has(name)) order.set(name, row);
+        for (const name of names) {
+            if (order.has(name)) duplicates.add(name);
+            else order.set(name, row);
+        }
         row++;
     }
-    return order;
+    return { order, found: true, duplicates: [...duplicates] };
 }

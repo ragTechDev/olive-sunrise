@@ -6,7 +6,7 @@
 // Needs no dependencies. Items are the Markdown files under docs/ that start with a `---` header.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { stageOrder } from "../src/debug/stage-order.ts";
+import { stageTable } from "../src/debug/stage-order.ts";
 
 const DOCS = resolve(import.meta.dirname, "..", "docs");
 const STATUSES = ["idea", "candidate", "approved", "specced", "built", "shipped", "cut"];
@@ -122,7 +122,11 @@ if (existsSync(STAGES)) {
     for (const chapter of readdirSync(STAGES).filter((d) => statSync(join(STAGES, d)).isDirectory())) {
         const doc = `story/chapters/${chapter}/stages.md`;
         // Read the way the debug panel reads it: a stage counts only in the first cell of a row of the stage table.
-        const listed = stageOrder(existsSync(join(DOCS, doc)) ? readFileSync(join(DOCS, doc), "utf8") : "");
+        const table = stageTable(existsSync(join(DOCS, doc)) ? readFileSync(join(DOCS, doc), "utf8") : "");
+        if (!table.found)
+            problems.push(`docs/${doc}: no stage table found in docs/${doc} (a table headed \`| Stage | ... |\`, with the outer pipes)`);
+        for (const name of table.duplicates) problems.push(`docs/${doc}: stage "${name}" is named in more than one row of the stage table`);
+        const listed = table.order;
         for (const file of readdirSync(join(STAGES, chapter)).filter((f) => f.endsWith(".json"))) {
             const name = file.replace(/\.json$/, "");
             if (!listed.has(name)) problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not in the stage table of docs/${doc}`);
