@@ -19,7 +19,8 @@ import {
     walk,
     settle,
     tap,
-    play
+    play,
+    throughSalma
 } from "./helpers.mjs";
 
 test("it is a ruin: no grass, no tall grass and no trees anywhere", () => {
@@ -37,15 +38,6 @@ const atHome = () => {
     reachYard(w);
     findHome(w);
     return w;
-};
-
-/** Clears piles until the book comes up, reads it through the fade and Salma's talk, and leaves her with the keyboard (in her hands). */
-const throughSalma = (w, pick = 0) => {
-    for (let i = 0; i < BOOK_AT; i += 1) {
-        clearOne(w);
-        if (i < BOOK_AT - 1) play(w, pick);
-    }
-    return play(w, pick);
 };
 
 test("walking into Fig Lane asks her to look at the doors; the rubble waits until she knows which house is hers", () => {
