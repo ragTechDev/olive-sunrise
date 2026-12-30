@@ -39,7 +39,8 @@ const page = document.querySelector("main") ?? document.body;
 const size = () => {
     const box = page.getBoundingClientRect();
     const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
-    return fitView(win, isTouch());
+    // A touch screen's zoom is read from the screen itself, which keeps still while the toolbars and the keyboard come and go (src/fit.ts).
+    return fitView(win, isTouch() ? { width: window.screen.width, height: window.screen.height } : undefined);
 };
 const params = new URLSearchParams(window.location.search);
 // Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the

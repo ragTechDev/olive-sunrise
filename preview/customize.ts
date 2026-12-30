@@ -30,7 +30,9 @@ const params = new URLSearchParams(location.search);
 applyTheme(document.documentElement);
 const zoom = () => {
     const win = { width: innerWidth, height: innerHeight };
-    document.documentElement.style.setProperty("--scale", String(fit(win, params.has("touch") || isTouch()).scale));
+    // `?touch` on a desktop treats the window as the whole screen, as a phone's home-screen web app is.
+    const screenSize = isTouch() ? { width: screen.width, height: screen.height } : params.has("touch") ? win : undefined;
+    document.documentElement.style.setProperty("--scale", String(fit(win, screenSize).scale));
 };
 zoom();
 addEventListener("resize", zoom);
