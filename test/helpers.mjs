@@ -1,5 +1,6 @@
 // Shared by the opening tests: driving the real world with real input, one 1/60 s frame at a time, and the steps of the day as moves.
 import { CARDBOARD, HER_PILES, HOME_PILES } from "../src/places/index.ts";
+import { BOOK_AT } from "../src/story/index.ts";
 import assert from "node:assert/strict";
 
 export const FRAME = 1 / 60;
@@ -408,6 +409,16 @@ export const clearOne = (w) => {
     for (let i = 0; i < 400 && rubbleBlocks(w).some(([bx, by]) => bx === x && by === y); i += 1) advance(w);
     advance(w, 3);
     return mine;
+};
+
+/** Clears piles until the book comes up, reads it through the fade and Salma's talk (choosing `pick`), and leaves her with the keyboard in
+ *  her hands. Says what it saw on the way, as `play` does. */
+export const throughSalma = (w, pick = 0) => {
+    for (let i = 0; i < BOOK_AT; i += 1) {
+        clearOne(w);
+        if (i < BOOK_AT - 1) play(w, pick);
+    }
+    return play(w, pick);
 };
 
 /** Walks up to her front door (once it is clear) and in: the yard fades to the room, and the first thing she says is read through. */

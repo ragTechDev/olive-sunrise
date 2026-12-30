@@ -1,6 +1,9 @@
 // The opening from the title scene (#56): New game, the customization screen's choice put in use, and the whole opening played with real input,
 // once with the defaults and once with a look and names of the player's own; and Continue, which picks a kept game up where it was left. Each
 // run takes the page's own steps (src/main.ts): the title menu, the save erased, the choice confirmed, the world made, the save loaded.
+// The steps are written out here, not called from the page: main.ts mixes them with the canvas and the DOM, and its `customize()` is still a
+// stub that keeps the defaults. Once the customization sheet is mounted there, move the steps into one function both can call, so a step
+// dropped from the page fails here too.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
@@ -18,9 +21,8 @@ import {
 import { defaultCampName, defaultPlayerName } from "../src/story/tokens.ts";
 import { titleMenu } from "../src/systems/title/rules.ts";
 import { choiceIn, clearSave, createSaves, saveStatus } from "../src/saves.ts";
-import { BOOK_AT } from "../src/story/index.ts";
 import { createWorld } from "../src/world/index.ts";
-import { clearOne, findHome, play, reachYard } from "./helpers.mjs";
+import { findHome, reachYard, throughSalma } from "./helpers.mjs";
 
 const storage = () => {
     const data = new Map();
@@ -68,11 +70,7 @@ const watchLines = (w) => {
 /** From the yard to the end of the opening arc as built: her house found, the piles cleared, the book, Salma and the laptop's parts. */
 const finish = (w) => {
     findHome(w);
-    for (let i = 0; i < BOOK_AT; i += 1) {
-        clearOne(w);
-        if (i < BOOK_AT - 1) play(w);
-    }
-    play(w);
+    throughSalma(w);
     assert.equal(w.story.phase, "parts", "the quest chain has reached the laptop's parts");
     assert.ok(w.story.contacts.includes("salma"), "and Salma's number is kept");
 };
@@ -88,8 +86,8 @@ test("a new game from the title scene with the defaults plays the whole opening 
         reachYard(w);
         finish(w);
         const all = [...lines].join("\n");
-        assert.match(all, /Nour/, "her name is in what is said");
-        assert.match(all, new RegExp(defaultCampName()), "and the tent city's");
+        assert.ok(all.includes(defaultPlayerName()), "her name is in what is said");
+        assert.ok(all.includes(defaultCampName()), "and the tent city's");
         assert.doesNotMatch(all, /\{\w+\}/, "no token is left unfilled");
         assert.deepEqual(playerLook(), NOUR_LOOK);
     } finally {
@@ -110,10 +108,10 @@ test("a new game with a look and names of the player's own plays the whole openi
         reachYard(w);
         finish(w);
         const all = [...lines].join("\n");
-        assert.match(all, /Karim/, "the chosen name is in what is said");
-        assert.match(all, /Sea Camp/, "and the tent city's chosen name");
-        assert.doesNotMatch(all, /\bNour\b/, "never the default name");
-        assert.doesNotMatch(all, new RegExp(defaultCampName()), "nor the default tent city's");
+        assert.ok(all.includes("Karim"), "the chosen name is in what is said");
+        assert.ok(all.includes("Sea Camp"), "and the tent city's chosen name");
+        assert.ok(!all.includes(defaultPlayerName()), "never the default name");
+        assert.ok(!all.includes(defaultCampName()), "nor the default tent city's");
         assert.doesNotMatch(all, /\{\w+\}/, "no token is left unfilled");
         assert.equal(playerGender(), "man");
         assert.deepEqual(playerLook(), look, "the chosen look is the one drawn");
