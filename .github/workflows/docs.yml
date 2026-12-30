@@ -3,10 +3,10 @@ name: Docs
 # Checks that the design docs have unique ids, valid statuses, working links and a current index.
 on:
   pull_request:
-    paths: ["docs/**", "scripts/docs.mjs", "src/debug/stage-order.ts"]
+    paths: ["docs/**", "scripts/docs.mjs", "src/debug/stage-order.ts", "dev/stages/**"]
   push:
     branches: [main]
-    paths: ["docs/**", "scripts/docs.mjs", "src/debug/stage-order.ts"]
+    paths: ["docs/**", "scripts/docs.mjs", "src/debug/stage-order.ts", "dev/stages/**"]
 
 permissions:
   contents: read

@@ -112,6 +112,26 @@ test("only the stage table counts: a stage named in prose or in another table is
     assert.match(read("scripts/docs.mjs"), /import \{ stageTable \} from "\.\.\/src\/debug\/stage-order\.ts"/);
 });
 
+test("a table in a fenced code block is not the stage table, and a fence ends the stage table", () => {
+    const doc = [
+        "```md",
+        "| Stage | Example |",
+        "|---|---|",
+        "| `example` | x |",
+        "```",
+        "",
+        "| Stage | Open with |",
+        "|---|---|",
+        "| `first` | x |",
+        "~~~",
+        "| `fenced` | x |",
+        "~~~",
+        "| `after` | x |"
+    ].join("\n");
+    assert.deepEqual([...stageOrder(doc)], [["first", 0]]);
+    assert.equal(stageTable(["```", "| Stage |", "|---|", "| `x` |", "```"].join("\n")).found, false);
+});
+
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
     const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
     assert.deepEqual(stageTable(twice), {
@@ -126,7 +146,17 @@ test("the docs check is told of a stage named in two rows, and of a stages.md wi
     assert.equal(stageTable(pipeless).found, false, "a table without the outer pipes is not read");
     assert.equal(stageTable("").found, false);
     const docs = read("scripts/docs.mjs");
-    assert.match(docs, /no stage table found in docs\/\$\{doc\}/);
+    assert.match(docs, /no stage table found \(/);
+    assert.match(docs, /\$\{doc\}: missing/);
+    const sameRow = ["| Stage |", "|---|", "| `camp`, `camp` |", "| `huda` |"].join("\n");
+    assert.deepEqual(stageTable(sameRow).duplicates, [], "a name twice in one row is not in two rows");
+    assert.deepEqual(
+        [...stageTable(sameRow).order],
+        [
+            ["camp", 0],
+            ["huda", 1]
+        ]
+    );
     assert.match(docs, /stage "\$\{name\}" is named in more than one row of the stage table/);
 });
 
@@ -225,7 +255,7 @@ test("the panel is dev only: nothing in the game imports it except behind import
         assert.doesNotMatch(text, /debug\//, `${file} does not reach into the debug panel`);
     }
     // Scripts are not in the build; the one that may reach in is the docs check, for the stage-table parser only.
-    for (const file of walk("scripts").filter((f) => /\.(m?[jt]s)$/.test(f))) {
+    for (const file of walk("scripts").filter((f) => /\.[cm]?[jt]s$/.test(f))) {
         const text = read(file).replace(file === "scripts/docs.mjs" ? /from "\.\.\/src\/debug\/stage-order\.ts"/ : /$^/, "");
         assert.doesNotMatch(text, /src\/debug\//, `${file} does not reach into the debug panel`);
     }
