@@ -1,8 +1,9 @@
 // The saved games the page keeps in localStorage: one that is kept as she plays (`auto`, loaded when the page opens) and any number of named ones,
 // made from the console (`oliveSave.save("before-salma")`) to come back to a stage without replaying the day. What a save holds is in
 // `src/world/save.ts`; this only keeps the text.
+import type { PlayerChoice } from "./player/index.ts";
 import type { World } from "./world/index.ts";
-import { readableSave } from "./world/save.ts";
+import { readableSave, savedChoice } from "./world/save.ts";
 
 /** What the auto save is, for the title scene: none, one that loads, or one that is damaged or from a version this game does not read. */
 export type SaveStatus = "none" | "ok" | "unreadable";
@@ -28,6 +29,17 @@ export function saveStatus(storage: Pick<Storage, "getItem">, slot: string = AUT
 /** Erases a slot. */
 export function clearSave(storage: Pick<Storage, "removeItem">, slot: string = AUTO): void {
     storage.removeItem(PREFIX + slot);
+}
+
+/** The player's choice kept in a slot, without loading the game (the title scene draws her before the game is made); the defaults if there is
+ * none, or it cannot be read. */
+export function choiceIn(storage: Pick<Storage, "getItem">, slot: string = AUTO): PlayerChoice {
+    try {
+        return savedChoice(storage.getItem(PREFIX + slot));
+    } catch {
+        // Storage is shut (some private windows throw on reading): the defaults.
+        return savedChoice(null);
+    }
 }
 
 export function createSaves(world: Pick<World, "save" | "load">, storage: Storage) {

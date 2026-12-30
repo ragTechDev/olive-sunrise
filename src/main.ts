@@ -1,7 +1,7 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
-import { clearSave, createSaves, saveStatus } from "./saves.ts";
+import { choiceIn, clearSave, createSaves, saveStatus } from "./saves.ts";
 import { setPlayerChoice } from "./player/index.ts";
 import { startFrom } from "./start.ts";
 import { isTouch } from "./touch.ts";
@@ -49,6 +49,11 @@ const stages = (
 // made only once the player leaves it, so nothing plays or saves behind it.
 const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
 const hud = document.querySelector<HTMLElement>("#hud") ?? document.body;
+// Nour in the picture and her name in its words are the ones the auto save holds, read before the game is made (the defaults if it cannot be).
+if (opening.kind === "title") {
+    setPlayerChoice(choiceIn(window.localStorage, opening.slot));
+    mountPaperFilters();
+}
 // New game from the title scene, once any save is erased: the hand-over to the customization screen (#51 to #53, docs/systems/player-choice.md),
 // which is to resolve once the player has confirmed a look and names. Until it is built the default choice is kept and the opening starts exactly
 // as `?new` does.

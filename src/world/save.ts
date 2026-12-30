@@ -4,7 +4,7 @@
 import { createMover } from "@ragtechdev/pixel-engine";
 import { editMap } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH, type PlaceId } from "../places/index.ts";
-import { playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
+import { cleanChoice, playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
 import type { StorySave } from "../story/index.ts";
 import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
@@ -105,6 +105,10 @@ const parse = (text: string): Save | undefined => {
 
 /** Whether the text is a save this game can load. */
 export const readableSave = (text: string): boolean => parse(text) !== undefined;
+
+/** The player's choice a save holds, cleaned, read without making the world (the title scene draws her before the game is made): the defaults
+ * for a save that is damaged or of a version this game does not read, as loading it would leave them. */
+export const savedChoice = (text: string | null): PlayerChoice => cleanChoice(text === null ? undefined : parse(text)?.player);
 
 /** Puts the game back as the text says. False, with nothing changed, if it is not a save of this version. */
 export const loadGame = (rt: Runtime, text: string): boolean => {

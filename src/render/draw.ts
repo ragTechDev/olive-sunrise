@@ -280,7 +280,7 @@ export const lineOf = (m: { y: number; def: { rest?: { y: number }; look: object
  * Where the picture is larger than the room (a tall phone in the yard, a wide window), the ground carries on past the edge as its own mirror image,
  * so the edge melts into more of the same ground, and no bare olive shows. The mirror meets the real ground seamlessly along the edge.
  */
-function groundBeyond(ctx: Ctx, ground: Raster, camera: { x: number; y: number }, view: { width: number; height: number }) {
+export function groundBeyond(ctx: Ctx, ground: Raster, camera: { x: number; y: number }, view: { width: number; height: number }) {
     const { width: w, height: h } = ground;
     if (camera.x >= 0 && camera.y >= 0 && camera.x + view.width <= w && camera.y + view.height <= h) return;
     const image = paintRaster(ground);

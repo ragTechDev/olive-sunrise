@@ -2,12 +2,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
-import { setPlayerChoice } from "../src/player/index.ts";
+import { NOUR_LOOK, playerChoice, playerLook, setPlayerChoice } from "../src/player/index.ts";
 import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera, titleMenu } from "../src/systems/title/rules.ts";
 import { titleView } from "../src/ui/title-view.ts";
+import { createHandOver } from "../src/title-keys.ts";
 import { fit } from "../src/fit.ts";
 import { titleBackdrop } from "../src/places/index.ts";
-import { AUTO, clearSave, createSaves, saveStatus } from "../src/saves.ts";
+import { AUTO, choiceIn, clearSave, createSaves, saveStatus } from "../src/saves.ts";
 import { createWorld } from "../src/world/index.ts";
 import { reachYard } from "./helpers.mjs";
 import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
@@ -17,7 +18,9 @@ const WINDOWS = [
     [{ width: 1440, height: 900 }, false],
     [{ width: 1280, height: 720 }, false],
     [{ width: 1920, height: 1080 }, false],
+    [{ width: 2560, height: 1080 }, false],
     [{ width: 3440, height: 1440 }, false],
+    [{ width: 3840, height: 1080 }, false],
     [{ width: 844, height: 390 }, true],
     [{ width: 390, height: 844 }, false]
 ];
@@ -38,6 +41,36 @@ test("Nour is drawn with the look the player chose", () => {
     setPlayerChoice({});
 });
 
+test("the title shows the look and the names the auto save holds, read before the game is made, and the defaults for a damaged save", () => {
+    const store = (text) => ({ getItem: (k) => (k === "olive-sunrise:save:auto" ? text : null) });
+    const save = { version: 5, story: {}, place: "house", hero: { x: 0, y: 0, facing: "down" }, yard: [], inside: [] };
+    try {
+        setPlayerChoice(choiceIn(store(JSON.stringify({ ...save, player: { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" } }))));
+        assert.equal(playerChoice().name, "Layla");
+        assert.deepEqual(playerLook(), NOUR_LOOK);
+        assert.equal(titleView(titleMenu("ok").view, false).picture, "Layla and her neighbours stand together in Sea Camp at sunrise.");
+        for (const damaged of [
+            null,
+            "{not json",
+            JSON.stringify({ ...save, version: 1, player: { name: "Layla" } }),
+            JSON.stringify("junk")
+        ]) {
+            setPlayerChoice({ name: "Layla" });
+            setPlayerChoice(choiceIn(store(damaged)));
+            assert.equal(playerChoice().name, undefined, String(damaged));
+            assert.match(titleView(titleMenu("ok").view, false).picture, /^Nour and her neighbours/);
+        }
+        const shut = {
+            getItem: () => {
+                throw new Error("storage is shut");
+            }
+        };
+        assert.equal(choiceIn(shut).name, undefined);
+    } finally {
+        setPlayerChoice({});
+    }
+});
+
 test("in every window the whole gathering is in the picture, on the right of a phone held sideways and in the middle otherwise", () => {
     for (const [win, phoneLandscape] of WINDOWS) {
         const { view } = fit(win, phoneLandscape);
@@ -49,6 +82,18 @@ test("in every window the whole gathering is in the picture, on the right of a p
     }
     assert.equal(isWide(fit({ width: 844, height: 390 }, true).view), true);
     assert.equal(isWide(fit({ width: 1440, height: 900 }).view), false);
+});
+
+test("the sign's layout is decided only in code, from the same view the gathering is placed for", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../src/ui/TitleScreen.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(css, /@media[^{]*aspect-ratio/, "no media query of its own to disagree with isWide");
+    assert.match(css, /\.title-screen\[data-wide\]/);
+    assert.match(readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"), /screen\.wide\(isWide\(fit\.view\)\)/);
+    // 19:10 exactly is not wide, for the gathering and so for the sign: it stays in the middle, under the sign at the top.
+    const { view } = fit({ width: 1900, height: 1000 });
+    assert.equal(isWide(view), false);
+    assert.equal(gatheringAt(view).x, Math.round(view.width / 2));
 });
 
 test("the backdrop covers every window, with no bare strip of page", () => {
@@ -183,4 +228,34 @@ test("the title scene tells a save that loads from none, a damaged one and one f
     assert.equal(createSaves(createWorld(), store).load(), false, "and it does not load either");
     clearSave(store);
     assert.equal(saveStatus(store), "none");
+});
+
+test("a key that leaves the title leaves it only once released, so its repeats and keyup never reach the game", () => {
+    let left = 0;
+    const handOver = createHandOver(() => (left += 1));
+    assert.equal(handOver.waiting, false);
+    handOver.leave("Space");
+    assert.equal(left, 0, "not while Space is still down");
+    assert.equal(handOver.waiting, true, "its auto-repeat is the title's");
+    assert.equal(handOver.up("ArrowLeft"), true, "another key's release is kept too");
+    assert.equal(left, 0);
+    handOver.leave("KeyZ");
+    handOver.leave();
+    assert.equal(left, 0, "nothing else leaves while it waits");
+    assert.equal(handOver.up("Space"), true, "the chosen key's release is the title's, not the game's");
+    assert.equal(left, 1);
+    assert.equal(handOver.waiting, false);
+    assert.equal(handOver.up("Space"), false);
+    handOver.leave();
+    handOver.blur();
+    assert.equal(left, 1, "it leaves once");
+
+    let clicked = 0;
+    createHandOver(() => (clicked += 1)).leave();
+    assert.equal(clicked, 1, "a click or a tap leaves at once");
+    let blurred = 0;
+    const lost = createHandOver(() => (blurred += 1));
+    lost.leave("Enter");
+    lost.blur();
+    assert.equal(blurred, 1, "a window that loses the focus may never hear the key come up");
 });

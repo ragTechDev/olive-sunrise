@@ -4,7 +4,8 @@ import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
 import type { SaveStatus } from "./saves.ts";
-import { titleMenu, type TitleChoice } from "./systems/title/rules.ts";
+import { isWide, titleMenu, type TitleChoice } from "./systems/title/rules.ts";
+import { createHandOver } from "./title-keys.ts";
 import type { Ctx } from "./world/types.ts";
 
 /** The zoom and the picture's size in game pixels, as `src/fit.ts` works them out for the window. */
@@ -70,6 +71,7 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             if (next.scale === fit.scale && next.view.width === fit.view.width && next.view.height === fit.view.height) return;
             fit = next;
             size();
+            screen.wide(isWide(fit.view));
         };
         let pending = 0;
         const onResize = () => {
@@ -88,21 +90,30 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             window.removeEventListener("resize", onResize);
             window.removeEventListener("orientationchange", onTurn);
             window.removeEventListener("keydown", onKey);
+            window.removeEventListener("keyup", onKeyUp);
+            window.removeEventListener("blur", onBlur);
             observer?.disconnect();
             screen.remove();
             canvas.removeAttribute("aria-hidden");
             resolve(chosen);
         };
         const menu = titleMenu(save);
-        const show = () => {
-            if (menu.chosen) return done(menu.chosen);
+        // A choice made with a key leaves once that key is released, so its keyup and auto-repeat stay here and never reach the game
+        // (src/title-keys.ts); a click or a tap leaves at once.
+        const handOver = createHandOver(() => done(menu.chosen!));
+        const show = (key?: string) => {
+            if (menu.chosen) return handOver.leave(key);
             screen.show(titleView(menu.view, touch));
         };
         const screen = TitleScreen(hud, (index) => {
+            if (handOver.waiting) return;
             menu.choose(index);
             show();
         });
+        // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
+        screen.wide(isWide(fit.view));
         const onKey = (event: KeyboardEvent) => {
+            if (handOver.waiting) return event.preventDefault();
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             const move = MOVES[event.code];
             if (move) menu.move(move);
@@ -112,9 +123,15 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             else return;
             // The keys are the menu's: Enter and Space do not also press the focused button.
             event.preventDefault();
-            show();
+            show(event.code);
         };
+        const onKeyUp = (event: KeyboardEvent) => {
+            if (handOver.up(event.code)) event.preventDefault();
+        };
+        const onBlur = () => handOver.blur();
         window.addEventListener("keydown", onKey);
+        window.addEventListener("keyup", onKeyUp);
+        window.addEventListener("blur", onBlur);
         show();
     });
 }
