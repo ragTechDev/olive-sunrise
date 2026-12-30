@@ -12,7 +12,7 @@
  * A row starts with a pipe after at most three spaces; the closing pipe may be left off. Lines inside a fenced code block (three or more
  * ` or ~ after at most three spaces, a ` fence's info string holding no `, closed by the same mark at least as long) are not read, nor
  * are the lines of a comment block (as CommonMark's HTML block of type 2: a line that starts with `<!--` after at most three spaces, up to
- * and including the line holding `-->`), so an example table in either is not the stage table.
+ * and including the first line holding `-->`, which may be the opening line itself, as in `<!-->`), so an example table in either is not the stage table.
  *
  * It is not a Markdown parser. It does not handle: a table without its leading pipe, an escaped pipe (`\|`, a cell is split at every
  * `|`), tabs as indentation, other HTML blocks, or tables in lists or block quotes.
@@ -45,13 +45,13 @@ export function stageTable(markdown: string): StageTable {
     // and every line of it, up to and including the one holding `-->`, reads as blank too. A `<!--` anywhere else is ordinary text.
     let fence: { mark: string; length: number } | undefined;
     let comment = false;
-    const lines = markdown.split("\n").map((line) => {
+    const lines = markdown.split(/\r?\n/).map((line) => {
         if (comment) {
             comment = !line.includes("-->");
             return "";
         }
         if (!fence && /^ {0,3}<!--/.test(line)) {
-            comment = !line.slice(line.indexOf("<!--") + 4).includes("-->");
+            comment = !line.includes("-->");
             return "";
         }
         const [, run, info = ""] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];

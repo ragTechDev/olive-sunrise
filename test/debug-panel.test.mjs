@@ -113,6 +113,42 @@ test("only the stage table counts: a stage named in prose or in another table is
         ]
     );
     assert.equal(stageOrder("no table, only `prose`").size, 0);
+    const files = ["prose", "before", "first", "second", "later", "after"].map((n) => `${n}.json`);
+    assert.deepEqual(
+        stageProblems({ chapter: "ch9", stageFiles: files, stagesMd: doc }),
+        ["prose", "before", "later", "after"].map(
+            (n) => `dev/stages/ch9/${n}.json: stage "${n}" is not in the stage table of docs/story/chapters/ch9/stages.md`
+        ),
+        "the docs check says so of each"
+    );
+});
+
+test("a stages.md with Windows line ends (CRLF) reads the same, fences and all", () => {
+    const doc = [
+        "```",
+        "| Stage | Example |",
+        "|---|---|",
+        "| `example` | x |",
+        "```",
+        "",
+        "| Stage | Open with |",
+        "|---|---|",
+        "| `first` | x |",
+        "| `second` | x |"
+    ];
+    assert.deepEqual([...stageOrder(doc.join("\r\n"))], [...stageOrder(doc.join("\n"))]);
+    assert.deepEqual(
+        [...stageOrder(doc.join("\r\n"))],
+        [
+            ["first", 0],
+            ["second", 1]
+        ]
+    );
+});
+
+test("a comment block closes on its own line when the line holds -->, as in <!--> and <!--->", () => {
+    const table = ["| Stage | Open with |", "|---|---|", "| `first` | x |"];
+    for (const opener of ["<!-->", "<!--->"]) assert.deepEqual([...stageOrder([opener, ...table].join("\n"))], [["first", 0]], opener);
 });
 
 test("a table in a fenced code block is not the stage table, and a fence ends the stage table", () => {
