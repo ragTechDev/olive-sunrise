@@ -6,7 +6,6 @@ import { editMap } from "@ragtechdev/pixel-sprites";
 import { FATHER_PATH, type PlaceId } from "../places/index.ts";
 import { cleanChoice, playerChoice, setPlayerChoice, type PlayerChoice } from "../player/index.ts";
 import type { StorySave } from "../story/index.ts";
-import { MAX_STAMINA } from "../systems/stamina/tuning.ts";
 import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
@@ -19,10 +18,14 @@ export const SAVE_VERSION = 6;
  */
 const READS: readonly number[] = [4, 5, SAVE_VERSION];
 
-/** Stamina was counted in olives, out of OLD_MAX_OLIVES, before version 6; it is now out of MAX_STAMINA (percent of full). */
+/**
+ * The save formats, not the tuning: before version 6 a save held stamina in olives, out of OLD_MAX_OLIVES; from version 6 it holds percent,
+ * out of V6_MAX. A later change to the tuning must not change how an old save is read.
+ */
 const OLIVES_UNTIL = 6;
 const OLD_MAX_OLIVES = 10;
-const PERCENT_PER_OLIVE = MAX_STAMINA / OLD_MAX_OLIVES;
+const V6_MAX = 100;
+const PERCENT_PER_OLIVE = V6_MAX / OLD_MAX_OLIVES;
 /** An amount in olives in this version's units, or the value as it was if it is not a number. */
 const fromOlives = (v: unknown): unknown => (typeof v === "number" ? v * PERCENT_PER_OLIVE : v);
 

@@ -263,9 +263,7 @@ test("a save from when stamina was in olives loads with the same fraction of ful
     old.story.state.stamina = 4.5;
     const b = createWorld();
     assert.equal(b.load(JSON.stringify(old)), true, "version 5 still loads");
-    const { MAX_STAMINA } = await import("../src/systems/stamina/tuning.ts");
-    assert.equal(b.story.stamina, (4.5 / 10) * MAX_STAMINA, "4.5 olives of 10 is the same fraction of MAX_STAMINA: 45%");
-    assert.equal(b.story.stamina, 45);
+    assert.equal(b.story.stamina, 45, "4.5 olives of 10 is 45%");
     assert.equal(b.story.body.tiredness, "tired", "and her body shows the same as it did");
     const meal = JSON.parse(JSON.stringify(old));
     meal.story.state.eating = { left: 1.2, total: 2.4, from: 4.5, to: 8 };
