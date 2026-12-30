@@ -260,3 +260,26 @@ test("a portrait is kept only for the speaker's last look, so changing looks doe
         setPlayerChoice();
     }
 });
+
+test("the title scene's gathering shows the household of the auto save's player, as the page reads it before drawing", async () => {
+    const { choiceIn } = await import("../src/saves.ts");
+    const { GATHERING } = await import("../src/systems/title/rules.ts");
+    const kept = new Map();
+    const storage = { getItem: (k) => kept.get(k) ?? null };
+    try {
+        kept.set("olive-sunrise:save:auto", stage({ look: bare({ hairColor: "auburn" }) }));
+        // What `src/main.ts` does before the title scene is drawn.
+        setPlayerChoice(choiceIn(storage));
+        const ids = GATHERING.map((p) => p.id);
+        for (const id of ["mother", "lina"]) {
+            assert.ok(ids.includes(id), `${id} is in the gathering`);
+            assert.notEqual(LOOK_OF[id].hairAccessory, "headscarf", `${id} is bareheaded beside the saved player`);
+            assert.equal(LOOK_OF[id].hairColor, "auburn");
+        }
+        kept.clear();
+        setPlayerChoice(choiceIn(storage));
+        assert.deepEqual(LOOK_OF.mother, COVERED.mother, "with no save, Nour's household");
+    } finally {
+        setPlayerChoice();
+    }
+});
