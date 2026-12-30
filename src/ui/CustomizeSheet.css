@@ -1,5 +1,6 @@
 /*
- * The customization screen: one sheet of paper with Nour's picture, a row per part of her look, and Begin and Back. Colours and font come
+ * The customization screen: one sheet of paper with the player's picture, the choice of Nour or someone of their own, tabs of rows (arrows or a
+ * slider), and Begin and Back. Colours and font come
  * from the theme (src/theme.ts). `--u` is one unit of the sheet: a game pixel at the page's zoom, but never more than a hundredth of the
  * window's short side, so the whole sheet fits a phone held either way.
  */
@@ -29,7 +30,8 @@
   grid-template-areas:
     "title title"
     "note note"
-    "preview rows"
+    "who who"
+    "preview panel"
     "actions actions"
     "keys keys";
   align-items: center;
@@ -40,14 +42,51 @@
 
 /* Her picture: front and side, a fixed frame, the pixels kept square. */
 .customize__preview { grid-area: preview; margin: 0; display: flex; justify-content: center; gap: calc(var(--u) * 1); }
-.customize__figure { width: calc(var(--u) * 21 * 2.2); height: calc(var(--u) * 25 * 2.2); image-rendering: pixelated; }
+.customize__figure { width: calc(var(--u) * 33 * 1.8); height: calc(var(--u) * 26 * 1.8); image-rendering: pixelated; }
 
-.customize__rows { grid-area: rows; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: calc(var(--u) * 0.6) calc(var(--u) * 1); }
+/* Nour, or someone of the player's own: two halves of one pen-drawn switch. */
+.customize__who { grid-area: who; display: flex; justify-content: center; gap: calc(var(--u) * 2); }
+.customize__choice,
+.customize__tab {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-align: center;
+  min-height: calc(var(--u) * 7);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  color: var(--ink);
+  font: calc(var(--u) * 3.8) / 1.2 var(--font);
+  border: calc(var(--u) * 0.4) solid var(--sketch);
+  border-radius: calc(var(--u) * 1.5);
+}
+.customize__choice[aria-checked="true"],
+.customize__tab[aria-selected="true"] { background: var(--paper-warm); color: var(--ink-accent); border-color: var(--ink-accent); }
+.customize__choice:hover,
+.customize__tab:hover { color: var(--ink-accent); }
+.customize__choice:focus-visible,
+.customize__tab:focus-visible { outline: calc(var(--u) * 0.5) solid var(--ink-accent); outline-offset: calc(var(--u) * 0.5); }
+
+/* The side of the picture: what is said of Nour, or the tabs and their rows. It keeps one size, so changing tab does not move the sheet. */
+.customize__panel { grid-area: panel; display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); min-width: calc(var(--u) * 72); min-height: calc(var(--u) * 52); }
+.customize__panel [hidden] { display: none; }
+.customize__nour { margin: auto 0; max-width: calc(var(--u) * 72); text-align: center; font-style: italic; color: var(--ink-accent); }
+.customize__tabs { display: flex; gap: calc(var(--u) * 1); justify-content: center; }
+.customize__tab { min-height: calc(var(--u) * 6); padding: calc(var(--u) * 0.6) calc(var(--u) * 2.5); font-size: calc(var(--u) * 3.4); }
+.customize__aside { margin: 0; text-align: center; font-style: italic; font-size: calc(var(--u) * 3); color: var(--ink-accent); opacity: 0.8; }
+
+.customize__rows { max-height: calc(var(--u) * 60); overflow-y: auto; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: calc(var(--u) * 0.6) calc(var(--u) * 1); }
 .customize__row { display: contents; }
 .customize__label { text-align: right; color: var(--ink-accent); padding-right: calc(var(--u) * 1); }
 .customize__middle { display: flex; flex-direction: column; align-items: center; min-width: calc(var(--u) * 34); }
 .customize__value { text-align: center; }
-.customize__row--idle .customize__value { font-style: italic; opacity: 0.6; }
+.customize__row--fixed .customize__value { font-style: italic; opacity: 0.6; }
+.customize__step:disabled { cursor: default; opacity: 0.3; }
+
+/* A length: a slider across the three columns of arrows and name, its value under it. */
+.customize__middle--slider { grid-column: span 3; padding: 0 calc(var(--u) * 2); }
+.customize__slider { width: 100%; margin: calc(var(--u) * 1) 0 0; accent-color: var(--ink-accent); cursor: pointer; }
+.customize__slider:disabled { cursor: default; opacity: 0.5; }
+.customize__slider:focus-visible { outline: calc(var(--u) * 0.4) solid var(--sketch); outline-offset: calc(var(--u) * 0.6); border-radius: calc(var(--u) * 1); }
 .customize__pips { display: flex; gap: calc(var(--u) * 0.8); height: calc(var(--u) * 1.2); }
 .customize__pip { width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; border: calc(var(--u) * 0.25) solid var(--sketch); box-sizing: border-box; }
 .customize__pip--on { background: var(--ink-accent); border-color: var(--ink-accent); }
@@ -93,9 +132,10 @@
 @media (max-aspect-ratio: 4/5) {
   .customize__body {
     grid-template-columns: auto;
-    grid-template-areas: "title" "note" "preview" "rows" "actions" "keys";
+    grid-template-areas: "title" "note" "who" "preview" "panel" "actions" "keys";
   }
-  .customize__figure { width: calc(var(--u) * 21 * 1.8); height: calc(var(--u) * 25 * 1.8); }
+  .customize__figure { width: calc(var(--u) * 33 * 1.5); height: calc(var(--u) * 26 * 1.5); }
+  .customize__panel { min-height: calc(var(--u) * 40); }
 }
 /* A short window (a phone held sideways): a smaller picture, the rows closer together. */
 @media (max-height: 500px) and (min-aspect-ratio: 5/4) {
@@ -104,4 +144,6 @@
   .customize__note { display: none; }
   .customize__step { min-height: calc(var(--u) * 6); }
   .customize__pips { display: none; }
+  .customize__rows { max-height: calc(var(--u) * 40); }
+  .customize__panel { min-height: calc(var(--u) * 40); }
 }

@@ -1,10 +1,22 @@
 // Dev-only: the customization screen on its own (docs/systems/player-choice.md), so it can be iterated on without the title scene. Open
 // http://localhost:5173/preview/customize.html while `pnpm dev` runs. `?touch` zooms as a phone does held sideways; `?grid` shows every
-// option of every row on Nour instead, side by side, for the designer. Not part of the build (only index.html is).
+// value of every control instead, side by side, for the designer: on Nour, with her headscarf off for the hair and the clothes (so every value
+// is open), and each gender's start at the top. Not part of the build (only index.html is).
 import { avatarFrame } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import { fit } from "../src/fit.ts";
-import { DEFAULT_PICK, LOOK_ROWS, lookOf, playerChoice, type PlayerChoice } from "../src/player/index.ts";
+import {
+    allowedValues,
+    controlApplies,
+    DEFAULT_PICK,
+    GENDERS,
+    LOOK_CONTROLS,
+    lookOf,
+    playerChoice,
+    startPick,
+    type LookPick,
+    type PlayerChoice
+} from "../src/player/index.ts";
 import * as playerText from "../src/player/text.ts";
 import { applyTheme } from "../src/theme.ts";
 import { isTouch } from "../src/touch.ts";
@@ -36,38 +48,59 @@ const said = (what: string, choice?: PlayerChoice) => (bar.textContent = choice 
 
 if (params.has("grid")) {
     const px = Number(params.get("px")) || 3;
-    // Every option of every row, on her default look, at four pixels to a pixel.
+    // Every value of every control, at `px` pixels to a pixel; * marks Nour's own.
     const grid = document.createElement("div");
     grid.style.cssText =
         "position:absolute;inset:0;overflow:auto;padding:24px;color:var(--page-ink);font:16px var(--font);background:var(--page)";
-    for (const row of LOOK_ROWS) {
-        const line = document.createElement("div");
-        line.style.cssText = "display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:0 0 10px";
+    const line = (label: string, cells: readonly { look: LookPick; caption: string }[]) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:0 0 10px";
         const name = document.createElement("div");
         name.style.cssText = "width:110px;align-self:center";
-        name.textContent = playerText.ROWS[row.id];
-        line.append(name);
-        for (const option of row.options) {
-            const look = lookOf({ ...DEFAULT_PICK, [row.id]: option.id });
+        name.textContent = label;
+        row.append(name);
+        for (const { look, caption } of cells) {
             const cell = document.createElement("figure");
             cell.style.cssText = "margin:0;display:flex;flex-direction:column;align-items:center;font-size:13px";
             const pair = document.createElement("div");
             pair.style.cssText = "display:flex;gap:2px";
             for (const facing of ["down", "right"] as const) {
-                const raster = avatarFrame(look, facing);
+                const raster = avatarFrame(lookOf(look), facing);
                 const canvas = document.createElement("canvas");
-                canvas.width = 21;
-                canvas.height = 25;
-                canvas.style.cssText = `width:${21 * px}px;height:${25 * px}px;image-rendering:pixelated`;
-                drawRaster(canvas.getContext("2d")!, raster, Math.floor((21 - raster.width) / 2), 25 - raster.height);
+                canvas.width = 33;
+                canvas.height = 26;
+                canvas.style.cssText = `width:${33 * px}px;height:${26 * px}px;image-rendering:pixelated`;
+                drawRaster(canvas.getContext("2d")!, raster, Math.floor((33 - raster.width) / 2), 26 - raster.height);
                 pair.append(canvas);
             }
-            const caption = document.createElement("figcaption");
-            caption.textContent = playerText.OPTIONS[row.id][option.id] + (option === row.options[0] ? " *" : "");
-            cell.append(pair, caption);
-            line.append(cell);
+            const text = document.createElement("figcaption");
+            text.textContent = caption;
+            cell.append(pair, text);
+            row.append(cell);
         }
-        grid.append(line);
+        grid.append(row);
+    };
+    line(
+        playerText.GENDER_LABEL,
+        GENDERS.map((g) => ({ look: startPick(g), caption: playerText.GENDERS[g] }))
+    );
+    const uncovered: LookPick = { ...DEFAULT_PICK, scarf: "off" };
+    for (const control of LOOK_CONTROLS) {
+        const base = control.id === "scarfStyle" || control.id === "scarf" ? DEFAULT_PICK : uncovered;
+        const values = control.id === "accessoryColor" ? control.values : allowedValues(base, control.id);
+        const on = (value: string): LookPick => ({
+            ...base,
+            ...(control.id === "accessoryColor" ? { scarf: "on" } : {}),
+            [control.id]: value
+        });
+        if (!values.some((v) => controlApplies(on(v), control.id))) continue;
+        line(
+            playerText.CONTROLS[control.id],
+            values.map((v) => ({
+                look: on(v),
+                caption: (playerText.VALUES[control.id]?.[v] ?? v) + (v === DEFAULT_PICK[control.id] ? " *" : "")
+            }))
+        );
     }
     hud.append(grid);
 } else {

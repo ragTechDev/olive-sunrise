@@ -10,7 +10,18 @@ import * as relationshipsTextEn from "../systems/relationships/text.ts";
 import { FAMILY } from "../systems/relationships/rules.ts";
 import { words } from "../i18n/index.ts";
 import * as playerTextEn from "../player/text.ts";
-import { LOOK_ROWS, rowApplies, type LookPick, type LookRowId } from "../player/rules.ts";
+import {
+    allowedValues,
+    controlApplies,
+    effectivePick,
+    GENDERS,
+    LOOK_CONTROLS,
+    LOOK_TABS,
+    type Gender,
+    type LookControlId,
+    type LookPick,
+    type LookTab
+} from "../player/rules.ts";
 
 const text = words(textEn);
 const calendar = words(calendarEn);
@@ -323,53 +334,94 @@ export function contactsView(story: Story): ContactsView {
     };
 }
 
-/** One row of the customization screen: a part of her look, the option it has and where that is in the list. */
-export interface LookRowView {
-    readonly id: LookRowId;
+/** What the customization screen is showing: Nour as she is, or someone of the player's own on one of the tabs. */
+export interface CustomizeState {
+    readonly mode: "nour" | "own";
+    readonly tab: LookTab;
+    readonly pick: LookPick;
+    readonly gender: Gender;
+}
+
+/** One row of the customization screen: a control (or the gender), its value and where that is among what it may take now. */
+export interface LookControlView {
+    readonly id: LookControlId | "gender";
     readonly label: string;
-    /** The option's name, or "Not worn" when the row changes nothing with the rest of the pick. */
+    readonly kind: "step" | "slider";
+    /** The value's name. */
     readonly value: string;
+    /** The value's id, and where it is among `options`. */
+    readonly valueId: string;
     readonly index: number;
-    readonly count: number;
-    readonly applies: boolean;
+    /** What it may take now, in order, by id and name: under a headscarf, the modest range only. */
+    readonly options: readonly { readonly id: string; readonly label: string }[];
+    /** Only one value is open to it now (long sleeves under a headscarf): shown, but it cannot change. */
+    readonly fixed: boolean;
     readonly previous: string;
     readonly next: string;
 }
 
-/** What the customization screen shows for a pick of her look, with no DOM. */
+/** What the customization screen shows, with no DOM. */
 export interface CustomizeView {
     readonly title: string;
     readonly note: string;
     readonly preview: string;
-    readonly rows: readonly LookRowView[];
+    readonly who: { readonly label: string; readonly nour: string; readonly own: string };
+    readonly mode: "nour" | "own";
+    /** Said of Nour while she is chosen. */
+    readonly nourNote: string;
+    readonly tabs: readonly { readonly id: LookTab; readonly label: string; readonly selected: boolean }[];
+    /** The rows of the tab shown that change anything now; none while Nour is chosen. */
+    readonly rows: readonly LookControlView[];
+    /** A line in place of the hair's rows while they are under a headscarf. */
+    readonly aside?: string;
     readonly confirm: string;
     readonly back: string;
     readonly keys: string;
 }
 
-export function customizeView(pick: LookPick, touch: boolean): CustomizeView {
+const rowView = (
+    id: LookControlId | "gender",
+    label: string,
+    kind: "step" | "slider",
+    options: readonly string[],
+    valueId: string,
+    names: Readonly<Record<string, string>> | undefined
+): LookControlView => {
+    const named = options.map((option) => ({ id: option, label: names?.[option] ?? option }));
+    const index = Math.max(0, options.indexOf(valueId));
+    return {
+        id,
+        label,
+        kind,
+        value: named[index]?.label ?? valueId,
+        valueId,
+        index,
+        options: named,
+        fixed: options.length < 2,
+        previous: format(playerText.PREVIOUS, { row: label }),
+        next: format(playerText.NEXT, { row: label })
+    };
+};
+
+export function customizeView(state: CustomizeState, touch: boolean): CustomizeView {
+    const own = state.mode === "own";
+    const effective = effectivePick(state.pick);
+    const covered = effective.scarf === "on";
+    const label = (id: LookControlId) => (id === "accessoryColor" && !covered ? playerText.TIE_COLOUR : (playerText.CONTROLS[id] ?? id));
+    const controls = LOOK_CONTROLS.filter((c) => c.tab === state.tab && controlApplies(state.pick, c.id)).map((c) =>
+        rowView(c.id, label(c.id), c.kind, allowedValues(state.pick, c.id), effective[c.id], playerText.VALUES[c.id])
+    );
+    const gender = rowView("gender", playerText.GENDER_LABEL, "step", GENDERS, state.gender, playerText.GENDERS);
     return {
         title: playerText.TITLE,
         note: playerText.NOTE,
         preview: playerText.PREVIEW_LABEL,
-        rows: LOOK_ROWS.map((row) => {
-            const label = playerText.ROWS[row.id] ?? row.id;
-            const applies = rowApplies(pick, row.id);
-            const index = Math.max(
-                0,
-                row.options.findIndex((option) => option.id === pick[row.id])
-            );
-            return {
-                id: row.id,
-                label,
-                value: applies ? (playerText.OPTIONS[row.id]?.[pick[row.id]] ?? pick[row.id]) : playerText.NOT_WORN,
-                index,
-                count: row.options.length,
-                applies,
-                previous: format(playerText.PREVIOUS, { row: label }),
-                next: format(playerText.NEXT, { row: label })
-            };
-        }),
+        who: { label: playerText.WHO_LABEL, nour: playerText.AS_NOUR, own: playerText.AS_OWN },
+        mode: state.mode,
+        nourNote: playerText.NOUR_NOTE,
+        tabs: LOOK_TABS.map((id) => ({ id, label: playerText.TABS[id] ?? id, selected: id === state.tab })),
+        rows: own ? (state.tab === "body" ? [gender, ...controls] : controls) : [],
+        ...(own && state.tab === "hair" && covered ? { aside: playerText.UNDER_SCARF } : {}),
         confirm: playerText.CONFIRM,
         back: playerText.BACK,
         keys: byInput(playerText.KEYS, touch)

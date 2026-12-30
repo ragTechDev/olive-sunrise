@@ -1,13 +1,18 @@
 // Words that name the player or the camp are written with a token, so they follow whatever the player chose (docs/systems/player-choice.md):
-// `{player}` becomes her name and `{camp}` the tent city's when a line is shown. A message that takes numbers names its slots the same way (`{found} of
+// `{player}` becomes their name, `{camp}` the tent city's, and `{they}`, `{their}`, `{child}` and the rest the words for their gender, when a line is shown. A message that takes numbers names its slots the same way (`{found} of
 // {goal}`), and they are filled here, so the words themselves stay plain data.
-import { NOUR_NAME, playerChoice } from "../player/index.ts";
+import { NOUR_NAME, playerChoice, playerGender } from "../player/index.ts";
+import * as playerText from "../player/text.ts";
 import * as campText from "../places/camp/text.ts";
 import { locale, t, words } from "../i18n/index.ts";
 import type { ByInput, Counted, Message, Talk } from "../content/types.ts";
 
 export const PLAYER_TOKEN = "{player}";
 export const CAMP_TOKEN = "{camp}";
+
+/** The words that follow the player's gender (`PRONOUNS` in `src/player/text.ts`), each written as a token: `{they}`, `{Their}`, `{child}`. */
+export const PRONOUN_TOKENS = ["they", "them", "their", "theirs", "themself", "They", "Them", "Their", "child", "sibling"] as const;
+export type PronounToken = (typeof PRONOUN_TOKENS)[number];
 
 /** Every slot a message may name besides `{player}` and `{camp}`. A slot not listed is a typo, shown to the player as written (`test/text.test.mjs`). */
 export const PARAMS = [
@@ -47,11 +52,22 @@ export const playerName = (): string => playerChoice().name ?? t("npcs.names.NAM
 /** The name the player chose for the tent city, or else its name in the language in use (`src/places/camp/text.ts`). */
 export const campName = (): string => playerChoice().camp ?? words(campText).NAME;
 
+/** The words for the player's gender in the language in use: `she`, `her`, `daughter` and so on. */
+export const pronouns = (): Readonly<Record<PronounToken, string>> =>
+    (words(playerText).PRONOUNS[playerGender()] ?? playerText.PRONOUNS[playerGender()]) as Readonly<Record<PronounToken, string>>;
+
+const FILL = new RegExp(`\\{(player|camp|${PRONOUN_TOKENS.join("|")})\\}`, "g");
+
 /**
- * The words with her name and the camp's put in. Both in one pass, so a name is never read again as words: whatever it holds stays plain text.
+ * The words with their name, the camp's and the words for their gender put in. All in one pass, so a name is never read again as words: whatever
+ * it holds stays plain text.
  */
-export const fill = (text: string, player: string = playerName(), camp: string = campName()): string =>
-    text.replace(/\{(player|camp)\}/g, (_, token: string) => (token === "player" ? player : camp));
+export const fill = (text: string, player: string = playerName(), camp: string = campName()): string => {
+    const forms = pronouns();
+    return text.replace(FILL, (_, token: string) =>
+        token === "player" ? player : token === "camp" ? camp : (forms[token as PronounToken] ?? token)
+    );
+};
 
 /** A line with its words filled. */
 export const filled = <T extends Pick<Talk, "text">>(line: T, player?: string): T => ({ ...line, text: fill(line.text, player) });
