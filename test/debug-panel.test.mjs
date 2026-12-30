@@ -205,6 +205,33 @@ test("a row indented four spaces is not a row, an HTML comment is skipped, and t
     assert.equal(stageTable(["| Stage | Open with |", "|---|---|---|", "| `first` | x |"].join("\n")).found, false, "one column over");
 });
 
+test("comments are taken out of a line: the rest after a --> is read, and a line may hold several", () => {
+    const table = ["| Stage | Open with |", "|---|---|"];
+    // The rest of the line after a comment closes is read, and may open another comment.
+    const after = [
+        "<!--",
+        "| Stage | Hidden |",
+        "|---|---|",
+        "--> | Stage | Open with |",
+        "|---|---|",
+        "| `first` | x | <!-- open",
+        "| `hidden` | x |",
+        "--> ",
+        "| `second` | x |"
+    ];
+    assert.deepEqual([...stageOrder(after.join("\n"))], [["first", 0]], "a line that was all comment ends the table");
+    // Several comments on one line, the last left open.
+    const several = [...table, "| `a` <!-- x --> <!-- y --> | x |", "| <!-- `gone` --> `b` | x | <!-- open `hidden`", "-->| `c` | x |"];
+    assert.deepEqual(
+        [...stageOrder(several.join("\n"))],
+        [
+            ["a", 0],
+            ["b", 1],
+            ["c", 2]
+        ]
+    );
+});
+
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
     const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
     assert.deepEqual(stageTable(twice), {

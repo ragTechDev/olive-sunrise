@@ -10,11 +10,12 @@
  * in the order.
  *
  * A row starts with a pipe after at most three spaces; the closing pipe may be left off. Lines inside a fenced code block (three or more
- * ` or ~ after at most three spaces, a ` fence's info string holding no `, closed by the same mark at least as long) and inside an HTML
- * comment that starts a line (`<!--` to the next `-->`) are not read, so an example table there is not the stage table.
+ * ` or ~ after at most three spaces, a ` fence's info string holding no `, closed by the same mark at least as long) are not read, and
+ * HTML comments (`<!--` to the next `-->`, on one line or several, any number on a line) are taken out, so an example table in either is
+ * not the stage table.
  *
  * It is not a Markdown parser. It does not handle: a table without its leading pipe, an escaped pipe (`\|`, a cell is split at every
- * `|`), tabs as indentation, a comment that starts mid-line, other HTML blocks, or tables in lists or block quotes.
+ * `|`), tabs as indentation, a comment inside a fence's opening line, other HTML blocks, or tables in lists or block quotes.
  */
 export function stageOrder(markdown: string): ReadonlyMap<string, number> {
     return stageTable(markdown).order;
@@ -39,21 +40,31 @@ export function stageTable(markdown: string): StageTable {
         if (cells.length > 1 && cells[cells.length - 1].trim() === "") cells.pop();
         return cells;
     };
-    // A line inside a fence or a comment (and the fence itself) reads as a blank line: it is not a header and it ends a table. A fence
-    // closes only on the same mark (` or ~), at least as long as the one that opened it.
+    // A line inside a fence (and the fence itself) reads as a blank line: it is not a header and it ends a table. A fence closes only on
+    // the same mark (` or ~), at least as long as the one that opened it. Outside a fence, comments are taken out of each line: the rest of
+    // the line after a `-->` is read, every whole `<!-- ... -->` is dropped, and an unclosed `<!--` hides the rest of the line and the
+    // lines after it until its `-->`. A line that was all comment reads as blank.
     let fence: { mark: string; length: number } | undefined;
     let comment = false;
-    const lines = markdown.split("\n").map((line) => {
-        if (comment) {
-            comment = !line.includes("-->");
-            return "";
+    const lines = markdown.split("\n").map((raw) => {
+        let line = raw;
+        if (!fence) {
+            if (comment) {
+                const end = line.indexOf("-->");
+                if (end < 0) return "";
+                comment = false;
+                line = line.slice(end + 3);
+            }
+            line = line.replace(/<!--[\s\S]*?-->/g, "");
+            const open = line.indexOf("<!--");
+            if (open >= 0) {
+                comment = true;
+                line = line.slice(0, open);
+            }
+            if (line !== raw && !line.trim()) return "";
         }
         const [, run, info = ""] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
         if (!fence) {
-            if (/^ {0,3}<!--/.test(line)) {
-                comment = !line.slice(line.indexOf("<!--") + 4).includes("-->");
-                return "";
-            }
             if (!run || (run[0] === "`" && info.includes("`"))) return line;
             fence = { mark: run[0], length: run.length };
             return "";
