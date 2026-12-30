@@ -424,8 +424,9 @@ test("every ready-made stage of Chapter 1 opens in the room and at the tile wher
     assert.deepEqual(PLACES.map((p) => p.name).sort(), made.sort(), "a place for every stage");
     for (const { name, met, room, tile, facing, start } of PLACES) {
         const w = await openStage(name);
-        // Only the neighbours the arc has had her talk to by then have spoken with her: walking her to the stage's place never makes A land on
-        // someone strolling by (Salma's heart is given in Fig Lane without a chat, so she is only in the hearts).
+        // Only the neighbours the arc has had her talk to by then have chatted with her or earned her trust, as the save keeps them (Salma's
+        // heart is given in Fig Lane without a chat, so she is only in the hearts). Everyone else who speaks on the way, such as a stroller
+        // answering an A meant for something else, is caught as the stages are made: `scripts/make-stages.mjs` records every speaker.
         const { hearts, chatDay } = w.story.snapshot().state;
         assert.deepEqual(Object.keys(chatDay).sort(), [...met].sort(), `${name}: who she has talked to`);
         assert.deepEqual(
