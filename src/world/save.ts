@@ -125,7 +125,7 @@ export const readableSave = (text: string): boolean => parse(text) !== undefined
  * for a save that is damaged or of a version this game does not read, as loading it would leave them. */
 export const savedChoice = (text: string | null): PlayerChoice => cleanChoice(text === null ? undefined : parse(text)?.player);
 
-/** Puts the game back as the text says. False, with nothing changed, if it is not a save of this version. */
+/** Puts the game back as the text says: a save of any version in `READS`, upgraded to this one. False, with nothing changed, if it is damaged or of a version this game does not read. */
 export const loadGame = (rt: Runtime, text: string): boolean => {
     const save = parse(text);
     if (!save || !(save.place in rt.maps)) return false;
