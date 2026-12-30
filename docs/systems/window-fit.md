@@ -16,9 +16,11 @@ code: src/fit.ts, src/main.ts
   - **A touch screen** takes its zoom from the screen itself (`screen.width` and `screen.height`, and which way it is held from `screen.orientation`, falling back to iOS's older `window.orientation`: `touchScreen` in `src/touch.ts`, passed in by `src/main.ts`), not from the window, so Safari's toolbars or the on-screen keyboard showing and hiding never change it, and a keyboard that leaves the window wider than tall does not count as turning the phone. The window only decides how much of the map the view holds.
   - It takes the zoom it has upright, worked out from the screen's long side as the desktop rule would, so turning it keeps the same zoom and about the same area of the map. A tall phone held upright has the desktop rule's zoom, as before.
   - **A short screen held sideways** (a short side under 450 CSS pixels, `SHORT_SCREEN`: a phone, 344 to 430) instead zooms twice what its short side alone would give (`SHORT_TOUCH_ZOOM`), so people and text stay readable in so few rows, and never less than it has upright: a small phone (an iPhone SE, a 360-wide Android, a Galaxy Fold's outer screen) keeps its upright zoom of 3 when turned, where doubling its short side would give 2. The iPhone Duo's outer screen (466) is not short.
-  - **A window that is only part of its screen** (narrower than three quarters of the screen's width as held, `PART_OF_SCREEN`: an iPad in Split View, a window on a touch laptop) is fitted as if it were the whole screen, and its zoom is kept low enough to show at least the least below (`MIN_TILES`). The toolbars and the keyboard only shorten the window, so they never trigger it.
+  - **A window that is only part of its screen** (narrower than three quarters of the screen's width as held, or shorter than 60% of its height, `PART_OF_SCREEN`: an iPad in Split View or Stage Manager, Android's split screen, a window on a touch laptop) is fitted as if it were the whole screen, and its zoom is kept low enough to show at least the least below (`MIN_TILES`). Safari's toolbars leave well over three quarters of the height, so they never trigger it.
+  - **The on-screen keyboard** lies over the page in iOS Safari and Chrome on Android (it shrinks only the visual viewport, and the page is `100dvh`), so the window the fit reads keeps its size while typing. A browser that does shrink the window under the keyboard leaves it short while the screen is upright: it is never doubled as if turned, and, being only part of the screen, it is fitted to itself and shows the least.
+  - **The page's layout follows the zoom, not the window's shape:** while a short screen is held sideways with the larger zoom, `src/main.ts` sets `data-zoom="short"` on the page (`shortSideways` in `src/fit.ts`), and the dialogue box keys on it (it sits low and its portrait is smaller, `src/ui/TouchPad.css`). The Duo and tablets turned keep their upright zoom, and so the upright dialogue layout. The touch buttons' and the cog's sideways placement still follow the window's orientation, since they are about where the thumbs grip, not the zoom.
   - **A tablet turned sideways** keeps the zoom it has upright, as the Duo does (an iPad 5, an iPad Pro 5). Before this rule it doubled, as a phone does (6 and 8), which showed less of the map across than the phone held sideways. Proposed: the design owner decides whether a tablet should zoom further sideways.
-  - The picture refits on a resize, a turn of the phone (also when only the screen's orientation changes) or a fold (`src/main.ts`), and the title scene uses the same fit ([title scene](title-scene.md)).
+  - The picture refits on a resize, a turn of the phone (also when only the screen's orientation changes) or a fold (`src/main.ts`, and `src/title.ts` on the title scene), and the title scene uses the same fit ([title scene](title-scene.md)).
 - **Inputs and actions used:** the window's size, whether it is a touch screen (`isTouch`, a coarse pointer) and, on a touch screen, the screen's size and which way it is held.
 - **Data needed:** `TARGET_HEIGHT`, `SHORT_TOUCH_ZOOM`, `SHORT_SCREEN`, `PART_OF_SCREEN` and `MIN_TILES` in `src/fit.ts`.
 - **Edge cases:** the iPhone Duo's screens are close to square (about 1.45 to 1). Its CSS sizes, about 466 x 678 (outer) and 626 x 890 (inner), are worked out from Apple's specifications at a device pixel ratio of 3 and are still to be confirmed on a device or the Simulator.
@@ -46,6 +48,8 @@ In game pixels (a tile is 16). A touch screen's window here is its whole screen 
 | iPad Pro, sideways, 1366 x 1024 (was 8, 171 x 128) | 5 | 274 x 205 | 17.1 x 12.8 |
 | iPad Split View, 320 x 1180 of 820 x 1180 (was 5, 64 x 236) | 3 | 107 x 394 | 6.7 x 24.6 |
 | Touch laptop, an 800 x 600 window on 1920 x 1080 (was 4, 200 x 150) | 3 | 267 x 200 | 16.7 x 12.5 |
+| Android split screen, 412 x 450 of 412 x 915 (was 2, 206 x 225) | 2 | 206 x 225 | 12.9 x 14.1 |
+| iPad Stage Manager, 820 x 500 of 820 x 1180 (was 4, 205 x 125) | 3 | 274 x 167 | 17.1 x 10.4 |
 | Desktop, 1440 x 900 | 4 | 360 x 225 | 22.5 x 14.1 |
 
 ## Proposal: the least a screen shows (awaiting the design owner)
@@ -56,13 +60,14 @@ Every screen shows at least **6 tiles along its short side and 13 along its long
 
 ## Assets and engine actions needed
 
-- **Engine candidate:** a screen-based touch fit (the zoom from the screen's size and orientation, kept when it turns and while toolbars come and go, with a doubled zoom for a short screen held sideways) is something another game could use, next to the engine's `fitWindow`. It stays in `src/fit.ts` for now because pixel-kit cannot be released for this change; move it into `@ragtechdev/pixel-engine` with the next kit release, keeping only this game's numbers here ([asset and engine checklist](../assets/asset-engine-checklist.md)).
+- **Engine:** the screen-based touch fit is built in pixel-kit as `fitTouchScreen` in `@ragtechdev/pixel-engine`, next to `fitWindow`, on the kit branch `feat/touch-fit` (unreleased; ragTechDev/pixel-kit#84), with every number an option. Until that is released the game keeps its own copy in `src/fit.ts`; with the release, `fit` calls `fitTouchScreen` with this game's numbers and the copy goes ([asset and engine checklist](../assets/asset-engine-checklist.md)).
 
 ## Build status
 - [x] A desktop takes the engine's zoom for its height
 - [x] A touch screen's zoom is read from the screen, and kept when turned (the Duo's screens, a tablet)
 - [x] A short screen held sideways doubles the zoom (a phone), never below its upright zoom
 - [x] A window that is only part of its screen is fitted to itself, keeping the least
+- [ ] Use the kit's `fitTouchScreen` once pixel-engine is released, and drop the game's copy
 - [ ] The design owner agrees a tablet turned keeps its upright zoom
 - [ ] The design owner agrees the minimum of tiles
 - [ ] The Duo's sizes confirmed on a device or the Simulator

@@ -38,7 +38,7 @@ Added to pixel-kit (pixel-sprites 0.16): objects `solar_panel`, `solar_panel_hub
 | Fade between places | Engine: `createTransition` | done |
 | An item handed from one person to another | Engine: `createToss` | done |
 | Window fit (whole-number zoom, view that fills it) | Engine: `fitWindow` | done |
-| Touch fit (the zoom from the screen's size and orientation, kept when it turns; doubled for a short screen held sideways) | Engine candidate, next to `fitWindow`; in the game for now (`src/fit.ts`, [window fit](../systems/window-fit.md)) because the kit cannot be released for it yet | candidate |
+| Touch fit (the zoom from the screen's size and orientation, kept when it turns; doubled for a short screen held sideways; a part-screen window fitted to itself) | Engine: `fitTouchScreen`, next to `fitWindow`, on the kit branch `feat/touch-fit` (unreleased); the game keeps a copy in `src/fit.ts` until the release ([window fit](../systems/window-fit.md)) | in the kit, unreleased |
 | Avatar on a map tile (feet, emote shift, rest point), hand point, portrait crop, trimmed picture, object at hand size | pixel-sprites: `placeAvatar`, `avatarHandPoint`, `avatarPortrait`, `trimRaster`, `buildHeldObject` | done |
 | Hands not seen from behind when carrying | pixel-sprites: `carry`, `reach` and `work` from the back | done |
 | Laundry on the line (overhead objects), tent doorway (two door cells for an even tent) | Kit (pixel-sprites, in the next release) | done |
