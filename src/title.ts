@@ -3,6 +3,7 @@
 import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
+import { isWide } from "./systems/title/rules.ts";
 import type { Ctx } from "./world/types.ts";
 
 /** The zoom and the picture's size in game pixels, as `src/fit.ts` works them out for the window. */
@@ -54,6 +55,7 @@ export function runTitle(host: TitleHost): Promise<void> {
             if (next.scale === fit.scale && next.view.width === fit.view.width && next.view.height === fit.view.height) return;
             fit = next;
             size();
+            screen.wide(isWide(fit.view));
         };
         let pending = 0;
         const onResize = () => {
@@ -78,6 +80,8 @@ export function runTitle(host: TitleHost): Promise<void> {
             resolve();
         };
         const screen = TitleScreen(hud, done);
+        // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
+        screen.wide(isWide(fit.view));
         const onKey = (event: KeyboardEvent) => {
             if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
             if (["Enter", "Space", "KeyZ"].includes(event.code)) {

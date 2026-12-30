@@ -81,6 +81,18 @@ test("in every window the whole gathering is in the picture, on the right of a p
     assert.equal(isWide(fit({ width: 1440, height: 900 }).view), false);
 });
 
+test("the sign's layout is decided only in code, from the same view the gathering is placed for", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../src/ui/TitleScreen.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(css, /@media[^{]*aspect-ratio/, "no media query of its own to disagree with isWide");
+    assert.match(css, /\.title-screen\[data-wide\]/);
+    assert.match(readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"), /screen\.wide\(isWide\(fit\.view\)\)/);
+    // 19:10 exactly is not wide, for the gathering and so for the sign: it stays in the middle, under the sign at the top.
+    const { view } = fit({ width: 1900, height: 1000 });
+    assert.equal(isWide(view), false);
+    assert.equal(gatheringAt(view).x, Math.round(view.width / 2));
+});
+
 test("the backdrop covers every window, with no bare strip of page", () => {
     const map = titleBackdrop();
     const size = mapTileSize(map);

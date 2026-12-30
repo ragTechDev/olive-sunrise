@@ -7,6 +7,8 @@ import "./TitleScreen.css";
 export interface TitleScreen {
     readonly root: HTMLElement;
     show(view: TitleView): void;
+    /** Lays the sign and the buttons out for a wide, short window (on the left) or any other (top and bottom), as `isWide` decides. */
+    wide(on: boolean): void;
     remove(): void;
 }
 
@@ -64,6 +66,9 @@ export function TitleScreen(parent: HTMLElement, choose: (index: number) => void
             } else made = buttons(menu, message);
             // The keyboard's cursor and the browser's focus are the same button, so Enter and a screen reader agree with what is lit.
             made.find((_, i) => view.options[i]!.on)?.focus({ preventScroll: true });
+        },
+        wide(on) {
+            root.toggleAttribute("data-wide", on);
         },
         remove() {
             stopSign();
