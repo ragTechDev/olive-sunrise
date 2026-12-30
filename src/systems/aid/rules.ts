@@ -48,13 +48,13 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
             say([...(bag ? text.MOTHER_BAG : []), ...(bread ? text.MOTHER_BREAD : [])]);
             return true;
         },
-        /** She wakes in the family tent already holding her mother's bread, and eats it (no one speaks): her stamina fills. What she still carried goes to the family's table. */
+        /** She wakes in the family tent already holding her mother's bread, and eats it (no one speaks): her stamina fills to MORNING_STAMINA, and is never taken down by it. What she still carried goes to the family's table. */
         morningMeal() {
             if (dialogue.active) return;
             take(s, "food-bag");
             take(s, "bread");
             s.aidDelivered = true;
-            eat(MORNING_STAMINA);
+            eat(Math.max(s.stamina, MORNING_STAMINA));
         }
     };
 }

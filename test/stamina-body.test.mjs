@@ -308,3 +308,19 @@ test("a meal that starts or ends off the steps of the fill never dips below wher
             );
     }
 });
+
+test("the morning meal fills her to the morning's strength, and never takes her down from more", async () => {
+    const { aidStep } = await import("../src/systems/aid/rules.ts");
+    for (const [before, after] of [
+        [10, MORNING_STAMINA],
+        [95, 95]
+    ]) {
+        const ctx = fresh();
+        const { s } = ctx;
+        const step = staminaStep(ctx);
+        s.stamina = before;
+        aidStep(ctx, step.eat).morningMeal();
+        for (let t = 0; t < 5 && s.eating; t += 0.05) step.tick(0.05);
+        assert.equal(s.stamina, after, `went to bed at ${before}`);
+    }
+});
