@@ -1,10 +1,9 @@
 // The opening from the title scene (#56): New game, the customization screen's choice put in use, and the whole opening played with real input,
-// once with the defaults and once with a look and names of the player's own; and Continue, which picks a kept game up where it was left. Each
-// run takes the page's own steps (src/main.ts): the title menu, the save erased, the choice confirmed, the world made, the save loaded.
-// The steps are written out here, not called from the page: main.ts mixes them with the canvas and the DOM, and its `customize()` is still a
-// stub that keeps the defaults. Once the customization sheet is mounted there, move the steps into one function both can call, so a step
-// dropped from the page fails here too.
+// once with the defaults and once with a look and names of the player's own; and Continue, which picks a kept game up where it was left. The way
+// from the title scene to the game is `fromTitle` (src/new-game.ts), which the page calls with the real title scene and customization screen and
+// these tests with stand-ins; the rest of each run takes the page's own steps (src/main.ts): the world made, the save loaded.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
 import {
@@ -21,6 +20,7 @@ import {
 import { defaultCampName, defaultPlayerName } from "../src/story/tokens.ts";
 import { titleMenu } from "../src/systems/title/rules.ts";
 import { choiceIn, clearSave, createSaves, saveStatus } from "../src/saves.ts";
+import { fromTitle } from "../src/new-game.ts";
 import { createWorld } from "../src/world/index.ts";
 import { findHome, reachYard, throughSalma } from "./helpers.mjs";
 
@@ -148,4 +148,62 @@ test("Continue on the title scene picks a game kept part-way up where it was lef
     } finally {
         setPlayerChoice();
     }
+});
+
+test("New game opens the customization screen; Back goes to the title scene with the save kept, and only Begin erases it", async () => {
+    const store = storage();
+    const look = lookOf(startPick("man"));
+    try {
+        begin(store, { look, gender: "man" }, { name: "Karim", camp: "Sea Camp" });
+        const w = createWorld();
+        reachYard(w);
+        assert.equal(createSaves(w, store).save(), true);
+        assert.equal(saveStatus(store), "ok", "a game is kept");
+        const seen = [];
+        const titles = ["new", "new"];
+        const answers = [false, true];
+        const chosen = await fromTitle({
+            storage: store,
+            title: async () => {
+                seen.push(`title as ${playerChoice().name ?? "Nour"}`);
+                return titles.shift();
+            },
+            customize: async () => {
+                seen.push(`customize, save ${saveStatus(store)}`);
+                const begun = answers.shift();
+                if (begun) setPlayerChoice({ look: NOUR_LOOK });
+                else setPlayerChoice({ look: NOUR_LOOK, name: "Someone else" });
+                return begun;
+            }
+        });
+        assert.equal(chosen, "new");
+        assert.deepEqual(
+            seen,
+            ["title as Karim", "customize, save ok", "title as Karim", "customize, save ok"],
+            "Back keeps the save and its names"
+        );
+        assert.equal(saveStatus(store), "none", "Begin erases it");
+        assert.deepEqual(playerChoice(), { look: NOUR_LOOK }, "and the choice made on the screen is the one in use");
+    } finally {
+        setPlayerChoice();
+    }
+});
+
+test("Continue goes straight to the game without the customization screen", async () => {
+    const store = storage();
+    let shown = 0;
+    const chosen = await fromTitle({
+        storage: store,
+        title: async () => "continue",
+        customize: async () => (shown++, true)
+    });
+    assert.equal(chosen, "continue");
+    assert.equal(shown, 0);
+});
+
+test("the page hands New game to the customization screen, not to the defaults", () => {
+    const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    assert.match(main, /CustomizeSheet\(hud/, "the screen is mounted over the page");
+    assert.match(main, /fromTitle\(\{/, "by the one way from the title scene");
+    assert.doesNotMatch(main, /const customize = async \(\): Promise<void> => setPlayerChoice\(\{\}\)/, "the stub is gone");
 });
