@@ -3,7 +3,8 @@
 // same way.
 
 /**
- * The stage table is the first table whose header's first cell is `Stage`; it ends at the first line that is not a table row. Each row's
+ * The stage table is the first table whose header's first cell is `Stage` (a header starts a table: no table row above it, and the
+ * `|---|` separator below); it ends at the first line that is not a table row. Each row's
  * first cell names the stage in backticks, and the rows run in the order the story does. Stages named in the same row fall at the same
  * point and share a place. Only the first cell is read, so a column added to the table changes nothing, and a stage named anywhere else
  * in the file is not in the order. Lines inside a fenced code block are not read, so an example table there is not the stage table: a
@@ -46,10 +47,14 @@ export function stageTable(markdown: string): StageTable {
         if (run && run[0] === fence.mark && run.length >= fence.length && !info.trim()) fence = undefined;
         return "";
     });
-    const start = lines.findIndex((line) => cellsOf(line)?.[0].trim() === "Stage");
+    // The header starts a table: the line before it is not a table row, and the line after it is the `|---|` separator.
+    const separator = /^\|(\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?$/;
+    const start = lines.findIndex(
+        (line, i) => cellsOf(line)?.[0].trim() === "Stage" && !cellsOf(lines[i - 1] ?? "") && separator.test((lines[i + 1] ?? "").trim())
+    );
     if (start < 0) return { order, found: false, duplicates: [] };
     let row = 0;
-    for (const line of lines.slice(start + 1)) {
+    for (const line of lines.slice(start + 2)) {
         const cells = cellsOf(line);
         if (!cells) break;
         const names = [...new Set([...cells[0].matchAll(/`([^`]+)`/g)].map((m) => m[1]))];

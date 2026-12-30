@@ -14,7 +14,7 @@ export interface StageGroup {
 }
 
 /**
- * Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter. Each chapter's stages run in the order of `orders.get(chapter)` (from
+ * Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter, the chapters in number order (`ch2` before `ch10`). Each chapter's stages run in the order of `orders.get(chapter)` (from
  * `stageOrder`); stages at the same point, and those the order does not name, sort alphabetically, the unnamed ones last.
  */
 export function groupStages(paths: readonly string[], orders: ReadonlyMap<string, ReadonlyMap<string, number>> = new Map()): StageGroup[] {
@@ -25,7 +25,7 @@ export function groupStages(paths: readonly string[], orders: ReadonlyMap<string
         by.set(chapter, [...(by.get(chapter) ?? []), file]);
     }
     return [...by]
-        .sort(([a], [b]) => a.localeCompare(b))
+        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
         .map(([chapter, stages]) => {
             const order = orders.get(chapter) ?? new Map<string, number>();
             const at = (name: string) => order.get(name) ?? order.size;

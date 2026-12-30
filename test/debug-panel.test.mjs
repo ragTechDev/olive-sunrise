@@ -40,11 +40,15 @@ test("the stages are grouped by chapter, in the names ?stage= takes", () => {
 
 test("the stages run in story order, the order of the rows in the chapter's stages.md", () => {
     const doc = read("docs/story/chapters/ch1/stages.md");
-    // Every name in a row's first cell, those in one row alphabetically.
-    const rows = doc
-        .split("\n")
-        .filter((line) => line.startsWith("|"))
+    // The rows of the stage table only (from its `| Stage |` header to the first line that is not a row): every name in a row's first
+    // cell, those in one row alphabetically.
+    const lines = doc.split("\n");
+    const header = lines.findIndex((line) => line.startsWith("| Stage |"));
+    const end = lines.findIndex((line, i) => i > header && !line.startsWith("|"));
+    const rows = lines
+        .slice(header + 2, end < 0 ? undefined : end)
         .flatMap((line) => [...line.split("|")[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort((a, b) => a.localeCompare(b)));
+    assert.deepEqual(rows.slice(0, 3), ["camp", "huda", "kettle"], "the table starts where the story does");
     const paths = readdirSync(new URL("../dev/stages/ch1", import.meta.url)).map((f) => `../dev/stages/ch1/${f}`);
     const [group] = groupStages(paths, stageOrders({ "../../docs/story/chapters/ch1/stages.md": doc }));
     assert.deepEqual(
@@ -170,6 +174,22 @@ test("stage orders are kept by chapter in a Map, so a chapter named like a proto
     assert.deepEqual(group.stages, ["b", "a"]);
     const [plain] = groupStages(["../dev/stages/toString/b.json", "../dev/stages/toString/a.json"]);
     assert.deepEqual(plain.stages, ["a", "b"]);
+});
+
+test("a Stage row inside another table is not the stage table's header, and a header needs its separator", () => {
+    const glossary = ["| Term | Meaning |", "|---|---|", "| Stage | a ready-made save |", "| `word` | x |"];
+    assert.equal(stageTable(glossary.join("\n")).found, false, "a glossary row that says Stage");
+    assert.equal(stageTable(["| Stage |", "| `first` |"].join("\n")).found, false, "no separator below the header");
+    const both = [...glossary, "", "| Stage | Open with |", "| :--- | --- |", "| `first` | x |"].join("\n");
+    assert.deepEqual([...stageOrder(both)], [["first", 0]]);
+});
+
+test("chapters sort by number, ch2 before ch10", () => {
+    const groups = groupStages(["ch10", "ch2", "ch1"].map((c) => `../dev/stages/${c}/a.json`));
+    assert.deepEqual(
+        groups.map((g) => g.chapter),
+        ["ch1", "ch2", "ch10"]
+    );
 });
 
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
