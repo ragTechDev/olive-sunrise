@@ -119,9 +119,11 @@ const parse = (text: string): Save | undefined => {
  * from and to (its `left` and `total` are seconds, and stay as they are).
  */
 const upgrade = (save: Save): Save => {
-    if (save.version >= OLIVES_UNTIL || !save.story.state || typeof save.story.state !== "object") return save;
+    const old: unknown = save.story.state;
+    // Anything but a plain object of state (null, a number) is left as it was.
+    if (save.version >= OLIVES_UNTIL || old === null || typeof old !== "object") return save;
     // Each amount on its own, wherever it is a number.
-    const state: Record<string, unknown> = { ...save.story.state };
+    const state: Record<string, unknown> = { ...old };
     if ("stamina" in state) state.stamina = fromOlives(state.stamina);
     const eating = state.eating as { from?: unknown; to?: unknown } | undefined;
     if (eating && typeof eating === "object") state.eating = { ...eating, from: fromOlives(eating.from), to: fromOlives(eating.to) };
