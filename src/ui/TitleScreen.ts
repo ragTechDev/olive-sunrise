@@ -1,5 +1,6 @@
 import { el } from "./dom.ts";
 import type { TitleView } from "./title-view.ts";
+import type { TitleLayout } from "../systems/title/rules.ts";
 import { createPaper, fitPaper } from "./paper.ts";
 import "./paper.css";
 import "./TitleScreen.css";
@@ -8,10 +9,10 @@ export interface TitleScreen {
     readonly root: HTMLElement;
     show(view: TitleView): void;
     /**
-     * Lays the sign and the buttons out for a wide, short window (on the left) or any other (the sign at the top, the buttons just under the
-     * gathering), as `isWide` decides. `feet` is how far down the picture the front row's feet stand, as a share of its height.
+     * Lays the sign and the buttons out over the picture: in a wide, short window in a column just left of the gathering, otherwise the sign at
+     * the top and the buttons just under the gathering, as `titleLayout` works out from the same view the picture is drawn for.
      */
-    wide(on: boolean, feet: number): void;
+    layout(at: TitleLayout): void;
     remove(): void;
 }
 
@@ -70,9 +71,11 @@ export function TitleScreen(parent: HTMLElement, choose: (index: number) => void
             // The keyboard's cursor and the browser's focus are the same button, so Enter and a screen reader agree with what is lit.
             made.find((_, i) => view.options[i]!.on)?.focus({ preventScroll: true });
         },
-        wide(on, feet) {
-            root.toggleAttribute("data-wide", on);
-            root.style.setProperty("--feet", String(feet));
+        layout(at) {
+            root.toggleAttribute("data-wide", at.wide);
+            root.style.setProperty("--feet", String(at.feet));
+            root.style.setProperty("--column-end", String(at.columnEnd));
+            root.style.setProperty("--middle", String(at.middle));
         },
         remove() {
             stopSign();

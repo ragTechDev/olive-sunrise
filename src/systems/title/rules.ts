@@ -4,7 +4,19 @@ import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { TITLE_SPOT } from "../../places/index.ts";
 import type { SaveStatus } from "../../saves.ts";
-import { ANCHOR, ANCHOR_WIDE, BLINK_EVERY, BLINK_SECONDS, ROW_GAP, SPACING, WAVE_EVERY, WAVE_SECONDS, WIDE_RATIO } from "./tuning.ts";
+import {
+    ANCHOR,
+    ANCHOR_WIDE,
+    BLINK_EVERY,
+    BLINK_SECONDS,
+    COLUMN_GAP,
+    COLUMN_WIDE,
+    ROW_GAP,
+    SPACING,
+    WAVE_EVERY,
+    WAVE_SECONDS,
+    WIDE_RATIO
+} from "./tuning.ts";
 
 export interface Standing {
     /** A person id (`LOOK_OF`); `nour` is drawn with the look the player chose. */
@@ -32,10 +44,37 @@ export const WAVER = "sister";
 /** Whether a window this shape puts the sign on the left and the gathering on the right. */
 export const isWide = (view: { readonly width: number; readonly height: number }): boolean => view.width / view.height > WIDE_RATIO;
 
-/** Where the middle of the front row's feet is drawn, in pixels of the picture, for a view this size. */
+/**
+ * Where the middle of the front row's feet is drawn, in pixels of the picture, for a view this size. In a wide window the column of the sign and
+ * the buttons and the gathering beside it are centred together, so neither hugs an edge of a phone held sideways or of an ultrawide screen.
+ */
 export function gatheringAt(view: { readonly width: number; readonly height: number }): { x: number; y: number } {
-    const at = isWide(view) ? ANCHOR_WIDE : ANCHOR;
-    return { x: Math.round(view.width * at.x), y: Math.round(view.height * at.y) };
+    if (!isWide(view)) return { x: Math.round(view.width * ANCHOR.x), y: Math.round(view.height * ANCHOR.y) };
+    const block = COLUMN_WIDE + COLUMN_GAP + 2 * GATHERING_REACH.half;
+    const x = Math.max(0, (view.width - block) / 2) + COLUMN_WIDE + COLUMN_GAP + GATHERING_REACH.half;
+    return { x: Math.round(x), y: Math.round(view.height * ANCHOR_WIDE.y) };
+}
+
+/** How the sign and the buttons are laid out over the picture, as shares of it, so the words and the picture agree (`TitleScreen.layout`). */
+export interface TitleLayout {
+    /** A wide, short window: the sign and the buttons in a column left of the gathering. */
+    readonly wide: boolean;
+    /** How far down the front row's feet stand: the buttons go just under them when the window is not wide. */
+    readonly feet: number;
+    /** How far across the column of the sign and the buttons ends, just left of the gathering, when the window is wide. */
+    readonly columnEnd: number;
+    /** How far down the middle of the gathering is: the column is centred on it when the window is wide, so it stands beside the people. */
+    readonly middle: number;
+}
+
+export function titleLayout(view: { readonly width: number; readonly height: number }): TitleLayout {
+    const at = gatheringAt(view);
+    return {
+        wide: isWide(view),
+        feet: at.y / view.height,
+        columnEnd: Math.max(0, at.x - GATHERING_REACH.half - COLUMN_GAP) / view.width,
+        middle: (at.y - GATHERING_REACH.up / 2) / view.height
+    };
 }
 
 /** The middle of the front row's feet, in pixels of the backdrop. */

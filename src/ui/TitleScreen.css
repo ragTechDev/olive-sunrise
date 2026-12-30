@@ -92,10 +92,20 @@
 .title-screen__ask[hidden] { display: none; }
 .title-screen__ask-body { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 2px); }
 .title-screen__question { margin: 0; text-align: center; max-width: calc(var(--scale, 4) * 80px); }
-/* A phone held sideways: the sign and the buttons in a column on the left, the gathering on the right. The code decides when (`isWide` in
-   src/systems/title/rules.ts sets data-wide), so the words and the picture always agree. */
-.title-screen[data-wide] { align-items: flex-start; justify-content: center; gap: calc(var(--scale, 4) * 4px); padding: calc(var(--scale, 4) * 3px) calc(var(--scale, 4) * 5px); }
+/* A wide, short window (a phone held sideways, an ultrawide screen): the sign and the buttons in a column that ends just left of the gathering,
+   level with the people and the two together near the middle. The code decides when and where (`titleLayout` in src/systems/title/rules.ts
+   sets data-wide, --column-end and --middle), so the words and the picture always agree. */
+.title-screen[data-wide] { padding: 0; }
 .title-screen[data-wide] .title-screen__menu { position: static; }
-.title-screen[data-wide] .title-screen__head { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 4px); }
+.title-screen[data-wide] .title-screen__head {
+  position: absolute;
+  top: calc(var(--middle, 0.5) * 100%);
+  right: calc((1 - var(--column-end, 0.3)) * 100%);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 4px);
+}
 .title-screen[data-wide] .title-screen__name { font-size: calc(var(--scale, 4) * 8px); }
 .title-screen[data-wide] .title-screen__keys { display: none; }
