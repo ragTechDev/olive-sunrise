@@ -4,7 +4,7 @@ import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
 import type { SaveStatus } from "./saves.ts";
-import { isWide, titleMenu, type TitleChoice } from "./systems/title/rules.ts";
+import { gatheringAt, isWide, titleMenu, type TitleChoice } from "./systems/title/rules.ts";
 import { createHandOver } from "./title-keys.ts";
 import type { Ctx } from "./world/types.ts";
 
@@ -71,7 +71,7 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             if (next.scale === fit.scale && next.view.width === fit.view.width && next.view.height === fit.view.height) return;
             fit = next;
             size();
-            screen.wide(isWide(fit.view));
+            screen.wide(isWide(fit.view), gatheringAt(fit.view).y / fit.view.height);
         };
         let pending = 0;
         const onResize = () => {
@@ -111,7 +111,7 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             show();
         });
         // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
-        screen.wide(isWide(fit.view));
+        screen.wide(isWide(fit.view), gatheringAt(fit.view).y / fit.view.height);
         const onKey = (event: KeyboardEvent) => {
             if (handOver.waiting) return event.preventDefault();
             if (event.ctrlKey || event.metaKey || event.altKey) return;

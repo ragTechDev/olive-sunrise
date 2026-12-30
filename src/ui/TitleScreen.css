@@ -1,4 +1,4 @@
-/* The title scene's words over its picture: the sign at the top, the buttons at the bottom, or both on the left in a wide, short window (a phone
+/* The title scene's words over its picture: the sign at the top, the buttons just under the gathering's feet (--feet, set by the code), or both on the left in a wide, short window (a phone
    held sideways: the gathering stands on the right, src/systems/title/tuning.ts). Colours and font come from the theme (src/theme.ts); sizes follow
    --scale, the zoom main.ts picked, so the words grow with the picture. */
 .title-screen {
@@ -33,7 +33,16 @@
   color: var(--ink-accent);
   text-align: center;
 }
-.title-screen__menu { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 1.5px); }
+.title-screen__menu {
+  position: absolute;
+  top: calc(var(--feet, 0.62) * 100% + var(--scale, 4) * 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--scale, 4) * 1.5px);
+}
 .title-screen__menu[hidden] { display: none; }
 .title-screen__option {
   all: unset;
@@ -86,6 +95,7 @@
 /* A phone held sideways: the sign and the buttons in a column on the left, the gathering on the right. The code decides when (`isWide` in
    src/systems/title/rules.ts sets data-wide), so the words and the picture always agree. */
 .title-screen[data-wide] { align-items: flex-start; justify-content: center; gap: calc(var(--scale, 4) * 4px); padding: calc(var(--scale, 4) * 3px) calc(var(--scale, 4) * 5px); }
+.title-screen[data-wide] .title-screen__menu { position: static; }
 .title-screen[data-wide] .title-screen__head { display: flex; flex-direction: column; align-items: center; gap: calc(var(--scale, 4) * 4px); }
 .title-screen[data-wide] .title-screen__name { font-size: calc(var(--scale, 4) * 8px); }
 .title-screen[data-wide] .title-screen__keys { display: none; }

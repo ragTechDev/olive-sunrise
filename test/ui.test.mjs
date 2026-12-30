@@ -73,8 +73,9 @@ test("no component has a colour or a font of its own: they all read the theme", 
         assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, `${file} has a hex colour`);
         assert.doesNotMatch(css, /\brgba?\(/, `${file} has an rgb colour`);
         assert.doesNotMatch(css, /font-family|ui-monospace|system-ui|sans-serif/, `${file} names its own font`);
-        // `--scale` is set by the page's zoom, and `--u` is a pixel of a label, worked out from it by the stylesheet that uses it.
-        const own = new Set(["--scale", ...[...css.matchAll(/(--u):/g)].map((m) => m[1])]);
+        // `--scale` is set by the page's zoom, `--feet` by the title scene (where its gathering stands), and `--u` is a pixel of a label,
+        // worked out from the zoom by the stylesheet that uses it.
+        const own = new Set(["--scale", "--feet", ...[...css.matchAll(/(--u):/g)].map((m) => m[1])]);
         for (const [, name] of css.matchAll(/var\((--[a-z-]+)/g))
             assert.ok(names.has(name) || own.has(name), `${file} uses ${name}, which the theme does not set`);
     }

@@ -89,7 +89,12 @@ test("the sign's layout is decided only in code, from the same view the gatherin
     const css = readFileSync(new URL("../src/ui/TitleScreen.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(css, /@media[^{]*aspect-ratio/, "no media query of its own to disagree with isWide");
     assert.match(css, /\.title-screen\[data-wide\]/);
-    assert.match(readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"), /screen\.wide\(isWide\(fit\.view\)\)/);
+    // Upright and on a desktop, the buttons stand just under the gathering's feet, which the code passes in, not at the bottom of the page.
+    assert.match(css, /\.title-screen__menu\s*\{[^}]*top:\s*calc\(var\(--feet/);
+    assert.match(
+        readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"),
+        /screen\.wide\(isWide\(fit\.view\), gatheringAt\(fit\.view\)\.y \/ fit\.view\.height\)/
+    );
     // 19:10 exactly is not wide, for the gathering and so for the sign: it stays in the middle, under the sign at the top.
     const { view } = fit({ width: 1900, height: 1000 });
     assert.equal(isWide(view), false);
