@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
-import { setPlayerChoice } from "../src/player/index.ts";
+import { NOUR_LOOK, playerChoice, playerLook, setPlayerChoice } from "../src/player/index.ts";
+import { choiceIn } from "../src/saves.ts";
 import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera } from "../src/systems/title/rules.ts";
 import { titleView } from "../src/ui/title-view.ts";
 import { fit } from "../src/fit.ts";
@@ -33,6 +34,36 @@ test("Nour is drawn with the look the player chose", () => {
     setPlayerChoice({ look: { ...LOOK_OF.nour, hairColor: "black" } });
     assert.equal(LOOK_OF.nour.hairColor, "black");
     setPlayerChoice({});
+});
+
+test("the title shows the look and the names the auto save holds, read before the game is made, and the defaults for a damaged save", () => {
+    const store = (text) => ({ getItem: (k) => (k === "olive-sunrise:save:auto" ? text : null) });
+    const save = { version: 5, story: {}, place: "house", hero: { x: 0, y: 0, facing: "down" }, yard: [], inside: [] };
+    try {
+        setPlayerChoice(choiceIn(store(JSON.stringify({ ...save, player: { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" } }))));
+        assert.equal(playerChoice().name, "Layla");
+        assert.deepEqual(playerLook(), NOUR_LOOK);
+        assert.equal(titleView(false).picture, "Layla and her neighbours stand together in Sea Camp at sunrise.");
+        for (const damaged of [
+            null,
+            "{not json",
+            JSON.stringify({ ...save, version: 1, player: { name: "Layla" } }),
+            JSON.stringify("junk")
+        ]) {
+            setPlayerChoice({ name: "Layla" });
+            setPlayerChoice(choiceIn(store(damaged)));
+            assert.equal(playerChoice().name, undefined, String(damaged));
+            assert.match(titleView(false).picture, /^Nour and her neighbours/);
+        }
+        const shut = {
+            getItem: () => {
+                throw new Error("storage is shut");
+            }
+        };
+        assert.equal(choiceIn(shut).name, undefined);
+    } finally {
+        setPlayerChoice({});
+    }
 });
 
 test("in every window the whole gathering is in the picture, on the right of a phone held sideways and in the middle otherwise", () => {

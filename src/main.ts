@@ -1,7 +1,8 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
-import { createSaves } from "./saves.ts";
+import { choiceIn, createSaves } from "./saves.ts";
+import { setPlayerChoice } from "./player/index.ts";
 import { startFrom } from "./start.ts";
 import { isTouch } from "./touch.ts";
 import { fit as fitView } from "./fit.ts";
@@ -49,6 +50,8 @@ const stages = (
 const opening = startFrom(params, (name) => stages[`../dev/stages/${name}.json`] !== undefined);
 const hud = document.querySelector<HTMLElement>("#hud") ?? document.body;
 if (opening.kind === "title") {
+    // Nour in the picture and her name in its words are the ones the auto save holds, read before the game is made (the defaults if it cannot be).
+    setPlayerChoice(choiceIn(window.localStorage, opening.slot));
     mountPaperFilters();
     await runTitle({ canvas, hud, page, size, touch: isTouch() });
 }
