@@ -177,3 +177,20 @@ test("the father and Rana, who never wear a headscarf, look the same for any pla
         setPlayerChoice();
     }
 });
+
+test("each family member takes only the hair colours she can: Lina, a teenager, keeps her own beside a grey- or white-haired player", () => {
+    try {
+        for (const colour of ["grey", "white"]) {
+            confirm(bare({ hairColor: colour }));
+            assert.equal(LOOK_OF.mother.hairColor, colour, "the mother takes any colour");
+            assert.equal(LOOK_OF.lina.hairColor, LINA_LOOK.hairColor, `Lina keeps her own beside ${colour}`);
+            assert.notEqual(LOOK_OF.lina.hairAccessory, "headscarf", "and still goes bareheaded");
+        }
+        for (const colour of ["brown", "black", "blonde", "red", "auburn", "pink", "blue"]) {
+            confirm(bare({ hairColor: colour }));
+            assert.equal(LOOK_OF.lina.hairColor, colour);
+        }
+    } finally {
+        setPlayerChoice();
+    }
+});

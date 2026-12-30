@@ -10,22 +10,34 @@ export type FamilyHair = Pick<
     "frontHairStyle" | "hairLength" | "backHairStyle" | "hairDrape" | "hairTexture" | "hairAccessory"
 >;
 
+/** The player's hair colours a family member cannot take (Lina, a teenager, is never grey or white): she keeps her own colour instead. */
+export type HairColour = NonNullable<AvatarConfig["hairColor"]>;
+export interface FamilyColours {
+    readonly never?: readonly HairColour[];
+}
+
 /** Whether the family goes bareheaded beside this player: when the player has no headscarf, whatever their gender. */
 export const familyUncovered = (player: AvatarConfig = playerLook()): boolean => player.hairAccessory !== "headscarf";
 
 /**
  * The look beside this player: `covered` as it is, or, beside a bareheaded player, the same with the headscarf taken off and `hair` in the
- * player's hair colour (set on a shaved player's look too, though it does not show on them). The tie of `hair`, if any, takes the scarf's
- * colour.
+ * player's hair colour (set on a shaved player's look too, though it does not show on them), or `covered`'s own colour if it is one this
+ * member cannot take (`colours.never`). The tie of `hair`, if any, takes the scarf's colour.
  */
-export const familyLook = (covered: AvatarConfig, hair: FamilyHair, player: AvatarConfig = playerLook()): AvatarConfig => {
+export const familyLook = (
+    covered: AvatarConfig,
+    hair: FamilyHair,
+    player: AvatarConfig = playerLook(),
+    colours: FamilyColours = {}
+): AvatarConfig => {
     if (!familyUncovered(player)) return covered;
     const { hairAccessory: _scarf, headscarfStyle: _style, hairAccessoryColor, ...clothes } = covered;
     const tied = hair.hairAccessory !== undefined && hair.hairAccessory !== "none";
+    const theirs = player.hairColor && !colours.never?.includes(player.hairColor) ? player.hairColor : covered.hairColor;
     return {
         ...clothes,
         ...hair,
-        hairColor: player.hairColor ?? covered.hairColor,
+        hairColor: theirs,
         ...(tied && hairAccessoryColor ? { hairAccessoryColor } : {})
     };
 };
@@ -34,14 +46,14 @@ export const familyLook = (covered: AvatarConfig, hair: FamilyHair, player: Avat
  * A look that follows the player, made again only when the player's look changes (a new choice, or another save loaded), so the same
  * object is drawn from one frame to the next.
  */
-export const followsPlayer = (covered: AvatarConfig, hair: FamilyHair): (() => AvatarConfig) => {
+export const followsPlayer = (covered: AvatarConfig, hair: FamilyHair, colours: FamilyColours = {}): (() => AvatarConfig) => {
     let seen: AvatarConfig | undefined;
     let made: AvatarConfig = covered;
     return () => {
         const player = playerLook();
         if (player !== seen) {
             seen = player;
-            made = familyLook(covered, hair, player);
+            made = familyLook(covered, hair, player, colours);
         }
         return made;
     };

@@ -16,7 +16,7 @@ status: built
 - **Opinions:** ?
 - **How they speak:** sleepy in the morning, hopeful. "Bring me something from the house!"
 - **What they carry or own:** ?
-- **Look:** a long yellow dress to the floor and sandals. She follows the player's headscarf (see [player choice](../systems/player-choice.md)): beside Nour, or a player with a headscarf, she wears a loose pink headscarf, thrown back; beside a player without one she wears none, and her hair shows: loose past the shoulders, swept to one side, straight and behind her shoulders, in the hair colour the player chose. Her clothes are the same either way.
+- **Look:** a long yellow dress to the floor and sandals. She follows the player's headscarf (see [player choice](../systems/player-choice.md)): beside Nour, or a player with a headscarf, she wears a loose pink headscarf, thrown back; beside a player without one she wears none, and her hair shows: loose past the shoulders, swept to one side, straight and behind her shoulders, in the hair colour the player chose, unless it is grey or white: a teenager's hair is neither, so she keeps her own black (`LINA_COLOURS`). Her clothes are the same either way.
 - **Where they are:** the family tent, stretching and yawning in the family bed.
 - **Relationships:** the mother, the father and Rana; the player.
 - **Pillar check:** ?
