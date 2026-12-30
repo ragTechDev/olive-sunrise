@@ -7,8 +7,19 @@ export const FRAME = 1 / 60;
 export const TILE = 16;
 export const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+/** Everyone who has spoken in each world, as the helpers drive it: kept frame by frame, so a stroller who answers an A meant for something else is heard too. */
+const HEARD = new WeakMap();
+/** The ids of everyone who has spoken so far in this world (Nour included). */
+export const heard = (w) => new Set(HEARD.get(w) ?? []);
+
 export const advance = (w, frames = 1) => {
-    for (let i = 0; i < frames; i += 1) w.game.advance(FRAME);
+    let ids = HEARD.get(w);
+    if (!ids) HEARD.set(w, (ids = new Set()));
+    for (let i = 0; i < frames; i += 1) {
+        w.game.advance(FRAME);
+        const id = w.story.busy ? w.story.dialogue.line?.speaker : undefined;
+        if (id) ids.add(id);
+    }
 };
 /** Lets a fade between two places finish. */
 export const settle = (w) => {
@@ -35,6 +46,14 @@ export const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap"
 // A tent's doorway is only a recess behind its front, a dead end that cannot be walked through, so the planner keeps out of it.
 export const DOORWAYS = new Set(["5,7", "6,7", "13,11", "14,11", "23,4"]);
 export const open = (w, x, y) => w.canEnter(x, y) && !(w.place() === "camp" && DOORWAYS.has(`${x},${y}`));
+
+/** Turns the hero to face a way with one frame's press, moving her a pixel at most. */
+export const turn = (w, dir) => {
+    w.game.input.press(dir);
+    advance(w);
+    w.game.input.release(dir);
+    advance(w, 2);
+};
 
 /** Holds a direction until the hero has gone `pixels` that way, or can go no further. */
 export const walk = (w, dir, pixels) => {
@@ -126,10 +145,12 @@ export const faceTile = (w, x, y, size = 1) => {
     throw new Error(`nowhere to stand to face (${x}, ${y})`);
 };
 
-/** Reads the dialogue to its end, choosing `pick` (an index) at a choice. */
+/** Reads the dialogue to its end, choosing `pick` (an index) at a choice. Returns who spoke in it. */
 export const talk = (w, pick = 0) => {
+    const said = new Set();
     for (let i = 0; i < 2000 && w.story.busy; i += 1) {
         const d = w.story.dialogue;
+        if (d.line?.speaker) said.add(d.line.speaker);
         if (d.complete && d.line?.choices) {
             for (let n = 0; n < pick; n += 1) tap(w, "down");
         }
@@ -137,6 +158,7 @@ export const talk = (w, pick = 0) => {
     }
     advance(w, 3);
     assert.equal(w.story.busy, false, "the talk ended");
+    return said;
 };
 
 /** The father has given the newspaper to her mother: walks Nour to her and takes it (A, facing her). Reads what they say. */
@@ -219,16 +241,23 @@ export const facePerson = (w, id) => {
     faceTile(w, x, y, 1);
 };
 
-/** Walks to a neighbour in the camp, faces them and speaks, reading what they say. One who strolls may have moved on by the time she is
- *  there: she walks up to them again. */
+/**
+ * Walks to a neighbour in the camp, faces them and speaks, reading what they say. One who strolls may have moved on, or be boxed in for a
+ * moment, by the time she is there, and someone else may answer instead: she hears them out and walks up to the one she wants again.
+ */
 export const speakTo = (w, id) => {
-    for (let tries = 0; tries < 12 && !w.story.busy; tries += 1) {
+    let said = new Set();
+    for (let tries = 0; tries < 12 && !said.has(id); tries += 1) {
         if (tries > 0) advance(w, 30);
-        facePerson(w, id);
+        try {
+            facePerson(w, id);
+        } catch {
+            continue;
+        }
         tap(w, "a");
+        said = talk(w);
     }
-    assert.equal(w.story.busy, true, `${id} answers`);
-    talk(w);
+    assert.ok(said.has(id), `${id} answers`);
     // Mazen holds out her phone: it flies to her, and when it lands she is glad of it (a second talk).
     if (id === "mazen" && w.story.errand === "battery") {
         for (let i = 0; i < 300 && !w.story.busy; i += 1) advance(w);
@@ -273,23 +302,27 @@ export const faceCardboard = (w, i, side = cardboardSide(w, i)) => {
     walk(w, dir, 2); // turn to face it
 };
 
-/** Whether anyone stands on or next to the piece of cardboard `i`, where A would answer them instead of picking it up. */
-const nearCardboard = (w, i) =>
+/**
+ * Whether someone is on the piece of cardboard `i`, the tile she faces to pick it up, where A would answer them instead: their box (the
+ * one `personAt` in `src/world/interact.ts` answers for) overlaps the tile, even if they are mostly on the next one.
+ */
+const onCardboard = (w, i) =>
     w.people().some((p) => {
-        const [x, y] = tileOf(p);
-        return Math.abs(x - CARDBOARD[i].x) <= 1 && Math.abs(y - CARDBOARD[i].y) <= 1;
+        const x = CARDBOARD[i].x * TILE;
+        const y = CARDBOARD[i].y * TILE;
+        return p.x < x + TILE && p.x + TILE > x && p.y + 2 < y + TILE && p.y + TILE + 2 > y;
     });
 
-/** Faces the piece of cardboard `i` and picks it up with A, first waiting for a neighbour strolling by to move on, so A never talks to them. */
+/**
+ * Faces the piece of cardboard `i` and picks it up with A, first giving anyone strolling across it a moment to move on. A neighbour who
+ * answers all the same is heard out, and she tries again.
+ */
 export const pickCardboard = (w, i, side = cardboardSide(w, i)) => {
     for (let tries = 0; tries < 5 && !w.story.cardboardTaken.includes(i); tries += 1) {
         faceCardboard(w, i, side);
-        for (let k = 0; k < 40 && nearCardboard(w, i); k += 1) advance(w, 15);
-        assert.equal(nearCardboard(w, i), false, `nobody by piece ${i}`);
+        for (let k = 0; k < 40 && onCardboard(w, i); k += 1) advance(w, 15);
         tap(w, "a");
-        const speaker = w.story.busy ? w.story.dialogue.line?.speaker : undefined;
-        assert.ok(speaker === undefined || speaker === "nour", `A picks up piece ${i}, and no neighbour answers (${speaker})`);
-        talk(w); // what she says of it, if anything
+        talk(w); // a neighbour, if one answered, or what she says of it
         advance(w, 60); // the piece flies to her hands
     }
     assert.equal(w.story.cardboardTaken.includes(i), true, `piece ${i} picked up`);
