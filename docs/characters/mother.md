@@ -1,7 +1,7 @@
 ---
 id: C-mother
 type: character
-status: candidate
+status: built
 ---
 
 # Character: Mother (Hala)

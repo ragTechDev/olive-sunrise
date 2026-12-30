@@ -1,7 +1,7 @@
 ---
 id: C-lina
 type: character
-status: candidate
+status: built
 ---
 
 # Character: Lina

@@ -126,10 +126,10 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | C-jamal | [Character: Jamal](characters/jamal.md) | candidate | – |
 | C-jana | [Character: Jana](characters/jana.md) | candidate | – |
 | C-leen | [Character: Leen](characters/leen.md) | candidate | – |
-| C-lina | [Character: Lina](characters/lina.md) | candidate | – |
+| C-lina | [Character: Lina](characters/lina.md) | built | – |
 | C-majd | [Character: Majd](characters/majd.md) | candidate | – |
 | C-mazen | [Character: Mazen](characters/mazen.md) | candidate | – |
-| C-mother | [Character: Mother (Hala)](characters/mother.md) | candidate | – |
+| C-mother | [Character: Mother (Hala)](characters/mother.md) | built | – |
 | C-nabil | [Character: Nabil](characters/nabil.md) | candidate | – |
 | C-nada | [Character: Nada](characters/nada.md) | candidate | – |
 | C-nadia | [Character: Nadia](characters/nadia.md) | candidate | – |
