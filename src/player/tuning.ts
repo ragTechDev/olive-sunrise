@@ -1,5 +1,6 @@
-// The numbers of the player's choice (docs/systems/player-choice.md): the fixed looks she may take, and the limits of a name.
-import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
+// The numbers of the player's choice (docs/systems/player-choice.md): who the player may be, the fixed looks the kit can draw, and the limits of a
+// name.
+import { backHairStyles, clothesPalettes, collars, eyePalettes, hairPalettes, skinPalettes } from "@ragtechdev/pixel-sprites";
 
 /** The longest name, in letters (code points), for Nour and for the camp. */
 export const NAME_MAX = 16;
@@ -7,71 +8,128 @@ export const NAME_MAX = 16;
 /** A name: letters of any script (Latin, Arabic), with spaces, apostrophes and hyphens only between them. */
 export const NAME_PATTERN = /^[\p{L}\p{M}](?:[\p{L}\p{M} '’-]*[\p{L}\p{M}])?$/u;
 
-/** One option of a part of her look: the kit's own style ids and palette names it sets, nothing else. */
-export interface LookOption {
-    readonly id: string;
-    readonly parts: Readonly<Partial<AvatarConfig>>;
-}
+/** Who the player is: a woman (she), a man (he) or gender-fluid (they). The words follow it (`PRONOUNS` in `text.ts`). Nour is a woman. */
+export const GENDERS = ["woman", "man", "fluid"] as const;
+export type Gender = (typeof GENDERS)[number];
+export const DEFAULT_GENDER: Gender = "woman";
 
-/** What a row of the customization screen chooses. */
-export type LookRowId = "skin" | "eyes" | "scarf" | "scarfColor" | "clothes" | "top" | "bottom" | "shoes";
+/** The tabs of the customization screen. */
+export const LOOK_TABS = ["body", "hair", "clothes"] as const;
+export type LookTab = (typeof LOOK_TABS)[number];
+
+/** What a control of the customization screen sets. Most are one field of the kit's `AvatarConfig`; `scarf` and `tie` share `hairAccessory`. */
+export type LookControlId =
+    | "skin"
+    | "eyes"
+    | "scarf"
+    | "scarfStyle"
+    | "hairLength"
+    | "hairFront"
+    | "hairBack"
+    | "hairDrape"
+    | "hairTexture"
+    | "hairColor"
+    | "tie"
+    | "accessoryColor"
+    | "collar"
+    | "sleeves"
+    | "topLength"
+    | "tuck"
+    | "topColor"
+    | "bottom"
+    | "skirtShape"
+    | "bottomLength"
+    | "bottomColor"
+    | "shoes"
+    | "shoeColor";
 
 /**
- * A row of the customization screen: a part of her look and its fixed options. The first option is the default, today's Nour
- * (`NOUR_LOOK`), so a player who changes nothing sees her exactly as she was. `needs` hides a row's effect unless another row has one of
- * these options (trousers have a colour only when she wears trousers).
+ * A control: its tab, whether it is a `slider` (values in order, short to long) or `step` arrows, and every value it may take, all the kit's own
+ * ids and palette names. `covered` is what it may take under a headscarf: the modest range (long sleeves, a top past the hips, a bottom to the
+ * ankle). With no headscarf every value is the player's to choose.
  */
-export interface LookRow {
-    readonly id: LookRowId;
-    readonly options: readonly LookOption[];
-    readonly needs?: { readonly row: LookRowId; readonly options: readonly string[] };
+export interface LookControl {
+    readonly id: LookControlId;
+    readonly tab: LookTab;
+    readonly kind: "step" | "slider";
+    readonly values: readonly string[];
+    readonly covered?: readonly string[];
 }
 
-/** A clothes colour from the kit's palette (its `clothesPalettes`): the earthy ones only, no pink or purple. */
-const colour = (part: "topColor" | "bottomColor" | "hairAccessoryColor", ids: readonly string[]): LookOption[] =>
-    ids.map((id) => ({ id, parts: { [part]: id } as Partial<AvatarConfig> }));
+const COLOURS = Object.keys(clothesPalettes);
 
-/**
- * Her look, a short list per part, all from parts and palettes `@ragtechdev/pixel-sprites` already has. Modest everyday clothes (long
- * sleeves, a headscarf, trousers under a tunic or a long dress, closed shoes or sandals) in earthy colours; the hair is under the scarf, so
- * it has no row.
- */
-export const LOOK_ROWS: readonly LookRow[] = [
+/** Every control, in the order shown. Nothing here lets her go without a top or a bottom; the rest is what the kit draws. */
+export const LOOK_CONTROLS: readonly LookControl[] = [
+    { id: "skin", tab: "body", kind: "step", values: Object.keys(skinPalettes) },
+    { id: "eyes", tab: "body", kind: "step", values: Object.keys(eyePalettes) },
+
+    { id: "scarf", tab: "hair", kind: "step", values: ["on", "off"] },
+    { id: "scarfStyle", tab: "hair", kind: "step", values: ["tucked", "throwback"] },
+    { id: "hairLength", tab: "hair", kind: "slider", values: ["bald", "ear", "chin", "shoulder", "armpit", "midBack"] },
+    { id: "hairFront", tab: "hair", kind: "step", values: ["centerPart", "bangs", "sideSwept"] },
+    { id: "hairBack", tab: "hair", kind: "step", values: Object.keys(backHairStyles) },
+    { id: "hairDrape", tab: "hair", kind: "step", values: ["overShoulder", "behindShoulder", "overAndBehindShoulder"] },
+    { id: "hairTexture", tab: "hair", kind: "step", values: ["straight", "wavy", "curly", "coiled"] },
+    { id: "hairColor", tab: "hair", kind: "step", values: Object.keys(hairPalettes) },
+    { id: "tie", tab: "hair", kind: "step", values: ["none", "hairtie", "scrunchie", "bow"] },
+    { id: "accessoryColor", tab: "hair", kind: "step", values: COLOURS },
+
     {
-        id: "skin",
-        options: ["tan", "fair", "light", "medium", "brown", "deep"].map((id) => ({ id, parts: { skinTone: id } as Partial<AvatarConfig> }))
+        id: "collar",
+        tab: "clothes",
+        kind: "step",
+        values: Object.keys(collars),
+        covered: ["round", "shirt", "polo", "henley", "mock", "turtleneck"]
     },
-    { id: "eyes", options: ["dark", "brown", "hazel", "green"].map((id) => ({ id, parts: { eyeColor: id } as Partial<AvatarConfig> })) },
+    { id: "sleeves", tab: "clothes", kind: "slider", values: ["none", "cap", "short", "long"], covered: ["long"] },
     {
-        id: "scarf",
-        options: [
-            { id: "tucked", parts: { headscarfStyle: "tucked" } },
-            { id: "throwback", parts: { headscarfStyle: "throwback" } }
-        ]
+        id: "topLength",
+        tab: "clothes",
+        kind: "slider",
+        values: ["crop", "short", "regular", "long", "hip", "tunic"],
+        covered: ["hip", "tunic"]
     },
-    { id: "scarfColor", options: colour("hairAccessoryColor", ["teal", "green", "grey", "white", "red", "yellow", "blue"]) },
+    { id: "tuck", tab: "clothes", kind: "step", values: ["untucked", "tucked", "onePiece"] },
+    { id: "topColor", tab: "clothes", kind: "step", values: COLOURS },
+    { id: "bottom", tab: "clothes", kind: "step", values: ["pants", "skirt"] },
+    { id: "skirtShape", tab: "clothes", kind: "step", values: ["flowing", "pleated", "pencil"] },
     {
-        id: "clothes",
-        options: [
-            { id: "tunic", parts: { topLength: "tunic", tuck: "untucked", bottomStyle: "pants", bottomLength: "ankle" } },
-            {
-                id: "dress",
-                parts: { topLength: "tunic", tuck: "onePiece", bottomStyle: "skirt", skirtShape: "flowing", bottomLength: "ankle" }
-            }
-        ]
+        id: "bottomLength",
+        tab: "clothes",
+        kind: "slider",
+        values: ["short", "knee", "calf", "ankle", "floor"],
+        covered: ["ankle", "floor"]
     },
-    { id: "top", options: colour("topColor", ["green", "teal", "grey", "blue", "red", "orange", "yellow", "white"]) },
-    {
-        id: "bottom",
-        options: colour("bottomColor", ["grey", "green", "blue", "white", "red"]),
-        needs: { row: "clothes", options: ["tunic"] }
-    },
-    {
-        id: "shoes",
-        options: [
-            { id: "shoes", parts: { shoeStyle: "shoes" } },
-            { id: "sandals", parts: { shoeStyle: "sandals" } },
-            { id: "boots", parts: { shoeStyle: "boots" } }
-        ]
-    }
+    { id: "bottomColor", tab: "clothes", kind: "step", values: COLOURS },
+    { id: "shoes", tab: "clothes", kind: "step", values: ["shoes", "sandals", "boots", "none"] },
+    { id: "shoeColor", tab: "clothes", kind: "step", values: COLOURS }
 ];
+
+/**
+ * Where each gender starts, laid over Nour's look, so the player who picks one sees someone they might be before changing anything. Skin and eyes
+ * are never part of it: they stay as the player set them.
+ */
+export const GENDER_START: Readonly<Record<Gender, Readonly<Partial<Record<LookControlId, string>>>>> = {
+    woman: {},
+    man: {
+        scarf: "off",
+        hairLength: "ear",
+        hairFront: "sideSwept",
+        hairTexture: "straight",
+        collar: "shirt",
+        topLength: "hip",
+        topColor: "blue",
+        bottom: "pants",
+        bottomColor: "grey"
+    },
+    fluid: {
+        scarf: "off",
+        hairLength: "chin",
+        hairFront: "bangs",
+        hairBack: "looseBlunt",
+        hairTexture: "wavy",
+        collar: "henley",
+        topColor: "teal",
+        bottomColor: "grey"
+    }
+};

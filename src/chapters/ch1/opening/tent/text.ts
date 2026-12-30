@@ -20,7 +20,7 @@ export const QUEST_NEWSPAPER = "Mother is holding out the newspaper.";
 /** The opening, inside the family tent: first the family, then the father comes in with the pamphlet. */
 export const TENT_BEFORE: Line<Pick>[] = [
     { speaker: "lina", text: "Is it morning already? I was dreaming about the olive tree!" },
-    { speaker: "mother", text: "Shh. Let your sister drink her tea." },
+    { speaker: "mother", text: "Shh. Let your {sibling} drink {their} tea." },
     { speaker: "sister", text: "Mother, listen! Someone is coming, and he is walking very fast." },
     { speaker: "mother", text: "That is your father's step outside. And he is hurrying, which is not like him." }
 ];
@@ -53,7 +53,7 @@ export const TENT_AFTER: Talk[] = [
         speaker: "mother",
         text: "They did not leave it in an office, {player}. They left it with a neighbour, and a neighbour only hands it to someone they trust."
     },
-    { speaker: "father", text: "This camp fed us when we had nothing. They need to know who you are, not only whose daughter." },
+    { speaker: "father", text: "This camp fed us when we had nothing. They need to know who you are, not only whose {child}." },
     {
         speaker: "mother",
         text: "So ask around. Do what they ask of you. Let them get to know you. When they trust you, the map and the help will follow."

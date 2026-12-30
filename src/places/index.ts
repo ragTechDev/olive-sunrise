@@ -64,3 +64,4 @@ export {
     type NodeId,
     type Unlock
 } from "./world-map/map.ts";
+export { TITLE_SPOT, titleBackdrop, titleRows } from "./title/map.ts";

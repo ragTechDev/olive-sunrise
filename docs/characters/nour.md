@@ -6,6 +6,8 @@ status: approved
 
 # Protagonist: Nour (working name)
 
+Nour is inspired by one of the people who made this game, whose story it grew from. She is who the player is by default, and "Play as Nour" on the customization screen keeps her exactly as written here. The player may instead make someone of their own: a woman, a man or gender-fluid, with their own look, and the words follow them (`{they}`, `{their}`, `{child}`, `{sibling}`; see [player choice](../systems/player-choice.md)). This file describes Nour; the story around her is written to fit whoever the player chose, and says nothing of faith (a family on this street may be Muslim or Christian).
+
 ## Snapshot
 - Age: late 20s. Software engineer, freelance and remote, with clients abroad.
 - Home: the top floor of her family's building on [Street name], now partly damaged. She was displaced from it: for the last two to three years the family has lived in a tent in Tent City, and the old house is a ruin she is going back to.
