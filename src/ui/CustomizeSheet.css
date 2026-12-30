@@ -74,7 +74,8 @@
 .customize__tab { min-height: calc(var(--u) * 6); padding: calc(var(--u) * 0.6) calc(var(--u) * 2.5); font-size: calc(var(--u) * 3.4); }
 .customize__aside { margin: 0; text-align: center; font-style: italic; font-size: calc(var(--u) * 3); color: var(--ink-accent); opacity: 0.8; }
 
-.customize__rows { max-height: calc(var(--u) * 60); overflow-y: auto; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: calc(var(--u) * 0.6) calc(var(--u) * 1); }
+/* The rows take what height the window leaves beside the title, the switch and the buttons, and scroll only past that. */
+.customize__rows { max-height: max(calc(var(--u) * 36), calc(100dvh - var(--u) * 62)); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 0.6) calc(var(--u) * 1); }
 .customize__row { display: contents; }
 .customize__label { text-align: right; color: var(--ink-accent); padding-right: calc(var(--u) * 1); }
 .customize__middle { display: flex; flex-direction: column; align-items: center; min-width: calc(var(--u) * 34); }
@@ -134,8 +135,13 @@
     grid-template-columns: auto;
     grid-template-areas: "title" "note" "who" "preview" "panel" "actions" "keys";
   }
-  .customize__figure { width: calc(var(--u) * 33 * 1.5); height: calc(var(--u) * 26 * 1.5); }
-  .customize__panel { min-height: calc(var(--u) * 40); }
+  .customize { width: calc(100% - var(--u) * 6); padding: calc(var(--u) * 4) calc(var(--u) * 3); }
+  .customize__body { grid-template-columns: minmax(0, 1fr); }
+  .customize__figure { width: calc(var(--u) * 33 * 1.2); height: calc(var(--u) * 26 * 1.2); }
+  .customize__panel { min-width: 0; min-height: calc(var(--u) * 40); }
+  .customize__middle { min-width: 0; }
+  .customize__label { font-size: calc(var(--u) * 3.2); padding-right: 0; }
+  .customize__rows { max-height: max(calc(var(--u) * 36), calc(100dvh - var(--u) * 112)); }
 }
 /* A short window (a phone held sideways): a smaller picture, the rows closer together. */
 @media (max-height: 500px) and (min-aspect-ratio: 5/4) {
@@ -144,6 +150,7 @@
   .customize__note { display: none; }
   .customize__step { min-height: calc(var(--u) * 6); }
   .customize__pips { display: none; }
-  .customize__rows { max-height: calc(var(--u) * 40); }
-  .customize__panel { min-height: calc(var(--u) * 40); }
+  .customize__rows { max-height: calc(100dvh - var(--u) * 50); }
+  .customize__panel { min-height: 0; }
+  .customize__figure { width: calc(var(--u) * 33 * 1.5); height: calc(var(--u) * 26 * 1.5); }
 }
