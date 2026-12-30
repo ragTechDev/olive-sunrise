@@ -10,7 +10,6 @@
         "yousef": 3,
         "sami": 3,
         "mazen": 1,
-        "reem": 1,
         "amal": 3,
         "salma": 1
       },
@@ -19,7 +18,6 @@
         "yousef": 1,
         "sami": 1,
         "mazen": 1,
-        "reem": 1,
         "amal": 1
       },
       "heartPop": {
@@ -41,7 +39,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 54.482344314034215
+        "charge": 54.45466681704253
       },
       "coins": 0,
       "cash": 3,
@@ -103,7 +101,7 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 13.378820697954712
+    "hour": 13.370156438026893
   },
   "player": {},
   "place": "camp",

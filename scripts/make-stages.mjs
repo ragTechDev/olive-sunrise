@@ -17,14 +17,19 @@ import {
     advance,
     askHuda,
     clearOne,
-    copyThrough,
+    copyWithHuda,
     faceAmal,
     faceCardboard,
     faceHuda,
+    facePerson,
     facePile,
     faceTile,
     findHome,
     gatherCardboard,
+    leaveSchool,
+    pickCardboard,
+    takePencil,
+    tileOf,
     goTo,
     leaveBlue,
     outside,
@@ -32,7 +37,6 @@ import {
     returnPencil,
     settle,
     speakTo,
-    talk,
     tap,
     toHuda,
     toStation,
@@ -78,17 +82,11 @@ stage("camp");
 faceHuda(w);
 stage("huda");
 
-/** Walks up to someone who stands still and faces them, ready to press A. */
-const faceSomeone = (id) => {
-    const p = w.people().find((q) => q.id === id);
-    faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
-};
-
 /** Huda has asked for the kettle to be taken to Yousef; Nour is in the camp, carrying it, in front of him. */
 tap(w, "a");
 play(w);
 leaveBlue(w);
-faceSomeone("yousef");
+facePerson(w, "yousef");
 stage("kettle");
 
 /** The kettle is with Yousef, Sami has given her his radio's battery, and the solar station is across the camp. */
@@ -98,7 +96,7 @@ stage("battery");
 
 /** At Mazen's solar station, the battery in her hands, in front of him. */
 toStation(w);
-faceSomeone("mazen");
+facePerson(w, "mazen");
 stage("station");
 
 /** The battery is on the station and her phone is back; Huda cannot give her own map away; Nour faces the first piece of cardboard. */
@@ -108,6 +106,7 @@ toHuda(w);
 leaveBlue(w);
 faceCardboard(w, 0);
 stage("cardboard");
+pickCardboard(w, 0);
 
 /** The cardboard is in her bag; she is in the classroom tent in front of Amal, whose pencil it is to lend. */
 gatherCardboard(w);
@@ -115,21 +114,13 @@ patiently(() => faceAmal(w));
 stage("pencil");
 
 /** The cardboard and the pencil are in her hands, and she is in the blue tent in front of Huda, who is waiting to sit down and copy the map. */
-tap(w, "a");
-talk(w);
-advance(w, 60); // the pencil flies across from Amal's hand to Nour's
-assert.equal(w.story.items.pencil, 1, "a pencil lent");
-goTo(w, 3, 4); // out of the classroom by the gap in its near wall
-walk(w, "down", 30);
+takePencil(w);
+leaveSchool(w);
 patiently(() => faceHuda(w));
 stage("copy-map");
 
 /** She has the map in her hands and has returned the pencil to Amal; the map icon is ready to click. */
-tap(w, "a");
-advance(w, 90); // the cardboard and the pencil go to Huda together
-talk(w); // "sit beside me": they walk to the table and copy it
-copyThrough(w);
-assert.equal(w.story.hasMap, true, "the map is copied");
+copyWithHuda(w);
 patiently(() => returnPencil(w));
 stage("map");
 
@@ -177,7 +168,8 @@ for (let i = 0; i < 6 && w.story.held.length > 0; i += 1) {
 const chat = (id, picks = []) => {
     for (let tries = 0; tries < 12; tries += 1) {
         const p = w.people().find((q) => q.id === id);
-        faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+        const [px, py] = tileOf(p);
+        faceTile(w, px, py, 1);
         tap(w, "a");
         if (!w.story.busy) continue;
         if (w.story.dialogue.line?.speaker !== id) {
@@ -203,7 +195,7 @@ const chat = (id, picks = []) => {
 w.story.clock.set(w.story.clock.day, 13.2);
 advance(w, 4);
 play(w);
-patiently(() => faceSomeone("dalia"));
+patiently(() => facePerson(w, "dalia"));
 stage("aid-open");
 
 /** She has eaten the bowl and the family's bag is in her hands. */
@@ -234,7 +226,7 @@ tap(w, "a"); // she leaves her phone charging on his station for the evening
 play(w);
 w.story.clock.set(w.story.clock.day, 16.5);
 advance(w, 2);
-patiently(() => faceSomeone("mazen"));
+patiently(() => facePerson(w, "mazen"));
 stage("mazen-dusk");
 
 /** Mazen has taught her to read a battery; her phone is charging on his station and it is almost sunset: the light is about to go. */

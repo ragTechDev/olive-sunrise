@@ -9,15 +9,13 @@
         "huda": 1,
         "yousef": 3,
         "sami": 3,
-        "mazen": 1,
-        "reem": 1
+        "mazen": 1
       },
       "chatDay": {
         "huda": 1,
         "yousef": 1,
         "sami": 1,
-        "mazen": 1,
-        "reem": 1
+        "mazen": 1
       },
       "heartPop": {
         "id": "sami",
@@ -33,7 +31,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 96.88086642598046
+        "charge": 96.8892900120214
       },
       "coins": 0,
       "cash": 3,
@@ -96,7 +94,7 @@
       "pages": []
     },
     "day": 1,
-    "hour": 7.606979542723591
+    "hour": 7.605294825515404
   },
   "player": {},
   "place": "school",

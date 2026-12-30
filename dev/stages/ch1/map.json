@@ -10,7 +10,6 @@
         "yousef": 3,
         "sami": 3,
         "mazen": 1,
-        "reem": 1,
         "amal": 3
       },
       "chatDay": {
@@ -18,7 +17,6 @@
         "yousef": 1,
         "sami": 1,
         "mazen": 1,
-        "reem": 1,
         "amal": 1
       },
       "heartPop": {
@@ -36,7 +34,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 86.44584837542908
+        "charge": 86.37484957879823
       },
       "coins": 0,
       "cash": 3,
@@ -95,7 +93,7 @@
       "pages": []
     },
     "day": 1,
-    "hour": 9.693983152833576
+    "hour": 9.708182912159725
   },
   "player": {},
   "place": "camp",
