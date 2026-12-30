@@ -14,7 +14,7 @@ chapter: CH1
   1. Yousef points her to Sami, who gives her the battery.
   2. Nour brings the battery. Mazen puts it on the station, says it will be strong again before dark, and shows her how the station works.
   3. He hands her phone back from his shelf (it has been charging).
-  4. The phone's time and battery appear top right with no panel; coins join the money row beside the olives.
+  4. The phone's time and battery appear top right with no panel; coins join the row of money at the top right, above the phone.
 - **Any order allowed?** She can reach Sami and Mazen at any hour; Mazen only takes the battery from her once Sami has given it, and the phone waits on his shelf until then.
 - **What changes on the map or HUD at each step:** the phone's time and battery appear top right.
 - **Who acts, chooses or teaches** (pillar 2): Mazen, who runs the station and teaches how it works.

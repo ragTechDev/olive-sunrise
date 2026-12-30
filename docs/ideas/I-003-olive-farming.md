@@ -46,7 +46,7 @@ Nour comes across the farmer, who has not harvested his olive grove for years, a
   - Does selling olives clash with the family needing the food `?`
 
 ## Assets and engine actions needed
-- **Art (pixel-sprites):** an olive tree in four stages (sapling, young, mature, fruiting), a picking basket, a crate, a press, jars and a bottle of oil, an olive icon variant for harvested olives (the stamina icon `olive` exists). Mark each *exists*, *new for the kit* or *game-only* `?`.
+- **Art (pixel-sprites):** an olive tree in four stages (sapling, young, mature, fruiting), a picking basket, a crate, a press, jars and a bottle of oil, an olive icon variant for harvested olives (the `olive` icon exists). Mark each *exists*, *new for the kit* or *game-only* `?`.
 - **Engine actions (pixel-engine):** a growth stage that changes an object over time `?`; people walking to a tree and picking (exists as strolling poses; a picking pose `?`).
 - **Game code:** growth and harvest rules, crew and rate, the press and recipes, and saves (bump `SAVE_VERSION`).
 - **Anything that should live in pixel-kit instead of here:** crop and tree growth stages, if another game could use them (kit-first).
