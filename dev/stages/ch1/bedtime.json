@@ -10,6 +10,7 @@
         "yousef": 3,
         "sami": 3,
         "mazen": 2,
+        "reem": 1,
         "amal": 3,
         "salma": 1
       },
@@ -18,6 +19,7 @@
         "yousef": 1,
         "sami": 1,
         "mazen": 1,
+        "reem": 1,
         "amal": 1
       },
       "heartPop": {
@@ -117,14 +119,14 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 19.290734055355713
+    "hour": 19.310228640193305
   },
   "player": {},
   "place": "tent",
   "hero": {
-    "x": 56,
-    "y": 74,
-    "facing": "up"
+    "x": 99,
+    "y": 48,
+    "facing": "right"
   },
   "yard": [
     {

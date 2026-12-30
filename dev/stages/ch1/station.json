@@ -82,14 +82,14 @@
       "pages": []
     },
     "day": 1,
-    "hour": 6.929001203371733
+    "hour": 6.959326113119101
   },
   "player": {},
   "place": "camp",
   "hero": {
-    "x": 224,
-    "y": 257,
-    "facing": "right"
+    "x": 143,
+    "y": 284,
+    "facing": "down"
   },
   "yard": [
     {
