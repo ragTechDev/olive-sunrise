@@ -6,7 +6,7 @@
 // Needs no packages: it imports only the shared stage-table parser `./stage-order.ts`, so it needs Node 22.18 or later (type stripping). Items are the Markdown files under docs/ that start with a `---` header.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { stageTable } from "./stage-order.ts";
+import { stageProblems } from "./stage-order.ts";
 
 const DOCS = resolve(import.meta.dirname, "..", "docs");
 const STATUSES = ["idea", "candidate", "approved", "specced", "built", "shipped", "cut"];
@@ -122,28 +122,15 @@ const CHAPTERS = join(DOCS, "story", "chapters");
 const dirsIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((d) => statSync(join(dir, d)).isDirectory()) : []);
 const stageChapters = new Set([...dirsIn(STAGES), ...dirsIn(CHAPTERS).filter((c) => existsSync(join(CHAPTERS, c, "stages.md")))]);
 for (const chapter of [...stageChapters].sort()) {
-    const doc = `story/chapters/${chapter}/stages.md`;
     const dir = join(STAGES, chapter);
-    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
-    if (!existsSync(join(DOCS, doc))) {
-        if (files.length) problems.push(`docs/${doc}: missing (dev/stages/${chapter}/ has stages, so the chapter needs its stage list)`);
-        continue;
-    }
-    // Read the way the debug panel reads it: a stage counts only in the first cell of a row of the stage table.
-    const table = stageTable(readFileSync(join(DOCS, doc), "utf8"));
-    if (!table.found) {
-        if (files.length) problems.push(`docs/${doc}: no stage table found (a table headed \`| Stage | ... |\`, starting with a pipe)`);
-        continue;
-    }
-    for (const name of table.duplicates) problems.push(`docs/${doc}: stage "${name}" is named in more than one row of the stage table`);
-    for (const file of files) {
-        const name = file.replace(/\.json$/, "");
-        if (!table.order.has(name))
-            problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not in the stage table of docs/${doc}`);
-    }
-    for (const name of table.order.keys())
-        if (!files.includes(`${name}.json`))
-            problems.push(`docs/${doc}: stage "${name}" is in the stage table but dev/stages/${chapter}/${name}.json does not exist`);
+    const md = join(CHAPTERS, chapter, "stages.md");
+    problems.push(
+        ...stageProblems({
+            chapter,
+            stageFiles: existsSync(dir) ? readdirSync(dir) : [],
+            stagesMd: existsSync(md) ? readFileSync(md, "utf8") : null
+        })
+    );
 }
 
 const ORDER = [

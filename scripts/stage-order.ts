@@ -10,12 +10,12 @@
  * in the order.
  *
  * A row starts with a pipe after at most three spaces; the closing pipe may be left off. Lines inside a fenced code block (three or more
- * ` or ~ after at most three spaces, a ` fence's info string holding no `, closed by the same mark at least as long) are not read, and
- * HTML comments (`<!--` to the next `-->`, on one line or several, any number on a line) are taken out, so an example table in either is
- * not the stage table.
+ * ` or ~ after at most three spaces, a ` fence's info string holding no `, closed by the same mark at least as long) are not read, nor
+ * are the lines of a comment block (as CommonMark's HTML block of type 2: a line that starts with `<!--` after at most three spaces, up to
+ * and including the line holding `-->`), so an example table in either is not the stage table.
  *
  * It is not a Markdown parser. It does not handle: a table without its leading pipe, an escaped pipe (`\|`, a cell is split at every
- * `|`), tabs as indentation, a comment inside a fence's opening line, other HTML blocks, or tables in lists or block quotes.
+ * `|`), tabs as indentation, other HTML blocks, or tables in lists or block quotes.
  */
 export function stageOrder(markdown: string): ReadonlyMap<string, number> {
     return stageTable(markdown).order;
@@ -41,27 +41,18 @@ export function stageTable(markdown: string): StageTable {
         return cells;
     };
     // A line inside a fence (and the fence itself) reads as a blank line: it is not a header and it ends a table. A fence closes only on
-    // the same mark (` or ~), at least as long as the one that opened it. Outside a fence, comments are taken out of each line: the rest of
-    // the line after a `-->` is read, every whole `<!-- ... -->` is dropped, and an unclosed `<!--` hides the rest of the line and the
-    // lines after it until its `-->`. A line that was all comment reads as blank.
+    // the same mark (` or ~), at least as long as the one that opened it. Outside a fence, a line starting with `<!--` opens a comment block
+    // and every line of it, up to and including the one holding `-->`, reads as blank too. A `<!--` anywhere else is ordinary text.
     let fence: { mark: string; length: number } | undefined;
     let comment = false;
-    const lines = markdown.split("\n").map((raw) => {
-        let line = raw;
-        if (!fence) {
-            if (comment) {
-                const end = line.indexOf("-->");
-                if (end < 0) return "";
-                comment = false;
-                line = line.slice(end + 3);
-            }
-            line = line.replace(/<!--[\s\S]*?-->/g, "");
-            const open = line.indexOf("<!--");
-            if (open >= 0) {
-                comment = true;
-                line = line.slice(0, open);
-            }
-            if (line !== raw && !line.trim()) return "";
+    const lines = markdown.split("\n").map((line) => {
+        if (comment) {
+            comment = !line.includes("-->");
+            return "";
+        }
+        if (!fence && /^ {0,3}<!--/.test(line)) {
+            comment = !line.slice(line.indexOf("<!--") + 4).includes("-->");
+            return "";
         }
         const [, run, info = ""] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
         if (!fence) {
@@ -95,4 +86,35 @@ export function stageTable(markdown: string): StageTable {
         row++;
     }
     return { order, found: true, duplicates: [...duplicates] };
+}
+
+/** What a chapter brings to the docs check: its stage files (`camp.json`) and the text of its stages.md, or null when there is none. */
+export interface StageChapter {
+    readonly chapter: string;
+    readonly stageFiles: readonly string[];
+    readonly stagesMd: string | null;
+}
+
+/**
+ * The docs check's problems with a chapter's stages: every stage file is named in the first cell of a row of the stage table, no stage is
+ * in two rows, and every row names a stage that has a file. A chapter with no stage files needs no stages.md and no table, but the rows of
+ * one it has are still checked.
+ */
+export function stageProblems({ chapter, stageFiles, stagesMd }: StageChapter): string[] {
+    const doc = `docs/story/chapters/${chapter}/stages.md`;
+    const files = stageFiles.filter((f) => f.endsWith(".json"));
+    if (stagesMd === null)
+        return files.length ? [`${doc}: missing (dev/stages/${chapter}/ has stages, so the chapter needs its stage list)`] : [];
+    const table = stageTable(stagesMd);
+    if (!table.found)
+        return files.length ? [`${doc}: no stage table found (a table headed \`| Stage | ... |\`, starting with a pipe)`] : [];
+    const problems = table.duplicates.map((name) => `${doc}: stage "${name}" is named in more than one row of the stage table`);
+    for (const file of files) {
+        const name = file.replace(/\.json$/, "");
+        if (!table.order.has(name)) problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not in the stage table of ${doc}`);
+    }
+    for (const name of table.order.keys())
+        if (!files.includes(`${name}.json`))
+            problems.push(`${doc}: stage "${name}" is in the stage table but dev/stages/${chapter}/${name}.json does not exist`);
+    return problems;
 }

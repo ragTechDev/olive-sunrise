@@ -5,7 +5,7 @@ import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import * as rules from "../src/debug/rules.ts";
 import { groupStages, stageOrder, stageOrders, panelView, clock } from "../src/debug/view.ts";
-import { stageTable } from "../scripts/stage-order.ts";
+import { stageProblems, stageTable } from "../scripts/stage-order.ts";
 import { advance } from "./helpers.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -113,7 +113,6 @@ test("only the stage table counts: a stage named in prose or in another table is
         ]
     );
     assert.equal(stageOrder("no table, only `prose`").size, 0);
-    assert.match(read("scripts/docs.mjs"), /import \{ stageTable \} from "\.\/stage-order\.ts"/);
 });
 
 test("a table in a fenced code block is not the stage table, and a fence ends the stage table", () => {
@@ -205,34 +204,62 @@ test("a row indented four spaces is not a row, an HTML comment is skipped, and t
     assert.equal(stageTable(["| Stage | Open with |", "|---|---|---|", "| `first` | x |"].join("\n")).found, false, "one column over");
 });
 
-test("comments are taken out of a line: the rest after a --> is read, and a line may hold several", () => {
+test("a comment block is a line starting with <!-- up to the line holding -->, all of it blank; <!-- elsewhere is text", () => {
     const table = ["| Stage | Open with |", "|---|---|"];
-    // The rest of the line after a comment closes is read, and may open another comment.
-    const after = [
+    // The line that closes the block is blank too, so a table after the --> on it is not read.
+    const closing = [
         "<!--",
         "| Stage | Hidden |",
         "|---|---|",
         "--> | Stage | Open with |",
         "|---|---|",
-        "| `first` | x | <!-- open",
         "| `hidden` | x |",
-        "--> ",
-        "| `second` | x |"
+        "",
+        ...table,
+        "| `first` | x |"
     ];
-    assert.deepEqual([...stageOrder(after.join("\n"))], [["first", 0]], "a line that was all comment ends the table");
-    // Several comments on one line, the last left open.
-    const several = [...table, "| `a` <!-- x --> <!-- y --> | x |", "| <!-- `gone` --> `b` | x | <!-- open `hidden`", "-->| `c` | x |"];
+    assert.deepEqual([...stageOrder(closing.join("\n"))], [["first", 0]]);
+    // A <!-- in a row or a code span is ordinary text: the row is still a row and opens no block.
+    const inRow = [...table, "| `a` | x <!-- not a comment |", "| `b` | `<!--` |", "| `c` | x |"];
     assert.deepEqual(
-        [...stageOrder(several.join("\n"))],
+        [...stageOrder(inRow.join("\n"))],
         [
             ["a", 0],
             ["b", 1],
             ["c", 2]
         ]
     );
+    // A line that opens a comment block is never a fence, so it hides no table below it once it closes.
+    assert.deepEqual([...stageOrder(["<!-- ``` -->", "", ...table, "| `first` | x |"].join("\n"))], [["first", 0]]);
+    assert.deepEqual(
+        [...stageOrder(["    <!--", "", ...table, "| `first` | x |"].join("\n"))],
+        [["first", 0]],
+        "four spaces opens no block"
+    );
 });
 
-test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
+test("the docs check's problems with a chapter's stages", () => {
+    const md = (...rows) => ["| Stage | Open with |", "|---|---|", ...rows.map((r) => `| ${r} | x |`)].join("\n");
+    const doc = "docs/story/chapters/ch9/stages.md";
+    const check = (stageFiles, stagesMd) => stageProblems({ chapter: "ch9", stageFiles, stagesMd });
+    assert.deepEqual(check(["a.json"], md("`a`")), [], "every file in the table and every row a file");
+    assert.deepEqual(check(["a.json"], null), [`${doc}: missing (dev/stages/ch9/ has stages, so the chapter needs its stage list)`]);
+    assert.deepEqual(check(["a.json"], "Only prose, `a`."), [
+        `${doc}: no stage table found (a table headed \`| Stage | ... |\`, starting with a pipe)`
+    ]);
+    assert.deepEqual(check(["a.json", "b.json"], md("`a`")), [`dev/stages/ch9/b.json: stage "b" is not in the stage table of ${doc}`]);
+    assert.deepEqual(check(["a.json"], md("`a`", "`a`")), [`${doc}: stage "a" is named in more than one row of the stage table`]);
+    assert.deepEqual(check(["a.json"], md("`a`", "`ghost`")), [
+        `${doc}: stage "ghost" is in the stage table but dev/stages/ch9/ghost.json does not exist`
+    ]);
+    assert.deepEqual(check([], null), [], "an empty chapter needs no stages.md");
+    assert.deepEqual(check([".gitkeep"], "no table"), [], "nor a table");
+    assert.deepEqual(check([], md("`ghost`")), [
+        `${doc}: stage "ghost" is in the stage table but dev/stages/ch9/ghost.json does not exist`
+    ]);
+});
+
+test("the stage table tells of a stage named in two rows, and of no stage table at all", () => {
     const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
     assert.deepEqual(stageTable(twice), {
         order: new Map([
@@ -245,11 +272,6 @@ test("the docs check is told of a stage named in two rows, and of a stages.md wi
     const pipeless = ["Stage | Open with", "---|---", "`camp` | x"].join("\n");
     assert.equal(stageTable(pipeless).found, false, "a table without the outer pipes is not read");
     assert.equal(stageTable("").found, false);
-    const docs = read("scripts/docs.mjs");
-    assert.match(docs, /no stage table found \(/);
-    assert.match(docs, /\$\{doc\}: missing/);
-    assert.match(docs, /dirsIn\(CHAPTERS\)/, "a chapter with a stages.md but no stage folder is checked too");
-    assert.match(docs, /is in the stage table but dev\/stages\/\$\{chapter\}\/\$\{name\}\.json does not exist/);
     const sameRow = ["| Stage |", "|---|", "| `camp`, `camp` |", "| `huda` |"].join("\n");
     assert.deepEqual(stageTable(sameRow).duplicates, [], "a name twice in one row is not in two rows");
     assert.deepEqual(
@@ -259,7 +281,6 @@ test("the docs check is told of a stage named in two rows, and of a stages.md wi
             ["huda", 1]
         ]
     );
-    assert.match(docs, /stage "\$\{name\}" is named in more than one row of the stage table/);
 });
 
 test("the panel shows the game as it is: phase, errand, map, time, body, phone, pockets, hearts and contacts", () => {
