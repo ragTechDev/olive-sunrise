@@ -242,3 +242,21 @@ test("the covered look's own hair fields never show through the family's hair, a
     assert.equal(tied.hairAccessoryColor, MOTHER_LOOK.hairAccessoryColor, "a tie takes the scarf's colour");
     assert.deepEqual(without(tied, [...SCARF, ...HAIR]), without(covered, [...SCARF, ...HAIR]), "the clothes stay");
 });
+
+test("a portrait is kept only for the speaker's last look, so changing looks does not pile up old ones", () => {
+    try {
+        confirm(bare({ hairColor: "auburn" }));
+        const first = portraitOf("mother");
+        assert.equal(portraitOf("mother"), first, "the same look gives the portrait already made");
+        confirm(NOUR_LOOK);
+        const covered = portraitOf("mother");
+        assert.notEqual(covered, first);
+        confirm(bare({ hairColor: "auburn" }));
+        const again = portraitOf("mother");
+        assert.notEqual(again, first, "the first was let go when the look changed, and is made anew");
+        assert.equal(paint(again), paint(first), "the same picture");
+        assert.equal(portraitOf("nobody"), undefined, "a voice with no look has none");
+    } finally {
+        setPlayerChoice();
+    }
+});
