@@ -2,7 +2,7 @@
 
 A stage is a ready-made saved game for one moment of the story, so a writer or designer can open the arc they are working on without replaying the day. Open one in the dev server (`pnpm dev`) with `?stage=<chapter>/<name>`, for example `http://localhost:5173/?stage=ch1/fig-lane`. Stages work in dev only. They can also be opened from the [debug panel](../../../systems/debug-panel.md) (backtick key, Stage tab: pick a chapter, then a stage), which also edits the state of a running game.
 
-Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<name>.json`. After changing the story or what a save holds, run `pnpm stages` to make them again; `test/saves.test.mjs` fails when one is stale. `pnpm docs:check` fails when a stage in `dev/stages/` is missing from the list below.
+Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<name>.json`. After changing the story or what a save holds, run `pnpm stages` to make them again; `test/saves.test.mjs` fails when one is stale. `pnpm docs:check` fails when a stage file in `dev/stages/<chapter>/` is not named in the first column of the stage table below, when a stage is named in two rows, when a row names a stage with no file, when a chapter with stage files has no `stages.md`, and when its `stages.md` has no stage table (a table headed `| Stage | ... |`, starting with a pipe).
 
 ## The stages
 
