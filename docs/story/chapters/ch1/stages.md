@@ -6,7 +6,7 @@ Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<
 
 ## The stages
 
-The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
+The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. The debug panel lists the stages in the order of these rows (by the stage named in the first column; stages named in the same row sort alphabetically), so keep the rows in story order. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
 
 | Stage | Open with | Where it starts | Covers |
 |---|---|---|---|
@@ -31,5 +31,3 @@ The list is in the same order as the stages in `scripts/make-stages.mjs`, so a s
 | `day2-morning` | `?stage=ch1/day2-morning` | The second morning, in the tent after the night's sleep | [The light going, and home](scenes/d1-dusk-home.md) |
 
 The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). There is no `rainy-day` stage yet: the game has no rain, so it is added when it does.
-
-The debug panel is not built yet; it will be mentioned here when it is.
