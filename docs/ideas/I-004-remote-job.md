@@ -20,7 +20,7 @@ Nour is a software engineer, but one-off gigs are slow and poorly paid. To find 
 3. **Mentoring.** A mentor appears on screen in a scheduled online session (a heart-like bond that grows with attendance `?`). Sessions give advice, a review of her portfolio, and sometimes a lead. A mentor has opinions and can disagree with her, and she can bring Salma along.
 4. **Apply.** She applies to a handful of postings. Each shows what it needs (certificates, a portfolio piece, hours of connection) `?`. A refusal is only a "not yet" with a reason, never a loss.
 5. **Secure a job.** An offer arrives. She chooses among a few (hours, pay, the connection it needs) `?`.
-6. **Work.** Working a session at the laptop, within the day's power, earns coins on the phone. Better certificates and a better job raise the pay per session. Working costs stamina (olives) and power.
+6. **Work.** Working a session at the laptop, within the day's power, earns coins on the phone. Better certificates and a better job raise the pay per session. Working costs stamina and power.
 7. **Pay it forward.** She can teach a neighbour what she learned (Salma teaching another is the Chapter 1 "unprompted moment" grown up), and spend what she earns on the street's repairs: solar panels for the coworking room, bricks for the house.
 
 ## Why it is good for this game
