@@ -24,7 +24,8 @@ import { createWorld } from "../src/world/index.ts";
 import { reachYard } from "./helpers.mjs";
 import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 
-// The windows the scene must read in: desktops, a phone held either way, an ultra-wide.
+// The windows the scene must read in: desktops, a phone held either way, an ultra-wide and the iPhone Duo's two screens held either way. The
+// second item says whether it is a touch screen (src/fit.ts).
 const WINDOWS = [
     [{ width: 1440, height: 900 }, false],
     [{ width: 1280, height: 720 }, false],
@@ -33,7 +34,11 @@ const WINDOWS = [
     [{ width: 3440, height: 1440 }, false],
     [{ width: 3840, height: 1080 }, false],
     [{ width: 844, height: 390 }, true],
-    [{ width: 390, height: 844 }, false]
+    [{ width: 390, height: 844 }, true],
+    [{ width: 466, height: 678 }, true],
+    [{ width: 678, height: 466 }, true],
+    [{ width: 626, height: 890 }, true],
+    [{ width: 890, height: 626 }, true]
 ];
 
 test("the gathering is Nour among her family and neighbours, everyone a person the game knows", () => {
