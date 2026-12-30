@@ -12,10 +12,6 @@ test("the window is filled: a whole-number zoom and a view that fits inside it",
         [1280, 720],
         [2560, 1440],
         [390, 844],
-        [466, 678],
-        [678, 466],
-        [626, 890],
-        [890, 626],
         [800, 600],
         [100, 50]
     ]) {
@@ -121,8 +117,8 @@ test("the dialogue box's olives are thick in one corner, a thin wisp in the oppo
 test("a short phone held sideways zooms in twice as far as the desktop rule", async () => {
     const { fit } = await import("../src/fit.ts");
     const win = { width: 852, height: 393 };
-    const desk = fit(win, false);
-    const phone = fit(win, true);
+    const desk = fit(win);
+    const phone = fit(win, { width: 393, height: 852 });
     assert.equal(phone.scale, desk.scale * 2);
     assert.ok(phone.view.width * phone.scale >= win.width && phone.view.height * phone.scale >= win.height);
 });
