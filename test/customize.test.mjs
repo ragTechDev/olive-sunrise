@@ -335,3 +335,48 @@ test("the message of a wrong field reads on the paper", async () => {
     assert.ok(contrast(theme.redPen, theme.paper) >= 4.5);
     assert.ok(contrast(theme.ink, theme.paperLight) >= 7, "the typed name in its field");
 });
+
+// The on-screen keyboard (#118, docs/systems/player-choice.md): the sheet keeps to the part of the window the keyboard leaves, the field being
+// typed in and its message are scrolled into view inside the sheet, Begin keeps the keyboard on the field, and only the sheet ever scrolls.
+test("the sheet takes the part of the window an on-screen keyboard leaves, and the whole window again when it closes", async () => {
+    const { keyboardFit } = await import("../src/ui/view.ts");
+    assert.deepEqual(keyboardFit({ top: 120, height: 508, keyboard: true }), { top: "120px", height: "508px", keyboard: true });
+    assert.deepEqual(keyboardFit({ top: 0, height: 390, keyboard: false }), { top: "0px", height: "390px", keyboard: false });
+    assert.deepEqual(
+        keyboardFit({ top: 0.4, height: 507.6, keyboard: true }),
+        { top: "0px", height: "508px", keyboard: true },
+        "whole pixels"
+    );
+});
+
+test("the field typed in, and a wrong one's message, are scrolled into view inside the sheet, and Begin keeps the keyboard on the field", () => {
+    const sheet = readFileSync(new URL("../src/ui/CustomizeSheet.ts", import.meta.url), "utf8");
+    assert.match(sheet, /watchVisibleArea\(/, "follows the area the keyboard leaves");
+    assert.match(sheet, /scrollToShow\(/, "scrolls the sheet itself to the field, without a jump when it is in view");
+    assert.match(sheet, /addEventListener\("focusin"/, "on focus");
+    assert.match(sheet, /stopWatching\(\)/, "and stops following when the screen goes");
+    assert.match(
+        sheet,
+        /confirm\.addEventListener\("pointerdown", \(e\) => \{[^}]*preventDefault\(\)/,
+        "pressing Begin does not take the focus from a field"
+    );
+    assert.match(sheet, /const finish = \(\) => \{[\s\S]*?reveal\(/, "a wrong field and its message are brought into view");
+    assert.match(sheet, /scrolls = ""/, "the sheet is marked as somewhere a touch may scroll");
+});
+
+test("only the sheet scrolls: it keeps to the visible area, holds its scroll, and the page lets a pan through only inside it", () => {
+    const css = readFileSync(new URL("../src/ui/CustomizeSheet.css", import.meta.url), "utf8");
+    const rule = css.match(/\.customize \{[^}]*\}/)?.[0] ?? "";
+    assert.match(rule, /var\(--area-top/, "starts where the visible area starts");
+    assert.match(rule, /var\(--area-height/, "never taller than it");
+    assert.match(rule, /overscroll-behavior: contain/, "a scroll past its end does not move the page");
+    assert.match(css, /\.customize--keyboard \{[^}]*margin-top: 0/, "with the keyboard open it stays at the top, so it does not jump");
+    const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    assert.match(main, /closest\("\[data-scrolls\]"\)/, "the page's touchmove guard lets a pan through inside a scrolling sheet");
+});
+
+test("the player-choice doc says how the screen behaves with the on-screen keyboard", () => {
+    const doc = readFileSync(new URL("../docs/systems/player-choice.md", import.meta.url), "utf8");
+    assert.match(doc, /\*\*The on-screen keyboard:\*\*/);
+    assert.match(doc, /watchVisibleArea/);
+});
