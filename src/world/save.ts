@@ -103,6 +103,9 @@ const parse = (text: string): Save | undefined => {
     return save;
 };
 
+/** Whether the text is a save this game can load. */
+export const readableSave = (text: string): boolean => parse(text) !== undefined;
+
 /** The player's choice a save holds, cleaned, read without making the world (the title scene draws her before the game is made): the defaults
  * for a save that is damaged or of a version this game does not read, as loading it would leave them. */
 export const savedChoice = (text: string | null): PlayerChoice => cleanChoice(text === null ? undefined : parse(text)?.player);

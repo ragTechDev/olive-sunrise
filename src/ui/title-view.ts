@@ -1,5 +1,6 @@
 // What the title scene shows over its picture (docs/systems/title-scene.md), worked out with no DOM so it is tested in Node.
 import * as titleTextEn from "../systems/title/text.ts";
+import type { TitleMenuView, TitleOption } from "../systems/title/rules.ts";
 import { words } from "../i18n/index.ts";
 import { fill } from "../story/tokens.ts";
 
@@ -19,15 +20,16 @@ export interface TitleView {
     readonly keys: string;
 }
 
-/** The title scene, with its one way in. */
-export function titleView(touch: boolean): TitleView {
+/** The title scene's sign and buttons, as the menu stands. */
+export function titleView(menu: TitleMenuView, touch: boolean): TitleView {
     const t = text();
+    const labels: Record<TitleOption, string> = { continue: t.TITLE_CONTINUE, new: t.TITLE_NEW, no: t.TITLE_NO, yes: t.TITLE_YES };
     return {
         sign: t.TITLE_SIGN,
         picture: fill(t.TITLE_PICTURE),
-        options: [{ label: t.TITLE_BEGIN, on: true }],
-        message: "",
-        question: "",
+        options: menu.options.map((o, i) => ({ label: labels[o], on: i === menu.cursor, off: menu.off.includes(o) })),
+        message: menu.unreadable ? t.TITLE_UNREADABLE : "",
+        question: menu.asking ? t.TITLE_SURE : "",
         keys: touch ? "" : t.TITLE_KEYS
     };
 }

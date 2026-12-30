@@ -3,7 +3,10 @@
 // `src/world/save.ts`; this only keeps the text.
 import type { PlayerChoice } from "./player/index.ts";
 import type { World } from "./world/index.ts";
-import { savedChoice } from "./world/save.ts";
+import { readableSave, savedChoice } from "./world/save.ts";
+
+/** What the auto save is, for the title scene: none, one that loads, or one that is damaged or from a version this game does not read. */
+export type SaveStatus = "none" | "ok" | "unreadable";
 
 const PREFIX = "olive-sunrise:save:";
 export const AUTO = "auto";
@@ -15,6 +18,17 @@ export interface Storage {
     removeItem(key: string): void;
     readonly length: number;
     key(index: number): string | null;
+}
+
+/** Whether a slot holds a save, and whether it can be loaded, without loading it (the title scene asks before the game is made). */
+export function saveStatus(storage: Pick<Storage, "getItem">, slot: string = AUTO): SaveStatus {
+    const text = storage.getItem(PREFIX + slot);
+    return text === null ? "none" : readableSave(text) ? "ok" : "unreadable";
+}
+
+/** Erases a slot. */
+export function clearSave(storage: Pick<Storage, "removeItem">, slot: string = AUTO): void {
+    storage.removeItem(PREFIX + slot);
 }
 
 /** The player's choice kept in a slot, without loading the game (the title scene draws her before the game is made); the defaults if there is
@@ -50,6 +64,8 @@ export function createSaves(world: Pick<World, "save" | "load">, storage: Storag
             return text !== null && world.load(text);
         },
         has: (slot: string = AUTO): boolean => storage.getItem(PREFIX + slot) !== null,
+        /** Whether a slot holds a save, and whether it can be loaded, without loading it. */
+        status: (slot: string = AUTO): SaveStatus => saveStatus(storage, slot),
         /** The text of a slot, to copy out and paste in elsewhere. */
         export: (slot: string = AUTO): string | null => storage.getItem(PREFIX + slot),
         import: (slot: string, text: string): boolean => keep(slot, text),
@@ -62,8 +78,6 @@ export function createSaves(world: Pick<World, "save" | "load">, storage: Storag
             }
             return names.sort();
         },
-        clear(slot: string = AUTO): void {
-            storage.removeItem(PREFIX + slot);
-        }
+        clear: (slot: string = AUTO): void => clearSave(storage, slot)
     };
 }

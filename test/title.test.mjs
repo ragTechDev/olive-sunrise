@@ -3,13 +3,25 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
 import { NOUR_LOOK, playerChoice, playerLook, setPlayerChoice } from "../src/player/index.ts";
-import { choiceIn } from "../src/saves.ts";
-import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera, titleLayout } from "../src/systems/title/rules.ts";
+import {
+    GATHERING,
+    GATHERING_REACH,
+    WAVER,
+    gatheringAt,
+    idleAt,
+    isWide,
+    titleCamera,
+    titleLayout,
+    titleMenu
+} from "../src/systems/title/rules.ts";
 import { COLUMN_GAP, COLUMN_WIDE } from "../src/systems/title/tuning.ts";
 import { titleView } from "../src/ui/title-view.ts";
 import { createHandOver } from "../src/title-keys.ts";
 import { fit } from "../src/fit.ts";
 import { titleBackdrop } from "../src/places/index.ts";
+import { AUTO, choiceIn, clearSave, createSaves, saveStatus } from "../src/saves.ts";
+import { createWorld } from "../src/world/index.ts";
+import { reachYard } from "./helpers.mjs";
 import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 
 // The windows the scene must read in: desktops, a phone held either way, an ultra-wide.
@@ -47,7 +59,7 @@ test("the title shows the look and the names the auto save holds, read before th
         setPlayerChoice(choiceIn(store(JSON.stringify({ ...save, player: { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" } }))));
         assert.equal(playerChoice().name, "Layla");
         assert.deepEqual(playerLook(), NOUR_LOOK);
-        assert.equal(titleView(false).picture, "Layla and her neighbours stand together in Sea Camp at sunrise.");
+        assert.equal(titleView(titleMenu("ok").view, false).picture, "Layla and her neighbours stand together in Sea Camp at sunrise.");
         for (const damaged of [
             null,
             "{not json",
@@ -57,7 +69,7 @@ test("the title shows the look and the names the auto save holds, read before th
             setPlayerChoice({ name: "Layla" });
             setPlayerChoice(choiceIn(store(damaged)));
             assert.equal(playerChoice().name, undefined, String(damaged));
-            assert.match(titleView(false).picture, /^Nour and her neighbours/);
+            assert.match(titleView(titleMenu("ok").view, false).picture, /^Nour and her neighbours/);
         }
         const shut = {
             getItem: () => {
@@ -149,11 +161,104 @@ test("they move lightly: a blink now and then, never all at once, the child's wa
 });
 
 test("the sign is the game's name from the words, and the keys are not shown on a touch screen", () => {
-    const keys = titleView(false);
+    const keys = titleView(titleMenu("ok").view, false);
     assert.equal(keys.sign, "Olive Sunrise");
     assert.ok(keys.keys.length > 0);
-    assert.equal(titleView(true).keys, "");
+    assert.equal(titleView(titleMenu("ok").view, true).keys, "");
     assert.match(keys.picture, /^Nour and her neighbours/, "the picture's words name her by the chosen name");
+});
+
+/** A stand-in for the browser's localStorage. */
+const storage = () => {
+    const data = new Map();
+    return {
+        getItem: (k) => data.get(k) ?? null,
+        setItem: (k, v) => void data.set(k, String(v)),
+        removeItem: (k) => void data.delete(k),
+        get length() {
+            return data.size;
+        },
+        key: (i) => [...data.keys()][i] ?? null
+    };
+};
+const labels = (menu) => titleView(menu.view, false).options.map((o) => o.label);
+
+test("with no save the title offers New game alone, and it starts at once without asking", () => {
+    const menu = titleMenu("none");
+    assert.deepEqual(labels(menu), ["New game"]);
+    menu.choose();
+    assert.equal(menu.chosen, "new");
+    assert.equal(titleView(menu.view, false).question, "");
+});
+
+test("with a save Continue is under the cursor first and goes on with it", () => {
+    const menu = titleMenu("ok");
+    assert.deepEqual(labels(menu), ["Continue", "New game"]);
+    assert.equal(menu.view.cursor, 0);
+    menu.choose();
+    assert.equal(menu.chosen, "continue");
+});
+
+test("New game over a save asks first, with No under the cursor; No (or Esc) keeps the save and goes back, Yes starts again", () => {
+    const menu = titleMenu("ok");
+    menu.move("down");
+    menu.choose();
+    assert.equal(menu.chosen, undefined);
+    const asking = titleView(menu.view, false);
+    assert.match(asking.question, /erased/);
+    assert.deepEqual(
+        asking.options.map((o) => o.label),
+        ["No, keep my game", "Yes, start again"]
+    );
+    assert.equal(menu.view.cursor, 0, "No first: she must move to say yes");
+    menu.choose();
+    assert.equal(menu.chosen, undefined);
+    assert.deepEqual(labels(menu), ["Continue", "New game"], "back on the title scene");
+    menu.choose(1);
+    menu.back();
+    assert.equal(menu.view.asking, false, "Esc goes back too");
+    menu.choose(1);
+    menu.move("right");
+    menu.choose();
+    assert.equal(menu.chosen, "new");
+});
+
+test("a save that cannot be read: Continue says so, cannot be chosen again, and New game is under the cursor", () => {
+    const menu = titleMenu("unreadable");
+    menu.choose();
+    assert.equal(menu.chosen, undefined);
+    const view = titleView(menu.view, false);
+    assert.match(view.message, /could not be opened/);
+    assert.deepEqual(
+        view.options.map((o) => [o.label, o.on, o.off]),
+        [
+            ["Continue", false, true],
+            ["New game", true, false]
+        ]
+    );
+    menu.move("up");
+    assert.equal(menu.view.cursor, 1, "the cursor passes over what cannot be chosen");
+    menu.choose(0);
+    assert.equal(menu.chosen, undefined);
+    menu.choose(1);
+    assert.equal(menu.view.asking, true, "it still asks before erasing it");
+});
+
+test("the title scene tells a save that loads from none, a damaged one and one from another version, without making a world", () => {
+    const store = storage();
+    assert.equal(saveStatus(store), "none");
+    const w = createWorld();
+    reachYard(w);
+    assert.equal(createSaves(w, store).save(), true);
+    assert.equal(saveStatus(store), "ok");
+    const text = store.getItem(`olive-sunrise:save:${AUTO}`);
+    store.setItem(`olive-sunrise:save:${AUTO}`, text.slice(0, 40));
+    assert.equal(saveStatus(store), "unreadable", "damaged");
+    store.setItem(`olive-sunrise:save:${AUTO}`, JSON.stringify({ ...JSON.parse(text), version: 1 }));
+    assert.equal(saveStatus(store), "unreadable", "another version");
+    assert.equal(createSaves(createWorld(), store).load(), false, "and it does not load either");
+    clearSave(store);
+    assert.equal(saveStatus(store), "none");
 });
 
 test("a key that leaves the title leaves it only once released, so its repeats and keyup never reach the game", () => {

@@ -3,7 +3,8 @@
 import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
-import { titleLayout } from "./systems/title/rules.ts";
+import type { SaveStatus } from "./saves.ts";
+import { titleLayout, titleMenu, type TitleChoice } from "./systems/title/rules.ts";
 import { createHandOver } from "./title-keys.ts";
 import type { Ctx } from "./world/types.ts";
 
@@ -24,8 +25,22 @@ export interface TitleHost {
     readonly touch: boolean;
 }
 
-/** Shows the title scene until the player chooses to begin. */
-export function runTitle(host: TitleHost): Promise<void> {
+/** The keys of the title scene's buttons, as the settings sheet's: the arrows or WASD move, Space, Z or Enter choose, Esc or X go back. */
+const MOVES: Readonly<Record<string, "up" | "down" | "left" | "right">> = {
+    ArrowUp: "up",
+    KeyW: "up",
+    ArrowDown: "down",
+    KeyS: "down",
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right"
+};
+const CHOOSE = ["Enter", "NumpadEnter", "Space", "KeyZ"];
+const BACK = ["Escape", "KeyX"];
+
+/** Shows the title scene until the player chooses to continue the auto save or to start a new game (`save` says what the auto save is). */
+export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice> {
     const { canvas, hud, page, touch } = host;
     const ctx = canvas.getContext("2d") as unknown as Ctx | null;
     if (!ctx) throw new Error("the canvas has no 2D context");
@@ -69,7 +84,7 @@ export function runTitle(host: TitleHost): Promise<void> {
         const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : undefined;
         observer?.observe(page);
 
-        const done = () => {
+        const done = (chosen: TitleChoice) => {
             cancelAnimationFrame(frame);
             window.clearTimeout(pending);
             window.removeEventListener("resize", onResize);
@@ -80,20 +95,35 @@ export function runTitle(host: TitleHost): Promise<void> {
             observer?.disconnect();
             screen.remove();
             canvas.removeAttribute("aria-hidden");
-            resolve();
+            resolve(chosen);
         };
-        // A key that chooses leaves once it is released, so its keyup and auto-repeat stay here and never reach the game (src/title-keys.ts).
-        const handOver = createHandOver(done);
-        const screen = TitleScreen(hud, () => handOver.leave());
+        const menu = titleMenu(save);
+        // A choice made with a key leaves once that key is released, so its keyup and auto-repeat stay here and never reach the game
+        // (src/title-keys.ts); a click or a tap leaves at once.
+        const handOver = createHandOver(() => done(menu.chosen!));
+        const show = (key?: string) => {
+            if (menu.chosen) return handOver.leave(key);
+            screen.show(titleView(menu.view, touch));
+        };
+        const screen = TitleScreen(hud, (index) => {
+            if (handOver.waiting) return;
+            menu.choose(index);
+            show();
+        });
         // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
         screen.layout(titleLayout(fit.view));
         const onKey = (event: KeyboardEvent) => {
             if (handOver.waiting) return event.preventDefault();
-            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-            if (["Enter", "Space", "KeyZ"].includes(event.code)) {
-                event.preventDefault();
-                handOver.leave(event.code);
-            }
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const move = MOVES[event.code];
+            if (move) menu.move(move);
+            else if (CHOOSE.includes(event.code)) {
+                if (!event.repeat) menu.choose();
+            } else if (BACK.includes(event.code)) menu.back();
+            else return;
+            // The keys are the menu's: Enter and Space do not also press the focused button.
+            event.preventDefault();
+            show(event.code);
         };
         const onKeyUp = (event: KeyboardEvent) => {
             if (handOver.up(event.code)) event.preventDefault();
@@ -102,6 +132,6 @@ export function runTitle(host: TitleHost): Promise<void> {
         window.addEventListener("keydown", onKey);
         window.addEventListener("keyup", onKeyUp);
         window.addEventListener("blur", onBlur);
-        screen.show(titleView(touch));
+        show();
     });
 }

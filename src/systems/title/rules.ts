@@ -3,13 +3,14 @@
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { TILE_SIZE } from "@ragtechdev/pixel-sprites";
 import { TITLE_SPOT } from "../../places/index.ts";
+import type { SaveStatus } from "../../saves.ts";
 import {
     ANCHOR,
     ANCHOR_WIDE,
     BLINK_EVERY,
+    BLINK_SECONDS,
     COLUMN_GAP,
     COLUMN_WIDE,
-    BLINK_SECONDS,
     ROW_GAP,
     SPACING,
     WAVE_EVERY,
@@ -110,3 +111,79 @@ export function idleAt(index: number, id: string, seconds: number): Partial<Avat
     }
     return pose;
 }
+
+/** A button of the title scene, by what it does. */
+export type TitleOption = "continue" | "new" | "no" | "yes";
+/** What the player chose to do: go on with the auto save, or start again (once any save has been agreed to be erased). */
+export type TitleChoice = "continue" | "new";
+
+export interface TitleMenuView {
+    readonly options: readonly TitleOption[];
+    readonly cursor: number;
+    /** Options that are shown but cannot be chosen: Continue, once it has found the save cannot be opened. */
+    readonly off: readonly TitleOption[];
+    /** Whether Continue has found that the save cannot be opened. */
+    readonly unreadable: boolean;
+    /** Whether it is asking before the save is erased. */
+    readonly asking: boolean;
+}
+
+/**
+ * The title scene's buttons, as the settings sheet's are (src/systems/settings/rules.ts): Continue when there is a save, and New game, which asks
+ * first when there is one, with "No" under the cursor. `chosen` is set once the player has chosen, and the page then leaves the title scene.
+ */
+export function titleMenu(save: SaveStatus) {
+    let asking = false;
+    let unreadable = false;
+    let chosen: TitleChoice | undefined;
+    const options = (): TitleOption[] => (asking ? ["no", "yes"] : save === "none" ? ["new"] : ["continue", "new"]);
+    const off = (): TitleOption[] => (!asking && unreadable ? ["continue"] : []);
+    let cursor = 0;
+    const onNew = () => (cursor = options().indexOf("new"));
+    const back = () => {
+        if (!asking) return;
+        asking = false;
+        onNew();
+    };
+    return {
+        get view(): TitleMenuView {
+            return { options: options(), cursor, off: off(), unreadable, asking };
+        },
+        get chosen(): TitleChoice | undefined {
+            return chosen;
+        },
+        move(way: "up" | "down" | "left" | "right") {
+            const list = options();
+            const step = way === "up" || way === "left" ? -1 : 1;
+            for (let i = 1; i <= list.length; i += 1) {
+                const next = (cursor + step * i + list.length * i) % list.length;
+                if (!off().includes(list[next]!)) return void (cursor = next);
+            }
+        },
+        /** Chooses a button: the one under the cursor, or `index`, for a click or a tap. One that cannot be chosen does nothing. */
+        choose(index: number = cursor) {
+            if (chosen) return;
+            const option = options()[index];
+            if (!option || off().includes(option)) return;
+            cursor = index;
+            if (option === "continue") {
+                if (save === "ok") chosen = "continue";
+                else {
+                    unreadable = true;
+                    onNew();
+                }
+            } else if (option === "new") {
+                if (save === "none") chosen = "new";
+                else {
+                    asking = true;
+                    cursor = 0; // "No" is under the cursor first: she must move to say yes.
+                }
+            } else if (option === "yes") chosen = "new";
+            else back();
+        },
+        /** Esc or X: from the question, back to the title scene with the save kept. */
+        back
+    };
+}
+
+export type TitleMenu = ReturnType<typeof titleMenu>;
