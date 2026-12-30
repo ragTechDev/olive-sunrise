@@ -1,14 +1,30 @@
 // The player's family follows the player's choice of a headscarf (docs/systems/player-choice.md): beside a player without one, the mother
 // and Lina go bareheaded too, with their own hair in the colour the player chose; beside Nour, or a player with one, they keep their own.
-// Only the scarf and the hair change, never their clothes. The father and Rana never wear one, so they are left as they are.
+// Only the scarf and the hair change, never their clothes. The father and Rana never wear one, so they are left as they are, hair colour
+// and all: only the mother and Lina follow the player's hair colour (#117).
 import type { AvatarConfig } from "@ragtechdev/pixel-sprites";
 import { playerLook } from "../player/index.ts";
 
-/** A family member's hair, for when they go without a headscarf: style and length only, as the colour is the player's. */
-export type FamilyHair = Pick<
-    AvatarConfig,
-    "frontHairStyle" | "hairLength" | "backHairStyle" | "hairDrape" | "hairTexture" | "hairAccessory"
->;
+/** What may hold bareheaded hair: the kit's ties, never a headscarf. */
+export const TIES = ["hairtie", "scrunchie", "bow"] as const;
+export type Tie = (typeof TIES)[number];
+
+/** A family member's hair, for when they go without a headscarf: style and length only, as the colour is the player's, and a tie or none. */
+export type FamilyHair = Pick<AvatarConfig, "frontHairStyle" | "hairLength" | "backHairStyle" | "hairDrape" | "hairTexture"> & {
+    readonly hairAccessory?: Tie | "none";
+};
+
+/** Every field of `FamilyHair`, and the scarf's, taken off the covered look before the hair goes on, so none of its own can show through. */
+const HAIR_FIELDS = [
+    "frontHairStyle",
+    "hairLength",
+    "backHairStyle",
+    "hairDrape",
+    "hairTexture",
+    "hairAccessory",
+    "headscarfStyle",
+    "hairAccessoryColor"
+] as const satisfies readonly (keyof AvatarConfig)[];
 
 export type HairColour = NonNullable<AvatarConfig["hairColor"]>;
 
@@ -35,11 +51,13 @@ export const familyLook = (
     colours: FamilyColours = { takes: NATURAL_HAIR }
 ): AvatarConfig => {
     if (!familyUncovered(player)) return covered;
-    const { hairAccessory: _scarf, headscarfStyle: _style, hairAccessoryColor, ...clothes } = covered;
-    const tied = hair.hairAccessory !== undefined && hair.hairAccessory !== "none";
+    const clothes: Record<string, unknown> = { ...covered };
+    for (const field of HAIR_FIELDS) delete clothes[field];
+    const { hairAccessoryColor } = covered;
+    const tied = (TIES as readonly string[]).includes(hair.hairAccessory ?? "none");
     const theirs = player.hairColor && colours.takes.includes(player.hairColor) ? player.hairColor : covered.hairColor;
     return {
-        ...clothes,
+        ...(clothes as AvatarConfig),
         ...hair,
         hairColor: theirs,
         ...(tied && hairAccessoryColor ? { hairAccessoryColor } : {})

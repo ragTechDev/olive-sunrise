@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { avatarPortrait, buildAvatar, hairPalettes } from "@ragtechdev/pixel-sprites";
 import { LOOK_OF, PEOPLE } from "../src/npcs/index.ts";
-import { NATURAL_HAIR } from "../src/npcs/family.ts";
+import { familyLook, NATURAL_HAIR } from "../src/npcs/family.ts";
 import { LINA_LOOK } from "../src/npcs/lina/profile.ts";
 import { MOTHER_LOOK } from "../src/npcs/mother/profile.ts";
 import { FATHER_LOOK } from "../src/npcs/father/profile.ts";
@@ -217,4 +217,28 @@ test("the mother's hair tie shows from the front, the back and the sides, and in
     } finally {
         setPlayerChoice();
     }
+});
+
+test("the covered look's own hair fields never show through the family's hair, and only a real tie takes the scarf's colour", () => {
+    const covered = {
+        ...MOTHER_LOOK,
+        hairLength: "midBack",
+        hairDrape: "overShoulder",
+        frontHairStyle: "bangs",
+        backHairStyle: "highPigtails",
+        hairTexture: "coiled"
+    };
+    const player = bare({ hairColor: "brown" });
+    const loose = familyLook(covered, { hairLength: "chin", backHairStyle: "looseBlunt", hairAccessory: "none" }, player);
+    assert.equal(loose.hairLength, "chin");
+    assert.equal(loose.backHairStyle, "looseBlunt");
+    for (const field of ["hairDrape", "frontHairStyle", "hairTexture", "headscarfStyle", "hairAccessoryColor"])
+        assert.equal(loose[field], undefined, `${field} is not the covered look's`);
+    assert.equal(loose.hairAccessory, "none");
+    const bare_ = familyLook(covered, { hairLength: "chin" }, player);
+    assert.equal(bare_.hairAccessory, undefined, "no scarf is left on");
+    assert.equal(bare_.hairAccessoryColor, undefined);
+    const tied = familyLook(covered, { hairLength: "shoulder", backHairStyle: "lowPonytailRight", hairAccessory: "bow" }, player);
+    assert.equal(tied.hairAccessoryColor, MOTHER_LOOK.hairAccessoryColor, "a tie takes the scarf's colour");
+    assert.deepEqual(without(tied, [...SCARF, ...HAIR]), without(covered, [...SCARF, ...HAIR]), "the clothes stay");
 });
