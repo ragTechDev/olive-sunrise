@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import { createSaves, AUTO } from "../src/saves.ts";
-import { advance, clearOne, enterHome, findHome, heapCount, play, reachYard, rubbleBlocks, tap } from "./helpers.mjs";
+import {
+    advance,
+    clearOne,
+    enterHome,
+    findHome,
+    heapCount,
+    play,
+    reachYard,
+    rubbleBlocks,
+    settle,
+    speakTo,
+    talk,
+    tap,
+    walk
+} from "./helpers.mjs";
 
 /** A stand-in for the browser's localStorage. */
 const storage = () => {
@@ -196,6 +210,230 @@ test("the stages after Salma open at their step: the give-out, Mazen's dusk, the
     assert.equal(morning.story.clock.day, 2);
     assert.equal(morning.place(), "tent");
     assert.equal(morning.story.bedtime, false);
+});
+
+/**
+ * Where each ready-made stage of Chapter 1 opens (docs/story/chapters/ch1/stages.md says the same): the room, Nour's tile and the way she
+ * faces, and what starts the stage's scene from there. `start` presses A on the person or thing in front of her (or makes the one move the
+ * moment needs) and checks that the scene began. A stage with no `start` is a moment that is not begun by a press (the second morning).
+ */
+const PLACES = [
+    {
+        name: "camp",
+        room: "camp",
+        tile: [6, 8],
+        facing: "down",
+        // The gossip trail: Dalia, the first neighbour by the family tent, only guesses who has the map.
+        start: (w) => {
+            speakTo(w, "dalia");
+            assert.equal(w.story.errand, "ask", "still asking");
+        }
+    },
+    {
+        name: "huda",
+        room: "blue",
+        tile: [3, 4],
+        facing: "up",
+        start: (w) => {
+            pressA(w, "huda");
+            talk(w);
+            assert.equal(w.story.carryingKettle, true, "Huda gives her the kettle");
+        }
+    },
+    {
+        name: "kettle",
+        room: "camp",
+        tile: [9, 11],
+        facing: "up",
+        start: (w) => {
+            pressA(w);
+            talk(w);
+            assert.equal(w.story.carryingKettle, false, "Yousef has the kettle");
+            assert.equal(w.story.errand, "sami");
+        }
+    },
+    {
+        name: "battery",
+        room: "camp",
+        tile: [27, 10],
+        facing: "up",
+        start: (w) => {
+            pressA(w, "sami");
+            talk(w);
+            assert.equal(w.story.carrying, "battery", "his battery is still hers to take to Mazen");
+        }
+    },
+    {
+        name: "station",
+        room: "camp",
+        tile: [9, 18],
+        facing: "down",
+        start: (w) => {
+            pressA(w);
+            talk(w);
+            for (let i = 0; i < 300 && !w.story.busy; i += 1) advance(w); // her phone flies back to her
+            talk(w);
+            assert.equal(w.story.errand, "return");
+            assert.equal(w.story.hasPhone, true);
+        }
+    },
+    {
+        name: "cardboard",
+        room: "camp",
+        tile: [20, 7],
+        facing: "down",
+        start: (w) => {
+            tap(w, "a");
+            advance(w, 60);
+            assert.deepEqual(w.story.cardboardTaken, [0], "the first piece is picked up");
+        }
+    },
+    {
+        name: "pencil",
+        room: "school",
+        tile: [5, 4],
+        facing: "up",
+        start: (w) => {
+            pressA(w, "amal");
+            talk(w);
+            advance(w, 60);
+            assert.equal(w.story.items.pencil, 1, "a pencil lent");
+        }
+    },
+    {
+        name: "copy-map",
+        room: "blue",
+        tile: [3, 4],
+        facing: "up",
+        start: (w) => {
+            tap(w, "a");
+            advance(w, 90); // the cardboard and the pencil go to Huda
+            assert.equal(w.story.dialogue.line?.speaker, "huda");
+            talk(w);
+            assert.ok(w.story.copying, "they sit down to copy the map");
+        }
+    },
+    {
+        name: "map",
+        room: "camp",
+        tile: [23, 5],
+        facing: "down",
+        start: (w) => {
+            tap(w, "start");
+            assert.equal(w.story.mapOpen, true, "the map opens");
+        }
+    },
+    {
+        name: "fig-lane",
+        room: "house",
+        tile: [9, 13],
+        facing: "up",
+        start: (w) => findHome(w)
+    },
+    {
+        name: "house-found",
+        room: "house",
+        tile: [13, 8],
+        facing: "up",
+        start: (w) => clearsAPile(w)
+    },
+    {
+        name: "before-book",
+        room: "house",
+        tile: [15, 8],
+        facing: "up",
+        start: (w) => {
+            clearsAPile(w);
+            assert.equal(play(w).book, true, "the book comes up and opens");
+        }
+    },
+    {
+        name: "after-salma",
+        room: "house",
+        tile: [15, 6],
+        facing: "up",
+        // On the step of her door, now clear: one step up and she is inside, alone with the room.
+        start: (w) => {
+            walk(w, "up", 16);
+            advance(w, 3);
+            settle(w);
+            assert.equal(w.place(), "home");
+            assert.equal(w.story.busy, true, "she says what is left of the room");
+        }
+    },
+    {
+        name: "aid-open",
+        room: "camp",
+        tile: [21, 17],
+        facing: "up",
+        start: (w) => pressA(w, "dalia")
+    },
+    { name: "give-out", room: "camp", tile: [21, 17], facing: "up" },
+    {
+        name: "mazen-dusk",
+        room: "camp",
+        tile: [9, 18],
+        facing: "down",
+        start: (w) => {
+            pressA(w, "mazen");
+            talk(w, 1);
+            assert.deepEqual(w.story.skills, ["read-battery"], "he teaches her to read a battery");
+        }
+    },
+    {
+        name: "light-going",
+        room: "camp",
+        tile: [9, 18],
+        facing: "down",
+        // Not begun by a press: the sun sets, and she thinks of home.
+        start: (w) => {
+            w.story.clock.set(w.story.clock.day, 19);
+            advance(w, 4);
+            assert.equal(w.story.dialogue.line?.speaker, "nour", "the light is going");
+        }
+    },
+    {
+        name: "bedtime",
+        room: "tent",
+        tile: [6, 3],
+        facing: "right",
+        start: (w) => {
+            pressA(w, "nour");
+            assert.ok(w.story.dialogue.line?.choices, "she is asked whether to go to bed");
+        }
+    },
+    { name: "day2-morning", room: "tent", tile: [5, 4], facing: "right" }
+];
+
+/** Presses A on what is in front of her and checks that someone (`who`, if named) starts to speak. */
+const pressA = (w, who) => {
+    tap(w, "a");
+    assert.equal(w.story.busy, true, "A starts the scene");
+    if (who) assert.equal(w.story.dialogue.line?.speaker, who);
+};
+
+/** Presses A on the pile in front of her and watches her clear it. */
+const clearsAPile = (w) => {
+    const before = rubbleBlocks(w).length;
+    tap(w, "a");
+    for (let i = 0; i < 400 && rubbleBlocks(w).length === before; i += 1) advance(w);
+    assert.equal(rubbleBlocks(w).length, before - 1, "the pile in front of her is cleared");
+};
+
+test("every ready-made stage of Chapter 1 opens in the room and at the tile where its moment happens, and its scene starts from there", async () => {
+    const { readdirSync } = await import("node:fs");
+    const made = readdirSync(new URL("../dev/stages/ch1/", import.meta.url))
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => f.slice(0, -5));
+    assert.deepEqual(PLACES.map((p) => p.name).sort(), made.sort(), "a place for every stage");
+    for (const { name, room, tile, facing, start } of PLACES) {
+        const w = await openStage(name);
+        advance(w, 120); // the neighbours take their places, and any mark she makes on arriving fades
+        assert.equal(w.story.busy, false, `${name}: quiet`);
+        assert.equal(w.place(), room, `${name}: the room`);
+        assert.deepEqual([w.hero.tx, w.hero.ty, w.hero.facing], [...tile, facing], `${name}: the tile and the way she faces`);
+        start?.(w);
+    }
 });
 
 test("an unknown stage name is named in the console and does not stop the game", async () => {
