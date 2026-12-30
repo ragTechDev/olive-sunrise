@@ -109,3 +109,5 @@
 }
 .title-screen[data-wide] .title-screen__name { font-size: calc(var(--scale, 4) * 8px); }
 .title-screen[data-wide] .title-screen__keys { display: none; }
+/* The question before New game erases a save stands where the column is, level with the people, so it covers the sign rather than half of it. */
+.title-screen[data-wide] .title-screen__ask { top: calc(var(--middle, 0.5) * 100%); bottom: auto; transform: translateY(-50%) rotate(-0.5deg); }
