@@ -5,8 +5,8 @@ import { phoneView, purseView } from "./view.ts";
 import "./WalletRow.css";
 
 /**
- * Nour's money, top right, in line with the olives and with no panel behind it: the paper notes in her pocket (they need no phone) and, while
- * the phone is in her hand, her digital coins. Both are the same size as the olives.
+ * Nour's money, top right beside the map icon, with no panel behind it: the paper notes in her pocket (they need no phone) and, while
+ * the phone is in her hand, her digital coins. Both icons are the same size.
  */
 export function WalletRow(parent: HTMLElement): Component {
     const root = el("div", "wallet-row", parent);

@@ -17,7 +17,7 @@ const icon = (parent: HTMLElement, id: "battery") => {
 };
 
 /**
- * Nour's phone, top right, once Mazen has given it back: the real time, the battery. Her coins are in the row of money beside the olives (`WalletRow`). It is the only place exact
+ * Nour's phone, top right, once Mazen has given it back: the real time, the battery. Her coins are in the row of money above it, top right (`WalletRow`). It is the only place exact
  * numbers appear (the world shows the hour by its light). When the phone is flat the time and coins go quiet until it is charged.
  */
 export function PhonePanel(parent: HTMLElement): Component {
