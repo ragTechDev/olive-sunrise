@@ -322,7 +322,11 @@ test("the name fields suit a phone's keyboard: no zoom on focus, a capital per w
     ])
         assert.match(sheet, attr);
     const css = readFileSync(new URL("../src/ui/CustomizeSheet.css", import.meta.url), "utf8");
-    assert.match(css, /\.customize__input \{[^}]*font: max\(16px,/, "16px or more, so Safari does not zoom in");
+    assert.match(
+        css,
+        /\.customize__input \{[^}]*font: max\(16px,[^;]*var\(--font-label\)/,
+        "16px or more, so Safari does not zoom in, in the pixel font"
+    );
     assert.match(css, /\.customize__input \{[^}]*user-select: text/, "text can be selected in a field though not on the sheet");
 });
 

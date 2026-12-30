@@ -112,8 +112,8 @@
 .customize__row:focus-within .customize__label { text-decoration: underline; text-decoration-thickness: calc(var(--u) * 0.4); }
 
 /*
- * The names, under the picture: a label and a field each, the message under it when it cannot be kept. The field's type is never under 16px,
- * so Safari on an iPhone does not zoom the page in when it is tapped.
+ * The names, under the picture: a label and a field each, the message under it when it cannot be kept. What is typed is in the pixel font, as a
+ * name is written on the map. The field's type is never under 16px, so Safari on an iPhone does not zoom the page in when it is tapped.
  */
 .customize__names { grid-area: names; display: flex; flex-direction: column; gap: calc(var(--u) * 1); align-self: start; }
 .customize__names [hidden] { display: none; }
@@ -125,7 +125,7 @@
   min-width: calc(var(--u) * 30);
   min-height: calc(var(--u) * 7);
   padding: calc(var(--u) * 0.4) calc(var(--u) * 1.5);
-  font: max(16px, calc(var(--u) * 3.6)) / 1.2 var(--font);
+  font: max(16px, calc(var(--u) * 5.4)) / 1 var(--font-label);
   color: var(--ink);
   background: var(--paper-light);
   border: calc(var(--u) * 0.4) solid var(--sketch);
