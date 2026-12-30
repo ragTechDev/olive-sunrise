@@ -97,9 +97,8 @@
   .dialogue-box { bottom: calc(var(--scale, 4) * 42px); }
 }
 
-/* Held sideways the window is short, and the picture is zoomed in: the box sits near the bottom (the buttons are at the right, beside it, and the
-   stick is on the left), and the speaker's portrait is drawn smaller, so the whole of it fits above the box and none is cut off. */
-@media (pointer: coarse) and (orientation: landscape) {
-  .dialogue-box { bottom: 12px; }
-  .dialogue-box > .dialogue-box__figure { --scale: 2.5; }
-}
+/* A phone held sideways has a short window and the short screen's larger zoom (`data-zoom="short"`, set from src/fit.ts; the Duo and tablets
+   turned keep their upright zoom and so the layout above): the box sits near the bottom (the buttons are at the right, beside it, and the stick
+   is on the left), and the speaker's portrait is drawn smaller, so the whole of it fits above the box and none is cut off. */
+:root[data-zoom="short"] .dialogue-box { bottom: 12px; }
+:root[data-zoom="short"] .dialogue-box > .dialogue-box__figure { --scale: 2.5; }
