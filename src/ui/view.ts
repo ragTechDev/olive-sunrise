@@ -1,3 +1,4 @@
+import type { VisibleArea } from "@ragtechdev/pixel-engine";
 import * as textEn from "./text.ts";
 import { byInput, format, plural } from "../story/tokens.ts";
 import * as calendarEn from "../content/calendar.ts";
@@ -419,6 +420,14 @@ const rowView = (
         next: format(playerText.NEXT, { row: label })
     };
 };
+
+/**
+ * Where the customization sheet goes while a phone's on-screen keyboard is open: the part of the window the keyboard leaves (`watchVisibleArea`),
+ * in whole CSS pixels, and whether the keyboard is open. With the keyboard closed it is the whole window, so the sheet is laid out as before.
+ */
+export function keyboardFit(area: VisibleArea): { readonly top: string; readonly height: string; readonly keyboard: boolean } {
+    return { top: `${Math.round(area.top)}px`, height: `${Math.round(area.height)}px`, keyboard: area.keyboard };
+}
 
 export function customizeView(
     state: CustomizeState,

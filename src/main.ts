@@ -154,7 +154,14 @@ if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => refit()).obs
 // touches on itself (TouchPad.ts), so tapping its arrows quickly is not a double tap to zoom.
 const never = (event: Event) => event.preventDefault();
 for (const type of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(type, never);
-document.addEventListener("touchmove", never, { passive: false });
+// A pan is let through only inside a sheet that scrolls itself (`[data-scrolls]`, such as the customization screen), never on the page.
+document.addEventListener(
+    "touchmove",
+    (event) => {
+        if (!(event.target instanceof Element && event.target.closest("[data-scrolls]"))) event.preventDefault();
+    },
+    { passive: false }
+);
 document.addEventListener(
     "touchstart",
     (event) => {

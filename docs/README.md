@@ -44,7 +44,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/8 |
 | S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
-| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 7/8 |
+| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 8/9 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | specced | 5/6 |
@@ -171,7 +171,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-money | [System: Money (cash and digital coins)](systems/money.md) | built | – |
 | S-notice | [System: Notice (receiving an item, unlocking an achievement)](systems/notice.md) | built | – |
 | S-phone | [System: Phone (the clock and the wallet)](systems/phone.md) | built | – |
-| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 7/8 |
+| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 8/9 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
