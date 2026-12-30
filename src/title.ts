@@ -4,6 +4,7 @@ import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
 import { isWide } from "./systems/title/rules.ts";
+import { createHandOver } from "./title-keys.ts";
 import type { Ctx } from "./world/types.ts";
 
 /** The zoom and the picture's size in game pixels, as `src/fit.ts` works them out for the window. */
@@ -74,22 +75,33 @@ export function runTitle(host: TitleHost): Promise<void> {
             window.removeEventListener("resize", onResize);
             window.removeEventListener("orientationchange", onTurn);
             window.removeEventListener("keydown", onKey);
+            window.removeEventListener("keyup", onKeyUp);
+            window.removeEventListener("blur", onBlur);
             observer?.disconnect();
             screen.remove();
             canvas.removeAttribute("aria-hidden");
             resolve();
         };
-        const screen = TitleScreen(hud, done);
+        // A key that chooses leaves once it is released, so its keyup and auto-repeat stay here and never reach the game (src/title-keys.ts).
+        const handOver = createHandOver(done);
+        const screen = TitleScreen(hud, () => handOver.leave());
         // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
         screen.wide(isWide(fit.view));
         const onKey = (event: KeyboardEvent) => {
+            if (handOver.waiting) return event.preventDefault();
             if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
             if (["Enter", "Space", "KeyZ"].includes(event.code)) {
                 event.preventDefault();
-                done();
+                handOver.leave(event.code);
             }
         };
+        const onKeyUp = (event: KeyboardEvent) => {
+            if (handOver.up(event.code)) event.preventDefault();
+        };
+        const onBlur = () => handOver.blur();
         window.addEventListener("keydown", onKey);
+        window.addEventListener("keyup", onKeyUp);
+        window.addEventListener("blur", onBlur);
         screen.show(titleView(touch));
     });
 }

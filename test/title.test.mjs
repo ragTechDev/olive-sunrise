@@ -6,6 +6,7 @@ import { NOUR_LOOK, playerChoice, playerLook, setPlayerChoice } from "../src/pla
 import { choiceIn } from "../src/saves.ts";
 import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera } from "../src/systems/title/rules.ts";
 import { titleView } from "../src/ui/title-view.ts";
+import { createHandOver } from "../src/title-keys.ts";
 import { fit } from "../src/fit.ts";
 import { titleBackdrop } from "../src/places/index.ts";
 import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
@@ -132,4 +133,34 @@ test("the sign is the game's name from the words, and the keys are not shown on 
     assert.ok(keys.keys.length > 0);
     assert.equal(titleView(true).keys, "");
     assert.match(keys.picture, /^Nour and her neighbours/, "the picture's words name her by the chosen name");
+});
+
+test("a key that leaves the title leaves it only once released, so its repeats and keyup never reach the game", () => {
+    let left = 0;
+    const handOver = createHandOver(() => (left += 1));
+    assert.equal(handOver.waiting, false);
+    handOver.leave("Space");
+    assert.equal(left, 0, "not while Space is still down");
+    assert.equal(handOver.waiting, true, "its auto-repeat is the title's");
+    assert.equal(handOver.up("ArrowLeft"), true, "another key's release is kept too");
+    assert.equal(left, 0);
+    handOver.leave("KeyZ");
+    handOver.leave();
+    assert.equal(left, 0, "nothing else leaves while it waits");
+    assert.equal(handOver.up("Space"), true, "the chosen key's release is the title's, not the game's");
+    assert.equal(left, 1);
+    assert.equal(handOver.waiting, false);
+    assert.equal(handOver.up("Space"), false);
+    handOver.leave();
+    handOver.blur();
+    assert.equal(left, 1, "it leaves once");
+
+    let clicked = 0;
+    createHandOver(() => (clicked += 1)).leave();
+    assert.equal(clicked, 1, "a click or a tap leaves at once");
+    let blurred = 0;
+    const lost = createHandOver(() => (blurred += 1));
+    lost.leave("Enter");
+    lost.blur();
+    assert.equal(blurred, 1, "a window that loses the focus may never hear the key come up");
 });
