@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fit, MIN_TILES, SHORT_SCREEN } from "../src/fit.ts";
+import { readFileSync } from "node:fs";
+import { fit, MIN_TILES, SHORT_SCREEN, shortSideways } from "../src/fit.ts";
 
 // The window fit (docs/systems/window-fit.md): the zoom and the view, in game pixels, for each window the game is played in.
 const TILE = 16;
@@ -76,16 +77,28 @@ test("a phone held sideways keeps its doubled zoom and its view exactly, with or
     assert.ok(showsTheLeast(fit(turned(IPHONE), side(IPHONE))));
 });
 
-test("a phone held upright keeps the desktop rule's zoom, and the keyboard coming up does not change it", () => {
+test("a phone held upright keeps the desktop rule's zoom", () => {
     for (const screen of [IPHONE, PRO_MAX]) {
         const f = fit(whole(screen), up(screen));
         assert.deepEqual(f, fit(whole(screen)), `${screen.width}x${screen.height}`);
         assert.ok(covers(whole(screen), f));
     }
     assert.deepEqual(fit(whole(IPHONE), up(IPHONE)), { scale: 3, view: { width: 130, height: 282 } });
-    // The keyboard leaves a window wider than tall, but the screen is still upright: neither the doubling nor a fit to the window.
-    assert.equal(fit({ width: 390, height: 420 }, up(IPHONE)).scale, 3, "iOS, upright with the keyboard up");
-    assert.equal(fit({ width: 360, height: 340 }, up(ANDROID)).scale, fit(whole(ANDROID), up(ANDROID)).scale, "Android, the keyboard up");
+});
+
+// iOS Safari and Chrome on Android lay the keyboard over the page (it shrinks only the visual viewport, and the page is 100dvh), so the window
+// the fit reads keeps its size while typing. A browser that does shrink the window under the keyboard leaves it wider than tall while the screen
+// is still upright: it is never doubled as if turned, and is fitted as part of the screen, showing at least the least.
+test("a window left wider than tall by a keyboard is never doubled, and still shows the least", () => {
+    for (const [win, held] of [
+        [{ width: 390, height: 420 }, up(IPHONE)],
+        [{ width: 360, height: 340 }, up(ANDROID)]
+    ]) {
+        const f = fit(win, held);
+        const name = `${win.width}x${win.height}`;
+        assert.ok(f.scale <= fit(whole(held.screen), held).scale, `${name}: not doubled`);
+        assert.ok(covers(win, f) && showsTheLeast(f), `${name}: ${tiles(f)} tiles`);
+    }
 });
 
 test("a small phone is never zoomed out by turning it", () => {
@@ -116,7 +129,9 @@ test("a window that is only part of its touch screen is fitted to itself and sti
     for (const [win, held] of [
         [{ width: 320, height: 1180 }, up(IPAD)], // iPad Split View, a third of the screen
         [{ width: 375, height: 820 }, side(IPAD)],
-        [{ width: 800, height: 600 }, side({ width: 1080, height: 1920 })] // a window on a touch laptop
+        [{ width: 800, height: 600 }, side({ width: 1080, height: 1920 })], // a window on a touch laptop
+        [{ width: 412, height: 450 }, up({ width: 412, height: 915 })], // Android's split screen, upright: full width, half height
+        [{ width: 820, height: 500 }, up(IPAD)] // iPad Stage Manager: full width, short
     ]) {
         const f = fit(win, held);
         const name = `${win.width}x${win.height}`;
@@ -143,4 +158,24 @@ test("desktops are unchanged: the zoom follows the height alone", () => {
         assert.equal(f.scale, scale, `${win.width}x${win.height}`);
         assert.ok(covers(win, f));
     }
+});
+
+test("the page's short-screen layout follows the short screen's zoom, not the window's shape", () => {
+    assert.equal(shortSideways(turned(IPHONE), side(IPHONE)), true);
+    assert.equal(shortSideways({ width: 844, height: 340 }, side(IPHONE)), true, "the toolbars showing");
+    assert.equal(shortSideways(turned(SE), side(SE)), true);
+    for (const [win, held] of [
+        [turned(OUTER), side(OUTER)],
+        [turned(INNER), side(INNER)],
+        [turned(IPAD), side(IPAD)],
+        [whole(IPHONE), up(IPHONE)],
+        [{ width: 390, height: 420 }, up(IPHONE)],
+        [{ width: 375, height: 820 }, side(IPAD)]
+    ])
+        assert.equal(shortSideways(win, held), false, `${win.width}x${win.height}`);
+    assert.equal(shortSideways(turned(IPHONE)), false, "a desktop");
+    const css = readFileSync(new URL("../src/ui/TouchPad.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(css, /:root\[data-zoom="short"\] \.dialogue-box \{/);
+    assert.doesNotMatch(css, /orientation: landscape\) \{\s*\.dialogue-box/, "the dialogue box does not key on the window's shape");
+    assert.match(readFileSync(new URL("../src/main.ts", import.meta.url), "utf8"), /shortSideways\(win, touch\)/);
 });
