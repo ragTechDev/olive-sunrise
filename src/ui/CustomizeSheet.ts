@@ -1,6 +1,7 @@
 import { avatarFrame, type AvatarConfig, type Facing } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import {
+    confirmChoice,
     DEFAULT_GENDER,
     DEFAULT_PICK,
     GENDERS,
@@ -16,8 +17,10 @@ import {
     type LookControlId,
     type LookPick,
     type LookTab,
+    type NameProblem,
     type PlayerChoice
 } from "../player/index.ts";
+import { defaultCampName, defaultPlayerName } from "../story/tokens.ts";
 import { isTouch } from "../touch.ts";
 import { el } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
@@ -29,7 +32,7 @@ import "./CustomizeSheet.css";
 export interface CustomizeOptions {
     readonly onConfirm: (choice: PlayerChoice) => void;
     readonly onBack: () => void;
-    /** What the screen starts at: a choice made before (its look and gender), or Nour. */
+    /** What the screen starts at: a choice made before (its look, gender and names), or Nour. */
     readonly initial?: PlayerChoice;
     /** Whether to word the hints for a touch screen; the device's own answer when left out. */
     readonly touch?: boolean;
@@ -66,9 +69,10 @@ const button = (parent: HTMLElement, className: string, text: string): HTMLButto
 
 /**
  * The customization screen (docs/systems/player-choice.md): paper over the page with a picture that follows the choices, the choice of playing Nour
- * or someone of the player's own, and for their own, tabs of rows (arrows to step through a control's values, or a slider for a length) and Begin
- * and Back. It holds the pick while the player chooses; Begin puts it in use with `setPlayerChoice` and hands it to `onConfirm`. Keys typed here
- * never reach the game.
+ * or someone of the player's own, and for their own, tabs of rows (arrows to step through a control's values, or a slider for a length), their
+ * name (for their own) and the tent city's, and Begin and Back. It holds the pick and the names while the player chooses; Begin checks the names,
+ * and only when they can be kept puts the choice in use with `setPlayerChoice` and hands it to `onConfirm`. Otherwise a message shows beside each
+ * field that is wrong, and nothing changes. Names are only ever text (`value`, `textContent`). Keys typed here never reach the game.
  */
 export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): CustomizeSheetHandle {
     const startOwn = !!options.initial && !isNour(options.initial);
@@ -124,6 +128,57 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
     const rowsBox = el("div", "customize__rows", panel);
     rowsBox.setAttribute("role", "tabpanel");
     const aside = el("p", "customize__aside", panel);
+
+    // The names: plain text fields with their defaults in them, the message for each beside it. The attributes are for a phone's keyboard: a
+    // capital at each word, no correcting a name into another word, and the return key moving on.
+    const defaults = { name: defaultPlayerName(), camp: defaultCampName() };
+    const namesBox = el("div", "customize__names", body);
+    const field = (key: "name" | "camp", label: string, value: string, last: boolean) => {
+        const box = el("label", "customize__field", namesBox);
+        el("span", "customize__label", box).textContent = label;
+        const input = el("input", "customize__input", box);
+        input.type = "text";
+        input.name = key;
+        input.value = value;
+        input.maxLength = view0.names.max * 2;
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.dir = "auto";
+        input.enterKeyHint = last ? "done" : "next";
+        input.setAttribute("autocapitalize", "words");
+        input.setAttribute("autocorrect", "off");
+        const message = el("span", "customize__problem", box);
+        message.id = `customize-${key}-problem`;
+        message.setAttribute("aria-live", "polite");
+        input.setAttribute("aria-describedby", message.id);
+        return { box, input, message };
+    };
+    const fields = {
+        name: field(
+            "name",
+            customizeView({ ...state, mode: "own" }, touch).names.name?.label ?? "",
+            options.initial?.name ?? defaults.name,
+            false
+        ),
+        camp: field("camp", view0.names.camp.label, options.initial?.camp ?? defaults.camp, true)
+    };
+    el("p", "customize__note customize__names-note", namesBox).textContent = view0.names.note;
+    let problems: { name?: NameProblem; camp?: NameProblem } = {};
+    /** The fields shown now, in order: no name of their own while Nour is chosen. */
+    const shownFields = () => (state.mode === "own" ? [fields.name, fields.camp] : [fields.camp]);
+    const typed = () => ({ ...(state.mode === "own" ? { name: fields.name.input.value } : {}), camp: fields.camp.input.value });
+    const chosen = (): PlayerChoice => (state.mode === "nour" ? { look: NOUR_LOOK } : { look: lookOf(state.pick), gender: state.gender });
+    const showNames = () => {
+        if (state.mode === "nour") problems = { camp: problems.camp };
+        const view = customizeView(state, touch, problems);
+        fields.name.box.hidden = !view.names.name;
+        for (const key of ["name", "camp"] as const) {
+            const { box, input, message } = fields[key];
+            message.textContent = view.names[key]?.problem ?? "";
+            input.setAttribute("aria-invalid", String(Boolean(problems[key])));
+            box.classList.toggle("customize__field--wrong", Boolean(problems[key]));
+        }
+    };
 
     const actions = el("div", "customize__actions", body);
     const back = button(actions, "customize__button", view0.back);
@@ -236,6 +291,7 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
                 box?.querySelector<HTMLElement>(`[data-part="${part}"]:not(:disabled)`) ?? box?.querySelector<HTMLElement>("[data-part]")
             )?.focus();
         }
+        showNames();
         repaint();
     };
     const update = (change: Partial<CustomizeState>) => {
@@ -247,12 +303,26 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
     asOwn.addEventListener("click", () => update({ mode: "own" }));
 
     const finish = () => {
-        const { look: _look, gender: _gender, ...names } = options.initial ?? {};
-        const choice: PlayerChoice =
-            state.mode === "nour" ? { ...names, look: NOUR_LOOK } : { ...names, look: lookOf(state.pick), gender: state.gender };
-        setPlayerChoice(choice);
-        options.onConfirm(choice);
+        const result = confirmChoice(chosen(), typed(), defaults);
+        if (!result.ok) {
+            problems = result.problems;
+            showNames();
+            fields[problems.name ? "name" : "camp"].input.focus();
+            return;
+        }
+        problems = {};
+        showNames();
+        setPlayerChoice(result.choice);
+        options.onConfirm(result.choice);
     };
+    // Once a field has been found wrong, its message follows the typing, so it goes as soon as the name can be kept.
+    for (const key of ["name", "camp"] as const)
+        fields[key].input.addEventListener("input", () => {
+            if (!problems[key]) return;
+            const result = confirmChoice(chosen(), typed(), defaults);
+            problems = { ...problems, [key]: result.ok ? undefined : result.problems[key] };
+            showNames();
+        });
     back.addEventListener("click", () => options.onBack());
     confirm.addEventListener("click", finish);
 
@@ -272,6 +342,21 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
         const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
         const vertical = e.key === "ArrowUp" || e.key === "ArrowDown";
         const by = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
+        const firstField = shownFields()[0]?.input;
+        if (target instanceof HTMLInputElement && target.type === "text") {
+            // In a field the keys are the field's: the arrows move the caret, and return goes on to the next field, then begins.
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const list = shownFields().map((f) => f.input);
+                const next = list[list.indexOf(target) + 1];
+                if (next) next.focus();
+                else finish();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                options.onBack();
+            }
+            return;
+        }
         if (e.key === "Escape") {
             e.preventDefault();
             options.onBack();
@@ -292,13 +377,11 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
             const list = rowEls();
             const at = box ? list.indexOf(box) : -1;
             let to: HTMLElement | null | undefined;
-            if (box) to = at + by >= 0 ? (list[at + by] ? mainOf(list[at + by]) : confirm) : state.mode === "own" ? selectedTab() : asOwn;
-            else if (target && who.contains(target) && by > 0) to = state.mode === "own" ? selectedTab() : confirm;
-            else if (target && tabs.contains(target)) to = by > 0 ? (list[0] ? mainOf(list[0]) : confirm) : asOwn;
-            else if ((target === confirm || target === back) && by < 0) {
-                const last = list.at(-1);
-                to = state.mode === "own" ? (last ? mainOf(last) : selectedTab()) : asNour;
-            }
+            if (box)
+                to = at + by >= 0 ? (list[at + by] ? mainOf(list[at + by]) : firstField) : state.mode === "own" ? selectedTab() : asOwn;
+            else if (target && who.contains(target) && by > 0) to = state.mode === "own" ? selectedTab() : firstField;
+            else if (target && tabs.contains(target)) to = by > 0 ? (list[0] ? mainOf(list[0]) : firstField) : asOwn;
+            else if ((target === confirm || target === back) && by < 0) to = shownFields().at(-1)?.input;
             if (to) {
                 e.preventDefault();
                 to.focus();

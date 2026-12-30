@@ -7,6 +7,7 @@ export {
     cleanChoice,
     cleanLook,
     cleanName,
+    confirmChoice,
     controlApplies,
     DEFAULT_GENDER,
     DEFAULT_PICK,
@@ -17,6 +18,7 @@ export {
     LOOK_CONTROLS,
     LOOK_TABS,
     lookOf,
+    nameProblem,
     pickForGender,
     pickOf,
     playerChoice,
@@ -27,11 +29,13 @@ export {
     setPlayerChoice,
     startPick,
     stepPick,
+    type Confirmed,
     type Gender,
     type LookControl,
     type LookControlId,
     type LookPick,
     type LookTab,
+    type NameProblem,
     type PlayerChoice
 } from "./rules.ts";
 

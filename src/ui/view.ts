@@ -20,8 +20,10 @@ import {
     type Gender,
     type LookControlId,
     type LookPick,
-    type LookTab
+    type LookTab,
+    type NameProblem
 } from "../player/rules.ts";
+import { NAME_MAX } from "../player/tuning.ts";
 
 const text = words(textEn);
 const calendar = words(calendarEn);
@@ -360,6 +362,11 @@ export interface LookControlView {
     readonly next: string;
 }
 
+export interface NameFieldView {
+    readonly label: string;
+    readonly problem: string;
+}
+
 /** What the customization screen shows, with no DOM. */
 export interface CustomizeView {
     readonly title: string;
@@ -374,6 +381,16 @@ export interface CustomizeView {
     readonly rows: readonly LookControlView[];
     /** A line in place of the hair's rows while they are under a headscarf. */
     readonly aside?: string;
+    /**
+     * The name fields: what each is called and the message beside it when Begin found it cannot be kept ("" when it can). The player's own
+     * name is asked for only while they make someone of their own; Nour's is the story's.
+     */
+    readonly names: {
+        readonly name?: NameFieldView;
+        readonly camp: NameFieldView;
+        readonly note: string;
+        readonly max: number;
+    };
     readonly confirm: string;
     readonly back: string;
     readonly keys: string;
@@ -403,8 +420,13 @@ const rowView = (
     };
 };
 
-export function customizeView(state: CustomizeState, touch: boolean): CustomizeView {
+export function customizeView(
+    state: CustomizeState,
+    touch: boolean,
+    problems: { readonly name?: NameProblem; readonly camp?: NameProblem } = {}
+): CustomizeView {
     const own = state.mode === "own";
+    const problem = (p: NameProblem | undefined) => (p ? format(playerText.NAME_PROBLEMS[p] ?? p, { max: NAME_MAX }) : "");
     const effective = effectivePick(state.pick);
     const covered = effective.scarf === "on";
     const label = (id: LookControlId) => (id === "accessoryColor" && !covered ? playerText.TIE_COLOUR : (playerText.CONTROLS[id] ?? id));
@@ -422,6 +444,12 @@ export function customizeView(state: CustomizeState, touch: boolean): CustomizeV
         tabs: LOOK_TABS.map((id) => ({ id, label: playerText.TABS[id] ?? id, selected: id === state.tab })),
         rows: own ? (state.tab === "body" ? [gender, ...controls] : controls) : [],
         ...(own && state.tab === "hair" && covered ? { aside: playerText.UNDER_SCARF } : {}),
+        names: {
+            ...(own ? { name: { label: playerText.NAME_LABEL, problem: problem(problems.name) } } : {}),
+            camp: { label: playerText.CAMP_LABEL, problem: problem(problems.camp) },
+            note: format(playerText.NAMES_NOTE, { max: NAME_MAX }),
+            max: NAME_MAX
+        },
         confirm: playerText.CONFIRM,
         back: playerText.BACK,
         keys: byInput(playerText.KEYS, touch)

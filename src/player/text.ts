@@ -186,6 +186,19 @@ export const VALUES: Readonly<Record<string, Readonly<Record<string, Message>>>>
     shoeColor: { ...COLOURS }
 };
 
+/** The name fields, each with its default already in it: the player's own (not while Nour is chosen) and the tent city's. */
+export const NAME_LABEL: Message = "Name";
+export const CAMP_LABEL: Message = "The tent city";
+/** Under the fields. */
+export const NAMES_NOTE: Message = "Letters of any script, up to {max}.";
+
+/** Beside a name field when Begin finds it cannot be kept. Short: the field and what is in it stay as they are. */
+export const NAME_PROBLEMS: Readonly<Record<string, Message>> = {
+    empty: "A name, please.",
+    long: "At most {max} letters.",
+    letters: "Only letters, with spaces, apostrophes or hyphens between them."
+};
+
 /** Shown on the Hair tab while the hair is under a headscarf. */
 export const UNDER_SCARF: Message = "The hair is under the headscarf.";
 
@@ -198,6 +211,6 @@ export const BACK: Message = "Back";
 
 /** At the foot of the screen: how to choose. */
 export const KEYS: ByInput = {
-    touch: "Tap a tab, then the arrows or the sliders.",
+    touch: "Tap a tab, then the arrows or the sliders, or a name to write one.",
     keys: "Up and down pick a row, left and right change it · Esc goes back"
 };

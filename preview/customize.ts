@@ -44,7 +44,11 @@ const bar = document.createElement("output");
 bar.style.cssText =
     "position:fixed;top:4px;left:4px;z-index:10;font:12px ui-monospace,monospace;color:#fff8;max-width:98vw;white-space:pre-wrap";
 document.body.append(bar);
-const said = (what: string, choice?: PlayerChoice) => (bar.textContent = choice ? `${what}: ${JSON.stringify(choice)}` : what);
+// The look is left out, to keep the line short: the picture shows it.
+const said = (what: string, choice?: PlayerChoice) =>
+    (bar.textContent = choice
+        ? `${what}: name ${JSON.stringify(choice.name ?? "(default)")}, camp ${JSON.stringify(choice.camp ?? "(default)")}, gender ${choice.gender ?? "(default)"}`
+        : what);
 
 if (params.has("grid")) {
     const px = Number(params.get("px")) || 3;
