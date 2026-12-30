@@ -3,21 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import { createSaves, AUTO } from "../src/saves.ts";
-import {
-    advance,
-    clearOne,
-    enterHome,
-    findHome,
-    heapCount,
-    play,
-    reachYard,
-    rubbleBlocks,
-    settle,
-    speakTo,
-    talk,
-    tap,
-    walk
-} from "./helpers.mjs";
+import { advance, clearOne, enterHome, findHome, heapCount, play, reachYard, rubbleBlocks, settle, talk, tap, walk } from "./helpers.mjs";
 
 /** A stand-in for the browser's localStorage. */
 const storage = () => {
@@ -213,24 +199,17 @@ test("the stages after Salma open at their step: the give-out, Mazen's dusk, the
 });
 
 /**
- * Where each ready-made stage of Chapter 1 opens (docs/story/chapters/ch1/stages.md says the same): the room, Nour's tile and the way she
+ * Where each ready-made stage of Chapter 1 opens (`met` is who she has talked to by then) (docs/story/chapters/ch1/stages.md says the same): the room, Nour's tile and the way she
  * faces, and what starts the stage's scene from there. `start` presses A on the person or thing in front of her (or makes the one move the
- * moment needs) and checks that the scene began. A stage with no `start` is a moment that is not begun by a press (the second morning).
+ * moment needs) and checks that the scene began. A stage with no `start` is a start point, not begun by a press (`camp`, `give-out` and
+ * `day2-morning`).
  */
 const PLACES = [
-    {
-        name: "camp",
-        room: "camp",
-        tile: [6, 8],
-        facing: "down",
-        // The gossip trail: Dalia, the first neighbour by the family tent, only guesses who has the map.
-        start: (w) => {
-            speakTo(w, "dalia");
-            assert.equal(w.story.errand, "ask", "still asking");
-        }
-    },
+    // A start point, not a press: just out of the tent, the gossip trail is any neighbour she walks up to.
+    { name: "camp", met: [], room: "camp", tile: [6, 8], facing: "down" },
     {
         name: "huda",
+        met: [],
         room: "blue",
         tile: [3, 4],
         facing: "up",
@@ -242,6 +221,7 @@ const PLACES = [
     },
     {
         name: "kettle",
+        met: ["huda"],
         room: "camp",
         tile: [9, 11],
         facing: "up",
@@ -254,6 +234,7 @@ const PLACES = [
     },
     {
         name: "battery",
+        met: ["huda", "yousef", "sami"],
         room: "camp",
         tile: [27, 10],
         facing: "up",
@@ -265,6 +246,7 @@ const PLACES = [
     },
     {
         name: "station",
+        met: ["huda", "yousef", "sami"],
         room: "camp",
         tile: [9, 18],
         facing: "down",
@@ -279,6 +261,7 @@ const PLACES = [
     },
     {
         name: "cardboard",
+        met: ["huda", "yousef", "sami", "mazen"],
         room: "camp",
         tile: [20, 7],
         facing: "down",
@@ -290,6 +273,7 @@ const PLACES = [
     },
     {
         name: "pencil",
+        met: ["huda", "yousef", "sami", "mazen"],
         room: "school",
         tile: [5, 4],
         facing: "up",
@@ -302,6 +286,7 @@ const PLACES = [
     },
     {
         name: "copy-map",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "blue",
         tile: [3, 4],
         facing: "up",
@@ -315,6 +300,7 @@ const PLACES = [
     },
     {
         name: "map",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "camp",
         tile: [23, 5],
         facing: "down",
@@ -325,6 +311,7 @@ const PLACES = [
     },
     {
         name: "fig-lane",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "house",
         tile: [9, 13],
         facing: "up",
@@ -332,6 +319,7 @@ const PLACES = [
     },
     {
         name: "house-found",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "house",
         tile: [13, 8],
         facing: "up",
@@ -339,6 +327,7 @@ const PLACES = [
     },
     {
         name: "before-book",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "house",
         tile: [15, 8],
         facing: "up",
@@ -349,6 +338,7 @@ const PLACES = [
     },
     {
         name: "after-salma",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "house",
         tile: [15, 6],
         facing: "up",
@@ -363,14 +353,17 @@ const PLACES = [
     },
     {
         name: "aid-open",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "camp",
         tile: [21, 17],
         facing: "up",
         start: (w) => pressA(w, "dalia")
     },
-    { name: "give-out", room: "camp", tile: [21, 17], facing: "up" },
+    // A start point, not a press: the bag is to be taken home, or the copper sold to Mazen first, both a walk away.
+    { name: "give-out", met: ["huda", "yousef", "sami", "mazen", "amal"], room: "camp", tile: [21, 17], facing: "up" },
     {
         name: "mazen-dusk",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "camp",
         tile: [9, 18],
         facing: "down",
@@ -382,6 +375,7 @@ const PLACES = [
     },
     {
         name: "light-going",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "camp",
         tile: [9, 18],
         facing: "down",
@@ -394,6 +388,7 @@ const PLACES = [
     },
     {
         name: "bedtime",
+        met: ["huda", "yousef", "sami", "mazen", "amal"],
         room: "tent",
         tile: [6, 3],
         facing: "right",
@@ -402,7 +397,8 @@ const PLACES = [
             assert.ok(w.story.dialogue.line?.choices, "she is asked whether to go to bed");
         }
     },
-    { name: "day2-morning", room: "tent", tile: [5, 4], facing: "right" }
+    // A start point, not a press: the second day begins as she wakes.
+    { name: "day2-morning", met: ["huda", "yousef", "sami", "mazen", "amal"], room: "tent", tile: [5, 4], facing: "right" }
 ];
 
 /** Presses A on what is in front of her and checks that someone (`who`, if named) starts to speak. */
@@ -426,8 +422,19 @@ test("every ready-made stage of Chapter 1 opens in the room and at the tile wher
         .filter((f) => f.endsWith(".json"))
         .map((f) => f.slice(0, -5));
     assert.deepEqual(PLACES.map((p) => p.name).sort(), made.sort(), "a place for every stage");
-    for (const { name, room, tile, facing, start } of PLACES) {
+    for (const { name, met, room, tile, facing, start } of PLACES) {
         const w = await openStage(name);
+        // Only the neighbours the arc has had her talk to by then have spoken with her: walking her to the stage's place never makes A land on
+        // someone strolling by (Salma's heart is given in Fig Lane without a chat, so she is only in the hearts).
+        const { hearts, chatDay } = w.story.snapshot().state;
+        assert.deepEqual(Object.keys(chatDay).sort(), [...met].sort(), `${name}: who she has talked to`);
+        assert.deepEqual(
+            Object.keys(hearts)
+                .filter((id) => id !== "salma")
+                .sort(),
+            [...met].sort(),
+            `${name}: whose trust she has`
+        );
         advance(w, 120); // the neighbours take their places, and any mark she makes on arriving fades
         assert.equal(w.story.busy, false, `${name}: quiet`);
         assert.equal(w.place(), room, `${name}: the room`);
