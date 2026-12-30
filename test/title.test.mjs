@@ -4,7 +4,8 @@ import test from "node:test";
 import { LOOK_OF } from "../src/npcs/index.ts";
 import { NOUR_LOOK, playerChoice, playerLook, setPlayerChoice } from "../src/player/index.ts";
 import { choiceIn } from "../src/saves.ts";
-import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera } from "../src/systems/title/rules.ts";
+import { GATHERING, GATHERING_REACH, WAVER, gatheringAt, idleAt, isWide, titleCamera, titleLayout } from "../src/systems/title/rules.ts";
+import { COLUMN_GAP, COLUMN_WIDE } from "../src/systems/title/tuning.ts";
 import { titleView } from "../src/ui/title-view.ts";
 import { createHandOver } from "../src/title-keys.ts";
 import { fit } from "../src/fit.ts";
@@ -89,14 +90,29 @@ test("the sign's layout is decided only in code, from the same view the gatherin
     assert.match(css, /\.title-screen\[data-wide\]/);
     // Upright and on a desktop, the buttons stand just under the gathering's feet, which the code passes in, not at the bottom of the page.
     assert.match(css, /\.title-screen__menu\s*\{[^}]*top:\s*calc\(var\(--feet/);
-    assert.match(
-        readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"),
-        /screen\.wide\(isWide\(fit\.view\), gatheringAt\(fit\.view\)\.y \/ fit\.view\.height\)/
-    );
+    assert.match(readFileSync(new URL("../src/title.ts", import.meta.url), "utf8"), /screen\.layout\(titleLayout\(fit\.view\)\)/);
+    assert.match(css, /\.title-screen\[data-wide\] \.title-screen__head\s*\{[^}]*right:\s*calc\(\(1 - var\(--column-end/);
     // 19:10 exactly is not wide, for the gathering and so for the sign: it stays in the middle, under the sign at the top.
     const { view } = fit({ width: 1900, height: 1000 });
     assert.equal(isWide(view), false);
     assert.equal(gatheringAt(view).x, Math.round(view.width / 2));
+});
+
+test("in a wide window the sign and the buttons stand just left of the gathering, and the two together sit near the middle", () => {
+    for (const [win, phoneLandscape] of WINDOWS) {
+        const { view } = fit(win, phoneLandscape);
+        if (!isWide(view)) continue;
+        const at = gatheringAt(view);
+        const layout = titleLayout(view);
+        const end = layout.columnEnd * view.width;
+        const left = at.x - GATHERING_REACH.half;
+        assert.equal(layout.wide, true);
+        assert.ok(end < left && left - end <= COLUMN_GAP + 1, `${win.width}x${win.height}: the column ends just left of the people`);
+        // The column and the gathering, as one block, have about as much picture on their left as on their right.
+        const start = end - COLUMN_WIDE;
+        const right = view.width - (at.x + GATHERING_REACH.half);
+        assert.ok(Math.abs(start - right) <= 2, `${win.width}x${win.height}: ${start} left, ${right} right`);
+    }
 });
 
 test("the backdrop covers every window, with no bare strip of page", () => {

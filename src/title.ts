@@ -3,7 +3,7 @@
 import { paintTitle } from "./render/title.ts";
 import { TitleScreen } from "./ui/TitleScreen.ts";
 import { titleView } from "./ui/title-view.ts";
-import { gatheringAt, isWide } from "./systems/title/rules.ts";
+import { titleLayout } from "./systems/title/rules.ts";
 import { createHandOver } from "./title-keys.ts";
 import type { Ctx } from "./world/types.ts";
 
@@ -56,7 +56,7 @@ export function runTitle(host: TitleHost): Promise<void> {
             if (next.scale === fit.scale && next.view.width === fit.view.width && next.view.height === fit.view.height) return;
             fit = next;
             size();
-            screen.wide(isWide(fit.view), gatheringAt(fit.view).y / fit.view.height);
+            screen.layout(titleLayout(fit.view));
         };
         let pending = 0;
         const onResize = () => {
@@ -86,7 +86,7 @@ export function runTitle(host: TitleHost): Promise<void> {
         const handOver = createHandOver(done);
         const screen = TitleScreen(hud, () => handOver.leave());
         // The layout is decided here, from the same view the picture is drawn for, never by a media query of its own.
-        screen.wide(isWide(fit.view), gatheringAt(fit.view).y / fit.view.height);
+        screen.layout(titleLayout(fit.view));
         const onKey = (event: KeyboardEvent) => {
             if (handOver.waiting) return event.preventDefault();
             if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
