@@ -1,18 +1,20 @@
-// Numbers for stamina, shown as olives (docs/systems/stamina.md). Nour begins the day hungry; her mother's bread fills her.
-export const MAX_STAMINA = 10;
-export const STAMINA_START = 2;
+// Numbers for stamina, in percent of full (docs/systems/stamina.md). Nour begins the day hungry; her mother's bread fills her.
+export const MAX_STAMINA = 100;
+export const STAMINA_START = 20;
 /** What her mother's bread fills her to: 65%, never full, for there is little food and nobody in the camp is ever quite full. */
-export const FIRST_MEAL = 6.5;
-/** Olives a piece of rubble costs to clear. */
-export const RUBBLE_COST = 1;
+export const FIRST_MEAL = 65;
+/** Stamina a piece of rubble costs to clear. */
+export const RUBBLE_COST = 10;
 /** Seconds it takes to eat: a chew is a third of a second. */
 export const EAT_SECONDS = 2.4;
+/** Stamina fills while she eats in steps of this much. */
+export const EAT_STEP = 5;
 
 // How tired she looks (docs/systems/stamina.md). There is no meter: the body shows it. Stamina is checked from the top down, fatigue from the bottom up.
-/** She wipes her brow at or below this many olives, stoops at WORN_AT, and sits down when still at SPENT_AT. */
-export const TIRED_AT = 5;
-export const WORN_AT = 3;
-export const SPENT_AT = 1;
+/** She wipes her brow at or below this much stamina, stoops at WORN_AT, and sits down when still at SPENT_AT. */
+export const TIRED_AT = 50;
+export const WORN_AT = 30;
+export const SPENT_AT = 10;
 /** Fatigue is 0 to 10. She holds her head and shakes it from WEARY_AT, and is drained (blue, sitting, heavy work waits for sleep) from DRAINED_AT. */
 export const MAX_FATIGUE = 10;
 export const WEARY_AT = 3;
@@ -23,7 +25,7 @@ export const FAINT_FATIGUE = 2;
 /** She goes down (a slow fall) and lies for this many seconds in all after she passes out; then she is carried to the cot in the medical tent and wakes the next morning. */
 export const FAINT_SECONDS = 6;
 /** What a night's sleep does: it brings stamina up to MORNING_STAMINA (never full) and takes only part of the fatigue off. */
-export const MORNING_STAMINA = 8;
+export const MORNING_STAMINA = 80;
 export const SLEEP_FATIGUE_RELIEF = 4;
 
 /**

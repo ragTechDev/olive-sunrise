@@ -40,7 +40,7 @@ export interface StoryState {
     /** The phone's low and flat battery have been mentioned. */
     lowSaid: boolean;
     flatSaid: boolean;
-    /** Nour's stamina, in olives (docs/systems/stamina.md): food fills it, heavy work spends it. */
+    /** Nour's stamina, in percent of full (docs/systems/stamina.md): food fills it, heavy work spends it. */
     stamina: number;
     /** How worn out she is from days of hard work (docs/systems/stamina.md): sleep takes only part of it off. Nothing on screen shows the number. */
     fatigue: number;
@@ -51,7 +51,7 @@ export interface StoryState {
     beat: { kind: "tired" | "worn" | "spent" | "weary" | "drained"; time: number } | undefined;
     /** The bread her mother passes her at the start of the day, until the game has drawn it. */
     breadHandoff: "mother" | undefined;
-    /** Nour is eating, so her stamina is filling: seconds left, and how many in all, and the olives it runs from and to. */
+    /** Nour is eating, so her stamina is filling: seconds left, and how many in all, and the stamina it runs from and to. */
     eating: { left: number; total: number; from: number; to: number } | undefined;
     /** The shelter's give-out: open (the table is set and the queue is out), and whether Nour has had her share and delivered the bag. */
     aidOpen: boolean;

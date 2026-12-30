@@ -1,7 +1,7 @@
 // The shelter's give-out and the family's morning meal (docs/systems/shelter-aid.md): in the afternoon the table is set and the neighbours queue; Dalia
 // gives Nour a bowl (she eats it there) and a bag for her family; she carries the bag to her mother; the next morning the whole family sits to a meal
 // before the day begins. Nothing here can be missed for good: a neighbour brings the bag if she never came, and the meal is had either way.
-import { AID_CLOSE, AID_OPEN, BOWL_OLIVES, NEVER_FULL } from "./tuning.ts";
+import { AID_CLOSE, AID_OPEN, BOWL_STAMINA, NEVER_FULL } from "./tuning.ts";
 import * as textEn from "./text.ts";
 import { MORNING_STAMINA } from "../stamina/tuning.ts";
 import type { StoryContext } from "../../story/context.ts";
@@ -29,7 +29,7 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
                 return true;
             }
             say(text.DALIA_SERVE, () => {
-                const to = Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BOWL_OLIVES));
+                const to = Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BOWL_STAMINA));
                 eat(to, () => {
                     add(s, "food-bag");
                     s.aidServed = true;
@@ -48,7 +48,7 @@ export function aidStep({ s, clock, dialogue, say, note }: StoryContext, eat: (t
             say([...(bag ? text.MOTHER_BAG : []), ...(bread ? text.MOTHER_BREAD : [])]);
             return true;
         },
-        /** She wakes in the family tent already holding her mother's bread, and eats it (no one speaks): her olives fill. What she still carried goes to the family's table. */
+        /** She wakes in the family tent already holding her mother's bread, and eats it (no one speaks): her stamina fills. What she still carried goes to the family's table. */
         morningMeal() {
             if (dialogue.active) return;
             take(s, "food-bag");

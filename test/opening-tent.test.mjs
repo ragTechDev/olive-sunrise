@@ -339,7 +339,7 @@ test("No closes the go-to-bed question and she is free to play on", () => {
     assert.equal(w.story.clock.day, 1, "and the night does not take her");
 });
 
-test("at wake-up she already holds the bread and eats it with no dialogue: the olives refill then, not at sleep", () => {
+test("at wake-up she already holds the bread and eats it with no dialogue: her stamina refills then, not at sleep", () => {
     const w = createWorld();
     toMattress(w);
     tap(w, "a");
@@ -355,10 +355,10 @@ test("at wake-up she already holds the bread and eats it with no dialogue: the o
         if (w.story.busy && w.story.dialogue.complete) pressA(w); // the go-to-bed question: Yes, frame by frame so the eating is seen
     }
     assert.equal(w.story.clock.day, 2);
-    assert.ok(before < 8, `the night alone does not feed her (had ${before})`);
+    assert.ok(before < 80, `the night alone does not feed her (had ${before})`);
     assert.ok(ate, "the eating animation plays at wake-up");
     assert.equal(spoke, false, "no one speaks in the morning");
-    assert.ok(w.story.stamina >= 8, "and the olives are refilled");
+    assert.ok(w.story.stamina >= 80, "and her stamina is refilled");
     advance(w, 60);
     assert.equal(w.story.busy, false, "no dialogue follows");
 });
@@ -402,14 +402,14 @@ test("the low sun never lays shadows flat along the ground: it is never due east
 
 test("her mother passes her bread, Nour eats it by herself, and she straightens so she learns what food does", () => {
     const w = createWorld();
-    assert.equal(w.story.stamina, 2, "a fifth of her strength");
+    assert.equal(w.story.stamina, 20, "a fifth of her strength");
     assert.equal(w.story.body.tiredness, "worn", "she starts the day hungry, and stoops with it: there is no meter to show it");
     let ateStooped = false;
     leaveTent(w, () => {
-        if (w.story.eating && w.story.stamina === 2 && w.story.body.tiredness === "worn") ateStooped = true;
+        if (w.story.eating && w.story.stamina === 20 && w.story.body.tiredness === "worn") ateStooped = true;
     });
     assert.equal(ateStooped, true, "she is still stooped as she begins to eat");
-    assert.equal(w.story.stamina, 6.5, "and she fills to 65%: there is little food, and nobody here is ever quite full");
+    assert.equal(w.story.stamina, 65, "and she fills to 65%: there is little food, and nobody here is ever quite full");
     assert.equal(w.story.body.tiredness, "fine", "she stands straight again");
     assert.equal(w.story.eating, false);
     assert.equal(w.story.phase, "errand");
@@ -430,7 +430,7 @@ test("while she eats she stays where she is, and her strength rises a little at 
     assert.ok(seen.length > 20, "it takes a few seconds");
     assert.ok(
         seen.every((v, i) => i === 0 || v >= seen[i - 1]),
-        "the olives only rise"
+        "her stamina only rises"
     );
     assert.ok(new Set(seen).size > 3, "a little at a time, not all at once");
 });

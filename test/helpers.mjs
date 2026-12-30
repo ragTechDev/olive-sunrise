@@ -165,13 +165,13 @@ export const leaveTent = (w, watch) => {
     tap(w, "a");
     assert.equal(w.story.pamphletOpen, false);
     talk(w); // her mother tells her to eat
-    // Her mother passes her bread, it flies across and Nour eats it by herself: the olives fill.
+    // Her mother passes her bread, it flies across and Nour eats it by herself: her stamina fills.
     assert.equal(w.story.phase, "tent", "she sets out only once she has eaten");
     for (let i = 0; i < 600 && !w.story.busy; i += 1) {
         advance(w);
         watch?.();
     }
-    assert.equal(w.story.stamina, 6.5, "65%: there is little food, so she is never quite full");
+    assert.equal(w.story.stamina, 65, "65%: there is little food, so she is never quite full");
     talk(w);
     assert.equal(w.story.phase, "errand");
 };

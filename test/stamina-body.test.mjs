@@ -9,21 +9,21 @@ import { BEAT_FRAMES, BEAT_FRAME_SECONDS, DRAINED_AT, FAINT_SECONDS, MAX_FATIGUE
 const fresh = () => createContext(() => false);
 
 test("her body shows how spent she is, from fine to sitting down", () => {
-    assert.deepEqual([10, 6.5, 5, 3, 1, 0].map(tirednessOf), ["fine", "fine", "tired", "worn", "spent", "spent"]);
+    assert.deepEqual([100, 65, 50, 30, 10, 0].map(tirednessOf), ["fine", "fine", "tired", "worn", "spent", "spent"]);
     assert.deepEqual([0, 2, 3, 5, 6, 10].map(wearOf), ["none", "none", "weary", "weary", "drained", "drained"]);
 });
 
 test("heavy work spends strength, and wears her once she is spent", () => {
     const { s } = fresh();
-    s.stamina = 4;
+    s.stamina = 40;
     s.fatigue = 0;
-    spend(s, 1);
+    spend(s, 10);
     assert.equal(s.fatigue, 0, "not yet spent: no wear");
-    spend(s, 1);
-    spend(s, 1);
-    assert.equal(s.stamina, 1);
+    spend(s, 10);
+    spend(s, 10);
+    assert.equal(s.stamina, 10);
     assert.equal(s.fatigue, 1, "spent: it begins to wear her");
-    spend(s, 5);
+    spend(s, 50);
     assert.equal(s.stamina, 0, "never below nothing");
     assert.ok(s.fatigue <= MAX_FATIGUE);
 });
@@ -46,12 +46,12 @@ test("with nothing left she passes out, lies her time where she fell, and the sc
 
 test("worn out over days, heavy work waits for sleep, and sleep takes only part of it off", () => {
     const { s } = fresh();
-    s.stamina = 8;
+    s.stamina = 80;
     s.fatigue = DRAINED_AT;
     assert.equal(stopsWork(s), "worn-out");
-    s.stamina = 1;
+    s.stamina = 10;
     sleepOff(s);
-    assert.equal(s.stamina, 1, "sleep alone feeds nobody: her mother does that at wake-up");
+    assert.equal(s.stamina, 10, "sleep alone feeds nobody: her mother does that at wake-up");
     wakeFed(s);
     assert.equal(s.stamina, MORNING_STAMINA, "strength comes back, never to full");
     assert.ok(s.fatigue > 0 && s.fatigue < DRAINED_AT, "some of it stays: a few hard days in a row catch up");
@@ -65,11 +65,11 @@ test("a state is acted out once, when it is reached, and not again", () => {
     const ctx = fresh();
     const { s } = ctx;
     const step = staminaStep(ctx);
-    s.stamina = 6.5;
+    s.stamina = 65;
     s.fatigue = 0;
     step.tick(0.1);
     assert.equal(s.beat, undefined, "fine: nothing to show");
-    s.stamina = 5; // the threshold
+    s.stamina = 50; // the threshold
     step.tick(0.1);
     assert.equal(s.beat?.kind, "tired", "reached: she wipes her brow");
     const seconds = BEAT_FRAMES.tired * BEAT_FRAME_SECONDS;
@@ -77,12 +77,12 @@ test("a state is acted out once, when it is reached, and not again", () => {
     assert.equal(s.beat, undefined, "and it is over");
     for (let t = 0; t < 20; t += 0.1) step.tick(0.1);
     assert.equal(s.beat, undefined, "it does not come round again on a timer");
-    s.stamina = 3;
+    s.stamina = 30;
     step.tick(0.1);
     assert.equal(s.beat?.kind, "worn", "the next step is its own");
-    s.stamina = 6.5; // she eats
+    s.stamina = 65; // she eats
     for (let t = 0; t < 10; t += 0.1) step.tick(0.1);
-    s.stamina = 5;
+    s.stamina = 50;
     step.tick(0.1);
     assert.equal(s.beat?.kind, "tired", "after food it can happen again, once");
 });
@@ -91,10 +91,10 @@ test("a state reached while she walks waits until she stands still, and getting 
     const ctx = fresh();
     const { s } = ctx;
     const step = staminaStep(ctx);
-    s.stamina = 6;
+    s.stamina = 60;
     step.tick(0.1);
     step.stand(false);
-    s.stamina = 5;
+    s.stamina = 50;
     step.tick(0.1);
     for (let t = 0; t < 5; t += 0.1) step.tick(0.1);
     assert.equal(s.beat?.time, 0, "walking, the acting has not begun");
@@ -102,7 +102,7 @@ test("a state reached while she walks waits until she stands still, and getting 
     step.tick(1);
     assert.ok(s.beat.time > 0.9, "standing, it plays");
     s.beat = undefined;
-    s.stamina = 8;
+    s.stamina = 80;
     step.tick(0.1);
     assert.equal(s.beat, undefined, "eating is not acted out");
 });
@@ -111,7 +111,7 @@ test("worn out over days is acted out once too, and passing out is not a second 
     const ctx = fresh();
     const { s } = ctx;
     const step = staminaStep(ctx);
-    s.stamina = 8;
+    s.stamina = 80;
     step.tick(0.1);
     s.fatigue = 3;
     step.tick(0.1);
@@ -147,10 +147,10 @@ test("while a tired animation plays she cannot be walked, and she faces front", 
     const at = (o) => (o && typeof o === "object" ? (o.stamina !== undefined ? o : Object.values(o).map(at).find(Boolean)) : undefined);
     const state = at(saved);
     assert.ok(state, "the save holds her strength");
-    state.stamina = 6.5;
+    state.stamina = 65;
     assert.equal(w.load(JSON.stringify(saved)), true);
     advance(w, 5);
-    state.stamina = 2;
+    state.stamina = 20;
     state.seen = { tiredness: "fine", wear: "none" };
     assert.equal(w.load(JSON.stringify(saved)), true);
     w.game.input.press("right");
@@ -173,10 +173,10 @@ test("a state reached while something else is going on waits for it, then is act
     const ctx = fresh();
     const { s } = ctx;
     const step = staminaStep(ctx);
-    s.stamina = 6;
+    s.stamina = 60;
     step.tick(0.1);
     step.free(false); // a find is flying to her hands, or a scene is changing
-    s.stamina = 5;
+    s.stamina = 50;
     for (let t = 0; t < 5; t += 0.1) step.tick(0.1);
     assert.equal(s.beat, undefined, "it waits for what her action brought");
     step.free(true);
@@ -222,7 +222,7 @@ test("passing out in the yard: she is carried to the cot in the medical tent and
     assert.equal(w.place(), "medical", "carried to the medical tent");
     assert.equal(w.story.body.fainted, false);
     assert.equal(w.story.clock.day, day + 1, "the day is gone");
-    assert.ok(w.story.stamina >= 8, "a night's rest");
+    assert.ok(w.story.stamina >= 80, "a night's rest");
     assert.equal(w.story.cleared, cleared, "her work is kept");
     assert.equal(w.story.busy, true, "she says where she is");
     assert.equal(w.story.dialogue.line.text, WAKE[1].text, "after the mark, Hiba says where she is");
@@ -256,4 +256,26 @@ test("the medical tent has a door in the camp, a doctor and two nurses inside, a
     advance(w, 5);
     settle(w);
     assert.equal(w.place(), "camp", "and out again through the gap");
+});
+
+test("stamina is in percent, and every cost, threshold and meal lands at the same fraction of full as it did in olives (out of 10)", async () => {
+    const stamina = await import("../src/systems/stamina/tuning.ts");
+    const aid = await import("../src/systems/aid/tuning.ts");
+    const trade = await import("../src/systems/trade/tuning.ts");
+    assert.equal(stamina.MAX_STAMINA, 100);
+    // The values as they were in olives, out of 10: the balance the game was tuned to.
+    const olives = [
+        [stamina.STAMINA_START, 2],
+        [stamina.FIRST_MEAL, 6.5],
+        [stamina.RUBBLE_COST, 1],
+        [stamina.TIRED_AT, 5],
+        [stamina.WORN_AT, 3],
+        [stamina.SPENT_AT, 1],
+        [stamina.MORNING_STAMINA, 8],
+        [aid.BOWL_STAMINA, 3],
+        [aid.NEVER_FULL, 8],
+        [trade.BREAD_STAMINA, 4]
+    ];
+    for (const [now, was] of olives) assert.equal(now / stamina.MAX_STAMINA, was / 10, `${now}% was ${was} olives`);
+    assert.equal(stamina.EAT_STEP / stamina.MAX_STAMINA, 0.5 / 10, "a meal fills in the same steps as half an olive");
 });

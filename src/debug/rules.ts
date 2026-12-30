@@ -107,11 +107,11 @@ export const setHearts = (save: DebugSave, who: string, hearts: number): Edit =>
         s.heartsShown = true;
     });
 
-/** Her stamina in olives; it also stands her up and ends a meal. */
-export const setStamina = (save: DebugSave, olives: number): Edit =>
+/** Her stamina in percent of full; it also stands her up and ends a meal. */
+export const setStamina = (save: DebugSave, percent: number): Edit =>
     edit(save, (s) => {
-        if (!whole(olives, 0, MAX_STAMINA)) return `Stamina must be a whole number from 0 to ${MAX_STAMINA}.`;
-        s.stamina = olives;
+        if (!whole(percent, 0, MAX_STAMINA)) return `Stamina must be a whole number from 0 to ${MAX_STAMINA}.`;
+        s.stamina = percent;
         s.fainted = undefined;
         s.eating = undefined;
     });

@@ -147,7 +147,7 @@ export interface Story {
     readonly skills: readonly string[];
     /** What Nour has been given, by count. */
     readonly items: Readonly<Record<string, number>>;
-    /** Nour's stamina, in olives, out of `maxStamina`. */
+    /** Nour's stamina, in percent, out of `maxStamina`. */
     readonly stamina: number;
     readonly maxStamina: number;
     /** How worn out she is from days of work, out of 10. Never shown as a number: see `body`. */
@@ -158,7 +158,7 @@ export interface Story {
     heroStill(still: boolean): void;
     /** Nothing else is going on (no talking, no hand-over, no fade): a tired state she has reached may be acted out now. */
     heroFree(free: boolean): void;
-    /** Nour is eating: she chews, with the food in her hand, and her olives fill. */
+    /** Nour is eating: she chews, with the food in her hand, and her stamina fills. */
     readonly eating: boolean;
     /** Her mother has just passed her bread. Read once. */
     takeBreadHandoff(): "mother" | undefined;
@@ -336,7 +336,7 @@ export interface Story {
     stashHint(who: string): boolean;
     /** What is in the box, by id. */
     readonly boxed: Readonly<Record<string, number>>;
-    /** Too tired to clear rubble (no olives left): she rests and the pile waits. */
+    /** Too tired to clear rubble (no stamina left): she rests and the pile waits. */
     tired(): boolean;
     /** The shelter's give-out is open: the table is set and the neighbours are queueing. */
     readonly aidOpen: boolean;

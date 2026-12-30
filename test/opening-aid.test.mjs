@@ -51,8 +51,8 @@ test("a bowl on the spot (never to full) and a bag to carry; her mother fills th
     chat(w, "dalia");
     advance(w, 200);
     for (let i = 0; i < 20 && w.story.busy; i += 1) talk(w);
-    assert.ok(w.story.stamina > before, "the bowl fills the olives");
-    assert.ok(w.story.stamina <= 8, "never completely full");
+    assert.ok(w.story.stamina > before, "the bowl fills her stamina");
+    assert.ok(w.story.stamina <= 80, "never completely full");
     assert.equal(w.story.items["food-bag"], 1, "and a bag for home");
     assert.equal(w.story.carrying, "bag");
     assert.ok(

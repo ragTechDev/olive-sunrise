@@ -52,8 +52,8 @@ test("the panel shows the game as it is: phase, errand, map, time, body, phone, 
 
 test("an edit changes the running game at once: hearts, stamina, phone, items, cash and coins", () => {
     const { w } = open("camp");
-    assert.equal(apply(w, (s) => rules.setStamina(s, 7)).ok, true);
-    assert.equal(w.story.stamina, 7);
+    assert.equal(apply(w, (s) => rules.setStamina(s, 70)).ok, true);
+    assert.equal(w.story.stamina, 70);
     assert.equal(apply(w, (s) => rules.setHearts(s, "huda", 3)).ok, true);
     assert.equal(w.story.relationships.find((r) => r.id === "huda")?.hearts, 3);
     assert.equal(apply(w, (s) => rules.setPhone(s, { state: "held", charge: 40 })).ok, true);
@@ -92,8 +92,8 @@ test("a request the story does not allow is refused with a message, and the game
         (s) => rules.setHour(s, 23),
         (s) => rules.setHearts(s, "nobody", 1),
         (s) => rules.setHearts(s, "huda", 9),
-        (s) => rules.setStamina(s, 11),
-        (s) => rules.setStamina(s, 1.5),
+        (s) => rules.setStamina(s, 101),
+        (s) => rules.setStamina(s, 15.5),
         (s) => rules.setPhone(s, { state: "lost", charge: 10 }),
         (s) => rules.setPhone(s, { state: "held", charge: 101 }),
         (s) => rules.setCash(s, -1),
