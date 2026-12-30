@@ -1,5 +1,5 @@
 // Dev-only: the customization screen on its own (docs/systems/player-choice.md), so it can be iterated on without the title scene. Open
-// http://localhost:5173/preview/customize.html while `pnpm dev` runs. `?touch` zooms as a phone does held sideways; `?grid` shows every
+// http://localhost:5173/preview/customize.html while `pnpm dev` runs. `?touch` zooms as a touch screen does; `?grid` shows every
 // value of every control instead, side by side, for the designer: on Nour, with her headscarf off for the hair and the clothes (so every value
 // is open), and each gender's start at the top. Not part of the build (only index.html is).
 import { avatarFrame } from "@ragtechdev/pixel-sprites";
@@ -30,8 +30,7 @@ const params = new URLSearchParams(location.search);
 applyTheme(document.documentElement);
 const zoom = () => {
     const win = { width: innerWidth, height: innerHeight };
-    const phone = (params.has("touch") || isTouch()) && win.width > win.height;
-    document.documentElement.style.setProperty("--scale", String(fit(win, phone).scale));
+    document.documentElement.style.setProperty("--scale", String(fit(win, params.has("touch") || isTouch()).scale));
 };
 zoom();
 addEventListener("resize", zoom);

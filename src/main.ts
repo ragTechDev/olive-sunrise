@@ -39,7 +39,7 @@ const page = document.querySelector("main") ?? document.body;
 const size = () => {
     const box = page.getBoundingClientRect();
     const win = { width: Math.round(box.width) || window.innerWidth, height: Math.round(box.height) || window.innerHeight };
-    return fitView(win, isTouch() && win.width > win.height);
+    return fitView(win, isTouch());
 };
 const params = new URLSearchParams(window.location.search);
 // Ready-made stages (dev/stages/<chapter>/*.json, made by `pnpm stages`): `?stage=ch1/fig-lane` opens the game as Nour arrives in Fig Lane (docs/story/chapters/<chapter>/stages.md lists them all). Dev only: the
