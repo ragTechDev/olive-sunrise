@@ -279,3 +279,32 @@ test("stamina is in percent, and every cost, threshold and meal lands at the sam
     for (const [now, was] of olives) assert.equal(now / stamina.MAX_STAMINA, was / 10, `${now}% was ${was} olives`);
     assert.equal(stamina.EAT_STEP / stamina.MAX_STAMINA, 0.5 / 10, "a meal fills in the same steps as half an olive");
 });
+
+test("a meal that starts or ends off the steps of the fill never dips below where it began nor goes past where it ends", () => {
+    for (const [from, to] of [
+        [51, 80],
+        [83, 100],
+        [78, 83]
+    ]) {
+        const ctx = fresh();
+        const { s } = ctx;
+        const step = staminaStep(ctx);
+        s.stamina = from;
+        step.eat(to);
+        const seen = [];
+        for (let t = 0; t < 5 && s.eating; t += 0.05) {
+            step.tick(0.05);
+            seen.push(s.stamina);
+        }
+        assert.ok(
+            seen.every((v, i) => v >= from && v <= to && (i === 0 || v >= seen[i - 1])),
+            `${from} to ${to}: only rises, within the meal (${seen.join(" ")})`
+        );
+        assert.equal(s.stamina, to);
+        if (from === 51)
+            assert.ok(
+                seen.every((v) => tirednessOf(v) === "fine"),
+                "51 never touches tired mid-meal"
+            );
+    }
+});

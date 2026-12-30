@@ -142,8 +142,9 @@ export function staminaStep({ s, say }: StoryContext) {
             if (!e) return;
             e.left = Math.max(0, e.left - dt);
             const done = 1 - e.left / e.total;
-            // In steps of EAT_STEP, so the fill is seen in a few even steps.
-            s.stamina = Math.round((e.from + (e.to - e.from) * done) / EAT_STEP) * EAT_STEP;
+            // In steps of EAT_STEP, so the fill is seen in a few even steps, never past where the meal starts or ends (a start off the steps).
+            const step = Math.round((e.from + (e.to - e.from) * done) / EAT_STEP) * EAT_STEP;
+            s.stamina = Math.min(Math.max(e.from, e.to), Math.max(Math.min(e.from, e.to), step));
             if (e.left > 0) return;
             s.stamina = e.to;
             s.eating = undefined;
