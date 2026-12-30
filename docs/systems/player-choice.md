@@ -70,4 +70,4 @@ Each gender's start: a woman is Nour; a man has short swept hair, no scarf, a bl
 - [x] Gender, and the words that follow it (`{they}`, `{their}`, `{child}`, `{sibling}`...)
 - [x] The name fields on the customization screen, with their checks and messages
 - [x] The name fields and Begin kept above a phone's on-screen keyboard (#118)
-- [ ] New game opening the customization screen (`customize` in `src/main.ts`)
+- [x] New game opening the customization screen (`fromTitle` in `src/new-game.ts`, called by `src/main.ts`)

@@ -35,7 +35,7 @@ code: src/systems/title/
 - **New game** is always offered. With no save it starts at once. With a save it first asks, on a paper sheet like the settings sheet's (`src/ui/SettingsSheet.ts`): "No" is under the cursor first; Yes erases the save and starts a new game; No (or Esc) returns to the title scene with the save kept.
 - **Continue** is offered only when there is an auto save. It loads that save where it was kept. A save that cannot be read (damaged, or from a version the game no longer reads: `readableSave` in `src/world/save.ts`) still shows Continue; choosing it says so in a short line and leaves New game under the cursor, and Continue cannot be chosen again.
 - The cursor starts on Continue when there is a save, otherwise on New game. Buttons that cannot be chosen are not offered (no save) or shown as unavailable (an unreadable one).
-- **The hand-over to the customization screen:** New game, once allowed, calls one function in `src/main.ts` (`customize`). Until the customization screen is built (#51 to #53) it keeps the default choice and the opening starts exactly as `?new` does.
+- **The hand-over to the customization screen:** New game, once allowed, opens the customization screen over the gathering (`fromTitle` in `src/new-game.ts`, with `CustomizeSheet` mounted by `src/main.ts`). Begin puts the choice in use, erases the save and starts the opening; Back shows the title scene again with the save, and its look and names, as they were.
 
 ## Build status
 - [x] The backdrop, the gathering and the sign; the plain address opens on it, and it refits

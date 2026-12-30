@@ -1,7 +1,7 @@
 import { attachKeyboard, start } from "@ragtechdev/pixel-engine/dom";
 import { setFavicon } from "./favicon.ts";
 import { createWorld } from "./world/index.ts";
-import { choiceIn, clearSave, createSaves, saveStatus } from "./saves.ts";
+import { choiceIn, createSaves, saveStatus } from "./saves.ts";
 import { setPlayerChoice } from "./player/index.ts";
 import { startFrom } from "./start.ts";
 import { isTouch } from "./touch.ts";
@@ -9,7 +9,9 @@ import { fit as fitView } from "./fit.ts";
 import { applyTheme } from "./theme.ts";
 import { mountUi } from "./ui/index.ts";
 import { mountPaperFilters } from "./ui/paper.ts";
+import { CustomizeSheet } from "./ui/CustomizeSheet.ts";
 import { runTitle } from "./title.ts";
+import { fromTitle } from "./new-game.ts";
 import { setLocale } from "./i18n/load.ts";
 import { words } from "./i18n/index.ts";
 import * as uiTextEn from "./ui/text.ts";
@@ -54,16 +56,33 @@ if (opening.kind === "title") {
     setPlayerChoice(choiceIn(window.localStorage, opening.slot));
     mountPaperFilters();
 }
-// New game from the title scene, once any save is erased: the hand-over to the customization screen (#51 to #53, docs/systems/player-choice.md),
-// which is to resolve once the player has confirmed a look and names. Until it is built the default choice is kept and the opening starts exactly
-// as `?new` does.
-const customize = async (): Promise<void> => setPlayerChoice({});
+// New game from the title scene opens the customization screen (docs/systems/player-choice.md) over the gathering, and the opening starts once
+// the player has pressed Begin (the choice already put in use by the screen). The save is erased only then: Back goes to the title scene again
+// with the save as it was, so changing one's mind never loses a game.
+const customize = (): Promise<boolean> =>
+    new Promise((resolve) => {
+        const sheet = CustomizeSheet(hud, {
+            onConfirm: () => {
+                sheet.destroy();
+                resolve(true);
+            },
+            onBack: () => {
+                sheet.destroy();
+                resolve(false);
+            },
+            touch: isTouch()
+        });
+        sheet.focus();
+    });
 const titled =
-    opening.kind === "title" ? await runTitle({ canvas, hud, page, size, touch: isTouch() }, saveStatus(window.localStorage)) : undefined;
-if (titled === "new") {
-    clearSave(window.localStorage);
-    await customize();
-}
+    opening.kind === "title"
+        ? await fromTitle({
+              title: () => runTitle({ canvas, hud, page, size, touch: isTouch() }, saveStatus(window.localStorage)),
+              customize,
+              storage: window.localStorage,
+              slot: opening.slot
+          })
+        : undefined;
 
 let fit = size();
 const world = createWorld(fit.view, isTouch);
