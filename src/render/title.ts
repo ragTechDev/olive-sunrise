@@ -18,6 +18,7 @@ import { GATHERING, SPOT, idleAt, titleCamera } from "../systems/title/rules.ts"
 import { TITLE_HOUR } from "../systems/title/tuning.ts";
 import { theme } from "../theme.ts";
 import type { Ctx } from "../world/types.ts";
+import { groundBeyond } from "./draw.ts";
 import { skyTint, sunAt } from "./sun.ts";
 
 let backdrop: ReturnType<typeof titleBackdrop> | undefined;
@@ -32,6 +33,8 @@ export function paintTitle(ctx: Ctx, view: { readonly width: number; readonly he
     const drawables = mapDrawables(backdrop, THEME, undefined, { edges: "soft", light: sun.light });
     const camera = titleCamera(view);
     drawRaster(ctx, drawables.ground, -camera.x, -camera.y);
+    // A window wider than the backdrop holds (wider than 32:9) gets more of the same bare ground past its edge, mirrored, as the game's rooms do.
+    groundBeyond(ctx, drawables.ground, camera, view);
 
     const people = GATHERING.flatMap((p, i) => {
         const look = LOOK_OF[p.id];

@@ -15,7 +15,9 @@ const WINDOWS = [
     [{ width: 1440, height: 900 }, false],
     [{ width: 1280, height: 720 }, false],
     [{ width: 1920, height: 1080 }, false],
+    [{ width: 2560, height: 1080 }, false],
     [{ width: 3440, height: 1440 }, false],
+    [{ width: 3840, height: 1080 }, false],
     [{ width: 844, height: 390 }, true],
     [{ width: 390, height: 844 }, false]
 ];
