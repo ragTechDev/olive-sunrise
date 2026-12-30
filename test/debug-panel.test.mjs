@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import * as rules from "../src/debug/rules.ts";
-import { groupStages, panelView, clock } from "../src/debug/view.ts";
+import { groupStages, stageOrder, stageOrders, panelView, clock } from "../src/debug/view.ts";
 import { advance } from "./helpers.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -35,6 +35,49 @@ test("the stages are grouped by chapter, in the names ?stage= takes", () => {
         rest.map((g) => g.chapter),
         ["ch2"]
     );
+});
+
+test("the stages run in story order, the order of the rows in the chapter's stages.md", () => {
+    const doc = read("docs/story/chapters/ch1/stages.md");
+    const rows = doc
+        .split("\n")
+        .map((line) => /^\|\s*`([^`]+)`/.exec(line)?.[1])
+        .filter(Boolean);
+    const paths = readdirSync(new URL("../dev/stages/ch1", import.meta.url)).map((f) => `../dev/stages/ch1/${f}`);
+    const [group] = groupStages(paths, stageOrders({ "../../docs/story/chapters/ch1/stages.md": doc }));
+    assert.deepEqual(
+        group.stages,
+        rows.filter((name) => group.stages.includes(name))
+    );
+    assert.ok(group.stages.indexOf("before-book") < group.stages.indexOf("after-salma"));
+    assert.ok(group.stages.indexOf("huda") < group.stages.indexOf("copy-map"));
+});
+
+test("stages at the same point sort alphabetically, and a stage the order does not name sorts last", () => {
+    const doc = [
+        "| Stage | Open with | Where | Covers | A new column |",
+        "|---|---|---|---|---|",
+        "| `zebra` | `?stage=ch9/zebra` | first | x | y |",
+        "| `mango`, `apple` | `?stage=ch9/mango` | together | x | y |",
+        "| `kiwi` | `?stage=ch9/kiwi` | last named | x | y |"
+    ].join("\n");
+    assert.deepEqual(
+        [...stageOrder(doc)],
+        [
+            ["zebra", 0],
+            ["mango", 1],
+            ["apple", 1],
+            ["kiwi", 2]
+        ]
+    );
+    const names = ["kiwi", "stray", "apple", "zebra", "mango", "loose"];
+    const [group] = groupStages(
+        names.map((n) => `../dev/stages/ch9/${n}.json`),
+        { ch9: stageOrder(doc) }
+    );
+    assert.deepEqual(group.stages, ["zebra", "apple", "mango", "kiwi", "loose", "stray"]);
+    const [plain] = groupStages(names.map((n) => `../dev/stages/ch9/${n}.json`));
+    assert.deepEqual(plain.stages, [...names].sort(), "with no order, alphabetically");
 });
 
 test("the panel shows the game as it is: phase, errand, map, time, body, phone, pockets, hearts and contacts", () => {
