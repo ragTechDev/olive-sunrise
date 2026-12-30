@@ -192,6 +192,19 @@ test("chapters sort by number, ch2 before ch10", () => {
     );
 });
 
+test("a row indented four spaces is not a row, an HTML comment is skipped, and the separator has the header's columns", () => {
+    const table = ["| Stage | Open with |", "|---|---|", "| `first` | x |"];
+    assert.deepEqual([...stageOrder(["    | Stage | Open with |", "    |---|---|", "    | `x` | x |"].join("\n"))], []);
+    assert.deepEqual([...stageOrder([...table, "    | `indented` | x |", "| `after` | x |"].join("\n"))], [["first", 0]]);
+    assert.deepEqual(
+        [...stageOrder(["<!--", ...table, "-->", "", "| Stage | B |", "|---|---|", "| `real` | x |"].join("\n"))],
+        [["real", 0]]
+    );
+    assert.deepEqual([...stageOrder(["<!-- a note -->", ...table].join("\n"))], [["first", 0]], "a one-line comment ends there");
+    assert.equal(stageTable(["| Stage | Open with |", "|---|", "| `first` | x |"].join("\n")).found, false, "one column short");
+    assert.equal(stageTable(["| Stage | Open with |", "|---|---|---|", "| `first` | x |"].join("\n")).found, false, "one column over");
+});
+
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
     const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
     assert.deepEqual(stageTable(twice), {
@@ -208,6 +221,7 @@ test("the docs check is told of a stage named in two rows, and of a stages.md wi
     const docs = read("scripts/docs.mjs");
     assert.match(docs, /no stage table found \(/);
     assert.match(docs, /\$\{doc\}: missing/);
+    assert.match(docs, /dirsIn\(CHAPTERS\)/, "a chapter with a stages.md but no stage folder is checked too");
     assert.match(docs, /is in the stage table but dev\/stages\/\$\{chapter\}\/\$\{name\}\.json does not exist/);
     const sameRow = ["| Stage |", "|---|", "| `camp`, `camp` |", "| `huda` |"].join("\n");
     assert.deepEqual(stageTable(sameRow).duplicates, [], "a name twice in one row is not in two rows");
