@@ -215,7 +215,6 @@ const PLACES = [
         facing: "up",
         start: (w) => {
             pressA(w, "huda");
-            talk(w);
             assert.equal(w.story.carryingKettle, true, "Huda gives her the kettle");
         }
     },
@@ -226,8 +225,7 @@ const PLACES = [
         tile: [9, 11],
         facing: "up",
         start: (w) => {
-            pressA(w);
-            talk(w);
+            pressA(w, "yousef");
             assert.equal(w.story.carryingKettle, false, "Yousef has the kettle");
             assert.equal(w.story.errand, "sami");
         }
@@ -240,7 +238,6 @@ const PLACES = [
         facing: "up",
         start: (w) => {
             pressA(w, "sami");
-            talk(w);
             assert.equal(w.story.carrying, "battery", "his battery is still hers to take to Mazen");
         }
     },
@@ -251,8 +248,7 @@ const PLACES = [
         tile: [9, 18],
         facing: "down",
         start: (w) => {
-            pressA(w);
-            talk(w);
+            pressA(w, "mazen");
             for (let i = 0; i < 300 && !w.story.busy; i += 1) advance(w); // her phone flies back to her
             talk(w);
             assert.equal(w.story.errand, "return");
@@ -279,7 +275,6 @@ const PLACES = [
         facing: "up",
         start: (w) => {
             pressA(w, "amal");
-            talk(w);
             advance(w, 60);
             assert.equal(w.story.items.pencil, 1, "a pencil lent");
         }
@@ -291,10 +286,7 @@ const PLACES = [
         tile: [3, 4],
         facing: "up",
         start: (w) => {
-            tap(w, "a");
-            advance(w, 90); // the cardboard and the pencil go to Huda
-            assert.equal(w.story.dialogue.line?.speaker, "huda");
-            talk(w);
+            pressA(w, "huda"); // the cardboard and the pencil go to her first, then she speaks
             assert.ok(w.story.copying, "they sit down to copy the map");
         }
     },
@@ -368,8 +360,7 @@ const PLACES = [
         tile: [9, 18],
         facing: "down",
         start: (w) => {
-            pressA(w, "mazen");
-            talk(w, 1);
+            pressA(w, "mazen", 1);
             assert.deepEqual(w.story.skills, ["read-battery"], "he teaches her to read a battery");
         }
     },
@@ -393,7 +384,9 @@ const PLACES = [
         tile: [6, 3],
         facing: "right",
         start: (w) => {
-            pressA(w, "nour");
+            tap(w, "a");
+            assert.equal(w.story.busy, true, "A on her mattress");
+            assert.equal(w.story.dialogue.line?.speaker, "nour");
             assert.ok(w.story.dialogue.line?.choices, "she is asked whether to go to bed");
         }
     },
@@ -401,11 +394,15 @@ const PLACES = [
     { name: "day2-morning", met: ["huda", "yousef", "sami", "mazen", "amal"], room: "tent", tile: [5, 4], facing: "right" }
 ];
 
-/** Presses A on what is in front of her and checks that someone (`who`, if named) starts to speak. */
-const pressA = (w, who) => {
+/**
+ * Presses A on what is in front of her, waits for anything she hands over to land, reads the talk through (choosing `pick`) and checks
+ * that `who` spoke in it.
+ */
+const pressA = (w, who, pick = 0) => {
     tap(w, "a");
+    for (let i = 0; i < 120 && !w.story.busy; i += 1) advance(w);
     assert.equal(w.story.busy, true, "A starts the scene");
-    if (who) assert.equal(w.story.dialogue.line?.speaker, who);
+    assert.ok(talk(w, pick).has(who), `${who} speaks`);
 };
 
 /** Presses A on the pile in front of her and watches her clear it. */
@@ -422,18 +419,17 @@ test("every ready-made stage of Chapter 1 opens in the room and at the tile wher
         .filter((f) => f.endsWith(".json"))
         .map((f) => f.slice(0, -5));
     assert.deepEqual(PLACES.map((p) => p.name).sort(), made.sort(), "a place for every stage");
-    for (const { name, met, room, tile, facing, start } of PLACES) {
+    const salmaFrom = PLACES.findIndex((p) => p.name === "after-salma");
+    for (const [index, { name, met, room, tile, facing, start }] of PLACES.entries()) {
         const w = await openStage(name);
         // Only the neighbours the arc has had her talk to by then have chatted with her or earned her trust, as the save keeps them (Salma's
-        // heart is given in Fig Lane without a chat, so she is only in the hearts). Everyone else who speaks on the way, such as a stroller
+        // heart is given in Fig Lane without a chat, so from after-salma on she is in the hearts too, and before it nowhere). Everyone else who speaks on the way, such as a stroller
         // answering an A meant for something else, is caught as the stages are made: `scripts/make-stages.mjs` records every speaker.
         const { hearts, chatDay } = w.story.snapshot().state;
         assert.deepEqual(Object.keys(chatDay).sort(), [...met].sort(), `${name}: who she has talked to`);
         assert.deepEqual(
-            Object.keys(hearts)
-                .filter((id) => id !== "salma")
-                .sort(),
-            [...met].sort(),
+            Object.keys(hearts).sort(),
+            [...met, ...(index >= salmaFrom ? ["salma"] : [])].sort(),
             `${name}: whose trust she has`
         );
         advance(w, 120); // the neighbours take their places, and any mark she makes on arriving fades

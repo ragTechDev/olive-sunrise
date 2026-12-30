@@ -47,12 +47,15 @@ export const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap"
 export const DOORWAYS = new Set(["5,7", "6,7", "13,11", "14,11", "23,4"]);
 export const open = (w, x, y) => w.canEnter(x, y) && !(w.place() === "camp" && DOORWAYS.has(`${x},${y}`));
 
-/** Turns the hero to face a way with one frame's press, moving her a pixel at most. */
+/** Turns the hero to face a way with one frame's press: she may move a step's worth of pixels, but never off her tile. */
 export const turn = (w, dir) => {
+    const tile = [w.hero.tx, w.hero.ty];
     w.game.input.press(dir);
     advance(w);
     w.game.input.release(dir);
     advance(w, 2);
+    assert.equal(w.hero.facing, dir, `she faces ${dir}`);
+    assert.deepEqual([w.hero.tx, w.hero.ty], tile, "turning leaves her on her tile");
 };
 
 /** Holds a direction until the hero has gone `pixels` that way, or can go no further. */
@@ -201,6 +204,11 @@ export const leaveTent = (w, watch) => {
 /** Walks out of the family tent through the gap in its near wall: Nour is in the camp, at the tent's door. */
 export const outside = (w) => {
     leaveTent(w);
+    stepOut(w);
+};
+
+/** Once the tent scene is over: walks out of the family tent through the gap in its near wall, into the camp at its door. */
+export const stepOut = (w) => {
     assert.equal(w.place(), "tent");
     goTo(w, 3, 4);
     walk(w, "down", 30);
@@ -246,12 +254,18 @@ export const facePerson = (w, id) => {
  * moment, by the time she is there, and someone else may answer instead: she hears them out and walks up to the one she wants again.
  */
 export const speakTo = (w, id) => {
+    assert.ok(
+        w.people().some((q) => q.id === id),
+        `${id} is here`
+    );
     let said = new Set();
     for (let tries = 0; tries < 12 && !said.has(id); tries += 1) {
         if (tries > 0) advance(w, 30);
         try {
             facePerson(w, id);
-        } catch {
+        } catch (error) {
+            // Only a way that is blocked for now is tried again.
+            if (!/nowhere to stand|a way to|got to/.test(error.message)) throw error;
             continue;
         }
         tap(w, "a");
@@ -299,7 +313,9 @@ const cardboardSide = (w, i) =>
 export const faceCardboard = (w, i, side = cardboardSide(w, i)) => {
     const [dir, dx, dy] = side;
     goTo(w, CARDBOARD[i].x + dx, CARDBOARD[i].y + dy);
-    walk(w, dir, 2); // turn to face it
+    // Two pixels towards it, not `turn`: from the middle of the tile beside it, A's reach falls just short of the piece, and the step that
+    // closes the gap can tip her feet onto its tile (the world finds her tile by her feet), so her tile is not checked here.
+    walk(w, dir, 2);
 };
 
 /**

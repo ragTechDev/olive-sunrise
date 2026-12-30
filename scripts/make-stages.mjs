@@ -29,12 +29,13 @@ import {
     heard,
     leaveBlue,
     leaveSchool,
-    outside,
+    leaveTent,
     pickCardboard,
     play,
     returnPencil,
     settle,
     speakTo,
+    stepOut,
     takePencil,
     tap,
     tileOf,
@@ -50,17 +51,11 @@ mkdirSync(out, { recursive: true });
 
 const w = createWorld();
 
-/** Who has spoken by the end of the tent opening (the family, Nour), before the first stage. */
-let opening;
-
 /**
  * Keeps the game as it is, after a moment for anything flying or fading to land. `met` is everyone outside the opening who has spoken to
  * her by now: the run fails if anyone else has (a stroller who answered an A meant for something else on the way).
  */
 const stage = (name, met) => {
-    opening ??= heard(w);
-    const since = [...heard(w)].filter((id) => !opening.has(id)).sort();
-    assert.deepEqual(since, [...met].sort(), `${name}: who has spoken to her by now`);
     settle(w);
     let text = w.save();
     for (let i = 0; i < 30 && !text; i += 1) {
@@ -68,6 +63,8 @@ const stage = (name, met) => {
         text = w.save();
     }
     if (!text) throw new Error(`not a quiet moment to keep the game at the stage "${name}"`);
+    const since = [...heard(w)].filter((id) => !opening.has(id)).sort();
+    assert.deepEqual(since, [...met].sort(), `${name}: who has spoken to her by now`);
     writeFileSync(new URL(`${name}.json`, out), `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
     console.log(`wrote dev/stages/${CHAPTER}/${name}.json`);
 };
@@ -85,7 +82,10 @@ const patiently = (go) => {
 };
 
 /** Out of the tent, in the camp, her errand ahead: nobody has been spoken to yet. */
-outside(w);
+leaveTent(w);
+/** Who has spoken by the end of the tent opening (the family, Nour): everyone a stage's `met` leaves out. */
+const opening = heard(w);
+stepOut(w);
 stage("camp", []);
 
 /** In the blue tent, in front of Huda, before she has said a word. */
