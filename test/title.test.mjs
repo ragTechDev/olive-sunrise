@@ -24,21 +24,28 @@ import { createWorld } from "../src/world/index.ts";
 import { reachYard } from "./helpers.mjs";
 import { mapTileSize, TILE_SIZE } from "@ragtechdev/pixel-sprites";
 
-// The windows the scene must read in: desktops, a phone held either way, an ultra-wide and the iPhone Duo's two screens held either way. The
-// second item says whether it is a touch screen; its screen is then the window's size, as in a home-screen web app (src/fit.ts).
+// The windows the scene must read in: desktops, a phone held either way, an ultra-wide and the iPhone Duo's two screens held either way, and a
+// phone and the Duo's outer screen with Safari's toolbars showing (a window smaller than its screen). The second item is the touch screen
+// (src/fit.ts), or nothing on a desktop.
+const IPHONE = { width: 390, height: 844 };
+const OUTER = { width: 466, height: 678 };
+const INNER = { width: 626, height: 890 };
+const held = (screen, landscape) => ({ screen, landscape });
 const WINDOWS = [
-    [{ width: 1440, height: 900 }, false],
-    [{ width: 1280, height: 720 }, false],
-    [{ width: 1920, height: 1080 }, false],
-    [{ width: 2560, height: 1080 }, false],
-    [{ width: 3440, height: 1440 }, false],
-    [{ width: 3840, height: 1080 }, false],
-    [{ width: 844, height: 390 }, true],
-    [{ width: 390, height: 844 }, true],
-    [{ width: 466, height: 678 }, true],
-    [{ width: 678, height: 466 }, true],
-    [{ width: 626, height: 890 }, true],
-    [{ width: 890, height: 626 }, true]
+    [{ width: 1440, height: 900 }],
+    [{ width: 1280, height: 720 }],
+    [{ width: 1920, height: 1080 }],
+    [{ width: 2560, height: 1080 }],
+    [{ width: 3440, height: 1440 }],
+    [{ width: 3840, height: 1080 }],
+    [{ width: 844, height: 390 }, held(IPHONE, true)],
+    [{ width: 844, height: 340 }, held(IPHONE, true)],
+    [{ width: 390, height: 844 }, held(IPHONE, false)],
+    [{ width: 466, height: 678 }, held(OUTER, false)],
+    [{ width: 678, height: 466 }, held(OUTER, true)],
+    [{ width: 678, height: 420 }, held(OUTER, true)],
+    [{ width: 626, height: 890 }, held(INNER, false)],
+    [{ width: 890, height: 626 }, held(INNER, true)]
 ];
 
 test("the gathering is Nour among her family and neighbours, everyone a person the game knows", () => {
@@ -89,14 +96,14 @@ test("the title shows the look and the names the auto save holds, read before th
 
 test("in every window the whole gathering is in the picture, on the right of a phone held sideways and in the middle otherwise", () => {
     for (const [win, touch] of WINDOWS) {
-        const { view } = fit(win, touch ? win : undefined);
+        const { view } = fit(win, touch);
         const at = gatheringAt(view);
         assert.ok(at.x - GATHERING_REACH.half >= 0 && at.x + GATHERING_REACH.half <= view.width, `${win.width}x${win.height} across`);
         assert.ok(at.y - GATHERING_REACH.up >= 0 && at.y <= view.height, `${win.width}x${win.height} down`);
         if (isWide(view)) assert.ok(at.x > view.width / 2, "a wide window keeps the left for the sign");
         else assert.equal(at.x, Math.round(view.width / 2));
     }
-    assert.equal(isWide(fit({ width: 844, height: 390 }, { width: 390, height: 844 }).view), true);
+    assert.equal(isWide(fit({ width: 844, height: 390 }, held(IPHONE, true)).view), true);
     assert.equal(isWide(fit({ width: 1440, height: 900 }).view), false);
 });
 
@@ -117,7 +124,7 @@ test("the sign's layout is decided only in code, from the same view the gatherin
 
 test("in a wide window the sign and the buttons stand just left of the gathering, and the two together sit near the middle", () => {
     for (const [win, touch] of WINDOWS) {
-        const { view } = fit(win, touch ? win : undefined);
+        const { view } = fit(win, touch);
         if (!isWide(view)) continue;
         const at = gatheringAt(view);
         const layout = titleLayout(view);
@@ -136,7 +143,7 @@ test("the backdrop covers every window, with no bare strip of page", () => {
     const map = titleBackdrop();
     const size = mapTileSize(map);
     for (const [win, touch] of WINDOWS) {
-        const { view } = fit(win, touch ? win : undefined);
+        const { view } = fit(win, touch);
         const camera = titleCamera(view);
         assert.ok(camera.x >= 0 && camera.y >= 0, `${win.width}x${win.height}`);
         assert.ok(

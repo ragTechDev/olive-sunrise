@@ -118,7 +118,7 @@ test("a short phone held sideways zooms in twice as far as the desktop rule", as
     const { fit } = await import("../src/fit.ts");
     const win = { width: 852, height: 393 };
     const desk = fit(win);
-    const phone = fit(win, { width: 393, height: 852 });
+    const phone = fit(win, { screen: { width: 393, height: 852 }, landscape: true });
     assert.equal(phone.scale, desk.scale * 2);
     assert.ok(phone.view.width * phone.scale >= win.width && phone.view.height * phone.scale >= win.height);
 });
