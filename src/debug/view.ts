@@ -14,10 +14,10 @@ export interface StageGroup {
 }
 
 /**
- * Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter. Each chapter's stages run in the order of `orders[chapter]` (from
+ * Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter. Each chapter's stages run in the order of `orders.get(chapter)` (from
  * `stageOrder`); stages at the same point, and those the order does not name, sort alphabetically, the unnamed ones last.
  */
-export function groupStages(paths: readonly string[], orders: Readonly<Record<string, ReadonlyMap<string, number>>> = {}): StageGroup[] {
+export function groupStages(paths: readonly string[], orders: ReadonlyMap<string, ReadonlyMap<string, number>> = new Map()): StageGroup[] {
     const by = new Map<string, string[]>();
     for (const path of paths) {
         const [, chapter, file] = /dev\/stages\/([^/]+)\/([^/]+)\.json$/.exec(path) ?? [];
@@ -27,18 +27,18 @@ export function groupStages(paths: readonly string[], orders: Readonly<Record<st
     return [...by]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([chapter, stages]) => {
-            const order = orders[chapter] ?? new Map<string, number>();
+            const order = orders.get(chapter) ?? new Map<string, number>();
             const at = (name: string) => order.get(name) ?? order.size;
             return { chapter, stages: stages.sort((a, b) => at(a) - at(b) || a.localeCompare(b)) };
         });
 }
 
 /** The story order of every chapter, from its `stages.md` (`../../docs/story/chapters/ch1/stages.md`) by path, as `import.meta.glob` gives them. */
-export function stageOrders(docs: Readonly<Record<string, string>>): Record<string, ReadonlyMap<string, number>> {
-    const orders: Record<string, ReadonlyMap<string, number>> = {};
+export function stageOrders(docs: Readonly<Record<string, string>>): Map<string, ReadonlyMap<string, number>> {
+    const orders = new Map<string, ReadonlyMap<string, number>>();
     for (const [path, text] of Object.entries(docs)) {
         const [, chapter] = /chapters\/([^/]+)\/stages\.md$/.exec(path) ?? [];
-        if (chapter) orders[chapter] = stageOrder(text);
+        if (chapter) orders.set(chapter, stageOrder(text));
     }
     return orders;
 }

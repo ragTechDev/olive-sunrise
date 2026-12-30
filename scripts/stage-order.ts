@@ -6,8 +6,8 @@
  * The stage table is the first table whose header's first cell is `Stage`; it ends at the first line that is not a table row. Each row's
  * first cell names the stage in backticks, and the rows run in the order the story does. Stages named in the same row fall at the same
  * point and share a place. Only the first cell is read, so a column added to the table changes nothing, and a stage named anywhere else
- * in the file is not in the order. Lines inside a fenced code block (``` or ~~~, closed by a fence of the same mark at least as long) are not read, so an example table there is not the stage
- * table. A cell is split at every `|`, so a stage name cannot hold an escaped pipe (`\|`).
+ * in the file is not in the order. Lines inside a fenced code block are not read, so an example table there is not the stage table: a
+ * fence is three or more ` or ~ after at most three spaces (a ` fence's info string holds no `), closed by the same mark at least as long. A cell is split at every `|`, so a stage name cannot hold an escaped pipe (`\|`).
  */
 export function stageOrder(markdown: string): ReadonlyMap<string, number> {
     return stageTable(markdown).order;
@@ -37,12 +37,13 @@ export function stageTable(markdown: string): StageTable {
     // same mark (` or ~), at least as long as the one that opened it.
     let fence: { mark: string; length: number } | undefined;
     const lines = markdown.split("\n").map((line) => {
-        const [, run] = /^\s*(`{3,}|~{3,})/.exec(line) ?? [];
+        const [, run, info = ""] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
         if (!fence) {
-            if (run) fence = { mark: run[0], length: run.length };
-            return run ? "" : line;
+            if (!run || (run[0] === "`" && info.includes("`"))) return line;
+            fence = { mark: run[0], length: run.length };
+            return "";
         }
-        if (run && run[0] === fence.mark && run.length >= fence.length && line.trim() === run) fence = undefined;
+        if (run && run[0] === fence.mark && run.length >= fence.length && !info.trim()) fence = undefined;
         return "";
     });
     const start = lines.findIndex((line) => cellsOf(line)?.[0].trim() === "Stage");

@@ -75,7 +75,7 @@ test("stages at the same point sort alphabetically, and a stage the order does n
     const names = ["kiwi", "stray", "apple", "zebra", "mango", "loose"];
     const [group] = groupStages(
         names.map((n) => `../dev/stages/ch9/${n}.json`),
-        { ch9: stageOrder(doc) }
+        new Map([["ch9", stageOrder(doc)]])
     );
     assert.deepEqual(group.stages, ["zebra", "apple", "mango", "kiwi", "loose", "stray"]);
     const [plain] = groupStages(names.map((n) => `../dev/stages/ch9/${n}.json`));
@@ -156,6 +156,22 @@ test("a fence closes only on its own mark, at least as long, and a row may leave
     );
 });
 
+test("a fence follows CommonMark: at most three spaces before it, and no backtick in a backtick fence's info string", () => {
+    const table = ["| Stage |", "|---|", "| `first` |"];
+    assert.deepEqual([...stageOrder(["    ```", ...table].join("\n"))], [["first", 0]], "four spaces is not a fence");
+    assert.deepEqual([...stageOrder(["   ```", ...table, "```"].join("\n"))], [], "three spaces is a fence");
+    assert.deepEqual([...stageOrder(["```inline``` text", "", ...table].join("\n"))], [["first", 0]], "a backtick in the info string");
+    assert.deepEqual([...stageOrder(["~~~ a`b", ...table, "~~~"].join("\n"))], [], "a tilde fence may hold a backtick");
+});
+
+test("stage orders are kept by chapter in a Map, so a chapter named like a prototype key is safe", () => {
+    const orders = stageOrders({ "../../docs/story/chapters/constructor/stages.md": "| Stage |\n|---|\n| `b` |\n| `a` |" });
+    const [group] = groupStages(["../dev/stages/constructor/a.json", "../dev/stages/constructor/b.json"], orders);
+    assert.deepEqual(group.stages, ["b", "a"]);
+    const [plain] = groupStages(["../dev/stages/toString/b.json", "../dev/stages/toString/a.json"]);
+    assert.deepEqual(plain.stages, ["a", "b"]);
+});
+
 test("the docs check is told of a stage named in two rows, and of a stages.md with no stage table", () => {
     const twice = ["| Stage | Open with |", "|---|---|", "| `camp` | x |", "| `huda`, `camp` | x |"].join("\n");
     assert.deepEqual(stageTable(twice), {
@@ -172,6 +188,7 @@ test("the docs check is told of a stage named in two rows, and of a stages.md wi
     const docs = read("scripts/docs.mjs");
     assert.match(docs, /no stage table found \(/);
     assert.match(docs, /\$\{doc\}: missing/);
+    assert.match(docs, /is in the stage table but dev\/stages\/\$\{chapter\}\/\$\{name\}\.json does not exist/);
     const sameRow = ["| Stage |", "|---|", "| `camp`, `camp` |", "| `huda` |"].join("\n");
     assert.deepEqual(stageTable(sameRow).duplicates, [], "a name twice in one row is not in two rows");
     assert.deepEqual(

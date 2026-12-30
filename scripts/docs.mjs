@@ -139,6 +139,10 @@ if (existsSync(STAGES)) {
             if (!table.order.has(name))
                 problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not in the stage table of docs/${doc}`);
         }
+        // And every row names a stage that exists, so the table does not keep a stage that is gone.
+        for (const name of table.order.keys())
+            if (!files.includes(`${name}.json`))
+                problems.push(`docs/${doc}: stage "${name}" is in the stage table but dev/stages/${chapter}/${name}.json does not exist`);
     }
 }
 
