@@ -1,3 +1,5 @@
+import { scrollToShow } from "@ragtechdev/pixel-engine";
+import { watchVisibleArea } from "@ragtechdev/pixel-engine/dom";
 import { avatarFrame, type AvatarConfig, type Facing } from "@ragtechdev/pixel-sprites";
 import { drawRaster } from "@ragtechdev/pixel-sprites/canvas";
 import {
@@ -24,7 +26,7 @@ import { defaultCampName, defaultPlayerName } from "../story/tokens.ts";
 import { isTouch } from "../touch.ts";
 import { el } from "./dom.ts";
 import { createPaper, fitPaper } from "./paper.ts";
-import { customizeView, type CustomizeState, type CustomizeView, type LookControlView } from "./view.ts";
+import { customizeView, keyboardFit, type CustomizeState, type CustomizeView, type LookControlView } from "./view.ts";
 import "./paper.css";
 import "./CustomizeSheet.css";
 
@@ -51,6 +53,8 @@ const FRAME = { width: 33, height: 26 } as const;
 const FACINGS: readonly Facing[] = ["down", "right"];
 /** A row with more values than this shows no dots, only the name. */
 const MAX_PIPS = 12;
+/** CSS pixels kept clear between a field being typed in (with its message) and the sheet's edge, or the on-screen keyboard. */
+const REVEAL_MARGIN = 8;
 
 const paint = (canvas: HTMLCanvasElement, look: AvatarConfig, facing: Facing) => {
     const raster = avatarFrame(look, facing);
@@ -86,6 +90,8 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
     const root = el("section", "customize", parent);
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
+    // The one place on the pinned page where a touch may scroll (main.ts lets a pan through only inside `[data-scrolls]`).
+    root.dataset.scrolls = "";
     const stopPaper = fitPaper(createPaper(root, 61, { olives: "corners" }), root);
     const body = el("div", "customize__body", root);
 
@@ -179,6 +185,27 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
             box.classList.toggle("customize__field--wrong", Boolean(problems[key]));
         }
     };
+
+    // A phone's on-screen keyboard (docs/systems/player-choice.md): the page is pinned, so the browser cannot scroll a field into view. The sheet
+    // keeps to the part of the window the keyboard leaves, and scrolls itself so the field being typed in and its message show above it.
+    const typing = () =>
+        document.activeElement instanceof HTMLInputElement &&
+        document.activeElement.type === "text" &&
+        root.contains(document.activeElement);
+    const reveal = (node: HTMLElement) => {
+        const box = node.closest<HTMLElement>(".customize__field") ?? node;
+        root.scrollTop = scrollToShow(root.getBoundingClientRect(), box.getBoundingClientRect(), root.scrollTop, REVEAL_MARGIN);
+    };
+    const stopWatching = watchVisibleArea((area) => {
+        const fit = keyboardFit(area);
+        root.style.setProperty("--area-top", fit.top);
+        root.style.setProperty("--area-height", fit.height);
+        root.classList.toggle("customize--keyboard", fit.keyboard);
+        if (typing()) reveal(document.activeElement as HTMLElement);
+    });
+    root.addEventListener("focusin", (e) => {
+        if (e.target instanceof HTMLInputElement && e.target.type === "text") reveal(e.target);
+    });
 
     const actions = el("div", "customize__actions", body);
     const back = button(actions, "customize__button", view0.back);
@@ -307,7 +334,9 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
         if (!result.ok) {
             problems = result.problems;
             showNames();
-            fields[problems.name ? "name" : "camp"].input.focus();
+            const wrong = fields[problems.name ? "name" : "camp"].input;
+            wrong.focus();
+            reveal(wrong);
             return;
         }
         problems = {};
@@ -325,6 +354,13 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
         });
     back.addEventListener("click", () => options.onBack());
     confirm.addEventListener("click", finish);
+    // Pressing Begin while typing leaves the focus in the field, so the on-screen keyboard stays open (and on the first wrong field, if any).
+    confirm.addEventListener("pointerdown", (e) => {
+        if (typing()) e.preventDefault();
+    });
+    confirm.addEventListener("mousedown", (e) => {
+        if (typing()) e.preventDefault();
+    });
 
     // The keyboard: left and right change who to play, the tab, or the row the focus is in (a slider moves by itself); up and down go between
     // the rows, the tabs and the buttons; Esc goes back. Every key stops here, so the game behind (which listens on the window) never moves the
@@ -394,6 +430,7 @@ export function CustomizeSheet(parent: HTMLElement, options: CustomizeOptions): 
         root,
         focus: () => (state.mode === "own" ? asOwn : asNour).focus(),
         destroy() {
+            stopWatching();
             stopPaper();
             root.remove();
         }

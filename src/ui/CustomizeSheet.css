@@ -2,20 +2,23 @@
  * The customization screen: one sheet of paper with the player's picture, the choice of Nour or someone of their own, tabs of rows (arrows or a
  * slider), the names, and Begin and Back. Colours and fonts come
  * from the theme (src/theme.ts). `--u` is one unit of the sheet: a game pixel at the page's zoom, but never more than a hundredth of the
- * window's short side, so the whole sheet fits a phone held either way.
+ * window's short side, so the whole sheet fits a phone held either way. `--area-top` and `--area-height` are the part of the window a phone's
+ * on-screen keyboard leaves (the whole window when none is open; CustomizeSheet.ts keeps them): the sheet never runs past it, and scrolls inside.
  */
 .customize {
   --u: min(calc(var(--scale, 4) * 1.25px), 1vmin);
   position: absolute;
   inset: 0;
+  top: var(--area-top, 0);
   margin: auto;
   width: fit-content;
   height: fit-content;
   max-width: calc(100% - var(--u) * 6);
-  max-height: calc(100% - var(--u) * 6);
+  max-height: min(calc(100% - var(--u) * 6), calc(var(--area-height, 100dvh) - var(--u) * 6));
   box-sizing: border-box;
   padding: calc(var(--u) * 5) calc(var(--u) * 6);
   overflow: auto;
+  overscroll-behavior: contain;
   color: var(--ink);
   font: calc(var(--u) * 3.6) / 1.25 var(--font);
   pointer-events: auto;
@@ -24,6 +27,11 @@
   user-select: none;
 }
 .customize > :not(.paper) { position: relative; }
+/*
+ * With the on-screen keyboard open: the sheet sits at the top of what is left above it and is never taller, so it does not jump as the keyboard
+ * comes and goes, and it scrolls inside itself to the field being typed in and to Begin. Fixed, as the visible area is the window's, not the HUD's.
+ */
+.customize--keyboard { position: fixed; top: var(--area-top); bottom: auto; margin-top: 0; max-height: var(--area-height); }
 .customize__body {
   display: grid;
   grid-template-columns: auto auto;
