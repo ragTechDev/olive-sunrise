@@ -110,13 +110,13 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 16.500481347773768
+    "hour": 16.5149217809868
   },
   "player": {},
   "place": "camp",
   "hero": {
-    "x": 176,
-    "y": 280,
+    "x": 144,
+    "y": 284,
     "facing": "down"
   },
   "yard": [

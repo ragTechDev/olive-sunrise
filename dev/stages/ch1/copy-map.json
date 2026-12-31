@@ -34,7 +34,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 96.82190132369382
+        "charge": 96.48736462092475
       },
       "coins": 0,
       "cash": 3,
@@ -98,14 +98,14 @@
       "pages": []
     },
     "day": 1,
-    "hour": 7.6103489771399655
+    "hour": 7.685679903734616
   },
   "player": {},
-  "place": "camp",
+  "place": "blue",
   "hero": {
-    "x": 368,
-    "y": 80,
-    "facing": "down"
+    "x": 48,
+    "y": 52,
+    "facing": "up"
   },
   "yard": [
     {

@@ -39,7 +39,7 @@
       },
       "phone": {
         "state": "held",
-        "charge": 60.98775947649497
+        "charge": 60.98053925988844
       },
       "coins": 0,
       "cash": 3,
@@ -104,14 +104,14 @@
       "answer": "teach"
     },
     "day": 1,
-    "hour": 14.777177346578338
+    "hour": 14.787044975940574
   },
   "player": {},
   "place": "house",
   "hero": {
     "x": 240,
-    "y": 116,
-    "facing": "right"
+    "y": 94,
+    "facing": "up"
   },
   "yard": [
     {

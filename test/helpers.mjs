@@ -7,8 +7,19 @@ export const FRAME = 1 / 60;
 export const TILE = 16;
 export const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+/** Everyone who has spoken in each world, as the helpers drive it: kept frame by frame, so a stroller who answers an A meant for something else is heard too. */
+const HEARD = new WeakMap();
+/** The ids of everyone who has spoken so far in this world (Nour included). */
+export const heard = (w) => new Set(HEARD.get(w) ?? []);
+
 export const advance = (w, frames = 1) => {
-    for (let i = 0; i < frames; i += 1) w.game.advance(FRAME);
+    let ids = HEARD.get(w);
+    if (!ids) HEARD.set(w, (ids = new Set()));
+    for (let i = 0; i < frames; i += 1) {
+        w.game.advance(FRAME);
+        const id = w.story.busy ? w.story.dialogue.line?.speaker : undefined;
+        if (id) ids.add(id);
+    }
 };
 /** Lets a fade between two places finish. */
 export const settle = (w) => {
@@ -35,6 +46,17 @@ export const heapCount = (w) => w.map().objects.find((o) => o.id === "rock_heap"
 // A tent's doorway is only a recess behind its front, a dead end that cannot be walked through, so the planner keeps out of it.
 export const DOORWAYS = new Set(["5,7", "6,7", "13,11", "14,11", "23,4"]);
 export const open = (w, x, y) => w.canEnter(x, y) && !(w.place() === "camp" && DOORWAYS.has(`${x},${y}`));
+
+/** Turns the hero to face a way with one frame's press: she may move a step's worth of pixels, but never off her tile. */
+export const turn = (w, dir) => {
+    const tile = [w.hero.tx, w.hero.ty];
+    w.game.input.press(dir);
+    advance(w);
+    w.game.input.release(dir);
+    advance(w, 2);
+    assert.equal(w.hero.facing, dir, `she faces ${dir}`);
+    assert.deepEqual([w.hero.tx, w.hero.ty], tile, "turning leaves her on her tile");
+};
 
 /** Holds a direction until the hero has gone `pixels` that way, or can go no further. */
 export const walk = (w, dir, pixels) => {
@@ -126,10 +148,12 @@ export const faceTile = (w, x, y, size = 1) => {
     throw new Error(`nowhere to stand to face (${x}, ${y})`);
 };
 
-/** Reads the dialogue to its end, choosing `pick` (an index) at a choice. */
+/** Reads the dialogue to its end, choosing `pick` (an index) at a choice. Returns who spoke in it. */
 export const talk = (w, pick = 0) => {
+    const said = new Set();
     for (let i = 0; i < 2000 && w.story.busy; i += 1) {
         const d = w.story.dialogue;
+        if (d.line?.speaker) said.add(d.line.speaker);
         if (d.complete && d.line?.choices) {
             for (let n = 0; n < pick; n += 1) tap(w, "down");
         }
@@ -137,6 +161,7 @@ export const talk = (w, pick = 0) => {
     }
     advance(w, 3);
     assert.equal(w.story.busy, false, "the talk ended");
+    return said;
 };
 
 /** The father has given the newspaper to her mother: walks Nour to her and takes it (A, facing her). Reads what they say. */
@@ -179,6 +204,11 @@ export const leaveTent = (w, watch) => {
 /** Walks out of the family tent through the gap in its near wall: Nour is in the camp, at the tent's door. */
 export const outside = (w) => {
     leaveTent(w);
+    stepOut(w);
+};
+
+/** Once the tent scene is over: walks out of the family tent through the gap in its near wall, into the camp at its door. */
+export const stepOut = (w) => {
     assert.equal(w.place(), "tent");
     goTo(w, 3, 4);
     walk(w, "down", 30);
@@ -208,12 +238,40 @@ export const askHuda = (w) => {
     assert.equal(w.story.carryingKettle, true);
 };
 
-/** Walks to a neighbour in the camp who stands still, faces them and speaks, reading what they say. */
-export const speakTo = (w, id) => {
+/** The tile someone stands on, found by their feet the way the world finds the hero's (`tx` and `ty` in `src/world/world.ts`). */
+export const tileOf = (p) => [Math.floor((p.x + TILE / 2) / TILE), Math.floor((p.y + TILE - 2) / TILE)];
+
+/** Walks up to a neighbour who stands still (in this room) and faces them, ready to press A. */
+export const facePerson = (w, id) => {
     const p = w.people().find((q) => q.id === id);
-    faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
-    tap(w, "a");
-    talk(w);
+    assert.ok(p, `${id} is here`);
+    const [x, y] = tileOf(p);
+    faceTile(w, x, y, 1);
+};
+
+/**
+ * Walks to a neighbour in the camp, faces them and speaks, reading what they say. One who strolls may have moved on, or be boxed in for a
+ * moment, by the time she is there, and someone else may answer instead: she hears them out and walks up to the one she wants again.
+ */
+export const speakTo = (w, id) => {
+    assert.ok(
+        w.people().some((q) => q.id === id),
+        `${id} is here`
+    );
+    let said = new Set();
+    for (let tries = 0; tries < 12 && !said.has(id); tries += 1) {
+        if (tries > 0) advance(w, 30);
+        try {
+            facePerson(w, id);
+        } catch (error) {
+            // Only a way that is blocked for now is tried again.
+            if (!/nowhere to stand|a way to|got to/.test(error.message)) throw error;
+            continue;
+        }
+        tap(w, "a");
+        said = talk(w);
+    }
+    assert.ok(said.has(id), `${id} answers`);
     // Mazen holds out her phone: it flies to her, and when it lands she is glad of it (a second talk).
     if (id === "mazen" && w.story.errand === "battery") {
         for (let i = 0; i < 300 && !w.story.busy; i += 1) advance(w);
@@ -221,12 +279,20 @@ export const speakTo = (w, id) => {
     }
 };
 
-/** Back into the blue tent from the camp and face Huda. */
-export const toHuda = (w) => {
-    goTo(w, 14, 12);
-    walk(w, "up", 24);
+/** From the camp into the blue tent, up against Huda and facing her (she stands at (3, 3)). */
+export const faceHuda = (w) => {
+    if (w.place() !== "blue") {
+        assert.equal(w.place(), "camp", "the blue tent is walked into from the camp");
+        goTo(w, 14, 12);
+        walk(w, "up", 24);
+    }
     assert.equal(w.place(), "blue");
     faceTile(w, 3, 3, 1);
+};
+
+/** Back into the blue tent from the camp and face Huda. */
+export const toHuda = (w) => {
+    faceHuda(w);
     tap(w, "a");
     talk(w);
 };
@@ -234,42 +300,95 @@ export const toHuda = (w) => {
 /** Keeps what she holds in her bag (the key E). */
 export const keep = (w) => tap(w, "b");
 
-/** Picks up each piece of cardboard lying in the camp: stands beside it, faces it and presses A. */
-export const gatherCardboard = (w) => {
-    for (let i = 0; i < CARDBOARD.length; i += 1) {
-        const c = CARDBOARD[i];
-        const spot = [
-            ["down", 0, -1],
-            ["up", 0, 1],
-            ["right", -1, 0],
-            ["left", 1, 0]
-        ].find(([, dx, dy]) => open(w, c.x + dx, c.y + dy));
-        // A neighbour strolling by may answer instead: hear them out and try again.
-        for (let tries = 0; tries < 5 && !w.story.cardboardTaken.includes(i); tries += 1) {
-            goTo(w, c.x + spot[1], c.y + spot[2]);
-            walk(w, spot[0], 2); // turn to face it
-            tap(w, "a");
-            talk(w); // a neighbour, if one answered
-            advance(w, 60); // the piece flies to her hands
-        }
-        assert.equal(w.story.cardboardTaken.includes(i), true, `piece ${i} picked up`);
-    }
+/** Where to stand beside the piece of cardboard `i` lying in the camp: the way to face it, and the offset of the open tile beside it. */
+const cardboardSide = (w, i) =>
+    [
+        ["down", 0, -1],
+        ["up", 0, 1],
+        ["right", -1, 0],
+        ["left", 1, 0]
+    ].find(([, dx, dy]) => open(w, CARDBOARD[i].x + dx, CARDBOARD[i].y + dy));
+
+/** Stands beside the piece of cardboard `i` lying in the camp, and turns to face it (it lies on open ground, so she does not walk on). */
+export const faceCardboard = (w, i, side = cardboardSide(w, i)) => {
+    const [dir, dx, dy] = side;
+    goTo(w, CARDBOARD[i].x + dx, CARDBOARD[i].y + dy);
+    // Two pixels towards it, not `turn`: from the middle of the tile beside it, A's reach falls just short of the piece, and the step that
+    // closes the gap can tip her feet onto its tile (the world finds her tile by her feet), so her tile is not checked here.
+    walk(w, dir, 2);
 };
 
-/** Into the classroom tent, and a pencil from Amal. Leaves the hero back in the camp, in front of the tent. */
-export const getPencil = (w, pick = 0) => {
-    goTo(w, 23, 5);
-    walk(w, "up", 24); // the doorway, between the stools
+/**
+ * Whether someone is on the piece of cardboard `i`, the tile she faces to pick it up, where A would answer them instead: their box (the
+ * one `personAt` in `src/world/interact.ts` answers for) overlaps the tile, even if they are mostly on the next one.
+ */
+const onCardboard = (w, i) =>
+    w.people().some((p) => {
+        const x = CARDBOARD[i].x * TILE;
+        const y = CARDBOARD[i].y * TILE;
+        return p.x < x + TILE && p.x + TILE > x && p.y + 2 < y + TILE && p.y + TILE + 2 > y;
+    });
+
+/**
+ * Faces the piece of cardboard `i` and picks it up with A, first giving anyone strolling across it a moment to move on. A neighbour who
+ * answers all the same is heard out, and she tries again.
+ */
+export const pickCardboard = (w, i, side = cardboardSide(w, i)) => {
+    for (let tries = 0; tries < 5 && !w.story.cardboardTaken.includes(i); tries += 1) {
+        faceCardboard(w, i, side);
+        for (let k = 0; k < 40 && onCardboard(w, i); k += 1) advance(w, 15);
+        tap(w, "a");
+        talk(w); // a neighbour, if one answered, or what she says of it
+        advance(w, 60); // the piece flies to her hands
+    }
+    assert.equal(w.story.cardboardTaken.includes(i), true, `piece ${i} picked up`);
+};
+
+/** Picks up each piece of cardboard lying in the camp: stands beside it, faces it and presses A. */
+export const gatherCardboard = (w) => {
+    for (let i = 0; i < CARDBOARD.length; i += 1) pickCardboard(w, i, cardboardSide(w, i));
+};
+
+/** From the camp into the classroom tent, up against Amal and facing her. */
+export const faceAmal = (w) => {
+    if (w.place() !== "school") {
+        assert.equal(w.place(), "camp", "the classroom tent is walked into from the camp");
+        // Reem and Dina stroll in front of the classroom tent and can stand in its way for a while: wait for them to move on.
+        for (let i = 0; ; i += 1) {
+            try {
+                goTo(w, 23, 5);
+                break;
+            } catch (error) {
+                if (i >= 10) throw error;
+                advance(w, 120);
+            }
+        }
+        walk(w, "up", 24); // the doorway, between the stools
+    }
     assert.equal(w.place(), "school");
-    const amal = w.people().find((p) => p.id === "amal");
-    faceTile(w, Math.round(amal.x / 16), Math.round(amal.y / 16), 1);
+    facePerson(w, "amal");
+};
+
+/** Facing Amal in the classroom tent: asks her for a pencil (choosing `pick`) and it flies across to Nour's hands. */
+export const takePencil = (w, pick = 0) => {
     tap(w, "a");
     talk(w, pick);
     advance(w, 60); // it flies across from her hand to Nour's
     assert.equal(w.story.items.pencil, 1, "a pencil lent");
+};
+
+/** Walks out of the classroom tent through the gap in its near wall, into the camp in front of it. */
+export const leaveSchool = (w) => {
     goTo(w, 3, 4);
     walk(w, "down", 30);
     assert.equal(w.place(), "camp", "out of the classroom");
+};
+
+/** Into the classroom tent, and a pencil from Amal. Leaves the hero back in the camp, in front of the tent. */
+export const getPencil = (w, pick = 0) => {
+    faceAmal(w);
+    takePencil(w, pick);
+    leaveSchool(w);
 };
 
 /**
@@ -331,10 +450,12 @@ export const toGather = (w) => {
 
 /** With the cardboard and the pencil in the bag: back into Huda's tent, and the two copy the map at her table. Leaves the hero in the blue tent. */
 export const backToHudaAndCopy = (w) => {
-    goTo(w, 14, 12);
-    walk(w, "up", 24);
-    assert.equal(w.place(), "blue");
-    faceTile(w, 3, 3, 1);
+    faceHuda(w);
+    copyWithHuda(w);
+};
+
+/** Facing Huda with the cardboard and the pencil: hands them over, and the two copy the map at her table. Leaves the hero in the blue tent. */
+export const copyWithHuda = (w) => {
     tap(w, "a");
     // she is given everything in her hands: the cardboard and the pencil go to her together
     advance(w, 90);
@@ -356,17 +477,11 @@ export const returnPencil = (w) => {
     advance(w, 120);
     assert.equal(w.story.held.includes("pencil"), true, "Huda gave the pencil back");
     leaveBlue(w);
-    goTo(w, 23, 5);
-    walk(w, "up", 24);
-    assert.equal(w.place(), "school");
-    const amal = w.people().find((p) => p.id === "amal");
-    faceTile(w, Math.round(amal.x / 16), Math.round(amal.y / 16), 1);
+    faceAmal(w);
     tap(w, "a");
     talk(w);
     assert.equal(w.story.items.pencil ?? 0, 0, "given back");
-    goTo(w, 3, 4);
-    walk(w, "down", 30);
-    assert.equal(w.place(), "camp", "out of the classroom");
+    leaveSchool(w);
 };
 
 /**
@@ -398,13 +513,19 @@ export const findHome = (w) => {
     assert.equal(w.story.homeFound, true);
 };
 
-/** Clears one of her piles of rubble by facing it, pressing A and watching her work until it is gone. Returns its [x, y]. */
-export const clearOne = (w) => {
+/** Faces the next of her piles of rubble (in the lane, or inside her house), the one `clearOne` clears. Returns its [x, y]. */
+export const facePile = (w) => {
     const list = w.place() === "home" ? HOME_PILES : HER_PILES;
     const mine = list.find(([x, y]) => rubbleBlocks(w).some(([bx, by]) => bx === x && by === y));
     assert.ok(mine, "one of her piles is left");
+    faceTile(w, mine[0], mine[1], 2);
+    return mine;
+};
+
+/** Clears one of her piles of rubble by facing it, pressing A and watching her work until it is gone. Returns its [x, y]. */
+export const clearOne = (w) => {
+    const mine = facePile(w);
     const [x, y] = mine;
-    faceTile(w, x, y, 2);
     tap(w, "a");
     for (let i = 0; i < 400 && rubbleBlocks(w).some(([bx, by]) => bx === x && by === y); i += 1) advance(w);
     advance(w, 3);

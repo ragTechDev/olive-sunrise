@@ -4,29 +4,44 @@
 // One headless run plays the opening from the camp to the second morning and keeps a stage just before each beat. The stages are written in
 // the order they are met, and docs/story/chapters/ch1/stages.md lists them in the same order. The tent opening is played by `?new` (the game
 // does not keep itself in the opening).
+//
+// Before each stage is kept, Nour is walked (with real input) to the room and the tile where its moment happens, facing the person or thing
+// that starts it, so opening the stage and pressing A starts the scene. The place is listed for each stage in stages.md, and
+// test/saves.test.mjs checks it.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createWorld } from "../src/world/index.ts";
+import { DOOR_STEP } from "../src/places/index.ts";
 import { BOOK_AT } from "../src/story/index.ts";
 import {
     advance,
-    askHuda,
-    backToHudaAndCopy,
     clearOne,
+    copyWithHuda,
+    faceAmal,
+    faceCardboard,
+    faceHuda,
+    facePerson,
+    facePile,
     faceTile,
     findHome,
     gatherCardboard,
-    getPencil,
     goTo,
+    heard,
     leaveBlue,
-    outside,
+    leaveSchool,
+    leaveTent,
+    pickCardboard,
     play,
     returnPencil,
     settle,
     speakTo,
+    stepOut,
+    takePencil,
     tap,
+    tileOf,
     toHuda,
     toStation,
+    turn,
     walk
 } from "../test/helpers.mjs";
 
@@ -36,8 +51,11 @@ mkdirSync(out, { recursive: true });
 
 const w = createWorld();
 
-/** Keeps the game as it is, after a moment for anything flying or fading to land. */
-const stage = (name) => {
+/**
+ * Keeps the game as it is, after a moment for anything flying or fading to land. `met` is everyone outside the opening who has spoken to
+ * her by now: the run fails if anyone else has (a stroller who answered an A meant for something else on the way).
+ */
+const stage = (name, met) => {
     settle(w);
     let text = w.save();
     for (let i = 0; i < 30 && !text; i += 1) {
@@ -45,6 +63,8 @@ const stage = (name) => {
         text = w.save();
     }
     if (!text) throw new Error(`not a quiet moment to keep the game at the stage "${name}"`);
+    const since = [...heard(w)].filter((id) => !opening.has(id)).sort();
+    assert.deepEqual(since, [...met].sort(), `${name}: who has spoken to her by now`);
     writeFileSync(new URL(`${name}.json`, out), `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
     console.log(`wrote dev/stages/${CHAPTER}/${name}.json`);
 };
@@ -62,49 +82,57 @@ const patiently = (go) => {
 };
 
 /** Out of the tent, in the camp, her errand ahead: nobody has been spoken to yet. */
-outside(w);
-stage("camp");
+leaveTent(w);
+/** Who has spoken by the end of the tent opening (the family, Nour): everyone a stage's `met` leaves out. */
+const opening = heard(w);
+stepOut(w);
+stage("camp", []);
 
 /** In the blue tent, in front of Huda, before she has said a word. */
-goTo(w, 14, 12);
-walk(w, "up", 24);
-stage("huda");
+faceHuda(w);
+stage("huda", []);
 
-/** Huda has asked for the kettle to be taken to Yousef; Nour is in the camp, carrying it. */
-faceTile(w, 3, 3, 1);
+/** Huda has asked for the kettle to be taken to Yousef; Nour is in the camp, carrying it, in front of him. */
 tap(w, "a");
 play(w);
 leaveBlue(w);
-stage("kettle");
+facePerson(w, "yousef");
+stage("kettle", ["huda"]);
 
 /** The kettle is with Yousef, Sami has given her his radio's battery, and the solar station is across the camp. */
 speakTo(w, "yousef");
 speakTo(w, "sami");
-stage("battery");
+stage("battery", ["huda", "yousef", "sami"]);
 
-/** On the open ground in front of Mazen's station, the battery in her hands. */
+/** At Mazen's solar station, the battery in her hands, in front of him. */
 toStation(w);
-stage("station");
+facePerson(w, "mazen");
+stage("station", ["huda", "yousef", "sami"]);
 
-/** The battery is on the station and her phone is back; she goes to Huda, who cannot give her own map away. */
+/** The battery is on the station and her phone is back; Huda cannot give her own map away; Nour faces the first piece of cardboard. */
 speakTo(w, "mazen");
 toStation(w);
 toHuda(w);
 leaveBlue(w);
-stage("cardboard");
+faceCardboard(w, 0);
+stage("cardboard", ["huda", "yousef", "sami", "mazen"]);
+pickCardboard(w, 0);
 
-/** The cardboard is in her bag; the pencil is Amal's to lend. */
+/** The cardboard is in her bag; she is in the classroom tent in front of Amal, whose pencil it is to lend. */
 gatherCardboard(w);
-stage("pencil");
+patiently(() => faceAmal(w));
+stage("pencil", ["huda", "yousef", "sami", "mazen"]);
 
-/** The cardboard and the pencil are in her hands, and Huda is waiting to sit down and copy the map. */
-patiently(() => getPencil(w));
-stage("copy-map");
+/** The cardboard and the pencil are in her hands, and she is in the blue tent in front of Huda, who is waiting to sit down and copy the map. */
+takePencil(w);
+leaveSchool(w);
+patiently(() => faceHuda(w));
+stage("copy-map", ["huda", "yousef", "sami", "mazen", "amal"]);
 
 /** She has the map in her hands and has returned the pencil to Amal; the map icon is ready to click. */
-patiently(() => backToHudaAndCopy(w));
+copyWithHuda(w);
 patiently(() => returnPencil(w));
-stage("map");
+stage("map", ["huda", "yousef", "sami", "mazen", "amal"]);
 
 /** Nour has just arrived in Fig Lane, with the map and the favours behind her, the pencil back with Amal, and the lane ahead. */
 tap(w, "start");
@@ -114,24 +142,28 @@ advance(w, 3);
 settle(w);
 play(w);
 advance(w, 120);
-stage("fig-lane");
+stage("fig-lane", ["huda", "yousef", "sami", "mazen", "amal"]);
 
-/** She knows the house is hers: the rubble is hers to clear and the book is under it. */
+/** She knows the house is hers: the rubble is hers to clear and the book is under it. She faces the first of her piles. */
 findHome(w);
-stage("house-found");
+facePile(w);
+stage("house-found", ["huda", "yousef", "sami", "mazen", "amal"]);
 
-/** One pile of rubble from the book. */
+/** One pile of rubble from the book, and she faces it. */
 for (let i = 0; i < BOOK_AT - 1; i += 1) {
     clearOne(w);
     play(w);
     tap(w, "b");
 }
-stage("before-book");
+facePile(w);
+stage("before-book", ["huda", "yousef", "sami", "mazen", "amal"]);
 
-/** The book is read, Salma has come out of the yellow door and gone back in, and the laptop is on its way. */
+/** The book is read, Salma has come out of the yellow door and gone back in, and the laptop is on its way: she is on the step of her door, which is clear, facing it. */
 clearOne(w);
 play(w, 1);
-stage("after-salma");
+goTo(w, DOOR_STEP.x, DOOR_STEP.y);
+turn(w, "up"); // facing her door
+stage("after-salma", ["huda", "yousef", "sami", "mazen", "amal", "salma"]);
 
 /** Back in the camp by the map, with the laptop's first scrap still in her bag. */
 tap(w, "start");
@@ -147,7 +179,8 @@ for (let i = 0; i < 6 && w.story.held.length > 0; i += 1) {
 const chat = (id, picks = []) => {
     for (let tries = 0; tries < 12; tries += 1) {
         const p = w.people().find((q) => q.id === id);
-        faceTile(w, Math.round(p.x / 16), Math.round(p.y / 16), 1);
+        const [px, py] = tileOf(p);
+        faceTile(w, px, py, 1);
         tap(w, "a");
         if (!w.story.busy) continue;
         if (w.story.dialogue.line?.speaker !== id) {
@@ -169,17 +202,18 @@ const chat = (id, picks = []) => {
     throw new Error(`${id} does not answer`);
 };
 
-/** The shelter's give-out has just opened (13:00): Dalia is at the table, the queue is out of the tents and Nour has noticed. Nothing is taken yet. */
+/** The shelter's give-out has just opened (13:00): Dalia is at the table, the queue is out of the tents and Nour has noticed and stands in front of her. Nothing is taken yet. */
 w.story.clock.set(w.story.clock.day, 13.2);
 advance(w, 4);
 play(w);
-stage("aid-open");
+patiently(() => facePerson(w, "dalia"));
+stage("aid-open", ["huda", "yousef", "sami", "mazen", "amal", "salma"]);
 
 /** She has eaten the bowl and the family's bag is in her hands. */
 patiently(() => chat("dalia"));
 advance(w, 200);
 play(w);
-stage("give-out");
+stage("give-out", ["huda", "yousef", "sami", "mazen", "amal", "salma", "dalia"]);
 
 /**
  * Hands the family's bag over in the tent, the way her mother takes it (`story.deliver`), with Nour standing by the door. It is not done by
@@ -203,25 +237,26 @@ tap(w, "a"); // she leaves her phone charging on his station for the evening
 play(w);
 w.story.clock.set(w.story.clock.day, 16.5);
 advance(w, 2);
-stage("mazen-dusk");
+patiently(() => facePerson(w, "mazen"));
+stage("mazen-dusk", ["huda", "yousef", "sami", "mazen", "amal", "salma", "dalia"]);
 
 /** Mazen has taught her to read a battery; her phone is charging on his station and it is almost sunset: the light is about to go. */
 patiently(() => chat("mazen", [1]));
 w.story.clock.set(w.story.clock.day, 18.7);
 advance(w, 300);
 play(w);
-stage("light-going");
+stage("light-going", ["huda", "yousef", "sami", "mazen", "amal", "salma", "dalia"]);
 
-/** The light has gone and she has thought of home; the family tent is ahead, and the go-to-bed question is asked when she uses her mattress. */
+/** The light has gone and she has thought of home; in the family tent she faces her mattress, where the go-to-bed question is asked. */
 w.story.clock.set(w.story.clock.day, 19);
 advance(w, 2);
 play(w);
 giveBag();
-stage("bedtime");
+goTo(w, 6, 3);
+walk(w, "right", 8); // up against her mattress, facing it
+stage("bedtime", ["huda", "yousef", "sami", "mazen", "amal", "salma", "dalia"]);
 
 /** She says Yes to going to bed: the morning of the second day, and her mother's bread. */
-goTo(w, 6, 3);
-walk(w, "right", 8);
 tap(w, "a");
 for (let i = 0; i < 3000 && w.story.clock.day === 1; i += 1) {
     advance(w);
@@ -229,4 +264,4 @@ for (let i = 0; i < 3000 && w.story.clock.day === 1; i += 1) {
 }
 advance(w, 200);
 play(w);
-stage("day2-morning");
+stage("day2-morning", ["huda", "yousef", "sami", "mazen", "amal", "salma", "dalia"]);
