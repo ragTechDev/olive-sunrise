@@ -2,11 +2,11 @@
 
 A stage is a ready-made saved game for one moment of the story, so a writer or designer can open the arc they are working on without replaying the day. Open one in the dev server (`pnpm dev`) with `?stage=<chapter>/<name>`, for example `http://localhost:5173/?stage=ch1/fig-lane`. Stages work in dev only. They can also be opened from the [debug panel](../../../systems/debug-panel.md) (backtick key, Stage tab: pick a chapter, then a stage), which also edits the state of a running game.
 
-Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<name>.json`. After changing the story or what a save holds, run `pnpm stages` to make them again; `test/saves.test.mjs` fails when one is stale. `pnpm docs:check` fails when a stage in `dev/stages/` is missing from the list below.
+Stages are made by `scripts/make-stages.mjs` and kept in `dev/stages/<chapter>/<name>.json`. After changing the story or what a save holds, run `pnpm stages` to make them again; `test/saves.test.mjs` fails when one is stale. `pnpm docs:check` fails when a stage file in `dev/stages/<chapter>/` is not named in the first column of the stage table below, when a stage is named in two rows, when a row names a stage with no file, when a chapter with stage files has no `stages.md`, and when its `stages.md` has no stage table (a table headed `| Stage | ... |`, starting with a pipe).
 
 ## The stages
 
-The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
+The list is in the same order as the stages in `scripts/make-stages.mjs`, so a stage added there without an entry here shows up when the two are compared. Add the new row at the same place in both. The debug panel lists the stages in the order of these rows (by the stage named in the first column; stages named in the same row sort alphabetically, and a stage the table does not name sorts last, alphabetically), so keep the rows in story order. Name a stage for the moment it opens at (`before-book`, `after-salma`), not for a phase or a system. Each chapter has its own folder in `dev/stages/` and its own `stages.md`.
 
 | Stage | Open with | Where it starts | Covers |
 |---|---|---|---|
@@ -31,5 +31,3 @@ The list is in the same order as the stages in `scripts/make-stages.mjs`, so a s
 | `day2-morning` | `?stage=ch1/day2-morning` | The second morning, in the tent after the night's sleep | [The light going, and home](scenes/d1-dusk-home.md) |
 
 The tent opening is not a stage: the game does not keep itself during it, so play it with `?new` ([the tent](scenes/d1-tent.md)). There is no `rainy-day` stage yet: the game has no rain, so it is added when it does.
-
-The debug panel is not built yet; it will be mentioned here when it is.

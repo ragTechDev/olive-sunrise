@@ -3,9 +3,10 @@
 //   node scripts/docs.mjs index   rewrites the index in docs/README.md
 // A header may carry `code:`, a comma-separated list of repo paths that build the item (`code: src/systems/stamina/`).
 // An item may carry a `## Build status` section of `- [x]` / `- [ ]` lines, one per rule or beat; the index counts them.
-// Needs no dependencies. Items are the Markdown files under docs/ that start with a `---` header.
+// Needs no packages: it imports only the shared stage-table parser `./stage-order.ts`, so it needs Node 22.18 or later (type stripping). Items are the Markdown files under docs/ that start with a `---` header.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { stageProblems } from "./stage-order.ts";
 
 const DOCS = resolve(import.meta.dirname, "..", "docs");
 const STATUSES = ["idea", "candidate", "approved", "specced", "built", "shipped", "cut"];
@@ -115,18 +116,21 @@ for (const it of items) {
 }
 
 // Every ready-made stage in dev/stages/<chapter>/ is listed in that chapter's stage list (docs/story/chapters/<chapter>/stages.md), so a
-// writer can find the one for their arc.
+// writer can find the one for their arc, and every row of the list names a stage that exists. A chapter is checked when it has either.
 const STAGES = resolve(ROOT, "dev", "stages");
-if (existsSync(STAGES)) {
-    for (const chapter of readdirSync(STAGES).filter((d) => statSync(join(STAGES, d)).isDirectory())) {
-        const doc = `story/chapters/${chapter}/stages.md`;
-        const listed = existsSync(join(DOCS, doc)) ? readFileSync(join(DOCS, doc), "utf8") : "";
-        for (const file of readdirSync(join(STAGES, chapter)).filter((f) => f.endsWith(".json"))) {
-            const name = file.replace(/\.json$/, "");
-            if (!listed.includes(`\`${name}\``))
-                problems.push(`dev/stages/${chapter}/${file}: stage "${name}" is not listed in docs/${doc}`);
-        }
-    }
+const CHAPTERS = join(DOCS, "story", "chapters");
+const dirsIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((d) => statSync(join(dir, d)).isDirectory()) : []);
+const stageChapters = new Set([...dirsIn(STAGES), ...dirsIn(CHAPTERS).filter((c) => existsSync(join(CHAPTERS, c, "stages.md")))]);
+for (const chapter of [...stageChapters].sort()) {
+    const dir = join(STAGES, chapter);
+    const md = join(CHAPTERS, chapter, "stages.md");
+    problems.push(
+        ...stageProblems({
+            chapter,
+            stageFiles: existsSync(dir) ? readdirSync(dir) : [],
+            stagesMd: existsSync(md) ? readFileSync(md, "utf8") : null
+        })
+    );
 }
 
 const ORDER = [

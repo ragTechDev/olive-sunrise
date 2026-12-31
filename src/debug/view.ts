@@ -3,22 +3,44 @@ import { POINTS_PER_HEART, MAX_HEARTS } from "../systems/relationships/rules.ts"
 import { ITEM_NAMES } from "../systems/trade/text.ts";
 import { nameOf } from "../npcs/index.ts";
 import type { DebugSave } from "./rules.ts";
+import { stageOrder } from "../../scripts/stage-order.ts";
+
+export { stageOrder };
 
 export interface StageGroup {
     readonly chapter: string;
-    /** The stage names, as `?stage=<chapter>/<name>` takes them, in the order they are met (the file names sort that way where they were made so). */
+    /** The stage names, as `?stage=<chapter>/<name>` takes them, in story order (see `stageOrder` in `scripts/stage-order.ts`). */
     readonly stages: readonly string[];
 }
 
-/** Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter. */
-export function groupStages(paths: readonly string[]): StageGroup[] {
+/**
+ * Groups the stage files (`../dev/stages/ch1/huda.json`) by chapter, the chapters in number order (`ch2` before `ch10`). Each chapter's stages run in the order of `orders.get(chapter)` (from
+ * `stageOrder`); stages at the same point, and those the order does not name, sort alphabetically, the unnamed ones last.
+ */
+export function groupStages(paths: readonly string[], orders: ReadonlyMap<string, ReadonlyMap<string, number>> = new Map()): StageGroup[] {
     const by = new Map<string, string[]>();
     for (const path of paths) {
         const [, chapter, file] = /dev\/stages\/([^/]+)\/([^/]+)\.json$/.exec(path) ?? [];
         if (!chapter || !file) continue;
         by.set(chapter, [...(by.get(chapter) ?? []), file]);
     }
-    return [...by].sort(([a], [b]) => a.localeCompare(b)).map(([chapter, stages]) => ({ chapter, stages }));
+    return [...by]
+        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(([chapter, stages]) => {
+            const order = orders.get(chapter) ?? new Map<string, number>();
+            const at = (name: string) => order.get(name) ?? order.size;
+            return { chapter, stages: stages.sort((a, b) => at(a) - at(b) || a.localeCompare(b)) };
+        });
+}
+
+/** The story order of every chapter, from its `stages.md` (`../../docs/story/chapters/ch1/stages.md`) by path, as `import.meta.glob` gives them. */
+export function stageOrders(docs: Readonly<Record<string, string>>): Map<string, ReadonlyMap<string, number>> {
+    const orders = new Map<string, ReadonlyMap<string, number>>();
+    for (const [path, text] of Object.entries(docs)) {
+        const [, chapter] = /chapters\/([^/]+)\/stages\.md$/.exec(path) ?? [];
+        if (chapter) orders.set(chapter, stageOrder(text));
+    }
+    return orders;
 }
 
 export interface PanelView {
