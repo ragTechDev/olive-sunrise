@@ -226,15 +226,19 @@ export const PEOPLE: readonly PersonDef[] = [
 
 export const peopleIn = (place: PlaceId): readonly PersonDef[] => PEOPLE.filter((p) => p.place === place);
 
-/** Who looks like what, by person id (`PersonDef.id`, "nour" and "salma" too): the dialogue box shows them above it. */
-export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = {
-    // Hers is the look the player chose, read each time.
-    get nour() {
-        return playerLook();
-    },
-    salma: SALMA_LOOK,
-    ...Object.fromEntries(PEOPLE.map((p) => [p.id, p.look]))
-};
+/**
+ * Who looks like what, by person id (`PersonDef.id`, "nour" and "salma" too): the dialogue box shows them above it. Each is read each time:
+ * hers is the look the player chose, and her mother's and Lina's follow it (`family.ts`).
+ */
+export const LOOK_OF: Readonly<Record<string, AvatarConfig>> = Object.defineProperties(
+    {
+        get nour() {
+            return playerLook();
+        },
+        salma: SALMA_LOOK
+    } as Record<string, AvatarConfig>,
+    Object.fromEntries(PEOPLE.map((p) => [p.id, { get: () => p.look, enumerable: true }]))
+);
 
 /** The name each speaker is shown under in English, by person id. A language gives its own (`nameOf`). */
 export const NAME_OF: Readonly<Record<string, string>> = {

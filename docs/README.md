@@ -44,7 +44,6 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-core-loop | [Core Loop](systems/core-loop.md) | approved | 2/8 |
 | S-language | [System: Language (English and Arabic)](systems/language.md) | specced | – |
 | S-laptop-build | [Feature Spec: Laptop Build](systems/laptop-build.md) | specced | 3/9 |
-| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 9/9 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
 | S-shelter-aid | [System: The shelter and its food give-outs](systems/shelter-aid.md) | specced | 5/6 |
@@ -126,8 +125,10 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | C-jamal | [Character: Jamal](characters/jamal.md) | candidate | – |
 | C-jana | [Character: Jana](characters/jana.md) | candidate | – |
 | C-leen | [Character: Leen](characters/leen.md) | candidate | – |
+| C-lina | [Character: Lina](characters/lina.md) | built | – |
 | C-majd | [Character: Majd](characters/majd.md) | candidate | – |
 | C-mazen | [Character: Mazen](characters/mazen.md) | candidate | – |
+| C-mother | [Character: Mother (Hala)](characters/mother.md) | built | – |
 | C-nabil | [Character: Nabil](characters/nabil.md) | candidate | – |
 | C-nada | [Character: Nada](characters/nada.md) | candidate | – |
 | C-nadia | [Character: Nadia](characters/nadia.md) | candidate | – |
@@ -171,7 +172,7 @@ Approved or specced but not built, or built in part (see each item's Build statu
 | S-money | [System: Money (cash and digital coins)](systems/money.md) | built | – |
 | S-notice | [System: Notice (receiving an item, unlocking an achievement)](systems/notice.md) | built | – |
 | S-phone | [System: Phone (the clock and the wallet)](systems/phone.md) | built | – |
-| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | specced | 9/9 |
+| S-player-choice | [System: Player choice (who the player is: Nour or their own, their look, gender and name, and the camp's name)](systems/player-choice.md) | built | 10/10 |
 | S-power-budget | [System: Power Budget](systems/power-budget.md) | specced | – |
 | S-relationships | [System: Relationships (hearts)](systems/relationships.md) | built | – |
 | S-rubble | [System: Rubble (clearing and what it gives)](systems/rubble.md) | candidate | 1/6 |
