@@ -50,21 +50,21 @@ const clearing = (w, n) => {
     }
 };
 
-test("each piece of rubble costs an olive and the bag fills with scrap, with the pile's own drop", () => {
+test("each piece of rubble costs a tenth of her stamina and the bag fills with scrap, with the pile's own drop", () => {
     const w = createWorld();
     reachYard(w);
     findHome(w);
-    assert.equal(w.story.stamina, 6.5);
+    assert.equal(w.story.stamina, 65);
     assert.equal(bagView(w.story).visible, false, "nothing to carry yet");
     clearOne(w);
-    assert.equal(w.story.stamina, 5.5);
+    assert.equal(w.story.stamina, 55);
     play(w);
     assert.equal(w.story.items["tin-scrap"], 1, "every pile gives something: the first, a flattened tin");
     assert.deepEqual(w.story.held, ["tin-scrap"], "in her hands, not yet in her pockets");
     tap(w, "b");
     clearOne(w);
     play(w);
-    assert.equal(w.story.stamina, 4.5);
+    assert.equal(w.story.stamina, 45);
     assert.equal(w.story.items["copper-scrap"], 1);
     assert.deepEqual(w.story.held, ["copper-scrap"]);
     tap(w, "b");
@@ -73,29 +73,29 @@ test("each piece of rubble costs an olive and the bag fills with scrap, with the
     assert.match(bag.summary, /1 copper scrap/);
 });
 
-test("with no olives left she rests, and the pile waits for her", () => {
+test("with no stamina left she rests, and the pile waits for her", () => {
     const ctx = createContext(() => false);
     ctx.s.phase = "clearing";
-    ctx.s.stamina = 3;
+    ctx.s.stamina = 30;
     const ruin = ruinStep(ctx);
-    assert.equal(ruin.tired(), false, "olives left: she works");
+    assert.equal(ruin.tired(), false, "stamina left: she works");
     ctx.s.stamina = 0;
     assert.equal(ruin.tired(), true, "none left: she rests");
     assert.equal(ctx.emote(), "sleepy", "a mark over her head");
     assert.equal(ctx.s.cleared, 0, "nothing was cleared");
 });
 
-test("Maryam swaps two pieces of scrap for a flatbread: she can eat it there, and the olives fill", () => {
+test("Maryam swaps two pieces of scrap for a flatbread: she can eat it there, and her stamina fills", () => {
     const w = createWorld();
     clearing(w, 3);
     backToCamp(w);
     const before = w.story.stamina;
     speakPicking(w, "maryam", [0, 0]); // swap, then eat
-    advance(w, 200); // she chews: the olives rise, then Maryam answers
+    advance(w, 200); // she chews: her stamina rises, then Maryam answers
     if (w.story.busy) talk(w);
     assert.equal(w.story.items["copper-scrap"] ?? 0, 0);
     assert.equal(w.story.items["tin-scrap"] ?? 0, 0);
-    assert.ok(w.story.stamina > before, "the bread fills the olives");
+    assert.ok(w.story.stamina > before, "the bread fills her stamina");
     assert.equal(w.story.items.bread ?? 0, 0, "it was eaten");
     assert.ok(
         w.story.relationships.some((r) => r.id === "maryam" && r.points > 0),

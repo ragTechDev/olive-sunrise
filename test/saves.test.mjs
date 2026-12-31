@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createWorld } from "../src/world/index.ts";
 import { createSaves, AUTO } from "../src/saves.ts";
+import { SAVE_VERSION } from "../src/world/save.ts";
 import { advance, clearOne, enterHome, findHome, heapCount, play, reachYard, rubbleBlocks, tap } from "./helpers.mjs";
 
 /** A stand-in for the browser's localStorage. */
@@ -148,6 +149,11 @@ test("every ready-made stage opens, is quiet, and the game goes on from it", asy
         const w = createWorld();
         assert.equal(w.load(readFileSync(new URL(file, root), "utf8")), true, `${file}: run \`pnpm stages\` if the saved shape changed`);
         assert.equal(w.story.openingTime, undefined, `${file}: the opening is not played again`);
+        const saved = JSON.parse(readFileSync(new URL(file, root), "utf8"));
+        assert.equal(saved.version, SAVE_VERSION, `${file}: run \`pnpm stages\`: it is of an older save version`);
+        const again = w.save();
+        assert.ok(again !== undefined, `${file}: run \`pnpm stages\`: it does not open at a quiet moment, so it cannot be kept again`);
+        assert.deepEqual(JSON.parse(again).story, saved.story, `${file}: run \`pnpm stages\`: loading it changes what it holds`);
         advance(w, 120);
         assert.equal(w.story.busy, false, `${file}: nothing starts by itself`);
     }
@@ -214,7 +220,7 @@ test("the player's choice of look and names is kept in the save and comes back o
         const store = storage();
         assert.equal(createSaves(w, store).save(), true);
         const text = createSaves(w, store).export();
-        assert.equal(JSON.parse(text).version, 5);
+        assert.equal(JSON.parse(text).version, 6);
         assert.deepEqual(JSON.parse(text).player, { look: NOUR_LOOK, name: "Layla", camp: "Sea Camp" });
         setPlayerChoice();
         assert.equal(playerName(), "Nour");
@@ -248,6 +254,45 @@ test("a save from before the player's choice loads with the default look and nam
     } finally {
         setPlayerChoice();
     }
+});
+
+test("a save from when stamina was in olives loads with the same fraction of full, in percent", async () => {
+    const w = midway();
+    const old = JSON.parse(w.save());
+    old.version = 5;
+    old.story.state.stamina = 4.5;
+    const b = createWorld();
+    assert.equal(b.load(JSON.stringify(old)), true, "version 5 still loads");
+    assert.equal(b.story.stamina, 45, "4.5 olives of 10 is 45%");
+    assert.equal(b.story.body.tiredness, "tired", "and her body shows the same as it did");
+    const meal = JSON.parse(JSON.stringify(old));
+    meal.story.state.eating = { left: 1.2, total: 2.4, from: 4.5, to: 8 };
+    const m = createWorld();
+    assert.equal(m.load(JSON.stringify(meal)), true);
+    assert.deepEqual(
+        m.story.snapshot().state.eating,
+        { left: 1.2, total: 2.4, from: 45, to: 80 },
+        "a meal half eaten runs over the same fraction, in the same seconds"
+    );
+    const odd = JSON.parse(JSON.stringify(meal));
+    delete odd.story.state.stamina;
+    const o = createWorld();
+    assert.equal(o.load(JSON.stringify(odd)), true);
+    assert.deepEqual(
+        o.story.snapshot().state.eating,
+        { left: 1.2, total: 2.4, from: 45, to: 80 },
+        "the meal is turned into percent on its own, even with no stamina beside it"
+    );
+    old.version = 4;
+    delete old.player;
+    const c = createWorld();
+    assert.equal(c.load(JSON.stringify(old)), true, "version 4 too");
+    assert.equal(c.story.stamina, 45);
+    const now = JSON.parse(w.save());
+    now.story.state.stamina = 45;
+    const d = createWorld();
+    assert.equal(d.load(JSON.stringify(now)), true);
+    assert.equal(d.story.stamina, 45, "a save of this version is left as it is");
 });
 
 test("a save with a bad look or bad names gets the defaults for those parts, and still loads", async () => {

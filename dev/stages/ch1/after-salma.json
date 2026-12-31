@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "story": {
     "state": {
       "phase": "parts",
@@ -46,7 +46,7 @@
       "cashShown": true,
       "lowSaid": false,
       "flatSaid": false,
-      "stamina": 3.5,
+      "stamina": 35,
       "fatigue": 0,
       "seen": {
         "tiredness": "tired",

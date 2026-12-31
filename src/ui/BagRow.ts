@@ -5,7 +5,7 @@ import { thingRaster } from "./thing.ts";
 import { bagView } from "./view.ts";
 import "./BagRow.css";
 
-/** What Nour carries, as small icons with counts straight on the game under the olives, with no panel. It appears with the first thing she picks up. */
+/** What Nour carries, as small icons with counts in a row at the top left, straight on the game with no panel. It appears with the first thing she picks up. */
 export function BagRow(parent: HTMLElement): Component {
     const root = el("div", "bag-row", parent);
     root.hidden = true;

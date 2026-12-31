@@ -21,4 +21,4 @@ At 19:00, alone, a box with her face: the light is going, and the family will wo
 - **The evening:** from 18:00 the camp's people walk home to their tents one by one; by sunset (19:00) all are in.
 - **The box:** A at the box in the tent opens it like the pockets panel, with a third row.
 - **Bedtime:** A at her mattress asks "Go to bed?" in the dialogue box, Yes first. No closes it and she plays on. Yes starts the long fade to the next morning at once (2.4 s out, 3 s in): no supper, no food animation before bed.
-- **Waking:** she wakes in the family tent already holding her mother's bread and eats it at once, with no dialogue before or after; her olives fill. The family's table, filled by many hands with what the camp brought, is this morning meal (pillar 2), seen in the bread and not said.
+- **Waking:** she wakes in the family tent already holding her mother's bread and eats it at once, with no dialogue before or after; her stamina fills. The family's table, filled by many hands with what the camp brought, is this morning meal (pillar 2), seen in the bread and not said.

@@ -258,7 +258,7 @@ export function mountDebugPanel({ host, stages, open = false }: DebugOptions, ro
     tab("Body");
     const stamina = number(0, MAX_STAMINA);
     row(
-        "Stamina (olives)",
+        "Stamina (%)",
         stamina,
         button("Set", () => apply((s) => rules.setStamina(s, Number(stamina.value))))
     );

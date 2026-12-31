@@ -1,6 +1,6 @@
 // Trade with neighbours (docs/systems/items-trade.md): a neighbour makes a fixed offer as a choice, and a no costs nothing. Maryam swaps scrap
 // for a flatbread (to eat now or take home); Mazen buys copper for digital coins, and only the phone in her hand can take them.
-import { BREAD_OLIVES, MARYAM_PRICE, MAZEN_PAYS } from "./tuning.ts";
+import { BREAD_STAMINA, MARYAM_PRICE, MAZEN_PAYS } from "./tuning.ts";
 import * as textEn from "./text.ts";
 import { NEVER_FULL } from "../aid/tuning.ts";
 import type { StoryContext } from "../../story/context.ts";
@@ -33,7 +33,7 @@ export function tradeStep(
                     gain("maryam", 1);
                     say(text.MARYAM_BREAD, () => {
                         if (picked() === "eat")
-                            eat(Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BREAD_OLIVES)), () => say(text.MARYAM_EAT));
+                            eat(Math.max(s.stamina, Math.min(NEVER_FULL, s.stamina + BREAD_STAMINA)), () => say(text.MARYAM_EAT));
                         else {
                             pickUp(s, "bread") || add(s, "bread");
                             say(text.MARYAM_KEEP);

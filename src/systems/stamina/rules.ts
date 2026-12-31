@@ -1,9 +1,10 @@
-// Stamina, in olives (docs/systems/stamina.md): eating fills it, a little at a time while she chews. Nothing here ever hurts her.
+// Stamina, in percent of full (docs/systems/stamina.md): eating fills it, a little at a time while she chews. Nothing here ever hurts her.
 import {
     BEAT_FRAMES,
     BEAT_FRAME_SECONDS,
     DRAINED_AT,
     EAT_SECONDS,
+    EAT_STEP,
     FAINT_FATIGUE,
     FAINT_SECONDS,
     MAX_FATIGUE,
@@ -141,8 +142,9 @@ export function staminaStep({ s, say }: StoryContext) {
             if (!e) return;
             e.left = Math.max(0, e.left - dt);
             const done = 1 - e.left / e.total;
-            // In halves of an olive, so a meal can fill her to part of one.
-            s.stamina = Math.round((e.from + (e.to - e.from) * done) * 2) / 2;
+            // In steps of EAT_STEP, so the fill is seen in a few even steps, never past where the meal starts or ends (a start off the steps).
+            const step = Math.round((e.from + (e.to - e.from) * done) / EAT_STEP) * EAT_STEP;
+            s.stamina = Math.min(Math.max(e.from, e.to), Math.max(Math.min(e.from, e.to), step));
             if (e.left > 0) return;
             s.stamina = e.to;
             s.eating = undefined;

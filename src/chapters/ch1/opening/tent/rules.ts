@@ -71,7 +71,7 @@ export function tentStep({ s, dialogue, say }: StoryContext, eat: (to: number, d
                 s.breadHandoff = "mother";
             });
         },
-        /** The bread has landed in Nour's hands: she eats it by herself, the olives fill, and she sets out. */
+        /** The bread has landed in Nour's hands: she eats it by herself, her stamina fills, and she sets out. */
         breadArrived() {
             eat(FIRST_MEAL, () => {
                 say(text.TENT_FED, () => {

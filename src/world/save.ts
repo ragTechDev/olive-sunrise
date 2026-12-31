@@ -10,10 +10,24 @@ import { follow, go } from "./rooms.ts";
 import type { Runtime } from "./runtime.ts";
 
 /** Bump this when the saved shape changes: an older save is then left alone, not loaded, unless it is in `READS`. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
-/** The versions a save may have and still load: 4 is 5 without the player's choice, which then takes the defaults. */
-const READS: readonly number[] = [4, SAVE_VERSION];
+/**
+ * The versions a save may have and still load: 5 is 6 with stamina in olives (0 to 10), which `upgrade` turns into percent; 4 is 5 without the
+ * player's choice, which then takes the defaults.
+ */
+const READS: readonly number[] = [4, 5, SAVE_VERSION];
+
+/**
+ * The save formats, not the tuning: before version 6 a save held stamina in olives, out of OLD_MAX_OLIVES; from version 6 it holds percent,
+ * out of V6_MAX. A later change to the tuning must not change how an old save is read.
+ */
+const OLIVES_UNTIL = 6;
+const OLD_MAX_OLIVES = 10;
+const V6_MAX = 100;
+const PERCENT_PER_OLIVE = V6_MAX / OLD_MAX_OLIVES;
+/** An amount in olives in this version's units, or the value as it was if it is not a number. */
+const fromOlives = (v: unknown): unknown => (typeof v === "number" ? v * PERCENT_PER_OLIVE : v);
 
 interface Piece {
     readonly id: "rock_pile" | "rock_heap";
@@ -100,7 +114,23 @@ const parse = (text: string): Save | undefined => {
     }
     if (!save || typeof save !== "object" || !READS.includes(save.version) || !save.story || !save.hero || !PLACES.includes(save.place))
         return undefined;
-    return save;
+    return upgrade(save);
+};
+
+/**
+ * An older save in this version's units: stamina in olives becomes the same fraction of full in percent, and so do the amounts a meal runs
+ * from and to (its `left` and `total` are seconds, and stay as they are).
+ */
+const upgrade = (save: Save): Save => {
+    const old: unknown = save.story.state;
+    // Anything but a plain object of state (null, a number) is left as it was.
+    if (save.version >= OLIVES_UNTIL || old === null || typeof old !== "object") return save;
+    // Each amount on its own, wherever it is a number.
+    const state: Record<string, unknown> = { ...old };
+    if ("stamina" in state) state.stamina = fromOlives(state.stamina);
+    const eating = state.eating as { from?: unknown; to?: unknown } | undefined;
+    if (eating && typeof eating === "object") state.eating = { ...eating, from: fromOlives(eating.from), to: fromOlives(eating.to) };
+    return { ...save, story: { ...save.story, state } };
 };
 
 /** Whether the text is a save this game can load. */
@@ -110,7 +140,7 @@ export const readableSave = (text: string): boolean => parse(text) !== undefined
  * for a save that is damaged or of a version this game does not read, as loading it would leave them. */
 export const savedChoice = (text: string | null): PlayerChoice => cleanChoice(text === null ? undefined : parse(text)?.player);
 
-/** Puts the game back as the text says. False, with nothing changed, if it is not a save of this version. */
+/** Puts the game back as the text says: a save of any version in `READS`, upgraded to this one. False, with nothing changed, if it is damaged or of a version this game does not read. */
 export const loadGame = (rt: Runtime, text: string): boolean => {
     const save = parse(text);
     if (!save || !(save.place in rt.maps)) return false;

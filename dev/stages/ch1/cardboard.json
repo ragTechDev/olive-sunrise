@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "story": {
     "state": {
       "phase": "errand",
@@ -36,7 +36,7 @@
       "cashShown": true,
       "lowSaid": false,
       "flatSaid": false,
-      "stamina": 6.5,
+      "stamina": 65,
       "fatigue": 0,
       "seen": {
         "tiredness": "fine",
