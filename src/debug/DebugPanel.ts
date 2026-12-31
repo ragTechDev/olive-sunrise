@@ -10,7 +10,13 @@ import { el } from "../ui/dom.ts";
 import "./DebugPanel.css";
 import * as rules from "./rules.ts";
 import { ERRANDS, ITEM_IDS, PERSON_IDS, PHASES, PHONE_STATES, type DebugSave, type Edit } from "./rules.ts";
-import { groupStages, panelView, type StageGroup } from "./view.ts";
+import { groupStages, panelView, stageOrders, type StageGroup } from "./view.ts";
+
+/** Each chapter's stage list (docs/story/chapters/<chapter>/stages.md), whose table gives the stages' story order. */
+const STAGE_DOCS = import.meta.glob("../../docs/story/chapters/*/stages.md", { query: "?raw", import: "default", eager: true }) as Record<
+    string,
+    string
+>;
 
 /** What the panel needs of the world and the page. */
 export interface DebugHost {
@@ -29,7 +35,7 @@ export interface DebugOptions {
 const KEY_NOT_QUIET = "Not a quiet moment (a line is being said, or something is moving). Try again in a second.";
 
 export function mountDebugPanel({ host, stages, open = false }: DebugOptions, root: HTMLElement = document.body): () => void {
-    const groups: StageGroup[] = groupStages(Object.keys(stages));
+    const groups: StageGroup[] = groupStages(Object.keys(stages), stageOrders(STAGE_DOCS));
     const panel = el("aside", "debug-panel", root);
     panel.hidden = !open;
     const toggle = el("button", "debug-toggle", root);
