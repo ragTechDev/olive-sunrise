@@ -81,6 +81,8 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
         const onTurn = () => window.setTimeout(refit, 300);
         window.addEventListener("resize", onResize);
         window.addEventListener("orientationchange", onTurn);
+        // The screen can turn without the window changing size: the zoom follows the screen (src/fit.ts).
+        window.screen.orientation?.addEventListener("change", onTurn);
         const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : undefined;
         observer?.observe(page);
 
@@ -89,6 +91,7 @@ export function runTitle(host: TitleHost, save: SaveStatus): Promise<TitleChoice
             window.clearTimeout(pending);
             window.removeEventListener("resize", onResize);
             window.removeEventListener("orientationchange", onTurn);
+            window.screen.orientation?.removeEventListener("change", onTurn);
             window.removeEventListener("keydown", onKey);
             window.removeEventListener("keyup", onKeyUp);
             window.removeEventListener("blur", onBlur);

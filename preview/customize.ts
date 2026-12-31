@@ -1,5 +1,5 @@
 // Dev-only: the customization screen on its own (docs/systems/player-choice.md), so it can be iterated on without the title scene. Open
-// http://localhost:5173/preview/customize.html while `pnpm dev` runs. `?touch` zooms as a phone does held sideways; `?grid` shows every
+// http://localhost:5173/preview/customize.html while `pnpm dev` runs. `?touch` zooms as a touch screen does; `?grid` shows every
 // value of every control instead, side by side, for the designer: on Nour, with her headscarf off for the hair and the clothes (so every value
 // is open), and each gender's start at the top. Not part of the build (only index.html is).
 import { avatarFrame } from "@ragtechdev/pixel-sprites";
@@ -19,7 +19,7 @@ import {
 } from "../src/player/index.ts";
 import * as playerText from "../src/player/text.ts";
 import { applyTheme } from "../src/theme.ts";
-import { isTouch } from "../src/touch.ts";
+import { isTouch, touchScreen } from "../src/touch.ts";
 import { CustomizeSheet } from "../src/ui/CustomizeSheet.ts";
 import { mountPaperFilters } from "../src/ui/paper.ts";
 import "@fontsource/macondo/latin-400.css";
@@ -30,8 +30,9 @@ const params = new URLSearchParams(location.search);
 applyTheme(document.documentElement);
 const zoom = () => {
     const win = { width: innerWidth, height: innerHeight };
-    const phone = (params.has("touch") || isTouch()) && win.width > win.height;
-    document.documentElement.style.setProperty("--scale", String(fit(win, phone).scale));
+    // `?touch` on a desktop treats the window as the whole screen, as a phone's home-screen web app is.
+    const touch = touchScreen() ?? (params.has("touch") ? { screen: win, landscape: win.width > win.height } : undefined);
+    document.documentElement.style.setProperty("--scale", String(fit(win, touch).scale));
 };
 zoom();
 addEventListener("resize", zoom);
